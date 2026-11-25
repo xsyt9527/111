@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="XingTai" load_steps=5 format=3 uid="uid://cqrgcvcx3duwn"]
 
 [ext_resource type="Script" uid="uid://cfncsgxj33ra4" path="res://scripts/xing_tai.gd" id="1_xing_tai"]
-[ext_resource type="SpriteFrames" path="res://data/donghua/dian_yao_4zhen.tres" id="2_dong_hua"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/dian_yao_6zhen.tres" id="2_dong_hua"]
 [ext_resource type="Resource" path="res://data/nengli/fang_dian_ma_bi.tres" id="3_neng_li"]
 [ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/dian_yao.png" id="4_tie_tu"]
 

@@ -17,7 +17,7 @@ func _initialize() -> void:
 	assert_xiang_deng(ZD.yao_ji_shang_hai(3.0), 0.09, "3 级普通嘴咬同体型：3% → 0.09")
 	assert_xiang_deng(ZD.yao_ji_shang_hai(10.0), 0.3, "10 级（鲸鲨）咬同体型：3% → 0.30")
 	assert_xiang_deng(ZD.yao_ji_shang_hai(4.0, 4.0, 1.5), 0.18,
-			"巨口鱼（嘴巴 1.5）咬 4 级鱼：4×3%×1.5 = 0.18")
+			"嘴巴 1.5 的鱼咬 4 级鱼：4×3%×1.5 = 0.18")
 	assert_xiang_deng(ZD.yao_ji_shang_hai(1.0, 0.5), 0.015,
 			"1 级鱼咬 0.5 体型：只掉 0.5×3% = 0.015")
 	assert_xiang_deng(ZD.yao_ji_shang_hai(10.0, 2.0), 0.06,

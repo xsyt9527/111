@@ -20,7 +20,6 @@ const XING_TAI_ZU := [
 	preload("res://data/xingtai/lan_yu.tres"),
 	preload("res://data/xingtai/cheng_yu.tres"),
 	preload("res://data/xingtai/lv_yu.tres"),
-	preload("res://data/xingtai/ju_kou_yu.tres"),
 	preload("res://data/xingtai/zong_yu.tres"),
 	preload("res://data/xingtai/qi_yu.tres"),
 	preload("res://data/xingtai/jian_yu.tres"),

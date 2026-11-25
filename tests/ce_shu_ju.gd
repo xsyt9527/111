@@ -5,7 +5,7 @@ extends SceneTree
 # 用例 2 红测×3：数值为负的坏能力 + 代码内空 bian_hao + 最大档位越界，校验器必须都抓到
 # 用例 3 鱼种表字段校验 + 11 鱼种的能力映射（6 挂载 / 5 不挂载）
 # 用例 4 三选一算法（档位版）：满档排除 / 未满档保留（升档）/ 满层被动排除 / 200 轮抽样 / 强制包含 / 不足 3 个 / 0 个 / 50% 概率
-# 用例 5 形态池 12 个可玩形态全过校验 + 数值/解锁阈值 + 注册表唯一性 + 红测×5
+# 用例 5 形态池 11 个可玩形态全过校验 + 数值/解锁阈值 + 注册表唯一性 + 红测×5
 # 纪律：禁用裸 assert()；不入树实例用完 free()（资源卫生）
 
 const YU_NENG_LI := {
@@ -13,9 +13,8 @@ const YU_NENG_LI := {
 	"cheng_yu.tres": &"du_ji_hu_ti",
 	"qi_yu.tres": &"ji_su_tu_jin",
 	"zong_yu.tres": &"ruo_dian_dong_cha",
-	"ju_kou_yu.tres": &"qian_fu_tu_xi",
 	"jian_yu.tres": &"chang_mao_chuan_ci",
-}  # 鱼种 → 能力映射：这 6 种有能力的鱼，其余 3 种必须为 null（钻光鱼/灯笼鱼/鲸鲨——纯数值白板，不挂能力）
+}  # 鱼种 → 能力映射：这 5 种有能力的鱼，其余 3 种必须为 null（钻光鱼/灯笼鱼/鲸鲨——纯数值白板，不挂能力）
 
 var passed := 0  # 通过计数（收卷用）
 var failed := 0  # 失败计数（退出码的依据）
@@ -23,7 +22,7 @@ var quan_bu_neng_li: Array[NengLi] = []  # 能力池（用例 1 装载，用例 
 
 
 func _initialize() -> void:
-	# ---- 用例 1：能力池 91 个全过校验（31 通用 + 60 进化专属）----
+	# ---- 用例 1：能力池 85 个全过校验（31 通用 + 54 进化专属）----
 	var neng_wen_jian := DirAccess.get_files_at("res://data/nengli")
 	var neng_shu := 0  # .tres 实际个数（跳过杂项文件）
 	var bian_hao_ji := {}  # 能力 id 查重集合
@@ -36,8 +35,8 @@ func _initialize() -> void:
 		if neng != null:
 			bian_hao_ji[neng.bian_hao] = true
 			quan_bu_neng_li.append(neng)
-	assert_eq(neng_shu, 91, "能力池应恰好 91 个（31 通用/鱼种 + 60 进化专属）")
-	assert_eq(bian_hao_ji.size(), 91, "91 个能力的 bian_hao 应互不重复")
+	assert_eq(neng_shu, 85, "能力池应恰好 85 个（31 通用/鱼种 + 54 进化专属）")
+	assert_eq(bian_hao_ji.size(), 85, "85 个能力的 bian_hao 应互不重复")
 	# 图标挂载契约（2026-11-17 精简后）：31 个通用能力 + 30 条进化专属主动 = 61 条有图；
 	# 30 条进化专属被动的美术尚未交付，暂用纯文字卡面（图标随形态绑定，后续补齐）
 	var you_tu_biao := {
@@ -59,11 +58,11 @@ func _initialize() -> void:
 		&"huan_feng": true, &"ji_guan_fan_jia": true,
 		&"jiu_tou_dian_wang": true, &"ju_du_tu_ci": true, &"kong_jian_lie_feng": true,
 		&"kong_que_huan_ying": true, &"kun_tun_tian_di": true, &"lei_bao_zhao_huan": true,
-		&"lie_kou_xian_jing": true, &"lin_guang_bao_shan": true, &"liu_xing_yue": true,
+		&"lin_guang_bao_shan": true, &"liu_xing_yue": true,
 		&"luo_xuan_zuan_tu": true, &"po_kong_fu_chong": true, &"qian_yan_qi_she": true,
-		&"qiang_suan_pen_tu": true, &"she_hun": true, &"shen_ju_chong_feng": true,
+		&"qiang_suan_pen_tu": true, &"shen_ju_chong_feng": true,
 		&"shen_yuan_xuan_wo": true, &"shi_hua_zhi_tong": true, &"tai_sui_ge_rou": true,
-		&"tao_tie_ju_tun": true, &"tun_xing": true, &"xing_chen_yin_xing": true,
+		&"tun_xing": true, &"xing_chen_yin_xing": true,
 		&"ying_ju_cheng_long": true, &"you_ling_qi_she": true, &"zu_zhou_bao_zi": true,
 	}
 	var tu_biao_shu := 0
@@ -72,7 +71,7 @@ func _initialize() -> void:
 			continue
 		tu_biao_shu += 1
 		assert_guo("图标: " + String(neng.bian_hao), "" if neng.tu_biao != null else "缺少 tu_biao")
-	assert_eq(tu_biao_shu, 61, "图标应恰好挂到 61 条（31 通用 + 30 进化专属主动）")
+	assert_eq(tu_biao_shu, 58, "图标应恰好挂到 58 条（31 通用 + 27 进化专属主动）")
 
 	# ---- 用例 2：红测——已知坏数据必须被校验器抓到 ----
 	var huai: NengLi = load("res://tests/huai_neng_li.tres")  # 键合法、数值为负
@@ -130,7 +129,7 @@ func _initialize() -> void:
 			if yu_zhong.neng_li != null:
 				assert_string(String(yu_zhong.neng_li.bian_hao), String(qi_wang),
 						"鱼种 %s 的能力映射应为 %s" % [wen_jian, qi_wang])
-	assert_eq(yu_shu, 9, "鱼种表应恰好 9 行（6 旧种换皮 + 旗鱼/剑鱼/巨口鱼）")
+	assert_eq(yu_shu, 8, "鱼种表应恰好 8 行（6 旧种换皮 + 旗鱼/剑鱼）")
 
 	# Lv.8 高级鱼模板：数值是玩法承诺（游速快 + 反应快 + 分值高），逐项锁死；
 	# 贴图是占位（顶玩家灯笼鱼现成资源），美术后补只换 tie_tu/dong_hua 两行
@@ -144,13 +143,12 @@ func _initialize() -> void:
 	assert_eq(1 if ye_deng.shi_boss else 0, 0, "野灯笼鱼非首领（普通鱼群刷新）")
 	assert_eq(1 if ye_deng.gong_ji_yu_wang else 0, 1, "野灯笼鱼有攻击欲望（主动咬玩家）")
 
-	# 五鱼攻击帧（5 个鱼种共用 5 套 gong 动画）：咬中时临时替换游动帧，播完切回 you
+	# 四鱼攻击帧（4 个鱼种共用 4 套 gong 动画）：咬中时临时替换游动帧，播完切回 you
 	var gong_yu := {
 		"jian_yu.tres": "jian_yu_gong",
 		"qi_yu.tres": "qi_yu_gong",
 		"cheng_yu.tres": "shi_zi_yu_gong",
 		"lv_yu.tres": "dian_yao_gong",
-		"ju_kou_yu.tres": "ju_kou_yu_gong",
 	}
 	for wen_jian in gong_yu:
 		var yz: YuZhong = load("res://data/yuzhong/" + wen_jian)
@@ -162,7 +160,7 @@ func _initialize() -> void:
 			assert_eq(1 if yz.gong_ji_dong_hua.get_frame_texture(&"gong", 0) != null else 0, 1,
 					"鱼种 %s 攻击帧有贴图" % wen_jian)
 	assert_eq(1 if ye_deng.gong_ji_dong_hua == null else 0, 1, "未配攻击帧的鱼种保持 null（回退游动帧）")
-	assert_eq(NengLiKu.quan_bu().size(), 91, "能力总表 91 个（42 主动 + 49 被动：含 60 进化专属）")
+	assert_eq(NengLiKu.quan_bu().size(), 85, "能力总表 85 个（39 主动 + 46 被动：含 54 进化专属）")
 	assert_eq(NengLiKu.tong_yong_chi().size(), 31, "通用池 31 个：专属技永不流入三选一/成就")
 	var zhu_dong_shu := 0
 	var bei_dong_shu := 0
@@ -174,16 +172,16 @@ func _initialize() -> void:
 			bei_dong_shu += 1
 		if neng.shi_zhuan_shu():
 			zhuan_shu_shu += 1
-	assert_eq(zhu_dong_shu, 42, "主动能力 42 个（12 通用 + 30 专属）")
-	assert_eq(bei_dong_shu, 49, "被动能力 49 个（19 通用 + 30 专属）")
-	assert_eq(zhuan_shu_shu, 60, "进化专属能力 60 条（10 鱼种 × 3 分支 × 2）")
+	assert_eq(zhu_dong_shu, 39, "主动能力 39 个（12 通用 + 27 专属）")
+	assert_eq(bei_dong_shu, 46, "被动能力 46 个（19 通用 + 27 专属）")
+	assert_eq(zhuan_shu_shu, 54, "进化专属能力 54 条（9 鱼种 × 3 分支 × 2）")
 
 	# ---- 用例 4：三选一算法（注入固定种子，可复现；档位版规则）----
 	# 候选池 = 未满档能力：满档主动排除、未满档主动保留（可升档）、满层被动排除、未满层被动保留
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261030
 	var quan_bu: Array[NengLi] = NengLiChou.ke_xuan_chi(quan_bu_neng_li, {}, {})
-	assert_eq(quan_bu.size(), 31, "无装备时候选池 31 个（12 主动 + 19 被动；60 专属被过滤）")
+	assert_eq(quan_bu.size(), 31, "无装备时候选池 31 个（12 主动 + 19 被动；54 专属被过滤）")
 	# 进化专属：带归属形态、永不进三选一（P0 6 条 + G T1 24 条 + H 系列 36 条）
 	var zhuan_shu_id := [&"tai_sui_ge_rou", &"ning_jiao_tan_fu", &"qiang_suan_pen_tu",
 			&"ji_yin_she_lu", &"chao_ya_shui_dao", &"xie_ya_ji_dong",
@@ -202,14 +200,11 @@ func _initialize() -> void:
 			# 鲸鲨
 			&"kun_tun_tian_di", &"xian_shan_zhi_bei", &"shen_yuan_xuan_wo", &"shen_yuan_zhuang_jia",
 			&"tun_xing", &"xing_yu_ling_yu",
-			# 巨口鱼
-			&"tao_tie_ju_tun", &"gang_tie_liao_ya", &"lie_kou_xian_jing", &"ji_ci_kou_nei",
-			&"she_hun", &"kong_ju_zhi_kou",
-			# 铜眼鱼已删除
+			# 已删除鱼种不留槽位
 			# 钻光鱼
 			&"ying_ju_cheng_long", &"ju_qun", &"zu_zhou_bao_zi", &"xing_chuan_bo_san",
 			&"deng_li_zi_qi_she", &"ji_guang_gui_ji"]
-	assert_eq(zhuan_shu_id.size(), 60, "专属能力 id 清单应补全 60 条")
+	assert_eq(zhuan_shu_id.size(), 54, "专属能力 id 清单应补全 54 条")
 	for id in zhuan_shu_id:
 		var zhuan := NengLiKu.zhao(id)
 		assert_eq(1 if zhuan != null else 0, 1, "专属能力必须注册: " + String(id))
@@ -217,7 +212,7 @@ func _initialize() -> void:
 			assert_eq(1 if zhuan.shi_zhuan_shu() else 0, 1, "专属能力必须带归属形态: " + String(id))
 			assert_eq(1 if zhuan.suoshu_xing_tai != &"" else 0, 1, "专属归属不能为空: " + String(id))
 			assert_eq(zhuan.zui_da_dang, 1, "专属技单档不可升级: " + String(id))
-	assert_eq(quan_bu.size(), 31, "专属技不参与三选一（候选池不因专属 60 条而变大）")
+	assert_eq(quan_bu.size(), 31, "专属技不参与三选一（候选池不因专属 54 条而变大）")
 	# 满档排除：放电麻痹 1 档即满——装上就从候选池消失
 	var fang_dian := _zhao_neng(&"fang_dian_ma_bi")
 	var ke_xuan := NengLiChou.ke_xuan_chi(quan_bu, {&"fang_dian_ma_bi": 1}, {})
@@ -313,8 +308,8 @@ func _initialize() -> void:
 			xing_tai_ji[xing_tai.bian_hao] = true
 			assert_eq(1 if xing_tai.dong_hua != null and xing_tai.dong_hua.has_animation(&"you") else 0,
 					1, "形态 %s 必须有 \"you\" 动画" % wen_jian)
-	assert_eq(xing_tai_shu, 12, "形态资源 12 个都能加载（10 可玩 + 2 个旧形态历史数据）")
-	assert_eq(xing_tai_ji.size(), 12, "12 个形态的 bian_hao 应互不重复")
+	assert_eq(xing_tai_shu, 11, "形态资源 11 个都能加载（9 可玩 + 2 个旧形态历史数据）")
+	assert_eq(xing_tai_ji.size(), 11, "11 个形态的 bian_hao 应互不重复")
 
 	# 每个可玩形态都必须能对上进化注册表的一组 3 条
 	for wen_jian in xing_tai_wen_jian:
@@ -339,16 +334,16 @@ func _initialize() -> void:
 	assert_float(wo_niu.zhuan_xiang_ji_su, 7.0, "蜗牛鱼转向 7.0")
 	assert_eq(1 if wo_niu.kai_ju_neng_li == null else 0, 1, "蜗牛鱼无初始能力")
 	assert_eq(1 if wo_niu.tie_tu != null else 0, 1, "主角有选择页预览贴图")
-	assert_eq(1 if wo_niu.dong_hua != null and wo_niu.dong_hua.get_frame_count(&"you") == 4 else 0,
-			1, "主角游动动画 4 帧")
+	assert_eq(1 if wo_niu.dong_hua != null and wo_niu.dong_hua.get_frame_count(&"you") == 6 else 0,
+			1, "主角游动动画 6 帧")
 
-	# 玩家形态注册表：10 个全开（CunDang 是 Autoload，--script 模式不加载，读脚本常量）
+	# 玩家形态注册表：9 个全开（CunDang 是 Autoload，--script 模式不加载，读脚本常量）
 	var cun_dang_lei = load("res://scripts/cun_dang.gd")
 	assert_eq(1 if cun_dang_lei != null else 0, 1, "CunDang 脚本必须可加载")
 	if cun_dang_lei != null:
 		var chang_liang: Dictionary = cun_dang_lei.get_script_constant_map()
 		var zhu_ce: Array = chang_liang.get("XING_TAI_ZU", [])
-		assert_eq(zhu_ce.size(), 10, "形态注册表 10 个：玩家 + 9 NPC 鱼（含鲸鲨）")
+		assert_eq(zhu_ce.size(), 9, "形态注册表 9 个：玩家 + 8 NPC 鱼（含鲸鲨）")
 		assert_string(String(zhu_ce[0].bian_hao) if zhu_ce.size() > 0 else "",
 				"ao_tu_wo_niu_yu", "注册表第一位是蜗牛鱼")
 		assert_string(String(chang_liang.get("MO_REN_BIAN_HAO", &"")),
@@ -360,7 +355,7 @@ func _initialize() -> void:
 			zhu_ce_id_ji[xt.bian_hao] = true
 			assert_eq(0 if xt.bian_hao in [&"deng_long_yu", &"dian_yao"] else 1, 1,
 					"旧形态不再是玩家选项: " + String(xt.bian_hao))
-		assert_eq(zhu_ce_id_ji.size(), 10, "注册表 10 个形态 id 应互不重复")
+		assert_eq(zhu_ce_id_ji.size(), 9, "注册表 9 个形态 id 应互不重复")
 
 	# ---- 用例 5 红测：坏形态必须被校验器抓到（红测失守 = 校验器自己坏了）----
 	var huai_xing_tai: XingTai = load("res://tests/huai_xing_tai.tres")  # 负速度夹具
@@ -457,7 +452,7 @@ func _initialize() -> void:
 	# ---- 用例 9：进化形态数据契约（10 鱼种 × 3 分支 = 30）----
 	# 素材 2026-11-03 批量导入；图鉴与进化三选一都直接读这张注册表，字段错一处就全错
 	var jin_hua_quan := JinHuaKu.quan_bu()
-	assert_eq(jin_hua_quan.size(), 30, "进化形态应恰好 30 个（10 鱼种 × 3 分支）")
+	assert_eq(jin_hua_quan.size(), 27, "进化形态应恰好 27 个（9 鱼种 × 3 分支）")
 	var jin_hua_id_ji := {}
 	var zhuan_shu_cao := 0  # 已填的专属槽总数（30 分支 × 2 = 60）
 	for jin_hua in jin_hua_quan:
@@ -503,12 +498,12 @@ func _initialize() -> void:
 						"专属能力必须在能力池注册: " + String(zhuan_shu.bian_hao))
 				assert_string(String(zhuan_shu.suoshu_xing_tai), String(jin_hua.bian_hao),
 						"专属能力归属必须匹配分支: " + String(zhuan_shu.bian_hao))
-	assert_eq(jin_hua_id_ji.size(), 30, "30 个进化 id 应互不重复")
-	assert_eq(zhuan_shu_cao, 60, "专属技能/被动槽应填满 60 条（10 鱼种 × 3 分支 × 2）")
+	assert_eq(jin_hua_id_ji.size(), 27, "27 个进化 id 应互不重复")
+	assert_eq(zhuan_shu_cao, 54, "专属技能/被动槽应填满 54 条（9 鱼种 × 3 分支 × 2）")
 
 	# 分组：10 组 × 每组 3 条，且每组正好覆盖东方/西方/异化各一条
 	var jin_hua_zu := JinHuaKu.an_ji_yu()
-	assert_eq(jin_hua_zu.size(), 10, "进化应覆盖 10 个基础鱼种分组")
+	assert_eq(jin_hua_zu.size(), 9, "进化应覆盖 9 个基础鱼种分组")
 	for yu_zhong_id in jin_hua_zu:
 		var zu: Array = jin_hua_zu[yu_zhong_id]
 		assert_eq(zu.size(), 3, "每个鱼种必须恰好 3 条分支: " + String(yu_zhong_id))
@@ -628,7 +623,7 @@ func _initialize() -> void:
 	for neng in NengLiKu.ZHU_DONG:
 		if not TeXiaoKu.JI_NENG_KU.has(neng.bian_hao):
 			wei_zhu_ce.append(String(neng.bian_hao))
-	assert_eq(wei_zhu_ce.size(), 0, "42 个主动技都应有 v2 特效键，缺: %s" % ", ".join(wei_zhu_ce))
+	assert_eq(wei_zhu_ce.size(), 0, "39 个主动技都应有 v2 特效键，缺: %s" % ", ".join(wei_zhu_ce))
 
 	# ---- 收卷：退出码是唯一门禁语言 ----
 	print("Results: %d passed, %d failed" % [passed, failed])

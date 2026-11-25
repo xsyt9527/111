@@ -222,7 +222,7 @@ func _ready() -> void:
 							"经典风目录存在 %s" % jing_lu)
 			wen_jian = neng_mu.get_next()
 		neng_mu.list_dir_end()
-	assert_eq(jin_hua_bei_dong_shu, 30, "进化专属被动共 30 个，全部已接入图标")
+	assert_eq(jin_hua_bei_dong_shu, 27, "进化专属被动共 27 个，全部已接入图标")
 	# 小地图必须吃掉触摸：地图矩形底部落在左下摇杆按下容差圈内，IGNORE 会穿透过去
 	var xdt_shi = XIAO_DI_TU_CE.new()
 	add_child(xdt_shi)  # 进树触发 _ready：运行时设置以脚本为准
@@ -691,7 +691,7 @@ func _ready() -> void:
 	yu.zi_dong_yao_ji = false  # 旧用例按“站桩靶鱼”写：先关自动咬击，咬击用例自己打开
 	add_child(yu)
 	await get_tree().physics_frame  # 等一帧：三个圈注册进物理世界
-	assert_eq(1 if yu.get_node("AnimatedSprite2D").sprite_frames == load("res://data/donghua/ao_tu_wo_niu_yu_4zhen.tres") else 0,
+	assert_eq(1 if yu.get_node("AnimatedSprite2D").sprite_frames == load("res://data/donghua/ao_tu_wo_niu_yu_6zhen.tres") else 0,
 			1, "玩家默认外观是凹凸蜗牛鱼 4 帧动画")
 	assert_eq(_xiang_deng(zhang_ben_tixing(yu), 2.0), 1, "开局统一 Lv.1：当前体型（血量）应为 2.0")
 	# ---- 用例 0e：TASK-019 升级免伤 0.6 秒 + AnimatedSprite2D 1→1.16→1 脉冲 ----
@@ -1614,7 +1614,7 @@ func _ready() -> void:
 	var boss_ti: AnimatedSprite2D = jing_sha.get_node("AnimatedSprite2D")
 	assert_eq(1 if boss_ti.sprite_frames != null and boss_ti.sprite_frames.has_animation(&"you") else 0, 1,
 			"首领本体播放 \"you\" 4 帧游动动画")
-	assert_eq(boss_ti.sprite_frames.get_frame_count(&"you"), 4, "首领动画应为 4 帧")
+	assert_eq(boss_ti.sprite_frames.get_frame_count(&"you"), 6, "首领动画应为 6 帧")
 	assert_eq(1 if boss_ti.is_playing() else 0, 1, "首领进树后动画已在播放")
 	assert_eq(1 if jing_sha.get_node("HongGuang") is AnimatedSprite2D else 0, 1, "红光层同步为 AnimatedSprite2D")
 	# 推挤层：只有首领开 monitoring，重叠的 NPC 会被顶开
@@ -2418,7 +2418,7 @@ func _ready() -> void:
 	fu_yu.queue_free()
 	await get_tree().process_frame
 
-	# ---- 用例 6u：NPC 能力——旗鱼突进 / 金枪鱼洞察 / 巨口鱼潜伏 / 首领看不见潜伏 ----
+	# ---- 用例 6u：NPC 能力——旗鱼突进 / 金枪鱼洞察 / 潜伏突袭 / 首领看不见潜伏 ----
 	for n in get_tree().get_nodes_in_group("yu_npc"):
 		n.queue_free()
 	await get_tree().process_frame
@@ -2467,26 +2467,28 @@ func _ready() -> void:
 			"洞察期间 A2：5.0×3%=0.15 ×1.5=0.225（5.0 → 4.775）")
 	zong_yu.queue_free()
 	await get_tree().process_frame
-	# 巨口鱼：200 像素 → 隐身 2 秒，下一口 ×2
+	# 潜伏突袭（原专属技鱼种已删，用合成载体保留 NPC 分支覆盖）：200 像素 → 隐身 2 秒，下一口 ×2
 	ZhangBen.dang_qian_ti_xing = 5.0
 	yu.wudi = false
-	var ju_kou: YuNpc = _zao_yu(3, load("res://data/yuzhong/ju_kou_yu.tres"))
-	ju_kou.position = yu.position + Vector2(200, 0)
-	ju_kou.sudu = 0.0
-	ju_kou.set_process(false)
-	ju_kou._mu_biao = yu
+	var qian_fu_zhong: YuZhong = load("res://data/yuzhong/zong_yu.tres").duplicate()
+	qian_fu_zhong.neng_li = load("res://data/nengli/qian_fu_tu_xi.tres")
+	var qian_fu_yu: YuNpc = _zao_yu(3, qian_fu_zhong)
+	qian_fu_yu.position = yu.position + Vector2(200, 0)
+	qian_fu_yu.sudu = 0.0
+	qian_fu_yu.set_process(false)
+	qian_fu_yu._mu_biao = yu
 	await get_tree().physics_frame
-	assert_eq(1 if ju_kou._chang_shi_neng_li() else 0, 0, "巨口鱼潜伏不打断本帧追击")
-	assert_eq(_xiang_deng(ju_kou._yin_shen_sheng_yu, 2.0), 1, "巨口鱼潜伏 2 秒")
-	assert_eq(1 if ju_kou._qian_fu_zhun_bei else 0, 1, "巨口鱼下一口 ×2 就绪")
-	assert_eq(_xiang_deng(ju_kou._neng_li_leng_que, 8.0), 1, "巨口鱼潜伏冷却 8 秒")
-	ju_kou._yao_ji_leng_que = 0.0
-	ju_kou._yao(yu)
-	var ju_shang_hai := ZhanDou.yao_ji_shang_hai(3.0, 5.0, ju_kou.zui_ba) * 2.0
-	assert_eq(_xiang_deng(ZhangBen.dang_qian_ti_xing, 5.0 - ju_shang_hai), 1,
-			"巨口鱼潜伏下一口：A2 5.0×3%%×1.5=0.225 ×2=0.45（5.0 → %.2f）" % (5.0 - ju_shang_hai))
-	assert_eq(1 if not ju_kou._qian_fu_zhun_bei else 0, 1, "巨口鱼咬后破隐")
-	ju_kou.queue_free()
+	assert_eq(1 if qian_fu_yu._chang_shi_neng_li() else 0, 0, "潜伏突袭不打断本帧追击")
+	assert_eq(_xiang_deng(qian_fu_yu._yin_shen_sheng_yu, 2.0), 1, "潜伏突袭隐身 2 秒")
+	assert_eq(1 if qian_fu_yu._qian_fu_zhun_bei else 0, 1, "潜伏下一口 ×2 就绪")
+	assert_eq(_xiang_deng(qian_fu_yu._neng_li_leng_que, 8.0), 1, "潜伏突袭冷却 8 秒")
+	qian_fu_yu._yao_ji_leng_que = 0.0
+	qian_fu_yu._yao(yu)
+	var qian_shang_hai := ZhanDou.yao_ji_shang_hai(3.0, 5.0, qian_fu_yu.zui_ba) * 2.0
+	assert_eq(_xiang_deng(ZhangBen.dang_qian_ti_xing, 5.0 - qian_shang_hai), 1,
+			"潜伏下一口：A2 5.0×3%%×1.5=0.225 ×2=0.45（5.0 → %.2f）" % (5.0 - qian_shang_hai))
+	assert_eq(1 if not qian_fu_yu._qian_fu_zhun_bei else 0, 1, "潜伏咬后破隐")
+	qian_fu_yu.queue_free()
 	await get_tree().process_frame
 	# 首领：玩家潜伏时放弃追击
 	var boos: YuNpc = _zao_yu(10, load("res://data/yuzhong/fen_yu.tres"))
@@ -2518,9 +2520,9 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(yu.zui_ba, 0.85), 1, "旗鱼嘴巴 0.85")
 	assert_eq(_xiang_deng(yu.zhuanxiang_ji_su, 7.5), 1, "旗鱼转向 7.5")
 	assert_eq(1 if yu.get_node("AnimatedSprite2D").sprite_frames == qi_yu_xt.dong_hua else 0, 1,
-			"旗鱼应换成 4 帧形态动画")
-	assert_eq(yu.get_node("AnimatedSprite2D").sprite_frames.get_frame_count(&"you"), 4,
-			"旗鱼形态动画应是 4 帧")
+			"旗鱼应换成 6 帧形态动画")
+	assert_eq(yu.get_node("AnimatedSprite2D").sprite_frames.get_frame_count(&"you"), 6,
+			"旗鱼形态动画应是 6 帧")
 	assert_eq(1 if yu.get_node("AnimatedSprite2D").animation == &"you" else 0, 1,
 			"形态动画名必须是 you")
 	yu.ying_yong_xing_tai(deng_xt)  # 还原灯笼鱼，后续死亡用例沿用
@@ -2654,9 +2656,9 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(yu2.zui_ba, 1.0), 1, "第二个 Yu 自动读电鳗嘴巴 1.0")
 	assert_eq(_xiang_deng(yu2.zhuanxiang_ji_su, 6.0), 1, "第二个 Yu 自动读电鳗转向 6.0")
 	assert_eq(1 if yu2.get_node("AnimatedSprite2D").sprite_frames == dian_xt.dong_hua else 0, 1,
-			"第二个 Yu 自动换电鳗 4 帧动画")
-	assert_eq(yu2.get_node("AnimatedSprite2D").sprite_frames.get_frame_count(&"you"), 4,
-			"电鳗形态动画应是 4 帧")
+			"第二个 Yu 自动换电鳗 6 帧动画")
+	assert_eq(yu2.get_node("AnimatedSprite2D").sprite_frames.get_frame_count(&"you"), 6,
+			"电鳗形态动画应是 6 帧")
 	assert_eq(_xiang_deng(yu2.scale.x, ZhangBen.ti_xing_dao_chi_du(2.0) * yu2.xing_xiang_bi), 1,
 			"电鳗 Lv.1 开局缩放 = 体型 2.0 曲线 × 电鳗形态归一化因子")
 	yu2.queue_free()
@@ -2680,14 +2682,14 @@ func _ready() -> void:
 	add_child(xuan)
 	await get_tree().process_frame
 	var ka_zu: GridContainer = xuan.get_node("KaPianZu/WangGe")
-	assert_eq(ka_zu.get_child_count(), 10, "选择页 10 张卡：玩家 + 8 NPC 鱼 + 鲸鲨")
-	assert_eq(_shu_suo_ka(ka_zu), 9, "0 胜只解锁主角凹凸蜗牛鱼：其余 9 张锁定")
-	assert_eq_ming(xuan.get_node("FuBiaoTi").text, "已胜利 0 次 · 解锁 1/10", "0 胜副标题")
+	assert_eq(ka_zu.get_child_count(), 9, "选择页 9 张卡：玩家 + 7 NPC 鱼 + 鲸鲨")
+	assert_eq(_shu_suo_ka(ka_zu), 8, "0 胜只解锁主角凹凸蜗牛鱼：其余 8 张锁定")
+	assert_eq_ming(xuan.get_node("FuBiaoTi").text, "已胜利 0 次 · 解锁 1/9", "0 胜副标题")
 	CunDang.sheng_li_ci_shu = 2  # 直接模拟两胜（解锁推导只读这个计数）
 	xuan._shua_xin()
-	assert_eq(ka_zu.get_child_count(), 10, "2 胜仍是 10 张卡")
-	assert_eq(_shu_suo_ka(ka_zu), 7, "2 胜解锁 3 个（凹凸蜗牛鱼 + 鲸鲨 + 灯笼鱼）：锁定 7")
-	assert_eq_ming(xuan.get_node("FuBiaoTi").text, "已胜利 2 次 · 解锁 3/10", "2 胜副标题")
+	assert_eq(ka_zu.get_child_count(), 9, "2 胜仍是 9 张卡")
+	assert_eq(_shu_suo_ka(ka_zu), 6, "2 胜解锁 3 个（凹凸蜗牛鱼 + 鲸鲨 + 灯笼鱼）：锁定 6")
+	assert_eq_ming(xuan.get_node("FuBiaoTi").text, "已胜利 2 次 · 解锁 3/9", "2 胜副标题")
 	xuan.queue_free()
 	await get_tree().process_frame
 
@@ -3356,7 +3358,7 @@ func _ready() -> void:
 	# ---- 用例 6zc：进化专属技 P0（凹凸蜗牛鱼 3 分支 6 条）----
 	# 交接文档《进化专属技能被动》：专属技进库但不进通用池，只有进化到绑定形态才装配生效
 	assert_eq(NengLiKu.tong_yong_chi().size(), 31, "专属技不入通用池：通用池 31 条")
-	assert_eq(NengLiKu.quan_bu().size(), 91, "能力总表 91 条 = 31 通用 + 60 专属")
+	assert_eq(NengLiKu.quan_bu().size(), 85, "能力总表 85 条 = 31 通用 + 54 专属")
 	ZhangBen.chong_zhi()
 	_she_deng_ji(6)
 	yu.wudi = false

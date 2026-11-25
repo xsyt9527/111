@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.1",
+  "rig_name": "FengFanXunHaiYeCha",
+  "provider": {
+    "type": "single_image",
+    "texture_path": "res://assets/sucai/shenhai_yu/jinhua_hd/e3_1_feng_fan_xun_hai_ye_cha.png",
+    "fallback_size": [1024, 1024],
+    "grid_size": [32, 32],
+    "alpha_threshold": 0.02,
+    "cull_transparent_cells": true
+  },
+  "render_settings": {
+    "pixel_art_mode": false,
+    "integer_pixel_snap": false,
+    "nearest_neighbor": false,
+    "deform_mode": "mesh_weights"
+  },
+  "bones": [
+    { "name": "root", "parent": null, "position": [520, 560], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 200.0, "bone_angle_deg": -2.9, "envelope_radius": 165.0 },
+    { "name": "neck", "parent": "root", "position": [135, -70], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 136.0, "bone_angle_deg": -28.4, "envelope_radius": 85.0 },
+    { "name": "head", "parent": "neck", "position": [120, -65], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 125.0, "bone_angle_deg": 2.3, "envelope_radius": 90.0 },
+    { "name": "jaw", "parent": "head", "position": [65, 55], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 113.0, "bone_angle_deg": 12.8, "envelope_radius": 45.0 },
+    { "name": "jiao", "parent": "head", "position": [85, -65], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 154.0, "bone_angle_deg": -24.9, "envelope_radius": 48.0 },
+    { "name": "mane", "parent": "neck", "position": [75, -170], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 128.0, "bone_angle_deg": -38.7, "envelope_radius": 95.0 },
+    { "name": "bei_qi", "parent": "root", "position": [-5, -75], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 410.0, "bone_angle_deg": -90.4, "envelope_radius": 180.0 },
+    { "name": "tail_1", "parent": "root", "position": [-280, 0], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 177.0, "bone_angle_deg": 137.3, "envelope_radius": 78.0 },
+    { "name": "tail_2", "parent": "tail_1", "position": [-130, 120], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 151.0, "bone_angle_deg": 97.6, "envelope_radius": 55.0 },
+    { "name": "tail_3", "parent": "tail_2", "position": [-15, 150], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 214.0, "bone_angle_deg": 16.3, "envelope_radius": 52.0 },
+    { "name": "tail_4", "parent": "tail_3", "position": [205, 60], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 260.0, "bone_angle_deg": 2.2, "envelope_radius": 52.0 },
+    { "name": "tail_5", "parent": "tail_4", "position": [260, 10], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 419.0, "bone_angle_deg": -8.2, "envelope_radius": 65.0 },
+    { "name": "leg_hr", "parent": "root", "position": [-190, 10], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 221.0, "bone_angle_deg": 96.5, "envelope_radius": 62.0 },
+    { "name": "leg_hl", "parent": "root", "position": [-120, 30], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 175.0, "bone_angle_deg": 90.0, "envelope_radius": 55.0 },
+    { "name": "leg_fr", "parent": "root", "position": [100, 10], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 211.0, "bone_angle_deg": 95.4, "envelope_radius": 62.0 },
+    { "name": "leg_fl", "parent": "root", "position": [250, 20], "rotation_deg": 0.0, "scale": [1.0, 1.0], "length": 181.0, "bone_angle_deg": 85.2, "envelope_radius": 55.0 }
+  ],
+  "weights": {
+    "mode": "hybrid",
+    "falloff_power": 2.4,
+    "max_influences": 3,
+    "normalize": true
+  },
+  "animations": {
+    "you_yong": {
+      "length": 1.2,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.6, "dp": [0, -7] },
+            { "t": 1.2, "dp": [0, 0] }
+          ]
+        },
+        "neck": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.7, "drot_deg": 2.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "head": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.85, "dp": [0, -2] },
+            { "t": 1.2, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.85, "drot_deg": -3 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.6, "drot_deg": 1.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "mane": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.85, "drot_deg": 5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "jiao": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -3 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.8, "drot_deg": 4 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "tail_1": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": 2.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "tail_2": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.65, "drot_deg": 2.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "tail_3": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.8, "drot_deg": 1.2 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "tail_4": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.95, "drot_deg": 1.0 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "tail_5": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 1.05, "drot_deg": 0.8 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "leg_fl": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.6, "dp": [0, -4] },
+            { "t": 1.2, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.6, "drot_deg": 2.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "leg_fr": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.7, "dp": [0, -6] },
+            { "t": 1.2, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.7, "drot_deg": 3.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "leg_hl": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.65, "dp": [0, -3] },
+            { "t": 1.2, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.65, "drot_deg": -2.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "leg_hr": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.75, "dp": [0, -4] },
+            { "t": 1.2, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.75, "drot_deg": -3.5 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        }
+      }
+    },
+    "ken_shi": {
+      "length": 0.7,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.12, "dp": [8, 2] },
+            { "t": 0.28, "dp": [2, 0] },
+            { "t": 0.7, "dp": [0, 0] }
+          ]
+        },
+        "neck": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 3 },
+            { "t": 0.28, "drot_deg": 0 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "head": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.12, "dp": [14, 8] },
+            { "t": 0.2, "dp": [12, 10] },
+            { "t": 0.28, "dp": [4, 2] },
+            { "t": 0.5, "dp": [8, 4] },
+            { "t": 0.58, "dp": [3, 1] },
+            { "t": 0.7, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 7 },
+            { "t": 0.2, "drot_deg": 8 },
+            { "t": 0.28, "drot_deg": 2 },
+            { "t": 0.5, "drot_deg": 4 },
+            { "t": 0.58, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 10 },
+            { "t": 0.2, "drot_deg": 14 },
+            { "t": 0.28, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": 8 },
+            { "t": 0.58, "drot_deg": 0 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "mane": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.15, "drot_deg": -4 },
+            { "t": 0.3, "drot_deg": 2.5 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "jiao": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.15, "drot_deg": -3 },
+            { "t": 0.3, "drot_deg": 2 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.15, "drot_deg": -4 },
+            { "t": 0.35, "drot_deg": 3 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "tail_1": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.15, "drot_deg": -1.5 },
+            { "t": 0.3, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "tail_2": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.15, "drot_deg": -1.5 },
+            { "t": 0.3, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "tail_3": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.2, "drot_deg": -1.2 },
+            { "t": 0.35, "drot_deg": 0.8 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "tail_4": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.2, "drot_deg": -1 },
+            { "t": 0.35, "drot_deg": 0.7 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "tail_5": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.25, "drot_deg": -0.8 },
+            { "t": 0.4, "drot_deg": 0.6 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "leg_hr": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": -2 },
+            { "t": 0.3, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "leg_hl": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 2 },
+            { "t": 0.3, "drot_deg": -1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "leg_fr": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": -1.5 },
+            { "t": 0.3, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "leg_fl": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 1.5 },
+            { "t": 0.3, "drot_deg": -1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        }
+      }
+    },
+    "bei_chi": {
+      "length": 0.55,
+      "loop": false,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.1, "dp": [0, -4] },
+            { "t": 0.3, "dp": [14, -26] },
+            { "t": 0.55, "dp": [24, -46] }
+          ],
+          "scale": [
+            { "t": 0.0, "dscale": [1.0, 1.0] },
+            { "t": 0.1, "dscale": [1.15, 0.82] },
+            { "t": 0.28, "dscale": [0.55, 0.55] },
+            { "t": 0.42, "dscale": [0.14, 0.14] },
+            { "t": 0.55, "dscale": [0.01, 0.01] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.28, "drot_deg": 140 },
+            { "t": 0.55, "drot_deg": 340 }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "scene_path": "res://rigs/generated/FengFanXunHaiYeCha.tscn",
+    "anim_library_path": "res://rigs/generated/FengFanXunHaiYeCha_anims.tres"
+  }
+}

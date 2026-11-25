@@ -46,10 +46,6 @@ const ZHU_DONG: Array[NengLi] = [
 	preload("res://data/nengli/kun_tun_tian_di.tres"),
 	preload("res://data/nengli/shen_yuan_xuan_wo.tres"),
 	preload("res://data/nengli/tun_xing.tres"),
-	# 巨口鱼
-	preload("res://data/nengli/tao_tie_ju_tun.tres"),
-	preload("res://data/nengli/lie_kou_xian_jing.tres"),
-	preload("res://data/nengli/she_hun.tres"),
 	# 钻光鱼
 	preload("res://data/nengli/ying_ju_cheng_long.tres"),
 	preload("res://data/nengli/zu_zhou_bao_zi.tres"),
@@ -106,10 +102,6 @@ const BEI_DONG: Array[NengLi] = [
 	preload("res://data/nengli/xian_shan_zhi_bei.tres"),
 	preload("res://data/nengli/shen_yuan_zhuang_jia.tres"),
 	preload("res://data/nengli/xing_yu_ling_yu.tres"),
-	# 巨口鱼
-	preload("res://data/nengli/gang_tie_liao_ya.tres"),
-	preload("res://data/nengli/ji_ci_kou_nei.tres"),
-	preload("res://data/nengli/kong_ju_zhi_kou.tres"),
 	# 钻光鱼
 	preload("res://data/nengli/ju_qun.tres"),
 	preload("res://data/nengli/xing_chuan_bo_san.tres"),

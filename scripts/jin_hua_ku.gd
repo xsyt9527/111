@@ -25,10 +25,6 @@ const QUAN_BU: Array[JinHua] = [
 	preload("res://data/jinhua/bei_ming_ju_kun.tres"),
 	preload("res://data/jinhua/yuan_chu_li_wei_tan.tres"),
 	preload("res://data/jinhua/xing_kong_tun_xing_shou.tres"),
-	# 6 巨口鱼
-	preload("res://data/jinhua/tao_tie_tun_hai_shou.tres"),
-	preload("res://data/jinhua/shen_yuan_lie_kou_guai.tres"),
-	preload("res://data/jinhua/ling_hun_xi_shi_zhe.tres"),
 	# 7 旗鱼
 	preload("res://data/jinhua/feng_fan_xun_hai_ye_cha.tres"),
 	preload("res://data/jinhua/you_ling_hai_dao_fan.tres"),

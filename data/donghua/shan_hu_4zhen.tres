@@ -20,14 +20,8 @@ region = Rect2(744, 0, 248, 192)
 
 [resource]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0")}, {"duration": 1.0,
-"texture": SubResource("AtlasTexture_1")}, {"duration": 1.0,
-"texture": SubResource("AtlasTexture_2")}, {"duration": 1.0,
-"texture": SubResource("AtlasTexture_3")
-}],
-"loop": true,
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_0")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_1")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_2")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_3")}],
+"loop": 1,
 "name": &"bai",
 "speed": 5.0
 }]

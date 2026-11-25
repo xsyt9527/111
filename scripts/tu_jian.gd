@@ -6,15 +6,13 @@ const CHUAN_ZHAO_DONG_HUA := preload("res://data/donghua/chuan_zhao_4zhen.tres")
 const CHUAN_DONG_HUA := preload("res://data/donghua/ji_qi_chuan_4zhen.tres")
 
 const CHUAN_KA: Array[Dictionary] = [
-	{"ming": "渔网", "tu": "chuan", "miao": "在玩家脚下画预警圈，0.45 秒后落网。圈内会被失控 1.5 秒，跑出去就能躲开。"},
-	{"ming": "机械臂", "tu": "chuan", "miao": "从船底伸向放招瞬间的位置，0.45 秒后砸下，落点固定——持续走位即可躲开。"},
 	{"ming": "深水炸弹", "tu": "shen_zha_dan", "miao": "0.5 秒预警后在目标位置爆炸，半径 240。对鲸鲨伤害 ×0.8，是船开局优先打鲸鲨的手段。"},
 	{"ming": "船锚横扫", "tu": "chuan_mao", "miao": "朝目标方向横扫 150°：内径 100、外径 480。命中吃 0.7 伤害并被击退 440 像素。"},
 	{"ming": "探照灯扫描", "tu": "tan_zhao", "miao": "1120 长、±18° 的光锥，无伤害；被照到移速降到 55%，离开后仍残留 0.4 秒。"},
 	{"ming": "鱼叉齐射", "tu": "yu_cha", "miao": "三发鱼叉间隔 0.1 秒，射程 1300，会预判 0.15 秒后的位置；单发命中 0.6 伤害。"},
 ]
 
-# 船四招 → v2 特效键（渔网/机械臂已退池，没有 v2 资源，不挂预览按钮）
+# 船四招 → v2 特效键（渔网/机械臂招式已删除，图鉴卡同步移除，不挂预览按钮）
 const CHUAN_YU_LAN := {
 	"深水炸弹": &"chuan_zha_dan",
 	"船锚横扫": &"chuan_chuan_mao",
@@ -57,7 +55,6 @@ const YU_KA: Array[Dictionary] = [
 	{"ming": "大眼金枪鱼", "id": &"zong_yu", "path": "res://data/yuzhong/zong_yu.tres"},
 	{"ming": "旗鱼", "id": &"qi_yu", "path": "res://data/yuzhong/qi_yu.tres"},
 	{"ming": "剑鱼", "id": &"jian_yu", "path": "res://data/yuzhong/jian_yu.tres"},
-	{"ming": "巨口鱼", "id": &"ju_kou_yu", "path": "res://data/yuzhong/ju_kou_yu.tres"},
 	{"ming": "灯笼鱼", "id": &"ye_deng_long_yu", "path": "res://data/yuzhong/ye_deng_long_yu.tres"},
 	{"ming": "鲸鲨", "id": &"fen_yu", "path": "res://data/yuzhong/fen_yu.tres"},
 ]

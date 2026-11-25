@@ -38,7 +38,6 @@ const XU_YING_YU_LU := {
 	"旗鱼": "res://data/yuzhong/qi_yu.tres",
 	"剑鱼": "res://data/yuzhong/jian_yu.tres",
 	"蓑鲉": "res://data/yuzhong/cheng_yu.tres",
-	"巨口鱼": "res://data/yuzhong/ju_kou_yu.tres",
 	"大眼金枪鱼": "res://data/yuzhong/zong_yu.tres",
 }
 # F 技能起手音：按技能 id 选专用音（冲刺/电/毒/漩涡/声呐），表外技能仍用通用「能力释放」
@@ -2015,7 +2014,7 @@ func _chi_zui_bian() -> void:
 		if yu_npc.get("yu_wang") == true:
 			continue  # TASK-026：鱼王只能打到残血败退，禁止整吞
 		# 吞噬门槛：我要比它大 10% 才吞得下；同体型/略大略小都吞不动（咬击带，TASK-012 兑现）
-		# 专属被动可放大「有效体型」（巨口鱼吞天门，默认 ×1 不变）
+		# 专属被动可放大「有效体型」（吞天门类专属被动，默认 ×1 不变）
 		if tixing * ZHUAN_SHU.wen(self, &"tun_men_kan", {"mu": yu_npc}) >= yu_npc.tixing * TUN_CHI_BEI_LV:
 			_chi_diao(yu_npc)
 			_tun_chi_maichong()  # 吞吃反馈：玩家轻弹一下
@@ -2112,7 +2111,7 @@ func _chang_shi_yao_ji(shou_dong := false) -> bool:
 	if shi_yu and not ke_yao_mu_biao(mu_biao):
 		_boos_yao_bu_dong()
 		return false
-	# 2026-11-09 专属技模块：吞食门槛可被放大（巨口鱼吞天门；默认 ×1 完全不影响旧数值）
+	# 2026-11-09 专属技模块：吞食门槛可被放大（吞天门类专属被动；默认 ×1 完全不影响旧数值）
 	if bu == "zhi_ming" and ZhanDou.zhi_ming_ke_sha(
 			tixing * ZHUAN_SHU.wen(self, &"tun_men_kan", {"mu": mu_biao}), mu_ti_xing):
 		var yu_mu := mu_biao as YuNpc

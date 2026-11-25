@@ -105,7 +105,7 @@ var _yan_se_tween: Tween  # 受击闪白补间：只写根节点 modulate，不�
 var _yun_xuan_ji_shi := 0.0  # 失控剩余时间（秒）：>0 时不动、不咬、不吃
 var _kong_zhi_shi_jian := 0.0  # 失控累计时间（驱动抽搐表现）
 var _dian_ji_ji_shi := 0.0  # 电鳗放电倒计时
-var _neng_li_leng_que := 0.0  # 能力冷却（旗鱼突进/金枪鱼洞察/巨口鱼潜伏共用）
+var _neng_li_leng_que := 0.0  # 能力冷却（旗鱼突进/金枪鱼洞察/潜伏突袭共用）
 var _ruo_dian_sheng_yu := 0.0  # 弱点洞察剩余（秒）：NPC 金枪鱼咬玩家时加伤
 var _ruo_dian_bei_lv := 1.0  # 弱点洞察加伤倍率（起手时按能力表读）
 var _deng_ji_sheng_yu := 0.0  # 等级数字标记剩余（秒）：玩家看穿这条鱼
@@ -115,7 +115,7 @@ var _tu_jin_fang := Vector2.ZERO  # 突进锁定方向
 var _chong_zhuang_sheng_yu := 0.0  # 冲撞剩余（秒）：剑鱼穿刺/通用蛮力冲撞共用
 var _chong_zhuang_fang := Vector2.ZERO  # 冲撞锁定方向
 var _chong_zhuang_ming_zhong := {}  # 冲撞去重：instance_id -> true
-var _yin_shen_sheng_yu := 0.0  # 巨口鱼潜伏剩余（秒）
+var _yin_shen_sheng_yu := 0.0  # 潜伏突袭隐身剩余（秒）
 var _qian_fu_zhun_bei := false  # 潜伏下一口 ×2 已就绪
 var _boos_sheng_ji_ji_shi := 0.0  # 首领升级计时（秒）
 var _boos_zhu_ji_ji_shi := 0.0  # 首领追击剩余时间（秒）
@@ -339,7 +339,7 @@ func _process(delta: float) -> void:
 		_geng_xin_hong_guang(delta)
 		return
 	if _yin_shen_sheng_yu > 0.0:
-		$AnimatedSprite2D.modulate.a = 0.45  # 巨口鱼潜伏：半透明
+		$AnimatedSprite2D.modulate.a = 0.45  # 潜伏突袭隐身：半透明
 	if _gao_liang_sheng_yu > 0.0:
 		$AnimatedSprite2D.modulate = Color(1.0, 0.92, 0.45)  # 声呐/猎手直觉标记：泛黄一瞬
 	$AnimatedSprite2D.rotation = 0.0
@@ -547,7 +547,7 @@ func _xing_dong(delta: float) -> void:
 func _chang_shi_neng_li() -> bool:
 	# 普通鱼能力起手：旗鱼突进/剑鱼穿刺返回 true（本帧不再走常规移动）
 	# 金枪鱼洞察返回 false：只挂加伤，移动仍走常规追击
-	# 巨口鱼潜伏返回 false：隐身之后继续正常追击，下一口才爆发
+	# 潜伏突袭返回 false：隐身之后继续正常追击，下一口才爆发
 	if _neng_li == null or _neng_li_leng_que > 0.0:
 		return false
 	if not is_instance_valid(_mu_biao):
@@ -637,7 +637,7 @@ func _chong_zhuang_npc(delta: float) -> void:
 
 
 func _qi_dong_yin_shen_npc() -> void:
-	# 巨口鱼潜伏：隐身 2 秒 + 下一口 ×2；冷却读表（8 秒）
+	# 潜伏突袭：隐身 2 秒 + 下一口 ×2；冷却读表（8 秒）
 	_neng_li_leng_que = _neng_li.npc_jian_ge if _neng_li.npc_jian_ge > 0.0 else 8.0
 	_yin_shen_sheng_yu = maxf(0.01, _neng_li.chi_xu)
 	_qian_fu_zhun_bei = true
@@ -906,7 +906,7 @@ func _yao(mu) -> void:
 	if shi_boss and mu is Yu:
 		shang_hai = boos_yao_shang_hai(shou_ti, zui_ba, tixing)
 	if _qian_fu_zhun_bei:
-		shang_hai *= _neng_li.shu_zhi  # 巨口鱼潜伏：下一口 ×2
+		shang_hai *= _neng_li.shu_zhi  # 潜伏突袭：下一口 ×2
 		_jie_chu_yin_shen_npc()
 	if _ruo_dian_sheng_yu > 0.0:
 		shang_hai *= _ruo_dian_bei_lv  # 弱点洞察：锁定期间咬得更痛

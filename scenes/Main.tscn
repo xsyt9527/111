@@ -14,7 +14,6 @@
 [ext_resource type="PackedScene" path="res://scenes/YaoGan.tscn" id="14_yaogan"]
 [ext_resource type="Resource" path="res://data/yuzhong/qi_yu.tres" id="15_qi"]
 [ext_resource type="Resource" path="res://data/yuzhong/jian_yu.tres" id="16_jian"]
-[ext_resource type="Resource" path="res://data/yuzhong/ju_kou_yu.tres" id="17_ju"]
 [ext_resource type="Resource" path="res://data/yuzhong/ye_deng_long_yu.tres" id="20_yedeng"]
 [ext_resource type="Script" path="res://scripts/zhi_wu_qun.gd" id="18_zhiwuqun"]
 [ext_resource type="Script" path="res://scripts/neng_li_ui.gd" id="19_nengliui"]
@@ -53,7 +52,7 @@ position = Vector2(2064, 1152)
 
 [node name="YuQun" type="Node2D" parent="." unique_id=71082821]
 script = ExtResource("4_yuqun")
-yu_zhong_zu = Array[ExtResource("5_wp0k4")]([ExtResource("5_lan"), ExtResource("7_lv"), ExtResource("8_cheng"), ExtResource("9_zong"), ExtResource("15_qi"), ExtResource("16_jian"), ExtResource("17_ju"), ExtResource("20_yedeng")])
+yu_zhong_zu = Array[ExtResource("5_wp0k4")]([ExtResource("5_lan"), ExtResource("7_lv"), ExtResource("8_cheng"), ExtResource("9_zong"), ExtResource("15_qi"), ExtResource("16_jian"), ExtResource("20_yedeng")])
 
 [node name="Dingshi" type="Timer" parent="YuQun" unique_id=1736663921]
 one_shot = true
