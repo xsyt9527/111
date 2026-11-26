@@ -125,6 +125,14 @@ func _on_neng_li_dian(i: int) -> void:
 	var neng := dang_qian_san_zhang[i]
 	YinXiang.fang(&"an_niu")
 	ZhangBen.xuan_neng_li(neng)  # 主动替换/被动叠层都由账本统一处理
+	# 基因摄录（被动）：选卡获得能力的瞬间，DNA 双螺旋在鱼身上亮起（TASK-032）
+	# 弹窗暂停中也要能播完：拿到节点切 PROCESS_MODE_ALWAYS（世界特效默认继承暂停）
+	if ZhangBen.bei_dong_zhi(&"ji_yin_she_lu") > 1.0:
+		var wan_jia = get_tree().get_first_node_in_group(&"player")
+		if wan_jia != null and is_instance_valid(wan_jia):
+			var fx := TeXiaoKu.bo_bei_dong(&"ji_yin_she_lu", wan_jia)
+			if fx != null:
+				fx.process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	dang_qian_san_zhang = []
 	if _dai_chu_ci_shu > 0:

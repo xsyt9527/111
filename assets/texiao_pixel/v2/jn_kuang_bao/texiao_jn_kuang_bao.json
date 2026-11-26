@@ -5,286 +5,286 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 1",
    "frame": {
-    "x": 128,
+    "x": 149,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 2",
    "frame": {
-    "x": 256,
+    "x": 298,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 3",
    "frame": {
-    "x": 384,
+    "x": 447,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 4",
    "frame": {
-    "x": 512,
+    "x": 596,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 5",
    "frame": {
-    "x": 640,
+    "x": 745,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 6",
    "frame": {
-    "x": 768,
+    "x": 894,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 7",
    "frame": {
-    "x": 896,
+    "x": 1043,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 8",
    "frame": {
-    "x": 1024,
+    "x": 1192,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 9",
    "frame": {
-    "x": 1152,
+    "x": 1341,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 10",
    "frame": {
-    "x": 1280,
+    "x": 1490,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 11",
    "frame": {
-    "x": 1408,
+    "x": 1639,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "jn_kuang_bao 12",
    "frame": {
-    "x": 1536,
+    "x": 1788,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
    "sourceSize": {
-    "w": 128,
-    "h": 128
+    "w": 149,
+    "h": 160
    },
-   "duration": 83
+   "duration": 67
   }
  ],
  "meta": {
@@ -293,8 +293,8 @@
   "image": "texiao_jn_kuang_bao.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1664,
-   "h": 128
+   "w": 1937,
+   "h": 160
   },
   "scale": "1",
   "frameTags": [
@@ -306,23 +306,23 @@
    }
   ],
   "pixelfx": {
-   "id": "holy/sunburst",
+   "id": "melee/rage-claw",
    "name": "jn_kuang_bao",
-   "fps": 12,
+   "fps": 15,
    "loop": false,
    "frames": 13,
    "frameSize": [
-    128,
-    128
+    149,
+    160
    ],
    "pivot": [
-    64.0,
-    64.0
+    74.5,
+    80.0
    ],
    "columns": 13,
    "visible": [
-    109,
-    108
+    145,
+    141
    ],
    "fit": "native",
    "lifetime": 0.0,

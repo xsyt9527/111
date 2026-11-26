@@ -100,6 +100,7 @@ var _bao_shi_bei_lv := 1.0  # 暴食咬伤倍率
 var _lie_shou_ji_shi := 0.0  # 猎手直觉扫描节拍（每 0.5 秒扫一圈）
 var _yu_jing_sheng_yu := 0.0  # 电感受器预警剩余（秒）：头顶"!"
 var _dian_gan_fx_ji_shi := -1000  # 电感受器特效上次播放时刻（毫秒）：多条鱼反复预警时节流，默认 -1000 保证首次触发必定播
+var _bei_dong_aur_ji_shi := {}  # 被动常驻光环脉冲节流（TASK-032）：id → 上次播放毫秒
 var _yu_jing_biao: Label = null  # 预警标记（懒创建：第一次预警才 new，死后随节点释放）
 var _ruo_dian_mu_biao: Node2D = null  # 弱点洞察锁定目标：视野内体型最大的敌人（普通鱼或机械船，可空）
 var _ruo_dian_sheng_yu := 0.0  # 锁定剩余（秒）：>0 时对锁定目标加伤
@@ -335,6 +336,7 @@ func _process(delta: float) -> void:
 		_yao_ji_mian_shang_mu = null
 	_zou_xiao_hua(delta)  # 消化槽照走：失控时肚子里的东西也在消化
 	_geng_xin_zhu_dong(delta)  # 主动冷却/持续效果：失控也倒数，但失控会打断施放
+	_geng_xin_beidong_aur(delta)  # 被动常驻光环脉冲（TASK-032）：肾上腺 / 隐匿气息
 	# 九图拼合演出：位置/朝向由演出主动画接管；不扫嘴圈、不自动咬、不吃鱼肉
 	if yan_chu_kong_zhi:
 		dang_qian_su_du = 0.0
@@ -863,6 +865,9 @@ func _shi_fang_fang_dian(neng: NengLi, dang: int) -> void:
 	# v2：电圈直径 = 实际判定直径（ban 已含体型缩放与鸣雷鳞加成），缺资源回退旧电圈
 	if TeXiaoKu.bo_ming(&"jn_fang_dian", get_parent(), global_position, ban * 2.0) == null:
 		TE_XIAO.fang_dian(get_parent(), global_position, 1.3)  # 范围型技能放大 30%：手机上一眼能看见电圈
+	# 鸣雷鳞（被动）：电系施放时鳞间电场亮一圈——范围/积累加成的可见凭证（TASK-032）
+	if _dian_xi_fan_bei() > 1.0:
+		TeXiaoKu.bo_bei_dong(&"ming_lei_lin", self)
 
 
 func _shi_fang_ji_su(neng: NengLi) -> void:
@@ -895,9 +900,9 @@ func _shi_fang_chong_zhuang(neng: NengLi) -> void:
 		$AnimatedSprite2D.flip_h = _chong_zhuang_fang.x < 0.0
 	var fan_xiang := _chong_zhuang_fang.x < 0.0
 	if neng.bian_hao == &"yu_lei_chong_ci":
-		# 鱼雷冲刺起手：在施放位置甩出一道冲刺水花；长矛穿刺 / 蛮力冲撞不播这套特效
-		if TeXiaoKu.bo_ming(&"fb_tun_shui", get_parent(), global_position,
-				ti_chang() * 1.2, {"fan": fan_xiang}) == null:
+		# 鱼雷冲刺起手：喷焰鱼雷沿冲刺方向轰出（宽度随体长拉长）；长矛穿刺 / 蛮力冲撞不播这套特效
+		if TeXiaoKu.bo_ming(&"jn_yu_lei", get_parent(), global_position,
+				ti_chang() * 1.8, {"fan": fan_xiang}) == null:
 			TE_XIAO.yu_lei(get_parent(), global_position)
 	elif neng.bian_hao == &"chang_mao_chuan_ci":
 		# 长矛穿刺：钢白矛影沿冲刺方向甩出，长度随体长（v2 补全分配）
@@ -1236,6 +1241,8 @@ func _fang_shui_dao() -> void:
 		if hou_ju > 0.0 and wu_di > 0.0:
 			tui_kai(-fang, hou_ju, wu_di)
 			_ni_liu_sheng_yu = maxf(_ni_liu_sheng_yu, wu_di)  # 弹开途中无敌
+			# 泄压机动（被动）：水刀放完向后喷蒸汽（TASK-032）——水刀特效朝 fang，蒸汽朝反向
+			TeXiaoKu.bo_bei_dong(&"xie_ya_ji_dong", self, null, {"fan": fang.x > 0.0})
 
 
 # ---- G 专属主动 T1（2026-11-08）：电鳗 / 旗鱼 / 剑鱼 / 蓑鲉 ×3 分支 ----
@@ -1403,6 +1410,10 @@ func zhuan_shu_chuan_shang_hai_bei() -> float:
 	var jian := ZhangBen.bei_dong_zhi(&"jin_shu_chi_li")
 	if jian <= 0.0:
 		return 1.0
+	# 金属斥力（被动）：船伤被磁壁折减时亮六边形磁壁（TASK-032）。
+	# 三处船伤害入口都汇到这一个函数，节流 1 秒防连炸刷屏——取值带表现，注释即契约
+	if _bei_dong_aur_ma(&"jin_shu_chi_li", 1.0):
+		TeXiaoKu.bo_bei_dong(&"jin_shu_chi_li", self)
 	return 1.0 - clampf(jian / 100.0, 0.0, 0.9)
 
 
@@ -1616,6 +1627,8 @@ func _shi_fang_fu_chong(neng: NengLi, dang: int) -> void:
 	var yi := ZhangBen.zhao_bei_dong(&"hua_xiang_yi")
 	if yi != null:
 		_fu_chong_sheng_yu += yi.dang_zhi(&"shu_zhi", 1)
+		# 滑翔翼（被动）：延长的滑翔窗口里青绿气流环贴身（TASK-032）
+		TeXiaoKu.bo_bei_dong(&"hua_xiang_yi", self, null, {"gen_sui": self})
 	dang_qian_jiao = _chao_xiang_fang().angle()
 	jin_ru_wudi(_fu_chong_sheng_yu)
 	# v2 破空俯冲：跃出水面时幽紫冲击，尺寸随体长；缺资源回退旧气泡
@@ -1866,8 +1879,9 @@ func _duo_tou_rong_cuo_chu_fa() -> void:
 			you = true
 	_dong_nei_bu_leng_que(&"duo_tou_rong_cuo", neng.nei_bu_leng_que)
 	if you:
-		if TeXiaoKu.bo_ming(&"jn_dian_gan", get_parent(), global_position, ti_chang() * 1.1) == null:
-			TE_XIAO.dian_gan(get_parent(), global_position, 1.0)
+		# 多头容错（被动）：断头幽灵电弧重连 + 群头复明（TASK-032）
+		if TeXiaoKu.bo_bei_dong(&"duo_tou_rong_cuo", self) == null:
+			TeXiaoKu.bo_ming(&"jn_dian_gan", get_parent(), global_position, ti_chang() * 1.1)
 
 
 func _chong_zhuang(delta: float) -> void:
@@ -1923,6 +1937,9 @@ func _chi_rou() -> void:
 			# 体型恢复只认“肉”：鱼肉按自身携带的体型 ÷1.5 回血；植物 ti_xing_liang=0，只给经验/饥饿
 			if wu.ti_xing_liang > 0.0:
 				ZhangBen.hui_ti_xing(_xue_xing_hui(ZhangBen.chi_wu_hui_ti_xing(wu.chi_shi_ti_xing())))
+				# 贪食回复（被动）：吃肉回体型时治疗花开（TASK-032）
+				if ZhangBen.bei_dong_zhi(&"tan_shi_hui_fu") > 0.0:
+					TeXiaoKu.bo_bei_dong(&"tan_shi_hui_fu", self)
 			ZhangBen.hui_ji_e(wu.ji_e)  # 回饥饿：植物/鱼肉都是「双给」的一部分
 			var fu_jia := ZhangBen.bei_dong_fu_jia(&"shi_fu_zhe", &"ji_e")
 			if fu_jia > 0.0:
@@ -1943,6 +1960,9 @@ func _zhuan_xiang(dang_qian: float, mu_biao: float, delta: float) -> float:
 	var su_du_shang_xian := yidong_sudu * _ti_xing_su_du_bi()
 	if dang_qian_su_du >= su_du_shang_xian * 0.85:
 		wei_qi += ZhangBen.bei_dong_zhi(&"ye_cha_fan") / 100.0
+		# 夜叉帆（被动）：高速转向瞬间鬼火拖尾一闪（TASK-032，1.2 秒节流防刷屏）
+		if absf(cha) > 0.2 and _bei_dong_aur_ma(&"ye_cha_fan", 1.2):
+			TeXiaoKu.bo_bei_dong(&"ye_cha_fan", self, null, {"fan": cos(dang_qian) < 0.0})
 	var bu_chang := zhuanxiang_ji_su * wei_qi * _ti_xing_zhuan_xiang_bi() * delta
 	return dang_qian + clampf(cha, -bu_chang, bu_chang)
 
@@ -2140,12 +2160,15 @@ func _chang_shi_yao_ji(shou_dong := false) -> bool:
 	shang_hai *= _ruo_dian_bei(mu_biao)  # 弱点洞察：只对锁定目标加伤
 	shang_hai *= _bei_ci_bei(mu_biao)  # 背刺直觉：咬到目标背后才加成
 	shang_hai *= _jue_jing_bei(mu_biao)  # 绝境反咬：目标比我大得越多，这一口越狠
+	if shang_hai > 0.0 and ZhangBen.bei_dong_zhi(&"jue_jing_fan_yao") > 0.0 and mu_ti_xing > tixing:
+		TeXiaoKu.bo_bei_dong(&"jue_jing_fan_yao", self)  # 绝境反咬（被动）：以小博大那一口的血红爆闪（TASK-032）
 	if _xue_xing_sheng_yu > 0.0:
 		shang_hai *= 1.0 + _xue_xing_yao_shang  # 血腥狂热满档：窗口内咬伤加成
 	# G T1 被动：破甲龙鳞——对体型比我大的敌人咬伤 +30%（机械船 tixing=99 同样触发）
 	var po_jia := ZhangBen.bei_dong_zhi(&"po_jia_long_lin")
 	if po_jia > 0.0 and mu_ti_xing > tixing:
 		shang_hai *= 1.0 + po_jia / 100.0
+		TeXiaoKu.bo_bei_dong(&"po_jia_long_lin", self, mu_biao)  # 破甲龙鳞（被动）：咬穿厚甲的鳞光碎裂（TASK-032）
 	# 2026-11-09 专属技模块：咬伤倍率（默认 ×1）；模块可读 mu/bu 做条件判定（如只对某鱼种生效）
 	shang_hai *= ZHUAN_SHU.wen(self, &"yao_shang_bei", {"mu": mu_biao, "bu": bu})
 	if shou_dong:
@@ -2220,7 +2243,9 @@ func _yao_ji_lian_dong(mu_biao: Node2D, shang_hai: float) -> void:
 		var du_neng := ZhangBen.zhao_bei_dong(&"du_xian")
 		if du_neng != null:
 			yu_npc.jia_du_yun(ZhangBen.bei_dong_zhi(&"du_xian"))
-			TE_XIAO.zhong_du(get_parent(), yu_npc.global_position, 0.4)
+			# 毒腺（被动专属，TASK-032）：毒绿泉在目标身上泛开；缺资源回退旧毒雾
+			if TeXiaoKu.bo_bei_dong(&"du_xian", self, yu_npc) == null:
+				TE_XIAO.zhong_du(get_parent(), yu_npc.global_position, 0.4)
 	# 撕裂齿：咬中撕下肉块（块数 = 主值四舍五入：2/3/3——每块肉带 咬伤÷块数 的体型）
 	var lie_ceng := ZhangBen.dang_qian_bei_dong_ceng(&"si_lie_chi")
 	if lie_ceng > 0:
@@ -2261,6 +2286,26 @@ func _yao_ji_lian_dong_chuan(mu_biao: Node2D, shang_hai: float) -> void:
 	var jin := ZhangBen.zhao_bei_dong(&"jin_shen_ji_ma")
 	if jin != null and mu_biao.has_method("jia_du_yun"):
 		mu_biao.call("jia_du_yun", jin.dang_zhi(&"fu_shu_zhi", 1))
+
+
+func _geng_xin_beidong_aur(_delta: float) -> void:
+	# 被动常驻光环脉冲（TASK-032）：按节流间隔重播循环特效，窗口由资源表 chi_xu 收
+	# 肾上腺：低血/饥饿加速生效期间，血红速度线每 1.5 秒亮一波
+	if _shen_shang_xian_jia_su() > 0.0 and _bei_dong_aur_ma(&"shen_shang_xian", 1.5):
+		TeXiaoKu.bo_bei_dong(&"shen_shang_xian", self)
+	# 隐匿气息：装备即有暗灰蓝薄雾贴身，每 4 秒续一轮（资源 2.8 秒窗口）
+	if ZhangBen.bei_dong_zhi(&"yin_ni_qi_xi") > 0.0 and _bei_dong_aur_ma(&"yin_ni_qi_xi", 4.0):
+		TeXiaoKu.bo_bei_dong(&"yin_ni_qi_xi", self)
+
+
+func _bei_dong_aur_ma(bian_hao: StringName, jian_ge: float) -> bool:
+	# 光环脉冲节流：到点返回 true 并记账（毫秒；默认远古保证首次必播）
+	var xian_zai := Time.get_ticks_msec()
+	var shang: float = float(_bei_dong_aur_ji_shi.get(bian_hao, -100000.0))
+	if xian_zai - shang < jian_ge * 1000.0:
+		return false
+	_bei_dong_aur_ji_shi[bian_hao] = float(xian_zai)
+	return true
 
 
 func _shen_shang_xian_jia_su() -> float:
@@ -2427,8 +2472,10 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 		position += chao.normalized() * lie.dang_zhi(&"shu_zhi", 1) * _shen_wei()
 		_xian_zhi_zai_di_tu_nei()
 		_ni_liu_sheng_yu = maxf(_ni_liu_sheng_yu, 0.3)  # 瞬移后 0.3 秒无敌：挡掉同一帧的连续接触
-		if TeXiaoKu.bo_ming(&"jn_ni_liu", get_parent(), global_position, ti_chang() * 0.9) == null:
-			TE_XIAO.ni_liu(get_parent(), global_position, 0.9)
+		# 裂空步（被动）：原位紫隙撕开 + 侧移闪现流光（TASK-032）；缺资源回退旧闪身
+		if TeXiaoKu.bo_bei_dong(&"lie_kong_bu", self) == null:
+			if TeXiaoKu.bo_ming(&"jn_ni_liu", get_parent(), global_position, ti_chang() * 0.9) == null:
+				TE_XIAO.ni_liu(get_parent(), global_position, 0.9)
 		return
 	# G T1 被动：幽灵船骸——25% 概率虚化穿身免掉这一口；内部 CD 4 秒
 	# 只认鱼咬：船炮/炸弹不是“被咬”，不能靠虚化白免
@@ -2437,8 +2484,10 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 			and nei_bu_leng_que_sheng(&"you_ling_chuan_hai") <= 0.0 \
 			and randf() * 100.0 < ZhangBen.bei_dong_zhi(&"you_ling_chuan_hai"):
 		_dong_nei_bu_leng_que(&"you_ling_chuan_hai", you.nei_bu_leng_que)
-		if TeXiaoKu.bo_ming(&"jn_ni_liu", get_parent(), global_position, ti_chang() * 0.9) == null:
-			TE_XIAO.ni_liu(get_parent(), global_position, 0.9)
+		# 幽灵船骸（被动）：船骸肋骨剪影穿身免伤（TASK-032）；缺资源回退旧闪身
+		if TeXiaoKu.bo_bei_dong(&"you_ling_chuan_hai", self) == null:
+			if TeXiaoKu.bo_ming(&"jn_ni_liu", get_parent(), global_position, ti_chang() * 0.9) == null:
+				TE_XIAO.ni_liu(get_parent(), global_position, 0.9)
 		return
 	# G T1 被动：破甲龙鳞——咬我的比我大，这一口再 -10%
 	var po := ZhangBen.zhao_bei_dong(&"po_jia_long_lin")
@@ -2446,6 +2495,8 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 		var lai_ti = lai_yuan.get("tixing")
 		if lai_ti != null and float(lai_ti) > tixing:
 			shang_hai *= 1.0 - clampf(po.dang_zhi(&"fu_shu_zhi", 1) / 100.0, 0.0, 0.9)
+			# 破甲龙鳞（被动受击侧）：厚甲挡下这一口的鳞光（TASK-032）
+			TeXiaoKu.bo_bei_dong(&"po_jia_long_lin", self)
 	# 锈鳞：咬我的人被锈蚀鳞片电到，电麻条上涨（25/32.5/40）
 	var xiu := ZhangBen.bei_dong_zhi(&"xiu_lin")
 	if xiu > 0.0 and lai_yuan != null and is_instance_valid(lai_yuan) \
@@ -2459,6 +2510,8 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 	var ning := ZhangBen.bei_dong_zhi(&"ning_jiao_tan_fu")
 	if ning > 0.0:
 		shang_hai *= 1.0 - clampf(ning / 100.0, 0.0, 0.6)
+		# 凝胶弹肤（被动）：被咬凹陷弹回拉丝（TASK-032）
+		TeXiaoKu.bo_bei_dong(&"ning_jiao_tan_fu", self)
 		if lai_yuan != null and is_instance_valid(lai_yuan) and lai_yuan != self \
 				and lai_yuan.has_method("shou_dao_yao_ji"):
 			lai_yuan.shou_dao_yao_ji(shang_hai * ning / 100.0, self)
@@ -2493,19 +2546,22 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 		if neng != null:
 			lai_yuan.jia_du_yun(neng.ceng_shu_zhi(ceng))
 			var du_wei2: Vector2 = lai_yuan.global_position if lai_yuan is Node2D else global_position
-			if TeXiaoKu.bo_ming(&"jn_du_puddle", get_parent(), du_wei2,
-					TeXiaoKu.ti_kuan(lai_yuan) * 0.8, {"chi_xu": 0.8}) == null:
-				TE_XIAO.zhong_du(get_parent(), global_position)  # 毒棘反弹：让玩家看到“这一口带毒”
+			# 毒棘护体（被动）：毒荆棘在攻击者身上炸开（TASK-032）；缺资源回退旧毒雾
+			if TeXiaoKu.bo_bei_dong(&"du_ji_hu_ti", self, lai_yuan) == null:
+				if TeXiaoKu.bo_ming(&"jn_du_puddle", get_parent(), du_wei2,
+						TeXiaoKu.ti_kuan(lai_yuan) * 0.8, {"chi_xu": 0.8}) == null:
+					TE_XIAO.zhong_du(get_parent(), global_position)  # 毒棘反弹：让玩家看到“这一口带毒”
 	# 硬鳞反击：这一口的部分伤害弹回攻击者（20/25/30%）
 	# 反伤也走 shou_dao_yao_ji：NPC 那边会闪红记仇——“打了反而更凶”是设计的一部分
 	var fan := ZhangBen.bei_dong_zhi(&"ying_lin_fan_ji")
 	if fan > 0.0 and lai_yuan != null and is_instance_valid(lai_yuan) \
 			and lai_yuan != self and lai_yuan.has_method("shou_dao_yao_ji"):
 		lai_yuan.shou_dao_yao_ji(shang_hai * fan, self)
-		# 硬鳞真正弹伤时才亮：v2 白青弹片；缺资源回退旧鳞片闪光
-		if TeXiaoKu.bo_fan_kui(&"fan_shang", get_parent(), global_position, null,
-				1.0, {"shi_zhe": self}) == null:
-			TE_XIAO.ying_lin(get_parent(), global_position)  # 硬鳞真正弹伤时才亮，普通受击不播
+		# 硬鳞反击（被动）：钢鳞弧排闪光 + 反击弧甩回（TASK-032）；缺资源回退旧弹片/鳞片闪光
+		if TeXiaoKu.bo_bei_dong(&"ying_lin_fan_ji", self) == null:
+			if TeXiaoKu.bo_fan_kui(&"fan_shang", get_parent(), global_position, null,
+					1.0, {"shi_zhe": self}) == null:
+				TE_XIAO.ying_lin(get_parent(), global_position)  # 硬鳞真正弹伤时才亮，普通受击不播
 	# G T1 被动：棘冠反甲——窗口期内反弹所受伤害 40%，反弹带毒晕 25%/次
 	if _ji_guan_sheng_yu > 0.0 and lai_yuan != null and is_instance_valid(lai_yuan) \
 			and lai_yuan != self and lai_yuan.has_method("shou_dao_yao_ji"):
@@ -2522,9 +2578,11 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, _bu := "shen") -> void:
 			and shang_hai >= ZhangBen.dang_qian_ti_xing and hai_neng_yong_mei_ju(wang):
 		_ji_mei_ju_yong_ci(wang.bian_hao)
 		shang_hai = clampf(wang.dang_zhi(&"shu_zhi", 1), 0.0, maxf(0.0, ZhangBen.dang_qian_ti_xing - 1.0))
-		if TeXiaoKu.bo_fan_kui(&"si_wang", get_parent(), global_position, null,
-				1.0, {"shi_zhe": self}) == null:
-			TE_XIAO.ying_lin(get_parent(), global_position, 1.2)
+		# 亡灵骨躯（被动）：骨白骨架重组成形 + 幽蓝魂环（TASK-032）；缺资源回退死亡白光/旧鳞片
+		if TeXiaoKu.bo_bei_dong(&"wang_ling_gu_qu", self) == null:
+			if TeXiaoKu.bo_fan_kui(&"si_wang", get_parent(), global_position, null,
+					1.0, {"shi_zhe": self}) == null:
+				TE_XIAO.ying_lin(get_parent(), global_position, 1.2)
 	# 2026-11-09 专属技模块：受击结算的两道钩子——
 	# 1) shou_shang_bei：专属被动的受击减伤/增伤倍率（默认 ×1，旧数值完全不变）
 	# 2) bei_yao：闪避类被动可整口吃掉（返回 true = 这一口免伤，模块自己播特效/扣次数）

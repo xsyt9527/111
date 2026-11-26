@@ -612,6 +612,8 @@ func _initialize() -> void:
 		yin_yong.append(String(TeXiaoKu.JIE_MIAN_KU[ming]["key"]))
 	for key in TeXiaoKu.CHUAN_KU:
 		yin_yong.append(String(key))
+	for id in TeXiaoKu.BEI_DONG_KU:
+		yin_yong.append(String(TeXiaoKu.BEI_DONG_KU[id]["key"]))
 	var que_shi: Array[String] = []
 	for key in yin_yong:
 		if not zi_yuan.has(key):
@@ -624,6 +626,24 @@ func _initialize() -> void:
 		if not TeXiaoKu.JI_NENG_KU.has(neng.bian_hao):
 			wei_zhu_ce.append(String(neng.bian_hao))
 	assert_eq(wei_zhu_ce.size(), 0, "39 个主动技都应有 v2 特效键，缺: %s" % ", ".join(wei_zhu_ce))
+
+	# 被动专属特效全覆盖（TASK-032）：所有「有可见触发点」的被动 id 都要在 BEI_DONG_KU 登记，
+	# 图鉴预览表的每个借用键都必须在资源表里——漏登记 = 被动触发时静默无表现
+	var tu_jian_ben := load("res://scripts/tu_jian.gd")
+	var yu_lan_biao: Dictionary = {}
+	if tu_jian_ben != null:
+		yu_lan_biao = tu_jian_ben.get_script_constant_map().get("BEI_DONG_YU_LAN", {})
+	var bei_wei: Array[String] = []
+	for bian in yu_lan_biao:
+		if not TeXiaoKu.BEI_DONG_KU.has(bian):
+			bei_wei.append(String(bian))
+	assert_eq(bei_wei.size(), 0, "32 条被动专属特效都应有 BEI_DONG_KU 键，缺: %s" % ", ".join(bei_wei))
+	var yu_lan_que: Array[String] = []
+	for bian in yu_lan_biao:
+		var jian := String(yu_lan_biao[bian])
+		if not zi_yuan.has(jian):
+			yu_lan_que.append(jian)
+	assert_eq(yu_lan_que.size(), 0, "图鉴被动预览的所有键都应有资源，缺: %s" % ", ".join(yu_lan_que))
 
 	# ---- 收卷：退出码是唯一门禁语言 ----
 	print("Results: %d passed, %d failed" % [passed, failed])

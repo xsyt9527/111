@@ -105,6 +105,104 @@ const JI_NENG_KU := {
 # 机械船四招 → v2 资源键（船不是 NengLi，单独一组给覆盖测试）
 const CHUAN_KU: Array[StringName] = [&"chuan_zha_dan", &"chuan_chuan_mao", &"chuan_tan_zhao", &"chuan_yu_cha"]
 
+# 被动专属触发特效（TASK-032）：被动 id → {key=资源键, bei=体长系数, chi_xu=循环特效寿命(秒)}
+# 尺寸口径：贴身被动 = 持有者体长 × bei；xing_yu_ling_yu 全屏不随体型
+# 触发点分散在 yu.gd / yu_npc.gd / zhuan_shu_ku 各模块，统一从这里查表播
+const BEI_DONG_KU := {
+	# —— 通用被动 ——
+	&"ying_lin_fan_ji": {"key": &"bd_ying_lin_fan_ji", "bei": 1.1},
+	&"du_ji_hu_ti": {"key": &"bd_du_ji_hu_ti", "bei": 1.1},
+	&"du_xian": {"key": &"bd_du_xian", "bei": 0.9},
+	&"jue_jing_fan_yao": {"key": &"bd_jue_jing_fan_yao", "bei": 1.2},
+	&"shen_shang_xian": {"key": &"bd_shen_shang_xian", "bei": 1.3, "chi_xu": 1.5},
+	&"tan_shi_hui_fu": {"key": &"bd_tan_shi_hui_fu", "bei": 0.9},
+	&"yin_ni_qi_xi": {"key": &"bd_yin_ni_qi_xi", "bei": 1.1, "chi_xu": 2.8},
+	# —— 只借已有键的被动（无专属新写资源；登记口径与图鉴一致）——
+	&"dian_gan_shou_qi": {"key": &"jn_dian_gan", "bei": 1.1},
+	&"xiu_lin": {"key": &"jn_dian_gan", "bei": 0.9},
+	&"bao_shi_lian_suo": {"key": &"fb_lian_suo", "bei": 1.0},
+	&"si_lie_chi": {"key": &"fb_chi_rou", "bei": 0.9},
+	# —— 进化被动（凹凸蜗牛鱼）——
+	&"ning_jiao_tan_fu": {"key": &"bd_ning_jiao_tan_fu", "bei": 1.1},
+	&"ji_yin_she_lu": {"key": &"bd_ji_yin_she_lu", "bei": 1.3},
+	&"xie_ya_ji_dong": {"key": &"bd_xie_ya_ji_dong", "bei": 1.4},
+	# —— 进化被动（电鳗）——
+	&"duo_tou_rong_cuo": {"key": &"bd_duo_tou_rong_cuo", "bei": 1.2},
+	&"ming_lei_lin": {"key": &"bd_ming_lei_lin", "bei": 1.5},
+	&"jin_shu_chi_li": {"key": &"bd_jin_shu_chi_li", "bei": 1.5},
+	# —— 进化被动（旗鱼）——
+	&"ye_cha_fan": {"key": &"bd_ye_cha_fan", "bei": 1.3},
+	&"hua_xiang_yi": {"key": &"bd_hua_xiang_yi", "bei": 1.4, "chi_xu": 1.2},
+	&"you_ling_chuan_hai": {"key": &"bd_you_ling_chuan_hai", "bei": 1.3},
+	# —— 进化被动（剑鱼）——
+	&"wang_ling_gu_qu": {"key": &"bd_wang_ling_gu_qu", "bei": 1.4},
+	&"lie_kong_bu": {"key": &"bd_lie_kong_bu", "bei": 1.2},
+	&"po_jia_long_lin": {"key": &"bd_po_jia_long_lin", "bei": 1.2},
+	# —— 进化被动（蓑鲉）——
+	&"gong_sheng_hai_kui": {"key": &"bd_gong_sheng_hai_kui", "bei": 1.3},
+	&"jin_shen_ji_ma": {"key": &"bd_jin_shen_ji_ma", "bei": 1.4},
+	&"she_fa_pen_du": {"key": &"bd_she_fa_pen_du", "bei": 1.2},
+	# —— 进化被动（大眼金枪鱼）——
+	&"shun_feng_yi": {"key": &"bd_shun_feng_yi", "bei": 1.4, "chi_xu": 1.6},
+	&"gu_zhi_zhong_jia": {"key": &"bd_gu_zhi_zhong_jia", "bei": 1.1},
+	&"lei_yan_suo_ding": {"key": &"lei_yan", "bei": 1.4},
+	# —— 进化被动（灯笼鱼）——
+	&"you_ming_ti": {"key": &"bd_you_ming_ti", "bei": 1.2, "chi_xu": 3.0},
+	&"xing_zuo_yu_hui": {"key": &"bd_xing_zuo_yu_hui", "bei": 1.2, "chi_xu": 1.0},
+	&"bao_lie_ti_zhi": {"key": &"bd_bao_lie_ti_zhi", "bei": 1.2},
+	# —— 进化被动（鲸鲨）——
+	&"xian_shan_zhi_bei": {"key": &"bd_xian_shan_zhi_bei", "bei": 1.5, "chi_xu": 3.0},
+	&"shen_yuan_zhuang_jia": {"key": &"bd_shen_yuan_zhuang_jia", "bei": 1.4},
+	&"xing_yu_ling_yu": {"key": &"bd_xing_yu_ling_yu", "kuan": "quan_ping", "bei": 1.2},
+	# —— 进化被动（钻光鱼）——
+	&"ju_qun": {"key": &"bd_ju_qun", "bei": 1.2, "chi_xu": 2.0},
+	&"xing_chuan_bo_san": {"key": &"bd_xing_chuan_bo_san", "bei": 1.4},
+	&"ji_guang_gui_ji": {"key": &"ji_guang", "bei": 1.6},
+}
+
+
+static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
+		can_shu: Dictionary = {}) -> AnimatedSprite2D:
+	# 被动专属触发特效（TASK-032）：按被动 id 查表，贴身尺寸 = 持有者体长 × bei
+	# chi_you = 被动持有者（玩家/鱼）；mu = 表现落点（默认持有者身上，毒棘等传攻击者）
+	# 尺寸/位置都取 mu 的体长与位置；can_shu 直通 bo_ming（gen_sui / chi_xu / fan / tint）
+	if chi_you == null or not is_instance_valid(chi_you) or not chi_you.is_inside_tree():
+		return null
+	var pei: Dictionary = BEI_DONG_KU.get(bian_hao, {})
+	if pei.is_empty():
+		return null
+	var luo := mu if mu != null and is_instance_valid(mu) else chi_you
+	var kuan := 0.0
+	if String(pei.get("kuan", "")) == "quan_ping":
+		kuan = maxf(shi_kou_chi_cun().x, shi_kou_chi_cun().y) * float(pei.get("bei", 1.2))
+	else:
+		kuan = ti_kuan(luo) * maxf(float(pei.get("bei", 1.0)), 0.1)
+	var cs: Dictionary = {"chi_xu": float(pei.get("chi_xu", 0.0))}
+	for jian in can_shu:
+		cs[jian] = can_shu[jian]
+	return bo_ming(pei["key"], luo.get_parent() if luo.get_parent() != null else chi_you.get_parent(),
+			(luo.global_position if luo is Node2D else chi_you.global_position), kuan, cs)
+
+
+static func aur_ma_chong(yu: Node, bian: StringName, jian_ge: float) -> bool:
+	# 光环脉冲节流（玩家/模块通用，TASK-032）：到点返回 true 并把毫秒记进目标 meta
+	# 默认远古值保证首次必定触发；节流间隔秒；调用方只在「被动已装备」时调
+	if yu == null or not is_instance_valid(yu):
+		return false
+	var xian_zai := Time.get_ticks_msec()
+	var jian := StringName("texiao_aur_" + String(bian))
+	var shang := float(yu.get_meta(jian, -100000.0))
+	if xian_zai - shang < jian_ge * 1000.0:
+		return false
+	yu.set_meta(jian, float(xian_zai))
+	return true
+
+
+static func bei_dong_key(bian_hao: StringName) -> StringName:
+	# 被动 id → v2 资源键（bo_ming 直连时用；bo_bei_dong 已含查表，未登记返回空名）
+	var pei: Dictionary = BEI_DONG_KU.get(bian_hao, {})
+	return StringName(String(pei.get("key", "")))
+
 
 static func ji_neng_key(bian_hao: StringName) -> StringName:
 	# 技能 id → 特效键；未登记返回空名（调用方可回退旧特效）

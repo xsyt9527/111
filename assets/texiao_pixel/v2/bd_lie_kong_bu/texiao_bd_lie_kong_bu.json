@@ -1,0 +1,268 @@
+{
+ "frames": [
+  {
+   "filename": "bd_lie_kong_bu 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 1",
+   "frame": {
+    "x": 152,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 2",
+   "frame": {
+    "x": 304,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 3",
+   "frame": {
+    "x": 456,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 4",
+   "frame": {
+    "x": 608,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 5",
+   "frame": {
+    "x": 760,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 6",
+   "frame": {
+    "x": 912,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 7",
+   "frame": {
+    "x": 1064,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 8",
+   "frame": {
+    "x": 1216,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_lie_kong_bu 9",
+   "frame": {
+    "x": 1368,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 80
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_lie_kong_bu.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1520,
+   "h": 80
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "arcane/blink-step",
+   "name": "bd_lie_kong_bu",
+   "fps": 15,
+   "loop": false,
+   "frames": 10,
+   "frameSize": [
+    152,
+    80
+   ],
+   "pivot": [
+    76.0,
+    40.0
+   ],
+   "columns": 10,
+   "visible": [
+    71,
+    38
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

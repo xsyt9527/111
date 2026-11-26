@@ -1,0 +1,928 @@
+{
+ "frames": [
+  {
+   "filename": "bd_xing_yu_ling_yu 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 1",
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 2",
+   "frame": {
+    "x": 368,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 3",
+   "frame": {
+    "x": 552,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 4",
+   "frame": {
+    "x": 736,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 5",
+   "frame": {
+    "x": 920,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 6",
+   "frame": {
+    "x": 1104,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 7",
+   "frame": {
+    "x": 1288,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 8",
+   "frame": {
+    "x": 1472,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 9",
+   "frame": {
+    "x": 1656,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 10",
+   "frame": {
+    "x": 1840,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 11",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 12",
+   "frame": {
+    "x": 184,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 13",
+   "frame": {
+    "x": 368,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 14",
+   "frame": {
+    "x": 552,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 15",
+   "frame": {
+    "x": 736,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 16",
+   "frame": {
+    "x": 920,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 17",
+   "frame": {
+    "x": 1104,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 18",
+   "frame": {
+    "x": 1288,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 19",
+   "frame": {
+    "x": 1472,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 20",
+   "frame": {
+    "x": 1656,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 21",
+   "frame": {
+    "x": 1840,
+    "y": 132,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 22",
+   "frame": {
+    "x": 0,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 23",
+   "frame": {
+    "x": 184,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 24",
+   "frame": {
+    "x": 368,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 25",
+   "frame": {
+    "x": 552,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 26",
+   "frame": {
+    "x": 736,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 27",
+   "frame": {
+    "x": 920,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 28",
+   "frame": {
+    "x": 1104,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 29",
+   "frame": {
+    "x": 1288,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 30",
+   "frame": {
+    "x": 1472,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 31",
+   "frame": {
+    "x": 1656,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 32",
+   "frame": {
+    "x": 1840,
+    "y": 264,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 33",
+   "frame": {
+    "x": 0,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 34",
+   "frame": {
+    "x": 184,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 35",
+   "frame": {
+    "x": 368,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 36",
+   "frame": {
+    "x": 552,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 37",
+   "frame": {
+    "x": 736,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 38",
+   "frame": {
+    "x": 920,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_yu_ling_yu 39",
+   "frame": {
+    "x": 1104,
+    "y": 396,
+    "w": 184,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 132
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_xing_yu_ling_yu.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2024,
+   "h": 528
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 39,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shadow/black-hole",
+   "name": "bd_xing_yu_ling_yu",
+   "fps": 10,
+   "loop": true,
+   "frames": 40,
+   "frameSize": [
+    184,
+    132
+   ],
+   "pivot": [
+    92.0,
+    66.0
+   ],
+   "columns": 11,
+   "visible": [
+    169,
+    129
+   ],
+   "fit": "native",
+   "lifetime": 4.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

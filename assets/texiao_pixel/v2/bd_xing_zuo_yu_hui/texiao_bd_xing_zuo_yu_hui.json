@@ -1,0 +1,268 @@
+{
+ "frames": [
+  {
+   "filename": "bd_xing_zuo_yu_hui 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 1",
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 2",
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 3",
+   "frame": {
+    "x": 372,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 4",
+   "frame": {
+    "x": 496,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 5",
+   "frame": {
+    "x": 620,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 6",
+   "frame": {
+    "x": 744,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 7",
+   "frame": {
+    "x": 868,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 8",
+   "frame": {
+    "x": 992,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_zuo_yu_hui 9",
+   "frame": {
+    "x": 1116,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 108
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_xing_zuo_yu_hui.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1240,
+   "h": 108
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "arcane/star-veil",
+   "name": "bd_xing_zuo_yu_hui",
+   "fps": 10,
+   "loop": true,
+   "frames": 10,
+   "frameSize": [
+    124,
+    108
+   ],
+   "pivot": [
+    62.0,
+    54.0
+   ],
+   "columns": 10,
+   "visible": [
+    113,
+    78
+   ],
+   "fit": "native",
+   "lifetime": 1.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

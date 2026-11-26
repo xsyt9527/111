@@ -1,0 +1,268 @@
+{
+ "frames": [
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 1",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 2",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 3",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 4",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 5",
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 6",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 7",
+   "frame": {
+    "x": 1120,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 8",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_shen_yuan_zhuang_jia 9",
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 90
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_shen_yuan_zhuang_jia.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1600,
+   "h": 90
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "scifi/force-field",
+   "name": "bd_shen_yuan_zhuang_jia",
+   "fps": 10,
+   "loop": false,
+   "frames": 10,
+   "frameSize": [
+    160,
+    90
+   ],
+   "pivot": [
+    80.0,
+    45.0
+   ],
+   "columns": 10,
+   "visible": [
+    121,
+    78
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

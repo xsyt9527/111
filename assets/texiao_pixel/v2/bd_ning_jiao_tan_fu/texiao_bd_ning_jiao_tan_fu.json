@@ -1,0 +1,312 @@
+{
+ "frames": [
+  {
+   "filename": "bd_ning_jiao_tan_fu 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 1",
+   "frame": {
+    "x": 152,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 2",
+   "frame": {
+    "x": 304,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 3",
+   "frame": {
+    "x": 456,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 4",
+   "frame": {
+    "x": 608,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 5",
+   "frame": {
+    "x": 760,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 6",
+   "frame": {
+    "x": 912,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 7",
+   "frame": {
+    "x": 1064,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 8",
+   "frame": {
+    "x": 1216,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 9",
+   "frame": {
+    "x": 1368,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 10",
+   "frame": {
+    "x": 1520,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_ning_jiao_tan_fu 11",
+   "frame": {
+    "x": 1672,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 112
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_ning_jiao_tan_fu.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1824,
+   "h": 112
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "nature/gel-bounce",
+   "name": "bd_ning_jiao_tan_fu",
+   "fps": 12,
+   "loop": false,
+   "frames": 12,
+   "frameSize": [
+    152,
+    112
+   ],
+   "pivot": [
+    76.0,
+    56.0
+   ],
+   "columns": 12,
+   "visible": [
+    148,
+    95
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "normal",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

@@ -69,6 +69,10 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 			_geng_xin_shen_ju_chong_feng(yu, neng, delta)
 		&"lei_yan_suo_ding":
 			_geng_xin_lei_yan_suo_ding(yu, neng, delta)
+		&"shun_feng_yi":
+			# 顺风翼（被动）：白青顺风线常驻脉冲（TASK-032）：7 秒一轮，资源窗口 1.6 秒
+			if TeXiaoKu.aur_ma_chong(yu, &"shun_feng_yi", 7.0):
+				TeXiaoKu.bo_bei_dong(&"shun_feng_yi", yu)
 
 
 static func shi_jian(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary = {}) -> bool:
@@ -290,10 +294,11 @@ static func _fan_shang_gu_zhi_zhong_jia(yu, neng: NengLi, shu_ju: Dictionary) ->
 	var wei: Vector2 = yu.global_position
 	if lai_yuan is Node2D:
 		wei = (lai_yuan as Node2D).global_position
-	# v2 骨质重甲反弹：骨白火花在咬击者身上亮起，尺寸随其体长；缺资源回退旧鳞闪
-	if TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), wei,
-			TeXiaoKu.ti_kuan(lai_yuan) * 0.8) == null:
-		TE_XIAO.ying_lin(yu.get_parent(), wei, 0.8)
+	# 骨质重甲（被动专属，TASK-032）：骨白火花在咬击者身上亮起；缺资源回退旧弹片/鳞闪
+	if TeXiaoKu.bo_bei_dong(&"gu_zhi_zhong_jia", yu, lai_yuan) == null:
+		if TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), wei,
+				TeXiaoKu.ti_kuan(lai_yuan) * 0.8) == null:
+			TE_XIAO.ying_lin(yu.get_parent(), wei, 0.8)
 	return false  # 不吃掉事件：玩家的减伤/扣血照常走完
 
 
@@ -320,6 +325,8 @@ static func _geng_xin_lei_yan_suo_ding(yu, neng: NengLi, delta: float) -> void:
 		return  # 旧锁还有效且仍在静默期：新的更远目标先不抢锁
 	yu.set_meta(M_LEI_MU, zui_id)
 	yu.set_meta(M_LEI_LENG, maxf(0.0, float(neng.dang_zhi(&"fu_shu_zhi", 1))))
+	# 雷眼锁定（被动）：换锁瞬间雷眼准星在目标上亮起（TASK-032；lei_yan 即专属键）
+	TeXiaoKu.bo_bei_dong(&"lei_yan_suo_ding", yu, zui_yuan)
 
 
 static func _wen_lei_yan_suo_ding(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary) -> float:

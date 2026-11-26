@@ -5,240 +5,262 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 1",
    "frame": {
-    "x": 112,
+    "x": 152,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 2",
    "frame": {
-    "x": 224,
+    "x": 304,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 3",
    "frame": {
-    "x": 336,
+    "x": 456,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 4",
    "frame": {
-    "x": 448,
+    "x": 608,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 5",
    "frame": {
-    "x": 560,
+    "x": 760,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 6",
    "frame": {
-    "x": 672,
+    "x": 912,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 7",
    "frame": {
-    "x": 784,
+    "x": 1064,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 8",
    "frame": {
-    "x": 896,
+    "x": 1216,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 9",
    "frame": {
-    "x": 1008,
+    "x": 1368,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   },
   {
    "filename": "jn_qian_fu 10",
    "frame": {
-    "x": 1120,
+    "x": 1520,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
    },
    "sourceSize": {
-    "w": 112,
-    "h": 92
+    "w": 152,
+    "h": 116
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jn_qian_fu 11",
+   "frame": {
+    "x": 1672,
+    "y": 0,
+    "w": 152,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 116
    },
    "duration": 83
   }
@@ -249,36 +271,36 @@
   "image": "texiao_jn_qian_fu.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1232,
-   "h": 92
+   "w": 1824,
+   "h": 116
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "bao",
     "from": 0,
-    "to": 10,
+    "to": 11,
     "direction": "forward"
    }
   ],
   "pixelfx": {
-   "id": "spawn/poof",
+   "id": "shadow/ambush-veil",
    "name": "jn_qian_fu",
    "fps": 12,
    "loop": false,
-   "frames": 11,
+   "frames": 12,
    "frameSize": [
-    112,
-    92
+    152,
+    116
    ],
    "pivot": [
-    56.0,
-    46.0
+    76.0,
+    58.0
    ],
-   "columns": 11,
+   "columns": 12,
    "visible": [
-    91,
-    77
+    111,
+    102
    ],
    "fit": "native",
    "lifetime": 0.0,

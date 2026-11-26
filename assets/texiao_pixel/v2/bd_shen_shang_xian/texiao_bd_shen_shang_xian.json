@@ -1,0 +1,444 @@
+{
+ "frames": [
+  {
+   "filename": "bd_shen_shang_xian 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 1",
+   "frame": {
+    "x": 100,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 2",
+   "frame": {
+    "x": 200,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 3",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 4",
+   "frame": {
+    "x": 400,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 5",
+   "frame": {
+    "x": 500,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 6",
+   "frame": {
+    "x": 600,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 7",
+   "frame": {
+    "x": 700,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 8",
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 9",
+   "frame": {
+    "x": 900,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 10",
+   "frame": {
+    "x": 1000,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 11",
+   "frame": {
+    "x": 1100,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 12",
+   "frame": {
+    "x": 1200,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 13",
+   "frame": {
+    "x": 1300,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 14",
+   "frame": {
+    "x": 1400,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 15",
+   "frame": {
+    "x": 1500,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 16",
+   "frame": {
+    "x": 1600,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_shen_shang_xian 17",
+   "frame": {
+    "x": 1700,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 56
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_shen_shang_xian.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1800,
+   "h": 56
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "status/haste",
+   "name": "bd_shen_shang_xian",
+   "fps": 15,
+   "loop": true,
+   "frames": 18,
+   "frameSize": [
+    100,
+    56
+   ],
+   "pivot": [
+    50.0,
+    28.0
+   ],
+   "columns": 18,
+   "visible": [
+    77,
+    48
+   ],
+   "fit": "native",
+   "lifetime": 1.5,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

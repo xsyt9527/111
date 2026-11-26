@@ -1,0 +1,334 @@
+{
+ "frames": [
+  {
+   "filename": "bd_xing_chuan_bo_san 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 1",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 2",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 3",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 4",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 5",
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 6",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 7",
+   "frame": {
+    "x": 1120,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 8",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 9",
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 10",
+   "frame": {
+    "x": 1600,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 11",
+   "frame": {
+    "x": 1760,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  },
+  {
+   "filename": "bd_xing_chuan_bo_san 12",
+   "frame": {
+    "x": 0,
+    "y": 100,
+    "w": 160,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 100
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_xing_chuan_bo_san.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1920,
+   "h": 200
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 12,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "nature/spore-burst",
+   "name": "bd_xing_chuan_bo_san",
+   "fps": 10,
+   "loop": false,
+   "frames": 13,
+   "frameSize": [
+    160,
+    100
+   ],
+   "pivot": [
+    80.0,
+    50.0
+   ],
+   "columns": 12,
+   "visible": [
+    90,
+    76
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "normal",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

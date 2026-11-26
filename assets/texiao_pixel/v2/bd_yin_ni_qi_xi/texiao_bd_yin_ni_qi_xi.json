@@ -1,0 +1,532 @@
+{
+ "frames": [
+  {
+   "filename": "bd_yin_ni_qi_xi 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 1",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 2",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 3",
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 4",
+   "frame": {
+    "x": 416,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 5",
+   "frame": {
+    "x": 520,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 6",
+   "frame": {
+    "x": 624,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 7",
+   "frame": {
+    "x": 728,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 8",
+   "frame": {
+    "x": 832,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 9",
+   "frame": {
+    "x": 936,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 10",
+   "frame": {
+    "x": 1040,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 11",
+   "frame": {
+    "x": 1144,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 12",
+   "frame": {
+    "x": 1248,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 13",
+   "frame": {
+    "x": 1352,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 14",
+   "frame": {
+    "x": 1456,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 15",
+   "frame": {
+    "x": 1560,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 16",
+   "frame": {
+    "x": 1664,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 17",
+   "frame": {
+    "x": 1768,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 18",
+   "frame": {
+    "x": 1872,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 19",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 20",
+   "frame": {
+    "x": 104,
+    "y": 80,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  },
+  {
+   "filename": "bd_yin_ni_qi_xi 21",
+   "frame": {
+    "x": 208,
+    "y": 80,
+    "w": 104,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 80
+   },
+   "duration": 125
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_yin_ni_qi_xi.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1976,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "shadow/dim-veil",
+   "name": "bd_yin_ni_qi_xi",
+   "fps": 8,
+   "loop": true,
+   "frames": 22,
+   "frameSize": [
+    104,
+    80
+   ],
+   "pivot": [
+    52.0,
+    40.0
+   ],
+   "columns": 19,
+   "visible": [
+    92,
+    52
+   ],
+   "fit": "native",
+   "lifetime": 2.8,
+   "blend": "normal",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

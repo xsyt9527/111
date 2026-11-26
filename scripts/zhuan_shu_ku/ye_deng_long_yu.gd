@@ -59,6 +59,10 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 			_geng_xing_chen(yu, neng, delta)
 		&"lin_guang_bao_shan":
 			_geng_lin_guang(yu, neng, delta)
+		&"you_ming_ti":
+			# 幽冥体（被动）：暗雾裹身常驻脉冲（TASK-032）：7 秒一轮，资源窗口 3 秒
+			if TeXiaoKu.aur_ma_chong(yu, &"you_ming_ti", 7.0):
+				TeXiaoKu.bo_bei_dong(&"you_ming_ti", yu)
 		_:
 			pass  # 三个被动没有每帧效果：xing_zuo 的 1s 由隐身结束/破隐瞬间给
 
@@ -277,10 +281,12 @@ static func _gei_xing_zuo_yu_hui(yu) -> void:
 		return
 	yu._ni_liu_sheng_yu = maxf(yu._ni_liu_sheng_yu, miao)
 	if yu.get_parent() != null:
-		# v2 星座余晖：淡蓝星尘在玩家身上亮起；尺寸随玩家体长；缺资源回退旧电光
-		if TeXiaoKu.bo_ming(&"xing_chen", yu.get_parent(), yu.global_position,
-				TeXiaoKu.ti_kuan(yu) * 1.2, {"chi_xu": miao}) == null:
-			TE_XIAO.bo(yu.get_parent(), DIAN_TE_XIAO, yu.global_position, 0.8)
+		# 星座余晖（被动专属，TASK-032）：星座护盾绕身覆盖无敌秒；缺资源回退旧星尘/电光
+		if TeXiaoKu.bo_bei_dong(&"xing_zuo_yu_hui", yu, null,
+				{"chi_xu": miao, "gen_sui": yu}) == null:
+			if TeXiaoKu.bo_ming(&"xing_chen", yu.get_parent(), yu.global_position,
+					TeXiaoKu.ti_kuan(yu) * 1.2, {"chi_xu": miao}) == null:
+				TE_XIAO.bo(yu.get_parent(), DIAN_TE_XIAO, yu.global_position, 0.8)
 
 
 static func _wen_xing_chen(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary) -> float:
@@ -442,8 +448,9 @@ static func _shi_jian_bao_lie(yu, neng: NengLi, jian: StringName, shu_ju: Dictio
 	npc.jia_dian_ma(dian_ma)
 	yu._dong_nei_bu_leng_que(&"bao_lie_ti_zhi", maxf(0.0, neng.nei_bu_leng_que))
 	if yu.get_parent() != null:
-		# v2 爆裂体质：被咬触发时咬击者身上炸白绿光；尺寸随其体长；缺资源回退旧电光
-		if TeXiaoKu.bo_ming(&"fb_bao_lie", yu.get_parent(), npc.global_position,
-				TeXiaoKu.ti_kuan(npc) * 0.8) == null:
-			TE_XIAO.bo(yu.get_parent(), DIAN_TE_XIAO, npc.global_position, 0.8)
+		# 爆裂体质（被动专属，TASK-032）：白青爆闪在咬击者身上炸开；缺资源回退旧爆裂/电光
+		if TeXiaoKu.bo_bei_dong(&"bao_lie_ti_zhi", yu, npc) == null:
+			if TeXiaoKu.bo_ming(&"fb_bao_lie", yu.get_parent(), npc.global_position,
+					TeXiaoKu.ti_kuan(npc) * 0.8) == null:
+				TE_XIAO.bo(yu.get_parent(), DIAN_TE_XIAO, npc.global_position, 0.8)
 	return false

@@ -5,306 +5,328 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 1",
    "frame": {
-    "x": 124,
+    "x": 136,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 2",
    "frame": {
-    "x": 248,
+    "x": 272,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 3",
    "frame": {
-    "x": 372,
+    "x": 408,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 4",
    "frame": {
-    "x": 496,
+    "x": 544,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 5",
    "frame": {
-    "x": 620,
+    "x": 680,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 6",
    "frame": {
-    "x": 744,
+    "x": 816,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 7",
    "frame": {
-    "x": 868,
+    "x": 952,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 8",
    "frame": {
-    "x": 992,
+    "x": 1088,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 9",
    "frame": {
-    "x": 1116,
+    "x": 1224,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 10",
    "frame": {
-    "x": 1240,
+    "x": 1360,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 11",
    "frame": {
-    "x": 1364,
+    "x": 1496,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 12",
    "frame": {
-    "x": 1488,
+    "x": 1632,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   },
   {
    "filename": "jn_xue_xing 13",
    "frame": {
-    "x": 1612,
+    "x": 1768,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
    },
    "sourceSize": {
-    "w": 124,
-    "h": 120
+    "w": 136,
+    "h": 160
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jn_xue_xing 14",
+   "frame": {
+    "x": 1904,
+    "y": 0,
+    "w": 136,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 160
    },
    "duration": 83
   }
@@ -315,36 +337,36 @@
   "image": "texiao_jn_xue_xing.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1736,
-   "h": 120
+   "w": 2040,
+   "h": 160
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "bao",
     "from": 0,
-    "to": 13,
+    "to": 14,
     "direction": "forward"
    }
   ],
   "pixelfx": {
-   "id": "nature/healing-bloom",
+   "id": "status/blood-mist",
    "name": "jn_xue_xing",
    "fps": 12,
    "loop": false,
-   "frames": 14,
+   "frames": 15,
    "frameSize": [
-    124,
-    120
+    136,
+    160
    ],
    "pivot": [
-    62.0,
-    60.0
+    68.0,
+    80.0
    ],
-   "columns": 14,
+   "columns": 15,
    "visible": [
-    117,
-    110
+    108,
+    133
    ],
    "fit": "native",
    "lifetime": 0.0,

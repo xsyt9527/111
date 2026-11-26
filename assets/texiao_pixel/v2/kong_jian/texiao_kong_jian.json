@@ -5,174 +5,306 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 1",
    "frame": {
-    "x": 120,
+    "x": 160,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 2",
    "frame": {
-    "x": 240,
+    "x": 320,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 3",
    "frame": {
-    "x": 360,
+    "x": 480,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 4",
    "frame": {
-    "x": 480,
+    "x": 640,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 5",
    "frame": {
-    "x": 600,
+    "x": 800,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 6",
    "frame": {
-    "x": 720,
+    "x": 960,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   },
   {
    "filename": "kong_jian 7",
    "frame": {
-    "x": 840,
+    "x": 1120,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
    },
    "sourceSize": {
-    "w": 120,
-    "h": 52
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 8",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 9",
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 10",
+   "frame": {
+    "x": 1600,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 11",
+   "frame": {
+    "x": 1760,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 12",
+   "frame": {
+    "x": 0,
+    "y": 84,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
+   },
+   "duration": 67
+  },
+  {
+   "filename": "kong_jian 13",
+   "frame": {
+    "x": 160,
+    "y": 84,
+    "w": 160,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 84
    },
    "duration": 67
   }
@@ -183,36 +315,36 @@
   "image": "texiao_kong_jian.png",
   "format": "RGBA8888",
   "size": {
-   "w": 960,
-   "h": 52
+   "w": 1920,
+   "h": 168
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "bao",
     "from": 0,
-    "to": 7,
+    "to": 13,
     "direction": "forward"
    }
   ],
   "pixelfx": {
-   "id": "projectiles/energy-disc",
+   "id": "shadow/rift-tear",
    "name": "kong_jian",
    "fps": 15,
    "loop": false,
-   "frames": 8,
+   "frames": 14,
    "frameSize": [
-    120,
-    52
+    160,
+    84
    ],
    "pivot": [
     0.0,
-    26.0
+    42.0
    ],
-   "columns": 8,
+   "columns": 12,
    "visible": [
-    96,
-    48
+    157,
+    63
    ],
    "fit": "native",
    "lifetime": 0.0,

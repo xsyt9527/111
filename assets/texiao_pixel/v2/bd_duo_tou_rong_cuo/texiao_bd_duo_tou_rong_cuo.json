@@ -1,0 +1,290 @@
+{
+ "frames": [
+  {
+   "filename": "bd_duo_tou_rong_cuo 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 1",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 2",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 3",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 4",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 5",
+   "frame": {
+    "x": 680,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 6",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 7",
+   "frame": {
+    "x": 952,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 8",
+   "frame": {
+    "x": 1088,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 9",
+   "frame": {
+    "x": 1224,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd_duo_tou_rong_cuo 10",
+   "frame": {
+    "x": 1360,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 100
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_duo_tou_rong_cuo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1496,
+   "h": 100
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "lightning/head-regrow",
+   "name": "bd_duo_tou_rong_cuo",
+   "fps": 12,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    136,
+    100
+   ],
+   "pivot": [
+    68.0,
+    50.0
+   ],
+   "columns": 11,
+   "visible": [
+    97,
+    97
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

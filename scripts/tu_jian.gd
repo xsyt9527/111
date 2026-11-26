@@ -21,34 +21,47 @@ const CHUAN_YU_LAN := {
 }
 
 # 被动有可见触发点的 → 预览用特效键；没有表现层的被动不挂按钮
+# TASK-032：有专属特效的被动一律指向自己的 bd_ 键；仍借键的只留确实无专属资源的
 const BEI_DONG_YU_LAN := {
-	&"ying_lin_fan_ji": &"fb_fan_shang",
-	&"ning_jiao_tan_fu": &"fb_fan_shang_fen",
-	&"bao_lie_ti_zhi": &"fb_bao_lie",
+	&"ying_lin_fan_ji": &"bd_ying_lin_fan_ji",
+	&"ning_jiao_tan_fu": &"bd_ning_jiao_tan_fu",
+	&"ji_yin_she_lu": &"bd_ji_yin_she_lu",
+	&"xie_ya_ji_dong": &"bd_xie_ya_ji_dong",
+	&"duo_tou_rong_cuo": &"bd_duo_tou_rong_cuo",
+	&"ming_lei_lin": &"bd_ming_lei_lin",
+	&"jin_shu_chi_li": &"bd_jin_shu_chi_li",
+	&"ye_cha_fan": &"bd_ye_cha_fan",
+	&"hua_xiang_yi": &"bd_hua_xiang_yi",
+	&"you_ling_chuan_hai": &"bd_you_ling_chuan_hai",
+	&"wang_ling_gu_qu": &"bd_wang_ling_gu_qu",
+	&"lie_kong_bu": &"bd_lie_kong_bu",
+	&"po_jia_long_lin": &"bd_po_jia_long_lin",
+	&"gong_sheng_hai_kui": &"bd_gong_sheng_hai_kui",
+	&"jin_shen_ji_ma": &"bd_jin_shen_ji_ma",
+	&"she_fa_pen_du": &"bd_she_fa_pen_du",
+	&"shun_feng_yi": &"bd_shun_feng_yi",
+	&"gu_zhi_zhong_jia": &"bd_gu_zhi_zhong_jia",
+	&"lei_yan_suo_ding": &"lei_yan",
+	&"you_ming_ti": &"bd_you_ming_ti",
+	&"xing_zuo_yu_hui": &"bd_xing_zuo_yu_hui",
+	&"bao_lie_ti_zhi": &"bd_bao_lie_ti_zhi",
+	&"xian_shan_zhi_bei": &"bd_xian_shan_zhi_bei",
+	&"shen_yuan_zhuang_jia": &"bd_shen_yuan_zhuang_jia",
+	&"xing_yu_ling_yu": &"bd_xing_yu_ling_yu",
+	&"ju_qun": &"bd_ju_qun",
+	&"xing_chuan_bo_san": &"bd_xing_chuan_bo_san",
+	&"ji_guang_gui_ji": &"ji_guang",
 	&"dian_gan_shou_qi": &"jn_dian_gan",
-	&"du_ji_hu_ti": &"jn_du_puddle",
-	&"du_xian": &"jn_du_puddle",
-	&"gong_sheng_hai_kui": &"jn_du_puddle",
-	&"she_fa_pen_du": &"jn_du_puddle",
+	&"du_ji_hu_ti": &"bd_du_ji_hu_ti",
+	&"du_xian": &"bd_du_xian",
 	&"xiu_lin": &"jn_dian_gan",
 	&"bao_shi_lian_suo": &"fb_lian_suo",
-	&"lie_kong_bu": &"jn_ni_liu",
-	&"you_ling_chuan_hai": &"jn_ni_liu",
-	&"wang_ling_gu_qu": &"fb_si_wang",
-	&"xing_chuan_bo_san": &"zu_zhou",
-	&"ji_guang_gui_ji": &"ji_guang",
-	&"you_ming_ti": &"gui_huo",
-	&"xing_zuo_yu_hui": &"xing_chen_po",
-	&"shen_yuan_zhuang_jia": &"fb_fan_shang",
-	&"xing_yu_ling_yu": &"tun_xing",
-	&"lei_yan_suo_ding": &"lei_yan",
-	&"shun_feng_yi": &"huan_feng",
-	&"gu_zhi_zhong_jia": &"ji_guan",
-	&"jue_jing_fan_yao": &"fb_fan_shang",
+	&"jue_jing_fan_yao": &"bd_jue_jing_fan_yao",
 	&"si_lie_chi": &"fb_chi_rou",
 }
 
 const YU_KA: Array[Dictionary] = [
+	{"ming": "凹凸蜗牛鱼", "id": &"ao_tu_wo_niu_yu", "path": "res://data/xingtai/ao_tu_wo_niu_yu.tres"},
 	{"ming": "钻光鱼", "id": &"lan_yu", "path": "res://data/yuzhong/lan_yu.tres"},
 	{"ming": "电鳗", "id": &"lv_yu", "path": "res://data/yuzhong/lv_yu.tres"},
 	{"ming": "狮子鱼（蓑鲉）", "id": &"cheng_yu", "path": "res://data/yuzhong/cheng_yu.tres"},
@@ -148,13 +161,19 @@ func _tian_chuan() -> void:
 func _tian_yu() -> void:
 	wang_ge.columns = 4
 	for ka in YU_KA:
-		var yz: YuZhong = load(String(ka["path"]))
-		var tu: Texture2D = yz.tie_tu if yz != null else null
+		# NPC 走 YuZhong，玩家蜗牛鱼走 XingTai：bian_hao/ming_zi/tie_tu 同名 duck-type 访问
+		var yz: Resource = load(String(ka["path"]))
+		var tu: Texture2D = yz.get("tie_tu") if yz != null else null
 		# 有进化分支的鱼：直接把三分支名字写在卡上，和「进化」分类互相呼应
 		var fen_zhi := _jin_hua_fen_zhi_wen(ka["id"])
-		var miao := "介绍待补充"
+		var jian_jie := ""
+		if yz != null and yz.get("miao_shu") != null:
+			jian_jie = String(yz.get("miao_shu"))  # 玩家形态（XingTai）自带一句话介绍
+		var miao := jian_jie if jian_jie != "" else "介绍待补充"
 		if fen_zhi != "":
-			miao = "进化分支：" + fen_zhi
+			if miao != "":
+				miao += "\n"
+			miao += "进化分支：" + fen_zhi
 		_jia_ka(String(ka["ming"]), "鱼 · 图鉴", miao, tu, Color(0.6, 0.95, 0.75))
 
 

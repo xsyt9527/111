@@ -1,0 +1,378 @@
+{
+ "frames": [
+  {
+   "filename": "bd_gu_zhi_zhong_jia 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 1",
+   "frame": {
+    "x": 148,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 2",
+   "frame": {
+    "x": 296,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 3",
+   "frame": {
+    "x": 444,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 4",
+   "frame": {
+    "x": 592,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 5",
+   "frame": {
+    "x": 740,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 6",
+   "frame": {
+    "x": 888,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 7",
+   "frame": {
+    "x": 1036,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 8",
+   "frame": {
+    "x": 1184,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 9",
+   "frame": {
+    "x": 1332,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 10",
+   "frame": {
+    "x": 1480,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 11",
+   "frame": {
+    "x": 1628,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 12",
+   "frame": {
+    "x": 1776,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 13",
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_gu_zhi_zhong_jia 14",
+   "frame": {
+    "x": 148,
+    "y": 104,
+    "w": 148,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 104
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_gu_zhi_zhong_jia.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1924,
+   "h": 208
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "impacts/shield-block",
+   "name": "bd_gu_zhi_zhong_jia",
+   "fps": 15,
+   "loop": false,
+   "frames": 15,
+   "frameSize": [
+    148,
+    104
+   ],
+   "pivot": [
+    74.0,
+    52.0
+   ],
+   "columns": 13,
+   "visible": [
+    107,
+    76
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

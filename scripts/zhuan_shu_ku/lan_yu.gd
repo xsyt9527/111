@@ -89,6 +89,10 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 			_geng_xin_deng_li_zi(yu, neng, delta)
 		&"xing_chuan_bo_san":
 			_geng_xin_yun(yu, neng, delta)
+		&"ju_qun":
+			# 聚群（被动）：金光点连线光环脉冲（TASK-032）：5 秒一轮，资源窗口 2 秒
+			if TeXiaoKu.aur_ma_chong(yu, &"ju_qun", 5.0):
+				TeXiaoKu.bo_bei_dong(&"ju_qun", yu)
 		&"ji_guang_gui_ji":
 			_geng_xin_gui_ji(yu, neng, delta)
 
@@ -379,9 +383,9 @@ static func _bao_zi_si_wang(yu, wei: Vector2) -> void:
 	var jian := maxf(0.05, bei.dang_zhi(&"nei_bu_leng_que", 1))
 	var ban := maxf(0.0, bei.dang_zhi(&"ban_jing", 1)) * _shen_wei(yu)
 	var yun_lie: Array = yu.get_meta(MK_YUN_LIE, [])
-	# v2 星传播散：紫毒孢子云（循环，按被动持续秒淡出）；缺资源回退旧毒雾帧
-	var sp: Node2D = TeXiaoKu.bo_ming(&"zu_zhou", yu.get_parent(), wei,
-			ban * 2.0, {"chi_xu": chi})
+	# v2 星传播散（被动专属，TASK-032）：紫星孢子云在死亡点铺开（ban 直径、chi 秒淡出）；缺资源回退旧毒雾帧
+	var sp: Node2D = TeXiaoKu.bo_ming(TeXiaoKu.bei_dong_key(&"xing_chuan_bo_san"),
+			yu.get_parent(), wei, ban * 2.0, {"chi_xu": chi})
 	if sp == null:
 		var tu := TE_XIAO.DU_TE_XIAO.get_frame_texture(&"bao", 0)
 		sp = Sprite2D.new()

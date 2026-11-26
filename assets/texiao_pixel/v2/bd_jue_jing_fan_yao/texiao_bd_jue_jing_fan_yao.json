@@ -1,0 +1,268 @@
+{
+ "frames": [
+  {
+   "filename": "bd_jue_jing_fan_yao 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 1",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 2",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 3",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 4",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 5",
+   "frame": {
+    "x": 800,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 6",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 7",
+   "frame": {
+    "x": 1120,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 8",
+   "frame": {
+    "x": 1280,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  },
+  {
+   "filename": "bd_jue_jing_fan_yao 9",
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 101
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_bd_jue_jing_fan_yao.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1600,
+   "h": 101
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "impacts/crit-hit",
+   "name": "bd_jue_jing_fan_yao",
+   "fps": 15,
+   "loop": false,
+   "frames": 10,
+   "frameSize": [
+    160,
+    101
+   ],
+   "pivot": [
+    80.0,
+    50.5
+   ],
+   "columns": 10,
+   "visible": [
+    127,
+    97
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}

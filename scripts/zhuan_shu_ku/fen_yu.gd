@@ -67,6 +67,10 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 			_geng_xin_xuan_wo(yu, neng, delta)
 		&"tun_xing":
 			_geng_xin_tun_xing(yu, delta)
+		&"xian_shan_zhi_bei":
+			# 仙山之背（被动）：山影金脊常驻脉冲（TASK-032）：6 秒一轮，资源窗口 3 秒
+			if TeXiaoKu.aur_ma_chong(yu, &"xian_shan_zhi_bei", 6.0):
+				TeXiaoKu.bo_bei_dong(&"xian_shan_zhi_bei", yu)
 
 
 static func shi_jian(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary) -> bool:
@@ -373,6 +377,10 @@ static func _shi_fang_tun_xing(yu, neng: NengLi, dang: int) -> bool:
 		else:
 			wu.queue_free()
 	yu.set_meta(META_TUN_XING_AN_CHANG, maxf(0.0, neng.dang_zhi(&"chi_xu", dang)))
+	# 星域领域（被动）：吞星后的暗场窗口内星域绕身（TASK-032），窗口结束自然淡出
+	if ZhangBen.dang_qian_bei_dong_ceng(&"xing_yu_ling_yu") > 0:
+		TeXiaoKu.bo_bei_dong(&"xing_yu_ling_yu", yu, null,
+				{"chi_xu": maxf(0.1, neng.dang_zhi(&"chi_xu", dang)), "gen_sui": yu})
 	# v2 吞星：暗场星尘在玩家身上炸开，尺寸随体长；缺资源回退旧电圈
 	if TeXiaoKu.bo_ming(&"tun_xing", yu.get_parent(), yu.global_position,
 			TeXiaoKu.ti_kuan(yu) * 1.8) == null:
@@ -412,10 +420,11 @@ static func _bei_yao_shen_yuan_zhuang_jia(yu, neng: NengLi, shu_ju: Dictionary) 
 			else Vector2.RIGHT.rotated(randf() * TAU)
 	var ju: float = neng.dang_zhi(&"ban_jing", 1) * _shen_wei(yu)
 	npc.tui_kai(fang, ju)
-	# v2 深渊装甲弹开：咬击者身上骨白反震光；尺寸随其体长；缺资源回退旧硬壳特效
-	if TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), npc.global_position,
-			TeXiaoKu.ti_kuan(npc) * 0.9) == null:
-		_bo_te_xiao(yu, &"ying_ke_hu_ti", npc.global_position, 0.9)
+	# 深渊装甲（被动）：小体型咬击者被深渊环弹开（TASK-032）；缺资源回退旧弹片/壳特效
+	if TeXiaoKu.bo_bei_dong(&"shen_yuan_zhuang_jia", yu, npc) == null:
+		if TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), npc.global_position,
+				TeXiaoKu.ti_kuan(npc) * 0.9) == null:
+			_bo_te_xiao(yu, &"ying_ke_hu_ti", npc.global_position, 0.9)
 
 
 # ---- 被动 3：星域领域（星空吞星兽）----

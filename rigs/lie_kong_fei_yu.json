@@ -1,0 +1,356 @@
+{
+  "schema_version": "1.1",
+  "rig_name": "LieKongFeiYu",
+  "provider": {
+    "type": "single_image",
+    "texture_path": "res://assets/sucai/shenhai_yu/jinhua_hd/e3_1_lie_kong_fei_yu.png",
+    "fallback_size": [1024, 1024],
+    "grid_size": [32, 32],
+    "alpha_threshold": 0.02,
+    "cull_transparent_cells": true
+  },
+  "render_settings": {
+    "pixel_art_mode": false,
+    "integer_pixel_snap": false,
+    "nearest_neighbor": false,
+    "deform_mode": "mesh_weights"
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [590, 615],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 175.8,
+      "bone_angle_deg": -14.8,
+      "envelope_radius": 125.0
+    },
+    {
+      "name": "tou_bu",
+      "parent": "root",
+      "position": [185, -30],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 135.1,
+      "bone_angle_deg": -51.0,
+      "envelope_radius": 95.0
+    },
+    {
+      "name": "jaw",
+      "parent": "tou_bu",
+      "position": [110, 7],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 108.7,
+      "bone_angle_deg": 14.9,
+      "envelope_radius": 52.0
+    },
+    {
+      "name": "wing_l",
+      "parent": "root",
+      "position": [25, -60],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 541.2,
+      "bone_angle_deg": -128.3,
+      "envelope_radius": 130.0
+    },
+    {
+      "name": "wing_r",
+      "parent": "root",
+      "position": [5, -65],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 370.8,
+      "bone_angle_deg": -93.9,
+      "envelope_radius": 120.0
+    },
+    {
+      "name": "bei_qi",
+      "parent": "root",
+      "position": [60, -45],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 80.6,
+      "bone_angle_deg": -29.7,
+      "envelope_radius": 48.0
+    },
+    {
+      "name": "fu_qi",
+      "parent": "root",
+      "position": [-165, 60],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 109.6,
+      "bone_angle_deg": 133.2,
+      "envelope_radius": 48.0
+    },
+    {
+      "name": "xiong_qi",
+      "parent": "root",
+      "position": [130, 25],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 78.1,
+      "bone_angle_deg": 39.8,
+      "envelope_radius": 45.0
+    },
+    {
+      "name": "wei_ba",
+      "parent": "root",
+      "position": [-120, 25],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 194.2,
+      "bone_angle_deg": 168.1,
+      "envelope_radius": 48.0
+    },
+    {
+      "name": "wei_qi",
+      "parent": "wei_ba",
+      "position": [-215, 35],
+      "rotation_deg": 0.0,
+      "scale": [1.0, 1.0],
+      "length": 221.5,
+      "bone_angle_deg": 151.7,
+      "envelope_radius": 105.0
+    }
+  ],
+  "weights": {
+    "mode": "hybrid",
+    "falloff_power": 2.4,
+    "max_influences": 3,
+    "normalize": true
+  },
+  "animations": {
+    "you_yong": {
+      "length": 1.2,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.5, "dp": [0, -6] },
+            { "t": 1.0, "dp": [0, 0] }
+          ]
+        },
+        "tou_bu": {
+          "position": [
+            { "t": 0.0, "dp": [0, -2] },
+            { "t": 0.55, "dp": [0, -3.5] },
+            { "t": 1.0, "dp": [0, -2] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": -2.5 },
+            { "t": 0.3, "drot_deg": -4.5 },
+            { "t": 0.6, "drot_deg": -2 },
+            { "t": 0.85, "drot_deg": -1 },
+            { "t": 1.0, "drot_deg": -2.5 }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": 2 },
+            { "t": 1.0, "drot_deg": 0 }
+          ]
+        },
+        "wing_l": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -9 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -9 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "wing_r": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -9 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -9 },
+            { "t": 1.2, "drot_deg": 0 }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.55, "drot_deg": 4 },
+            { "t": 1.0, "drot_deg": 0 }
+          ]
+        },
+        "fu_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": -4 },
+            { "t": 1.0, "drot_deg": 0 }
+          ]
+        },
+        "xiong_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.55, "drot_deg": 3.5 },
+            { "t": 1.0, "drot_deg": 0 }
+          ]
+        },
+        "wei_ba": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 10 },
+            { "t": 0.25, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": -10 },
+            { "t": 0.75, "drot_deg": 0 },
+            { "t": 1.0, "drot_deg": 10 }
+          ]
+        },
+        "wei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": -9 },
+            { "t": 0.25, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": 9 },
+            { "t": 0.75, "drot_deg": 0 },
+            { "t": 1.0, "drot_deg": -9 }
+          ]
+        }
+      }
+    },
+    "ken_shi": {
+      "length": 0.7,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.12, "dp": [8, 2] },
+            { "t": 0.28, "dp": [2, 0] },
+            { "t": 0.7, "dp": [0, 0] }
+          ]
+        },
+        "tou_bu": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.12, "dp": [14, 8] },
+            { "t": 0.2, "dp": [12, 10] },
+            { "t": 0.28, "dp": [4, 2] },
+            { "t": 0.5, "dp": [8, 4] },
+            { "t": 0.58, "dp": [3, 1] },
+            { "t": 0.7, "dp": [0, 0] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 7 },
+            { "t": 0.2, "drot_deg": 8 },
+            { "t": 0.28, "drot_deg": 2 },
+            { "t": 0.5, "drot_deg": 4 },
+            { "t": 0.58, "drot_deg": 1 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.12, "drot_deg": 10 },
+            { "t": 0.2, "drot_deg": 14 },
+            { "t": 0.28, "drot_deg": 0 },
+            { "t": 0.5, "drot_deg": 8 },
+            { "t": 0.58, "drot_deg": 0 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "wing_l": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -4 },
+            { "t": 0.45, "drot_deg": 3 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "wing_r": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -4 },
+            { "t": 0.45, "drot_deg": 3 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -3 },
+            { "t": 0.45, "drot_deg": 2 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "fu_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -3 },
+            { "t": 0.45, "drot_deg": 2 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "xiong_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.27, "drot_deg": 3 },
+            { "t": 0.42, "drot_deg": -2 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "wei_ba": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": -4 },
+            { "t": 0.45, "drot_deg": 3 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        },
+        "wei_qi": {
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.35, "drot_deg": -4 },
+            { "t": 0.5, "drot_deg": 3 },
+            { "t": 0.7, "drot_deg": 0 }
+          ]
+        }
+      }
+    },
+    "bei_chi": {
+      "length": 0.55,
+      "loop": false,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            { "t": 0.0, "dp": [0, 0] },
+            { "t": 0.1, "dp": [0, -4] },
+            { "t": 0.3, "dp": [14, -26] },
+            { "t": 0.55, "dp": [24, -46] }
+          ],
+          "scale": [
+            { "t": 0.0, "dscale": [1, 1] },
+            { "t": 0.1, "dscale": [1.15, 0.82] },
+            { "t": 0.28, "dscale": [0.55, 0.55] },
+            { "t": 0.42, "dscale": [0.14, 0.14] },
+            { "t": 0.55, "dscale": [0.01, 0.01] }
+          ],
+          "rotation_deg": [
+            { "t": 0.0, "drot_deg": 0 },
+            { "t": 0.28, "drot_deg": 140 },
+            { "t": 0.55, "drot_deg": 340 }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "scene_path": "res://rigs/generated/LieKongFeiYu.tscn",
+    "anim_library_path": "res://rigs/generated/LieKongFeiYu_anims.tres"
+  }
+}

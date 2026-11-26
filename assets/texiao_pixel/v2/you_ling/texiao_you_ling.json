@@ -6,7 +6,7 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -14,13 +14,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 1",
@@ -28,7 +28,7 @@
     "x": 160,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -36,13 +36,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 2",
@@ -50,7 +50,7 @@
     "x": 320,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -58,13 +58,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 3",
@@ -72,7 +72,7 @@
     "x": 480,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -80,13 +80,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 4",
@@ -94,7 +94,7 @@
     "x": 640,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -102,13 +102,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 5",
@@ -116,7 +116,7 @@
     "x": 800,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -124,13 +124,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 6",
@@ -138,7 +138,7 @@
     "x": 960,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -146,13 +146,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 7",
@@ -160,7 +160,7 @@
     "x": 1120,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -168,13 +168,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 8",
@@ -182,7 +182,7 @@
     "x": 1280,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -190,13 +190,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 9",
@@ -204,7 +204,7 @@
     "x": 1440,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -212,13 +212,13 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
   },
   {
    "filename": "you_ling 10",
@@ -226,7 +226,7 @@
     "x": 1600,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "rotated": false,
    "trimmed": false,
@@ -234,13 +234,123 @@
     "x": 0,
     "y": 0,
     "w": 160,
-    "h": 89
+    "h": 77
    },
    "sourceSize": {
     "w": 160,
-    "h": 89
+    "h": 77
    },
-   "duration": 83
+   "duration": 67
+  },
+  {
+   "filename": "you_ling 11",
+   "frame": {
+    "x": 1760,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 77
+   },
+   "duration": 67
+  },
+  {
+   "filename": "you_ling 12",
+   "frame": {
+    "x": 0,
+    "y": 77,
+    "w": 160,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 77
+   },
+   "duration": 67
+  },
+  {
+   "filename": "you_ling 13",
+   "frame": {
+    "x": 160,
+    "y": 77,
+    "w": 160,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 77
+   },
+   "duration": 67
+  },
+  {
+   "filename": "you_ling 14",
+   "frame": {
+    "x": 320,
+    "y": 77,
+    "w": 160,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 77
+   },
+   "duration": 67
+  },
+  {
+   "filename": "you_ling 15",
+   "frame": {
+    "x": 480,
+    "y": 77,
+    "w": 160,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 77
+   },
+   "duration": 67
   }
  ],
  "meta": {
@@ -249,40 +359,40 @@
   "image": "texiao_you_ling.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1760,
-   "h": 89
+   "w": 1920,
+   "h": 154
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "bao",
     "from": 0,
-    "to": 10,
+    "to": 15,
     "direction": "forward"
    }
   ],
   "pixelfx": {
-   "id": "projectiles/cannonball",
+   "id": "arcane/arcane-missiles",
    "name": "you_ling",
-   "fps": 12,
+   "fps": 15,
    "loop": false,
-   "frames": 11,
+   "frames": 16,
    "frameSize": [
     160,
-    89
+    77
    ],
    "pivot": [
     80.0,
-    44.5
+    38.5
    ],
-   "columns": 11,
+   "columns": 12,
    "visible": [
-    133,
-    69
+    148,
+    74
    ],
    "fit": "native",
    "lifetime": 0.0,
-   "blend": "normal",
+   "blend": "add",
    "zIndex": 5,
    "anchorMode": "center"
   }
