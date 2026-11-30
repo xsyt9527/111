@@ -475,6 +475,8 @@ static func _shi_fang_tun_xing(yu, neng: NengLi, dang: int) -> bool:
 		_bo_te_xiao(yu, &"dian_gan", yu.global_position, 1.5)
 	TeXiaoKu.bo_ming(&"tun_xing", yu.get_parent(), yu.global_position,
 			TeXiaoKu.ti_kuan(yu) * 1.2, {"tint": Color(1.0, 0.92, 0.7)})
+	TeXiaoZengQiang.bo(&"zq_tun_xing_yun", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 2.4, {"chi_xu": 0.6})  # 位图增强层：暗场星云（程序特效打底）
 	VfxImpact.da_ji(yu, 1, Vector2.RIGHT, &"ji_neng")
 	return true
 

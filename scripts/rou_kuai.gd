@@ -20,6 +20,7 @@ var yi_cun_huo := 0.0  # 已存活时长（秒）
 var fu_rou_you_er_sheng_yu := 0.0  # 腐肉诱饵剩余（秒）：>0 时发光并主动吸引附近 NPC
 var xi_yin_ban_jing := 0.0  # 腐肉诱饵的吸引半径（世界像素）
 var _you_er_guang_shi := 0.0  # 诱饵发光呼吸相位（秒）
+var _xing_yun_ceng: Node2D = null  # 位图星晕增强层（zq_tai_sui_halo）：诱饵期间只起一层，跟着肉走
 var ying_yang_rou := false  # 营养肉块（满营养鱼的遗产）：金色微光区分，经验已含营养乘算（提案 3.5）
 
 
@@ -54,6 +55,11 @@ func _process(delta: float) -> void:
 		_you_er_guang_shi += delta
 		var mai := 0.5 + 0.5 * sin(_you_er_guang_shi * 8.0)
 		modulate = Color(1.0 + 0.45 * mai, 0.7 + 0.25 * mai, 0.35 + 0.2 * mai, modulate.a)
+		# 位图星晕增强层（2026-11-30 素材包 batch4）：挂在肉身上跟着走，肉被吃/消失时随树一起没
+		if _xing_yun_ceng == null or not is_instance_valid(_xing_yun_ceng):
+			_xing_yun_ceng = TeXiaoZengQiang.bo(&"zq_tai_sui_halo", self, global_position,
+					TeXiaoKu.ti_kuan(self) * 1.2, {"gen_sui": true,
+					"chi_xu": fu_rou_you_er_sheng_yu + 0.5})
 	elif ying_yang_rou:
 		# 营养肉块：淡金慢呼吸（比腐肉诱饵更冷静），提示「这块经验高」
 		_you_er_guang_shi += delta

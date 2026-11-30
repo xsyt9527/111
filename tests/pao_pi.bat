@@ -211,6 +211,15 @@ findstr /c:"Results:" "%RI_ZHI%" >nul || goto shibai
 type "%RI_ZHI%"
 
 del "%RI_ZHI%" >nul 2>&1
+echo === [26/26] 位图增强层 ce_zeng_qiang（场景模式）===
+rem quit-after 600: 8 键起层 + 生命周期等待（1.2s + 0.6s 墙钟）+ 源码接线钉死，秒级
+"%GODOT%" --headless --path "%XIANG_MU%" res://tests/ce_zeng_qiang_chang_jing.tscn --quit-after 600 > "%RI_ZHI%" 2>&1
+if %errorlevel% neq 0 goto shibai
+findstr /i /c:"ERROR" "%RI_ZHI%" >nul && goto shibai
+findstr /c:"Results:" "%RI_ZHI%" >nul || goto shibai
+type "%RI_ZHI%"
+
+del "%RI_ZHI%" >nul 2>&1
 echo.
 echo ========== 全绿：可以交付 ==========
 exit /b 0

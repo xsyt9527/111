@@ -460,9 +460,9 @@ func _ready() -> void:
 	qun_an._dang_ti_tao_tai_he_bu_di()
 	ji_lu_1 = qun_an.fang_jian_ji_lu(1)  # 档位刷新会换数组对象：按接口重新取，别抓旧引用
 	ji_lu_2 = qun_an.fang_jian_ji_lu(2)
-	assert_eq(ji_lu_1.size(), 21, "3 条记录淘汰 1 条后补到保底 21（35×0.6）")
+	assert_eq(ji_lu_1.size(), 30, "3 条记录淘汰 1 条后补到保底 30（50×0.6，批次 6 同屏上限 35→50）")
 	assert_eq(1 if not ji_lu_1.has(rec_ti_0) else 0, 1, "档位淘汰优先踢掉最小鱼 0.5")
-	assert_eq(ji_lu_2.size(), 21, "空房间也会补到保底 21，不会灭绝")
+	assert_eq(ji_lu_2.size(), 30, "空房间也会补到保底 30，不会灭绝")
 	# 停刷冻结：先同步当前房，再冻结未加载房的游动/互吃/档位刷新
 	qun_an.shua_xin_ting_zhi = true
 	ji_lu_0 = qun_an.fang_jian_ji_lu(0)  # 同上：档位刷新后按接口重新取
@@ -2301,6 +2301,7 @@ func _ready() -> void:
 	var you_er: NengLi = _zhuang_bei(&"you_er_qi_pao")
 	var pao_qian := get_tree().get_nodes_in_group("you_er_qi_pao").size()
 	var yan_shi_bi := yu.scale.x  # 释放瞬间的体型：之后受伤补间会把 scale 拉走，不能拿断言时的值反推
+	var yan_shi_ti_chang := yu.ti_chang()  # 释放瞬间的体长：封顶项同口径定格（门禁负载下实时重算会被补间抖过 ±2px 容差）
 	assert_eq(1 if yu.shi_fang_zhu_dong(you_er) else 0, 1, "诱饵气泡释放成功")
 	await get_tree().process_frame
 	assert_eq(get_tree().get_nodes_in_group("you_er_qi_pao").size() - pao_qian, 1, "应生成 1 颗诱饵气泡")
@@ -2308,7 +2309,7 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(qi_pao.chi_xu, 3.0), 1, "气泡 1 档存在 3 秒")
 	assert_eq(1 if absf(qi_pao.ban_jing - minf(
 			360.0 * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * maxf(1.0, yan_shi_bi),
-			yu.ti_chang() * YU_CE.FAN_WEI_SHANG_BEI)) <= 2.0 else 0, 1,
+			yan_shi_ti_chang * YU_CE.FAN_WEI_SHANG_BEI)) <= 2.0 else 0, 1,
 			"气泡吸引半径 360（固定像素，按体型缩放一次；批次 3 ×范围乘数；批次 5 封顶 1.5 体长）")
 	assert_eq(1 if qi_pao.zha_yun else 0, 0, "气泡 1 档咬破不炸晕")
 	assert_eq(_xiang_deng(qi_pao.position.x, yu.position.x + 110.0), 1, "气泡吐在朝向前方 110 像素")
@@ -3488,8 +3489,8 @@ func _ready() -> void:
 	yu._geng_xin_zhu_dong(0.79)
 	assert_eq(_xiang_deng(dao_yu.tixing, dao_ti_0), 1, "蓄力未满 0.79 秒不造成伤害")
 	yu._geng_xin_zhu_dong(0.02)  # 步进小一点：同一次更新的后座窗不被整段 delta 吃掉
-	assert_eq(_xiang_deng(dao_ti_0 - dao_yu.tixing, dao_ti_0 * 0.12), 1,
-			"水刀无视减伤直扣当前体型 12%")
+	assert_eq(_xiang_deng(dao_ti_0 - dao_yu.tixing, dao_ti_0 * 0.12 + ZhangBen.dang_qian_ti_xing * 0.5), 1,
+			"水刀直扣 12% + 批次 6 级数伤害（当前体型×0.5）")
 	assert_eq(1 if yu._tui_kai_sheng_yu > 0.0 else 0, 1, "泄压机动：水刀后自动后座 1 身位")
 	assert_eq(1 if yu._ni_liu_sheng_yu > 0.0 else 0, 1, "泄压机动：后座途中无敌")
 	var xie_ya_bei := ZhangBen.zhao_bei_dong(&"xie_ya_ji_dong")
@@ -3501,8 +3502,8 @@ func _ready() -> void:
 	yu._shui_dao_fang = Vector2.RIGHT
 	yu._shui_dao_neng = shui_dao
 	yu._fang_shui_dao()
-	assert_eq(_xiang_deng(20.0 - boss_dao.tixing, 20.0 * 0.12 * 0.5), 1,
-			"首领受伤减半：水刀只扣 6%（20 → 18.8）")
+	assert_eq(_xiang_deng(20.0 - boss_dao.tixing, 20.0 * 0.12 * 0.5 + ZhangBen.dang_qian_ti_xing * 0.25), 1,
+			"首领受伤减半：水刀 6% + 级数伤害也减半（体型×0.25）")
 	# 2026-11-28 泄压机动：历史里有、层数 0 → 不后座；蒸汽特效和后座在同一个 if 里，也就不播
 	var t1_xy_ceng: int = ZhangBen.bei_dong_ceng.get(&"xie_ya_ji_dong", 0)
 	ZhangBen.bei_dong_ceng.erase(&"xie_ya_ji_dong")
@@ -3600,7 +3601,7 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(yu._dian_wang_sheng_yu, 2.0), 1, "电网持续 2 秒")
 	assert_eq(_xiang_deng(yu._dian_wang_ban_jing, 4.0 * t1_dian_sw), 1, "电网半径 4 身位")
 	yu._geng_xin_dian_wang(0.1)
-	assert_eq(_xiang_deng(t1_dian_ti0 - t1_dian_yu.tixing, 0.5), 1, "电网穿越掉肉 0.5 级")
+	assert_eq(_xiang_deng(t1_dian_ti0 - t1_dian_yu.tixing, 0.5 + ZhangBen.dang_qian_ti_xing * 0.5), 1, "电网穿越掉肉 0.5 级 + 级数伤害")
 	assert_eq(_xiang_deng(t1_dian_yu.dian_ma, 50.0), 1, "电网电麻积累 50")
 	var t1_dian_ti1 := t1_dian_yu.tixing
 	yu._geng_xin_dian_wang(0.1)
@@ -3728,8 +3729,8 @@ func _ready() -> void:
 		yu._geng_xin_you_ling(0.41)
 		if is_instance_valid(t1_qi_yu):
 			t1_qi_yu.position = t1_zhong_dian
-	assert_eq(_xiang_deng(t1_qi_ti0 - t1_qi_yu.tixing, t1_shang * float(t1_hits)), 1,
-			"幽灵炮弹掉肉 0.6 级 × 命中 %d 发" % t1_hits)
+	assert_eq(_xiang_deng(t1_qi_ti0 - t1_qi_yu.tixing, (t1_shang + ZhangBen.dang_qian_ti_xing * 0.5) * float(t1_hits)), 1,
+			"幽灵炮弹掉肉 0.6 级+级数伤害 × 命中 %d 发" % t1_hits)
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"you_ling_chuan_hai"), 25.0), 1, "幽灵船骸虚化率 25%")
 	var t1_chuan_att := _zao_yu(5)
 	t1_chuan_att.position = yu.position + Vector2(t1_qi_sw * 2.0, 0.0)
@@ -3783,7 +3784,7 @@ func _ready() -> void:
 	t1_fu_yu.position = yu.position + Vector2(t1_fu_sw, 0.0)
 	var t1_fu_ti0 := t1_fu_yu.tixing
 	yu._geng_xin_zhuan_shu(0.02)
-	assert_eq(_xiang_deng(t1_fu_ti0 - t1_fu_yu.tixing, 1.0), 1, "落点轰炸掉肉 1 级")
+	assert_eq(_xiang_deng(t1_fu_ti0 - t1_fu_yu.tixing, 1.0 + ZhangBen.dang_qian_ti_xing * 0.5), 1, "落点轰炸掉肉 1 级 + 级数伤害")
 	assert_eq(_xiang_deng(t1_fu_yu._fan_ying_ji_shi, 0.5), 1, "落点硬直 0.5 秒")
 	assert_eq(_xiang_deng(yu._fu_chong_ban_jing, 0.0), 1, "落地后判定半径清零")
 	assert_eq(1 if yu._fu_chong_li_chang else 0, 0, "落地退出离场态")
@@ -3817,7 +3818,7 @@ func _ready() -> void:
 	var t1_zu_ti0 := t1_zu_yu.tixing
 	var t1_zu_x0 := t1_zu_yu.position.x
 	yu._zuan_tu(0.0)
-	assert_eq(_xiang_deng(t1_zu_ti0 - t1_zu_yu.tixing, 0.8), 1, "钻突命中掉肉 0.8 级")
+	assert_eq(_xiang_deng(t1_zu_ti0 - t1_zu_yu.tixing, 0.8 + ZhangBen.dang_qian_ti_xing * 0.5), 1, "钻突命中掉肉 0.8 级 + 级数伤害")
 	assert_eq(yu._zuan_tu_shu, 1, "钻突命中计数 1")
 	assert_eq(_xiang_deng(t1_zu_yu.position.x - t1_zu_x0, 1.5 * t1_zu_sw), 1, "钻突击退 1.5 身位")
 	var t1_zu_ti1 := t1_zu_yu.tixing
@@ -3870,8 +3871,8 @@ func _ready() -> void:
 	yu.zui_ba = 1.65  # 剑鱼基础嘴 1.10 × 单次进化 1.5：隔离测试里多次进化叠出的夸张嘴系数
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_jd_zd) else 0, 1, "剧毒突刺释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"ju_du_tu_ci"), 16.0), 1, "剧毒突刺冷却写入 16 秒")
-	var t1_jd_shang := ZhanDou.yao_ji_shang_hai(yu.tixing, t1_jd_ti0, 1.65) * 2.0  # 剧毒突刺双倍
-	assert_eq(_xiang_deng(t1_jd_ti0 - t1_jd_yu.tixing, t1_jd_shang), 1, "剧毒突刺双倍咬伤结算")
+	var t1_jd_shang := ZhanDou.yao_ji_shang_hai(yu.tixing, t1_jd_ti0, 1.65) * 2.0 + ZhangBen.dang_qian_ti_xing * 0.5  # 双倍咬伤 + 批次 6 级数伤害
+	assert_eq(_xiang_deng(t1_jd_ti0 - t1_jd_yu.tixing, t1_jd_shang), 1, "剧毒突刺双倍咬伤 + 级数伤害结算")
 	assert_eq(_xiang_deng(t1_jd_yu.du_yun, 60.0), 1, "剧毒突刺注入 60% 毒晕条")
 	yu.zui_ba = t1_jd_zui_yuan
 	yu.zhu_dong_leng_que.clear()
@@ -3914,7 +3915,7 @@ func _ready() -> void:
 	var t1_kj_ti0 := t1_kj_yu.tixing
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_kj_zd) else 0, 1, "空间裂缝释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"kong_jian_lie_feng"), 28.0), 1, "空间裂缝冷却写入 28 秒")
-	assert_eq(_xiang_deng(t1_kj_ti0 - t1_kj_yu.tixing, t1_kj_ti0 * 0.15), 1, "空间裂缝直扣 15% 当前体型")
+	assert_eq(_xiang_deng(t1_kj_ti0 - t1_kj_yu.tixing, t1_kj_ti0 * 0.15 + ZhangBen.dang_qian_ti_xing * 0.5), 1, "空间裂缝直扣 15% 当前体型 + 级数伤害")
 	t1_kj_yu.position = Vector2(100, 100)
 	var t1_kj_boss := _zao_yu(20)
 	t1_kj_boss.shi_boss = true
@@ -3923,8 +3924,8 @@ func _ready() -> void:
 	yu.zhu_dong_leng_que.clear()
 	var t1_kj_zd2 := ZhangBen.zhao_zhu_dong(&"kong_jian_lie_feng")
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_kj_zd2) else 0, 1, "首领也在裂缝线上：释放成功")
-	assert_eq(_xiang_deng(t1_kj_boss_ti0 - t1_kj_boss.tixing, t1_kj_boss_ti0 * 0.15 * 0.5), 1,
-			"空间裂缝对首领减半（直扣 7.5%）")
+	assert_eq(_xiang_deng(t1_kj_boss_ti0 - t1_kj_boss.tixing, t1_kj_boss_ti0 * 0.15 * 0.5 + ZhangBen.dang_qian_ti_xing * 0.25), 1,
+			"空间裂缝对首领减半（15% 与级数伤害都减半）")
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"lie_kong_bu"), 0.5), 1, "裂空步瞬移距离 0.5 身位")
 	var t1_lie_att := _zao_yu(5)
 	t1_lie_att.position = yu.position + Vector2(t1_kj_sw * 2.0, 0.0)
@@ -3964,7 +3965,7 @@ func _ready() -> void:
 	t1_kq_yu.position = yu.position + Vector2(t1_kq_sw * 2.2, 0.0)
 	var t1_kq_ti0 := t1_kq_yu.tixing
 	yu._geng_xin_kong_que(0.1)
-	assert_eq(_xiang_deng(t1_kq_ti0 - t1_kq_yu.tixing, 0.2), 1, "幻影咬到掉肉 0.2 级")
+	assert_eq(_xiang_deng(t1_kq_ti0 - t1_kq_yu.tixing, 0.2 + ZhangBen.dang_qian_ti_xing * 0.5), 1, "幻影咬到掉肉 0.2 级 + 级数伤害")
 	assert_eq(_xiang_deng(t1_kq_yu.du_yun, 40.0), 1, "幻影毒晕 40%")
 	var t1_kq_ti1 := t1_kq_yu.tixing
 	yu._geng_xin_kong_que(0.1)

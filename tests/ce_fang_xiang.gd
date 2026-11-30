@@ -292,8 +292,8 @@ func _ready() -> void:
 				yu.ti_chang() * 3.0)  # 批次 5：刀长位移上限体长×3（与 _fang_shui_dao 同口径）
 		yu._fang_shui_dao()
 		yu.fang_xiang = Vector2.ZERO
-		_dui_fx(_zhao_fx(&"chao_ya"), fang.angle(), yu.global_position + fang * ju_li * 0.5,
-				"#18 超压水刀/" + ming)
+		_dui_fx(_zhao_fx(&"chao_ya"), fang.angle(), yu.zui_jian_dian() + fang * ju_li * 0.5,
+				"#18 超压水刀/" + ming)  # 批次 6：刃从嘴尖喷出，特效中心 = 嘴尖 + 半射程
 
 		await _qing_fx()
 		yu.fang_xiang = fang
@@ -301,8 +301,8 @@ func _ready() -> void:
 		yu.fang_xiang = Vector2.ZERO
 		var ju_kj: float = minf(yu._zhuan_shu_zhi(kong_jian, &"ban_jing", 1) * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * yu._shen_wei(),
 				yu.ti_chang() * 3.0)  # 批次 3：释放端乘范围乘数；批次 5：位移上限体长×3
-		_dui_fx(_zhao_fx(&"kong_jian"), fang.angle(), yu.global_position + fang * ju_kj * 0.5,
-				"空间裂缝/" + ming)
+		_dui_fx(_zhao_fx(&"kong_jian"), fang.angle(), yu.zui_jian_dian() + fang * ju_kj * 0.5,
+				"空间裂缝/" + ming)  # 批次 6：普通释放起点 = 嘴尖（_miao_zhun_qi_dian），中心 = 嘴尖 + 半射程
 	await _qing_fx()
 
 	# ---- A6 旧特效清仓（2026-11-27）：鲸鲨专属技与拼图演出不再直调旧 4 帧特效 ----

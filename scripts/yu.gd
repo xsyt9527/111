@@ -1628,6 +1628,8 @@ func _shi_fang_qiang_suan_pen_tu(neng: NengLi, dang: int) -> void:
 	TeXiaoKu.bo_ming(&"qiang_suan", get_parent(), zui,
 			ban_jing * 0.55, {"jiao": yuan_jiao, "tint": Color(0.75, 1.0, 0.35)})
 	TeXiaoKu.bo_ming(&"jn_du_puddle", get_parent(), zui, ti_chang() * 0.6, {"chi_xu": 0.5})
+	TeXiaoZengQiang.bo(&"zq_qiang_suan_pao", get_parent(), zui, ban_jing * 0.55,
+			{"jiao": yuan_jiao, "chi_xu": 0.8})  # 位图增强层：酸绿冒泡（程序特效打底）
 
 
 func _shi_fang_chao_ya_shui_dao(neng: NengLi, dang: int) -> void:
@@ -1930,6 +1932,7 @@ func _tai_sui_bao() -> void:
 	if TeXiaoKu.bo_ming(&"tai_sui_poof", get_parent(), dian, ban * 2.0) == null:
 		TE_XIAO.ying_lin(get_parent(), dian, 1.2)
 	TeXiaoKu.bo_ming(&"tai_sui_poof", get_parent(), dian, ban * 1.1, {"tint": Color(1.0, 0.55, 0.8)})
+	TeXiaoZengQiang.bo(&"zq_tai_sui_bao", get_parent(), dian, ban * 2.0)  # 位图增强层：金橙绽爆主体（程序特效打底）
 	VfxImpact.da_ji(self, 1, (dian - global_position).normalized(), &"ji_neng")
 
 
@@ -2151,11 +2154,15 @@ func _huan_feng_er_duan(xin: Vector2, fang: Vector2, delta: float) -> void:
 	if not _huan_feng_er_yan:
 		_huan_feng_er_yan = true
 		TeXiaoKu.bo_ming(&"huan_feng", get_parent(), xin, ti_chang() * 2.0, {"jiao": fang.angle()})
+		TeXiaoZengQiang.bo(&"zq_feng_juan_er", get_parent(), xin, ti_chang() * 2.0,
+				{"jiao": fang.angle(), "chi_xu": 0.6})  # 位图增强层：大风涡（程序特效打底）
 		return
 	_huan_feng_er_ji -= delta
 	if _huan_feng_er_ji <= 0.0:
 		_huan_feng_er_ji = 0.5
 		TeXiaoKu.bo_ming(&"huan_feng", get_parent(), xin, ti_chang() * 1.0, {"jiao": fang.angle()})
+		TeXiaoZengQiang.bo(&"zq_feng_juan_er", get_parent(), xin, ti_chang() * 1.0,
+				{"jiao": fang.angle(), "chi_xu": 0.5})  # 位图增强层：续小风涡（程序特效打底）
 
 
 func _la_xiang_zui(mu: Node2D, xin: Vector2, bu: float) -> bool:
@@ -2478,6 +2485,8 @@ func _fang_shi_hua() -> void:
 	var yuan_jiao := fang.angle()
 	# 阶梯质变（2026-11-29 档3）：扇形半角 30°→45°（与施放判定同一口径）
 	var ban_jiao := SHU_ZHI.SHI_HUA_BAN_JIAO + _zhuan_shu_zhi(neng, &"ban_jiao_kuo", dang)
+	TeXiaoZengQiang.bo(&"zq_shi_hua_bo", get_parent(), global_position, ju * 1.2,
+			{"jiao": yuan_jiao})  # 位图增强层：石化扇面波纹从玩家身上展开（程序特效打底）
 	for mu in di_ren_lie():
 		var cha := mu.global_position - global_position
 		if cha.length() > ju:

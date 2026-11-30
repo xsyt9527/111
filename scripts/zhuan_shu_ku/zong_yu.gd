@@ -212,6 +212,8 @@ static func _luo_di_liu_xing_yue(yu, neng: NengLi) -> void:
 			if npc.has_method("tui_kai"):
 				npc.call("tui_kai", fang.normalized(), tui_ju)  # 船内部会压成极轻位移
 	yu.set_meta(M_LIU_YAO, LIU_XING_YAO_MIAO)
+	TeXiaoZengQiang.bo(&"zq_liu_xing_wei", yu.get_parent(), yu.global_position,
+			ban_jing * 2.0)  # 位图增强层：流星跃落地环（程序特效打底）
 	# v2 流星跃落地：砸地冲击波盖住判定圈；缺资源回退旧漩涡
 	if TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
 			ban_jing * 2.0) == null:
@@ -358,6 +360,9 @@ static func _shi_fang_qian_yan_qi_she(yu, neng: NengLi, dang: int) -> bool:
 				maxf(TeXiaoKu.ti_kuan(yu), TeXiaoKu.ti_kuan(mu) if mu != null else 0.0),
 				{"jiao": jiao}) == null:
 			TE_XIAO.fang_dian(yu.get_parent(), zhong, 0.6)
+		TeXiaoZengQiang.bo(&"zq_qian_yan_sao", yu.get_parent(), zhong,
+				maxf(TeXiaoKu.ti_kuan(yu), TeXiaoKu.ti_kuan(mu) if mu != null else 0.0) * 1.2,
+				{"jiao": jiao})  # 位图增强层：扇形扫描弧（程序特效打底）
 	return true
 
 

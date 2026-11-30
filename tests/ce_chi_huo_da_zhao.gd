@@ -306,18 +306,20 @@ func _pao() -> void:
 	yu = await _xin_yu()
 	var xuan: NengLi = load("res://data/nengli/shen_yuan_xuan_wo.tres")
 	sw = yu._shen_wei()
-	var xuan_yu := _zao_yu(3.0, yu.position + Vector2(sw * 4.0, 0.0))
-	var xuan_boss := _zao_yu(3.0, yu.position + Vector2(0.0, sw * 4.0))
+	var xuan_yu := _zao_yu(8.0, yu.position + Vector2(sw * 2.0, 0.0))  # 批次 5：漩涡半径封顶 1.5 体长；批次 6：撕肉带级数伤害，鱼加大防夹 0.5 下限
+	var xuan_boss := _zao_yu(3.0, yu.position + Vector2(0.0, sw * 2.0))
 	xuan_boss.shi_boss = true
 	await get_tree().process_frame
 	_dui(FEN_YU._shi_fang_xuan_wo(yu, xuan, 1), "深渊漩涡释放成功")
 	rou0 = _rou_shu()
 	FEN_YU._geng_xin_xuan_wo(yu, xuan, 1.0)
 	_dui(_rou_shu() == rou0 + 1, "漩涡满 1 秒：圈内普通鱼被撕下一块肉（%d → %d）" % [rou0, _rou_shu()])
-	_dui(is_equal_approx(xuan_yu.tixing, 2.5), "撕肉那一口掉 0.5 级体型（3.0 → %.2f）" % xuan_yu.tixing)
+	_dui(is_equal_approx(xuan_yu.tixing, 8.0 - 0.5 - ZhangBen.dang_qian_ti_xing * 0.5),
+			"撕肉那一口掉 0.5 级 + 级数伤害（8.0 → %.2f）" % xuan_yu.tixing)
 	_dui(is_equal_approx(xuan_boss.tixing, 3.0), "首领只拉不撕")
 	var xuan_rou := get_tree().get_nodes_in_group("rou_kuai")[0] as RouKuai
 	xuan_rou.piao_su = Vector2.ZERO
+	xuan_rou.global_position = yu.global_position + Vector2(sw * 1.2, 0.0)  # 钉在圈内固定点：撕肉弹开落点带随机性，卷肉断言要确定性
 	var rou_ju := xuan_rou.global_position.distance_to(yu.global_position)
 	FEN_YU._geng_xin_xuan_wo(yu, xuan, 0.5)
 	_dui(xuan_rou.global_position.distance_to(yu.global_position) < rou_ju, "圈内的肉块被卷向玩家")
@@ -513,9 +515,9 @@ func _pao() -> void:
 	var lb: NengLi = load("res://data/nengli/lei_bao_zhao_huan.tres")
 	pei.call(lb)
 	yu._shi_fang_lei_bao(lb, 1)
-	var l_jin: YuNpc = zhu.call(3.0, 3.0)
+	var l_jin: YuNpc = zhu.call(6.0, 3.0)  # 批次 6：直扣带级数伤害，鱼加大防夹 0.5 下限
 	var l_yuan: YuNpc = zhu.call(3.0, -3.5)
-	var l_boss: YuNpc = zhu.call(3.0, 3.9)
+	var l_boss: YuNpc = zhu.call(6.0, 3.9)
 	l_boss.shi_boss = true
 	l_boss.global_position = yu.global_position + Vector2(0.0, sw * 3.0)  # 正上方：圈里，但离落点 4.2 身位，溅射不到
 	var l_rou: int = _rou_shu()
@@ -523,18 +525,20 @@ func _pao() -> void:
 	var l_jin_ju: float = l_jin.global_position.distance_to(i_zui)
 	yu._luo_lei()
 	_dui(_rou_shu() == l_rou + 1, "雷暴召唤：雷劈中最近的鱼——掉一块肉")
-	_dui(jin_dui.call(l_jin0 - l_jin.tixing, 0.8), "雷暴召唤：被劈的鱼 = 0.3 直扣 + 0.5 撕肉")
+	_dui(jin_dui.call(l_jin0 - l_jin.tixing, 0.8 + ZhangBen.dang_qian_ti_xing * 0.5),
+			"雷暴召唤：被劈的鱼 = 0.3 直扣 + 0.5 撕肉 + 级数伤害")
 	_dui(tun.call(l_jin), "雷暴召唤：被劈软的鱼登记免门槛整吞")
 	_dui(jin_dui.call(l_jin.global_position.distance_to(i_zui), maxf(0.0, l_jin_ju - 2.0 * sw)),
 			"雷暴召唤：吞得下的鱼被拖向嘴尖 2 身位")
 	_dui(jin_dui.call(l_yuan.tixing, 3.0) and not tun.call(l_yuan), "雷暴召唤：另一侧远一点的那条不挨劈")
-	_dui(jin_dui.call(l_boss.tixing, 3.0), "雷暴召唤：圈里更远的目标不挨劈（溅射圈外）")
+	_dui(jin_dui.call(l_boss.tixing, 6.0), "雷暴召唤：圈里更远的目标不挨劈（溅射圈外）")
 	l_jin.global_position = yu.global_position + Vector2(-sw * 9.0, sw)
 	l_yuan.global_position = yu.global_position + Vector2(-sw * 9.0, -sw)
 	l_boss.global_position = yu.global_position + Vector2(sw * 1.0, 0.0)
 	var l_boss_wei: Vector2 = l_boss.global_position
 	yu._luo_lei()
-	_dui(jin_dui.call(l_boss.tixing, 2.7), "雷暴召唤：首领最近时挨劈直扣 0.3（实得 %.2f）" % l_boss.tixing)
+	_dui(jin_dui.call(l_boss.tixing, 6.0 - 0.3 - ZhangBen.dang_qian_ti_xing * 0.5),
+			"雷暴召唤：首领最近时挨劈直扣 0.3 + 级数伤害（实得 %.2f）" % l_boss.tixing)
 	_dui(_rou_shu() == l_rou + 1 and not tun.call(l_boss), "雷暴召唤：首领不掉肉、不登记整吞")
 	_dui(jin_dui.call(l_boss.global_position.distance_to(l_boss_wei), 0.0), "雷暴召唤：首领不被拖")
 	for n in [l_jin, l_yuan, l_boss]:
@@ -560,7 +564,7 @@ func _pao() -> void:
 	var bait: RouKuai = yu._tai_sui_rou
 	_dui(bait != null and jin_dui.call(bait.bao_di_hui_ti_xing, 1.0), "岁星绽爆：诱饵肉带 1.0 级回本线")
 	_dui(bait != null and jin_dui.call(bait.zi_shi_chi_bei, 2.0), "岁星绽爆：诱饵肉吃回按 2 块结算")
-	var t_yu := _zao_yu(3.0, bait.global_position + Vector2(sw * 1.0, 0.0))
+	var t_yu := _zao_yu(8.0, bait.global_position + Vector2(sw * 1.0, 0.0))  # 批次 6：绽爆直伤带级数伤害，鱼加大防夹 0.5 下限
 	t_yu.set_process(false)
 	var t_wai := _zao_yu(3.0, yu.global_position + Vector2(-sw * 9.0, 0.0))  # 爆圈（3 身位）外
 	t_wai.set_process(false)
@@ -570,7 +574,8 @@ func _pao() -> void:
 	yu._geng_xin_tai_sui(1.0)
 	_dui(jin_dui.call(t_yu.global_position.distance_to(t_yu_wei), 0.0), "岁星绽爆：1.5s 窗口内只引不炸")
 	yu._geng_xin_tai_sui(0.6)  # 窗口归零 → 绽爆
-	_dui(jin_dui.call(t_yu.tixing, ti_yu - 2.0), "岁星绽爆：圈内鱼吃 2×割肉量（2.0 级）")
+	_dui(jin_dui.call(t_yu.tixing, ti_yu - 2.0 - ZhangBen.dang_qian_ti_xing * 0.5),
+			"岁星绽爆：圈内鱼吃 2×割肉量 + 级数伤害（8.0 → %.2f）" % t_yu.tixing)
 	_dui(t_yu.du_yun > 0.0, "岁星绽爆：圈内鱼挂毒晕（%.2fs）" % t_yu.du_yun)
 	_dui(t_yu.global_position.distance_to(i_zui) < t_yu_wei.distance_to(i_zui),
 			"岁星绽爆：圈内鱼被拉向嘴尖")

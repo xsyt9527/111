@@ -85,9 +85,9 @@ func _wu_xian_shou_ling() -> void:
 	var he_xin_ok := true
 	for pian in range(9):
 		var ji: Array = qun.fang_jian_ji_lu(pian)
-		if ji.size() != 35:
+		if ji.size() != 50:  # 批次 6：同屏上限 35→50，祖海预置同步抬
 			he_xin_ok = false
-	_dui("祖海九宫每房 35 条预置记录（口径不变）", he_xin_ok)
+	_dui("祖海九宫每房 50 条预置记录（口径不变）", he_xin_ok)
 	var zui_da := 0.0
 	for pian in range(9):
 		for rec in qun.fang_jian_ji_lu(pian):
@@ -105,7 +105,7 @@ func _wu_xian_shou_ling() -> void:
 			if typeof(rec.get("node")) != TYPE_NIL:
 				shi_ti += 1
 	_dui("视野内记录已实体化（> 0）", shi_ti > 0)
-	_dui("实体数不破上限（≤ 42）", qun._dangqian_yu_shu() <= 42)
+	_dui("实体数不破上限（≤ 62）", qun._dangqian_yu_shu() <= 62)  # 批次 6：42→62，随同屏上限 50 抬
 
 	# ---- 用例 3：越游越有鱼 + 越远越大越凶 ----
 	print("用例 3：东游 6 块（第 4 环）：外海分块生成、成色随环数抬升")
@@ -147,7 +147,7 @@ func _wu_xian_shou_ling() -> void:
 	await _zhen(60)  # 走完几个窗口节拍：实体写回、外海块按半径丢弃
 	_dui("第 4 环块已丢弃（超出保留半径 3）", qun.wai_kuai_ji_lu(Vector2i(6, 1)).is_empty())
 	_dui("第 1 环块仍在保留半径内", qun.wai_kuai_ji_lu(Vector2i(3, 1)).size() > 0)
-	_dui("屏外实体已回收（在场数 ≤ 42）", qun._dangqian_yu_shu() <= 42)
+	_dui("屏外实体已回收（在场数 ≤ 62）", qun._dangqian_yu_shu() <= 62)
 	var he_xin_2 := true
 	for pian in range(9):
 		if qun.fang_jian_ji_lu(pian).is_empty():

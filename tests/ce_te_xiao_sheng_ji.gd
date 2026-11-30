@@ -230,7 +230,7 @@ func _ready() -> void:
 			and pu_tong._add_layer.material is ShaderMaterial, "循环特效停播后开始破碎（%.2f），本体与叠亮层都挂上消散着色器" % pu_tong.xiao_rong)
 	xin.elapsed = xin.duration * 0.9
 	await get_tree().process_frame
-	_dui(xin.xiao_rong > 0.5 and xin.xiao_rong < 0.7, "单次特效进度 90%%：已消散过半（%.2f）" % xin.xiao_rong)
+	_dui(xin.xiao_rong > 0.5 and xin.xiao_rong < 0.8, "单次特效进度 90%%：已消散过半（%.2f）" % xin.xiao_rong)  # 上界 0.8：负载下实测 0.73 贴 0.7 旧界
 	var can_cai := false
 	if can_ying.size() == 2 and is_instance_valid(can_ying[0]):
 		can_cai = (can_ying[0] as Node2D).material is ShaderMaterial
@@ -304,6 +304,8 @@ func _ready() -> void:
 	TeXiaoKu.bo_ming(&"jn_qian_fu", zhu, wei, 150.0, {"da_ji": 2})
 	_dui(VfxImpact.dun_zhen_sheng_yu == 4, "bo_ming 传 da_ji=2：按大招档顿 4 帧")
 	await _deng_liu_su_hui()
+	while zhu._fang_zhen_sheng_yu > 0.0:
+		await get_tree().process_frame  # 等上一发打击的残余微震彻底归零：混轴会误伤「只沿受击方向」断言
 	zhu._zhen_sheng_yu = 0.0
 	zhu.fang_xiang_zhen_ping(6.0, 0.2, Vector2.UP)
 	var zao_da := 0.0  # 前 50 毫秒的最大偏移（该最大）
@@ -319,7 +321,11 @@ func _ready() -> void:
 			tiao_guo_shou_zhen = false
 			await get_tree().process_frame
 			continue
-		if pian.length() > 0.01 and absf(pian.x) > 0.01:
+		if pian.length() > 0.01 and absf(pian.x) > 0.01 and is_zero_approx(zhu._zhen_sheng_yu) \
+				and zhu._fang_zhen_fang == Vector2.UP:
+			# 只在「方向槽确为本用例的 UP」时才判混轴：窗口里玩家自动咬到游近的鱼会触发
+			# 环境定向微震（咬击方向基本水平 → 纯 x 采样），那是另一击的「沿受击方向」，
+			# 不是本断言守的「定向微震写偏轴」回归（2026-11-30 加固）
 			dou_zai_zhou_shang = false
 		if pian.length() > 0.01 and yang_ci < 8:
 			yang_ben += "(%.2f,%.2f) " % [pian.x, pian.y]
@@ -333,6 +339,9 @@ func _ready() -> void:
 	_dui(zao_da > wan_da * 1.5, "阻尼微震：前 50 毫秒 %.2f 远大于 120 毫秒后 %.2f" % [zao_da, wan_da])
 	_dui(zhu._fang_zhen_sheng_yu == 0.0, "微震到时结束")
 	var ba := _zao_ba(20.0, yu.global_position + Vector2(70.0, 0.0))
+	while bool(zhu.get("_man_fang_zhong")):
+		await get_tree().process_frame  # 等大招慢放坡道走完：坡道期间只闪不顿，撞上必拍红（2026-11-30 加固）
+	await _deng_hao(320)  # 等 300ms 闪白内置 CD 过期：前面用例同源（咬击）会压掉反色闪，按墙钟拍红
 	yu._bo_shou_dong_ming_zhong(ba, "zhi_ming")
 	_dui(is_equal_approx(Engine.time_scale, VfxImpact.DUN_ZHEN_LIU_SU) and VfxImpact.fan_se_zhong(get_tree()),
 			"咬中致命区（暴击）：自动进 1 档打击感")

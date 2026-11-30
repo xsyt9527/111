@@ -390,7 +390,8 @@ func _ready() -> void:
 	yu.zhu_dong_yi_shi_fang.disconnect(shu_fang)
 	_dui(not yu.zai_miao_zhun(), "松手：退出瞄准态")
 	_dui(fang_ci[0] == 1, "松手：真正释放了一次")
-	_dui(absf((t0 - ba.tixing) - t0 * 0.15) < t0 * 0.01, "落点处的靶鱼被砍掉 15%% 体型（%.2f → %.2f）" % [t0, ba.tixing])
+	_dui(absf((t0 - ba.tixing) - (t0 * 0.15 + ZhangBen.dang_qian_ti_xing * 0.5)) < t0 * 0.01 + 0.01,
+			"落点处的靶鱼被砍掉 15%% 体型 + 级数伤害（%.2f → %.2f）" % [t0, ba.tixing])
 	_dui(yu.leng_que_sheng(neng.bian_hao) > 27.0, "释放后进冷却（%.1fs）" % yu.leng_que_sheng(neng.bian_hao))
 	var fx := _zhao_fx(&"kong_jian")
 	if fx == null:
