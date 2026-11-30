@@ -15,6 +15,7 @@ var jing_sha_ci := 0  # 鲸鲨 bei_ji_bai 广播计数
 var wang_bai_ci := 0  # 鱼王 bei_ji_bai 广播计数（TASK-026：鱼王败退绝不发这个信号，应恒 0）
 const ZHUAN_SHU_KU := preload("res://scripts/zhuan_shu_ku.gd")  # 专属技模块分派框架（2026-11-09）
 const SHU_ZHI_CE := preload("res://scripts/shu_zhi.gd")  # A 核心数值表：空载倍率断言的基准
+const YU_CE := preload("res://scripts/yu.gd")  # 批次 5：范围上限常量 FAN_WEI_SHANG_BEI / WEI_YI_SHANG_BEI
 const XIAO_DI_TU_CE := preload("res://scripts/xiao_di_tu.gd")  # TASK-021 上帝视角小地图：整图映射与九宫格契约
 
 
@@ -39,8 +40,8 @@ func _ready() -> void:
 	YinXiang.bo_bgm()  # 连调两次：已在播就不重头
 	assert_eq(1 if YinXiang._bgm.playing else 0, 1, "BGM 常驻播放器已启动且不重播")
 	# 音效表内容：19 条全部有真资源（本测试是场景模式，Autoload 全就位，编译期引用安全）
-	assert_eq(YinXiang.YIN_XIAO_BIAO.size(), 19,
-			"音效表应有 19 条（原 7 条 + 新增 12 条：yao/tun_xia/sheng_ji/shou_shang/si_wang/chong_ci/dian_xi/du_xi/xuan_wo/sheng_na/jing_bao/jiao_zhi）")
+	assert_eq(YinXiang.YIN_XIAO_BIAO.size(), 21,
+			"音效表应有 21 条（原 19 条 + 进化演出 2 条：jin_hua_qi/jin_hua_bao）")
 	for yin_bian_hao in YinXiang.YIN_XIAO_BIAO:
 		assert_eq(1 if YinXiang.YIN_XIAO_BIAO[yin_bian_hao] is AudioStream else 0, 1,
 				"音效 %s 必须是 AudioStream" % String(yin_bian_hao))
@@ -66,7 +67,8 @@ func _ready() -> void:
 	assert_eq_ming(zhu.qu_yu_ming(Vector2(4127, 2303)), "东南 · 远古祭坛地宫", "右下角应映射东南")
 	assert_eq_ming(zhu.qu_yu_ming(Vector2(2064, 1152)), "正中 · 核心海山交汇大殿", "地图中心应映射正中")
 	assert_eq_ming(zhu.qu_yu_ming(Vector2(1376, 768)), "正中 · 核心海山交汇大殿", "格边界应归入右下格")
-	assert_eq_ming(zhu.qu_yu_ming(Vector2(-10, -10)), "西北 · 沉船锚链悬崖", "越界坐标应夹到边缘格")
+	# 无限世界（2026-11-29）：(-10,-10) 在祖海外第 1 环，不再夹回边缘格，报「远海 · 西北」
+	assert_eq_ming(zhu.qu_yu_ming(Vector2(-10, -10)), "远海 · 西北", "外海第 1 环区域名")
 	# ---- 用例 0a：镜头视野倍率（TASK-019：关闭随等级拉远，始终 1.0×）----
 	ZhangBen.deng_ji = 0
 	assert_eq(_xiang_deng(zhu._shi_jiao_bei(), 1.0), 1, "Lv.0 视野 1.0×（开局不拉远）")
@@ -139,26 +141,20 @@ func _ready() -> void:
 	# Boss 房边界（任务包 step-03）：首领固定在东南格内
 	assert_eq(_xiang_deng(fang_zhu.fang_jian_qu(8).position.x, 2752.0), 1, "Boss 房左边界 2752")
 	assert_eq(_xiang_deng(fang_zhu.fang_jian_qu(8).end.y, 2304.0), 1, "Boss 房下边界 2304")
-	# 换房硬参数：夹回距离与单程淡入淡出时长（防止以后调参时静默漂移）
-	assert_eq(_xiang_deng(fang_zhu.FANG_JIAN_JIN_BIAO_LIU, 6.0), 1, "换房夹回新房内 6px")
-	assert_eq(_xiang_deng(fang_zhu.FANG_JIAN_HUAN_CHU_SHI_JIAN, 0.12), 1, "单程淡入/淡出 0.12 秒")
-	# 运行时相机 limit：给游离实例塞一个假 Camera2D，只测 _suo_fang_jian/_suo_quan_tu 的写入值
+	# 换房硬参数已随无限世界上线退役（无换房/无黑场/无房间夹取）；
+	# 换房免伤纯函数 xu_yao_huan_fang_wu_di 保留回归（用例 0b3）。
+	# 无限世界（2026-11-29）：探索不设 limit；_jie_chu_limit 写入 ±10^7，_suo_zhan_qu 战区取景
 	var jia_xiang_ji := Camera2D.new()
 	fang_zhu.camera = jia_xiang_ji
-	fang_zhu._suo_fang_jian(4)
-	assert_eq(jia_xiang_ji.limit_left, 1376, "房间 4 limit 左 1376")
-	assert_eq(jia_xiang_ji.limit_top, 768, "房间 4 limit 上 768")
-	assert_eq(jia_xiang_ji.limit_right, 2752, "房间 4 limit 右 2752")
-	assert_eq(jia_xiang_ji.limit_bottom, 1536, "房间 4 limit 下 1536")
-	fang_zhu._suo_fang_jian(8)
-	assert_eq(jia_xiang_ji.limit_left, 2752, "房间 8 limit 左 2752")
-	assert_eq(jia_xiang_ji.limit_top, 1536, "房间 8 limit 上 1536")
-	assert_eq(jia_xiang_ji.limit_bottom, 2304, "房间 8 limit 下 2304")
-	fang_zhu._suo_quan_tu()
-	assert_eq(jia_xiang_ji.limit_left, 0, "人类战全图 limit 左 0")
-	assert_eq(jia_xiang_ji.limit_top, 0, "人类战全图 limit 上 0")
-	assert_eq(jia_xiang_ji.limit_right, 4128, "人类战全图 limit 右 4128")
-	assert_eq(jia_xiang_ji.limit_bottom, 2304, "人类战全图 limit 下 2304")
+	fang_zhu._jie_chu_limit()
+	assert_eq(jia_xiang_ji.limit_left, -10000000, "探索解除 limit 左")
+	assert_eq(jia_xiang_ji.limit_right, 10000000, "探索解除 limit 右")
+	# 战区取景：玩家在祖海内 → 全图；_suo_quan_tu 演出舞台同源
+	fang_zhu._suo_zhan_qu()
+	assert_eq(jia_xiang_ji.limit_left, 0, "祖海内战区 limit 左 0")
+	assert_eq(jia_xiang_ji.limit_top, 0, "祖海内战区 limit 上 0")
+	assert_eq(jia_xiang_ji.limit_right, 4128, "祖海内战区 limit 右 4128")
+	assert_eq(jia_xiang_ji.limit_bottom, 2304, "祖海内战区 limit 下 2304")
 	jia_xiang_ji.free()
 	fang_zhu.free()
 	# ---- 用例 0b3：TASK-021 上帝视角小地图 / 受击闪白 / 换房安全入场（纯函数）----
@@ -330,7 +326,7 @@ func _ready() -> void:
 	qun_an._chu_shi_hua_jiu_fang()
 	assert_eq(qun_an._fang_jian_yu_qun.size(), 9, "初始化后恰好 9 个房间记录")
 	var shang_xian_ce := qun_an.dang_qian_shang_xian()
-	assert_eq(shang_xian_ce, 35, "0 压力上限 35 条")
+	assert_eq(shang_xian_ce, 50, "0 压力上限 50 条（批次 6 密度上调）")
 	for pian in range(9):
 		var qu_ce := qun_an.fang_jian_qu_an(pian)
 		var ji_lu_ce: Array = qun_an.fang_jian_ji_lu(pian)
@@ -670,7 +666,8 @@ func _ready() -> void:
 	zhi_shi.xian_shi(n_xuan, Vector2(300, 400), Vector2.RIGHT)
 	assert_eq(1 if zhi_shi.visible else 0, 1, "范围指示：调用 xian_shi 后可见")
 	assert_eq(zhi_shi._lei_xing, 0, "漩涡是范围型：以玩家为圆心画整圆")
-	assert_eq(_xiang_deng(zhi_shi._ban_jing, 180.0), 1, "漩涡 1 档半径 180（读当前档覆盖值）")
+	assert_eq(_xiang_deng(zhi_shi._ban_jing, 180.0), 1,
+			"漩涡 1 档半径 180（读当前档覆盖值；0d 段玩家未进树，走无玩家兜底口径不乘范围乘数，乘数口径见 0f/6t2）")
 	assert_eq(_xiang_deng(zhi_shi.global_position.x, 300.0), 1, "范围圆跟随玩家世界坐标")
 	zhi_shi.yin_cang()
 	assert_eq(1 if zhi_shi.visible else 0, 0, "松手 yin_cang：指示立即隐藏")
@@ -722,8 +719,10 @@ func _ready() -> void:
 	zhi_shi2.xian_shi(n_shen, Vector2.ZERO, Vector2.RIGHT)  # 不传玩家：走父节点兄弟兜底
 	assert_eq(1 if zhi_shi2._ban_jing > 100.0 else 0, 1,
 			"6 身位技能指示半径必须 >100px，不能仍按 6px 显示")
-	assert_eq(_xiang_deng(zhi_shi2._ban_jing, 6.0 * yu._shen_wei()), 1,
-			"6 身位技能指示半径 = 6×当前身位（无玩家参数也能取到兄弟节点 Yu）")
+	assert_eq(_xiang_deng(zhi_shi2._ban_jing,
+			minf(6.0 * yu._shen_wei() * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI,
+					yu.ti_chang() * YU_CE.FAN_WEI_SHANG_BEI)), 1,
+			"6 身位技能指示半径 = 6×当前身位×范围乘数，封顶 1.5 体长（批次 5 上限）")
 	# 固定 90px 技能在高体型下走 0.5 体长下限：显示与命中同一入口
 	yu.scale = Vector2.ONE * 2.0
 	var n_gu_ding: NengLi = NengLi.new()
@@ -733,8 +732,8 @@ func _ready() -> void:
 	var gu_ding_ban := yu.ji_neng_ban_jing(n_gu_ding, 1, 0.5)
 	assert_eq(1 if gu_ding_ban >= 0.5 * yu.ti_chang() else 0, 1,
 			"固定 90px 技能在高体型下不小于 0.5 体长（实际命中半径）")
-	assert_eq(_xiang_deng(gu_ding_ban, maxf(90.0 * 2.0, 0.5 * yu.ti_chang())), 1,
-			"固定像素半径只按体型缩放一次，再取体长下限")
+	assert_eq(_xiang_deng(gu_ding_ban, maxf(90.0 * 2.0 * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI, 0.5 * yu.ti_chang())), 1,
+			"固定像素半径只按体型缩放一次再乘范围乘数，最后取体长下限")
 	zhi_shi2.xian_shi(n_gu_ding, Vector2.ZERO, Vector2.RIGHT)
 	assert_eq(_xiang_deng(zhi_shi2._ban_jing, gu_ding_ban), 1,
 			"范围指示与命中半径走同一入口（显示圈 = 判定圈）")
@@ -823,15 +822,19 @@ func _ready() -> void:
 	await get_tree().physics_frame
 
 	# ---- 用例 5b：可吃的东西亮红光（本次新增的判定提示）----
+	# 竞速加固（2026-11-29）：刚造出的鱼红光默认亮着，靠 _process 刷新关灯；
+	# 高负载下 2 帧等待偶发不够（门禁连跑后撞过一次），断言前手刷一次消除帧序依赖
 	var gong: YuNpc = _zao_yu(1)  # 吃得下
 	gong.position = Vector2(400, 650)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	gong._geng_xin_hong_guang(0.016)
 	assert_eq(1 if gong.get_node("HongGuang").visible else 0, 1, "吃得下的鱼应亮红光")
 	var di: YuNpc = _zao_yu(5)  # 吃不下
 	di.position = Vector2(400, 700)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	di._geng_xin_hong_guang(0.016)
 	assert_eq(1 if di.get_node("HongGuang").visible else 0, 0, "吃不下的鱼不应亮红光")
 	gong.queue_free()
 	di.queue_free()
@@ -1331,12 +1334,16 @@ func _ready() -> void:
 			1, "体型 10：船锚 0.7 + 0.4 = 1.1")
 	assert_eq(_xiang_deng(JiQiChuan.YU_CHA_SHANG_HAI + 10.0 * JiQiChuan.WAN_JIA_TI_XING_SHANG_HAI_BI, 1.0),
 			1, "体型 10：鱼叉 0.6 + 0.4 = 1.0")
-	assert_eq(JiQiChuan.ZHAO_QUAN_BU.size(), 4, "机器船四招齐备：探照灯/船锚/深水炸弹/鱼叉")
+	assert_eq(JiQiChuan.ZHAO_QUAN_BU.size(), 6,
+			"机器船招式库六招：探照灯/船锚/深水炸弹/鱼叉/渔网/导弹（2026-11-29 三次遭遇）")
 	assert_eq(1 if JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_TAN_ZHAO) \
 			and JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_CHUAN_MAO) \
 			and JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_ZHA_DAN) \
 			and JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_YU_CHA) else 0, 1,
-			"四招就是素材包里的四招，不再有渔网/机械臂")
+			"素材包四招原样保留")
+	assert_eq(1 if JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_YU_WANG) \
+			and JiQiChuan.ZHAO_QUAN_BU.has(JiQiChuan.ZHAO_DAO_DAN) else 0, 1,
+			"新增渔网（渔网机械船）与导弹（导弹战舰）")
 	assert_eq(_xiang_deng(chuan._chuan_ti.scale.x, 2.4), 1, "整船视觉 ×2.4（TASK-022：×3 后缩到 0.8）")
 	var she_ding: CollisionShape2D = chuan.get_node("SheDingQu/CollisionShape2D")
 	var chuan_qu: CollisionShape2D = chuan.get_node("ChuanTiQu/CollisionShape2D")
@@ -1520,7 +1527,8 @@ func _ready() -> void:
 	assert_eq(1 if chuan._mu_biao() == yu else 0, 1, "转仇后目标回到玩家")
 	chuan._gang_shou_ji = false  # 这一口可能触发连续受击保护，先清掉：下面单独测
 	chuan._shou_ji_lian_xu = 0
-	# 无阶段限制：满血 + 非鲸鲨窗口，四招都可能被抽到（2026-11-05 取消阶段解锁）
+	# 无阶段限制：满血 + 非鲸鲨窗口，本船两招都可能出现（2026-11-29 三次遭遇：
+	# 候选池只从船型档案里挑——默认 chuan_xing 0 鱼叉船 = 探照灯 + 鱼叉齐射）
 	chuan.xue = chuan.zui_da_xue
 	chuan._zui_jin.clear()
 	chuan._leng_que.clear()
@@ -1531,7 +1539,9 @@ func _ready() -> void:
 		var z := chuan._ke_xuan_zhao()
 		if z != &"":
 			man_xue_chu[z] = true
-	assert_eq(man_xue_chu.size(), 4, "满血开局四招都可能出现（实测 %d 种）" % man_xue_chu.size())
+	assert_eq(man_xue_chu.size(), 2, "满血开局本船两招都可能出现（实测 %d 种）" % man_xue_chu.size())
+	assert_eq(1 if man_xue_chu.has(JiQiChuan.ZHAO_TAN_ZHAO) else 0, 1, "鱼叉船候选含探照灯")
+	assert_eq(1 if man_xue_chu.has(JiQiChuan.ZHAO_YU_CHA) else 0, 1, "鱼叉船候选含鱼叉齐射")
 	# 硬规则：不连续 3 拍伤害——最近两拍都是伤害 → 第三拍只能控制/跳过
 	chuan._zui_jin.assign([JiQiChuan.ZHAO_ZHA_DAN, JiQiChuan.ZHAO_YU_CHA])
 	chuan._leng_que.clear()
@@ -1580,6 +1590,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	chuan.jing_sha = null
 	yu.position = chuan.position + Vector2(0, -10)
+	# 2026-11-28 加固：physics_frame 信号在物理步之前发，只等 1 帧时咬击区的重叠列表还没按新位置刷新，
+	# 这一口能不能咬中全看之前是否碰巧贴着船——机器忙时会空挥、随机红。多等 1 帧（同上面第 1444 行的写法）
+	await get_tree().physics_frame
 	await get_tree().physics_frame
 	# 打沉：血量归零 → bei_ji_bai，船关闭碰撞不再被锁定
 	ji_bai_ci = 0
@@ -1666,7 +1679,7 @@ func _ready() -> void:
 	var jiu_deng := ZhangBen.deng_ji
 	ZhangBen.deng_ji = 4
 	assert_eq(1 if yu.ke_yao_mu_biao(jing_sha) else 0, 0, "Lv.4 普通咬击咬不动鲸鲨")
-	ZhangBen.deng_ji = ZhangBen.TIQIAN_DENG_JI
+	ZhangBen.deng_ji = ZhangBen.CHUAN_DENG_JI_MEN_JIAN[0]
 	assert_eq(1 if yu.ke_yao_mu_biao(jing_sha) else 0, 1, "Lv.5 起普通咬击可咬鲸鲨")
 	assert_eq(1 if yu.ke_yao_mu_biao(null) else 0, 0, "空目标不可咬")
 	ZhangBen.deng_ji = jiu_deng
@@ -1800,6 +1813,8 @@ func _ready() -> void:
 	# 技能替身虚影（缺口 20）：放出来才浮现，来源鱼贴图对得上，且纯表现不建判定
 	var xu_ying := yu.get_parent().get_node_or_null("XuYing") as Node2D
 	assert_eq(1 if xu_ying != null else 0, 1, "主动技释放：身后浮现替身虚影")
+	assert_eq(1 if xu_ying != null and xu_ying.scale.is_equal_approx(yu.scale * yu.XU_YING_DA_XIAO) else 0, 1,
+			"快闪虚影：体型 = 本体 ×1.1（2026-11-28 替身镇场改版起不再放大）")
 	var xu_ying_tu := xu_ying.get_node_or_null("Ying") as Sprite2D if xu_ying != null else null
 	var dian_yao_zhong: YuZhong = load("res://data/yuzhong/lv_yu.tres")
 	assert_eq(1 if xu_ying_tu != null and xu_ying_tu.texture == dian_yao_zhong.tie_tu else 0, 1,
@@ -1915,7 +1930,7 @@ func _ready() -> void:
 	kan_yu._mu_biao = yu
 	kan_yu._xing_dong(0.016)
 	assert_eq(1 if kan_yu._mu_biao == null else 0, 1, "已在追的鱼也会放弃潜伏目标")
-	# 下一口 ×2
+	# 下一口 ×2（批次 4 定时隐身：只有咬「比自己大的鱼」才吃倍率并破隐）
 	var yao_wu: YuNpc = _zao_yu(5)
 	yao_wu.position = yu.position + Vector2(70, 0)
 	await get_tree().physics_frame
@@ -1923,9 +1938,21 @@ func _ready() -> void:
 	yu._yao_ji_leng_que = 0.0
 	yu._chang_shi_yao_ji()
 	assert_eq(_xiang_deng(yao_wu.tixing,
-			yao_wu_xue - ZhanDou.yao_ji_shang_hai(5.0, yao_wu_xue, yu.zui_ba) * 2.0), 1,
-			"A2：潜伏下一口 = 目标当前体型 3%×嘴巴系数 ×2（5.0 → 4.7）")
-	assert_eq(1 if not yu.yin_shen else 0, 1, "咬中破隐")
+			yao_wu_xue - ZhanDou.yao_ji_shang_hai(5.0, yao_wu_xue, yu.zui_ba)), 1,
+			"A2：咬同级鱼不加倍（普通咬伤）")
+	assert_eq(1 if yu.yin_shen else 0, 1, "咬小鱼不破隐")
+	assert_eq(1 if yu._qian_fu_zhun_bei else 0, 1, "×2 仍保留（咬小鱼不消耗）")
+	var da_yu_a2: YuNpc = _zao_yu(8)
+	yao_wu.position += Vector2(4000, 0)  # 旧靶挪远：别挡住这一口
+	da_yu_a2.position = yu.position + Vector2(70, 0)
+	await get_tree().physics_frame
+	var da_xue := da_yu_a2.tixing
+	yu._yao_ji_leng_que = 0.0
+	yu._chang_shi_yao_ji()
+	assert_eq(_xiang_deng(da_yu_a2.tixing,
+			da_xue - ZhanDou.yao_ji_shang_hai(8.0, da_xue, yu.zui_ba) * 2.0), 1,
+			"A2：咬大鱼 = 目标当前体型 3%×嘴巴系数 ×2")
+	assert_eq(1 if not yu.yin_shen else 0, 1, "咬大鱼破隐")
 	assert_eq(1 if not yu._qian_fu_zhun_bei else 0, 1, "×2 用掉后清零")
 	# 到期破隐
 	yu.zhu_dong_leng_que.clear()
@@ -1933,15 +1960,17 @@ func _ready() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(qian_fu) else 0, 1, "冷却清零后再潜伏")
 	yu._geng_xin_zhu_dong(2.1)
 	assert_eq(1 if not yu.yin_shen else 0, 1, "2 秒到期自动破隐")
-	# 受击破隐
+	# 受击破隐（批次 4 定时隐身：受击不再破隐）
 	yu.zhu_dong_leng_que.clear()
 	yu.shi_fang_zhu_dong(qian_fu)
 	yu.wudi = false
 	ZhangBen.dang_qian_ti_xing = 5.0
 	yu.shou_dao_yao_ji(0.1, kan_yu, "shen")
-	assert_eq(1 if not yu.yin_shen else 0, 1, "受伤破隐")
-	kan_yu.queue_free()
-	yao_wu.queue_free()
+	assert_eq(1 if yu.yin_shen else 0, 1, "受击不再破隐")
+	if is_instance_valid(kan_yu):
+		kan_yu.queue_free()
+	if is_instance_valid(yao_wu):
+		yao_wu.queue_free()
 	await get_tree().process_frame
 
 	# ---- 用例 6t2：多主动共存（独立冷却 / 释放互斥跨能力 / 防重复入槽）----
@@ -2099,14 +2128,16 @@ func _ready() -> void:
 	yu._qu_xiao_shi_fang()
 	assert_eq(1 if yu.shi_fang_zhu_dong(xuan_wo) else 0, 1, "漩涡释放成功")
 	assert_eq(_xiang_deng(yu._xuan_wo_sheng_yu, 1.5), 1, "漩涡持续 1.5 秒")
-	assert_eq(_xiang_deng(yu._xuan_wo_ban_jing, 180.0 * maxf(1.0, yu.scale.x)), 1,
-			"漩涡 1 档半径 180（固定像素，按体型缩放一次）")
+	assert_eq(_xiang_deng(yu._xuan_wo_ban_jing, 180.0 * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * maxf(1.0, yu.scale.x)), 1,
+			"漩涡 1 档半径 180（固定像素，按体型缩放一次；批次 3 ×范围乘数）")
 	ZhangBen.xuan_neng_li(xuan_wo)
 	yu.zhu_dong_leng_que.clear()
 	yu._qu_xiao_shi_fang()
 	assert_eq(1 if yu.shi_fang_zhu_dong(xuan_wo) else 0, 1, "漩涡 2 档再释放")
-	assert_eq(_xiang_deng(yu._xuan_wo_ban_jing, 270.0 * maxf(1.0, yu.scale.x)), 1,
-			"漩涡 2 档半径扩到 270（固定像素，档位门控）")
+	assert_eq(_xiang_deng(yu._xuan_wo_ban_jing,
+			minf(270.0 * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * maxf(1.0, yu.scale.x),
+					yu.ti_chang() * YU_CE.FAN_WEI_SHANG_BEI)), 1,
+			"漩涡 2 档半径扩到 270（固定像素，档位门控；批次 3 ×范围乘数；批次 5 封顶 1.5 体长）")
 	# 狂暴撕咬：窗口期咬伤倍率
 	var kuang_bao: NengLi = _zhuang_bei(&"kuang_bao_si_yao")
 	yu.zhu_dong_leng_que.clear()
@@ -2275,8 +2306,10 @@ func _ready() -> void:
 	assert_eq(get_tree().get_nodes_in_group("you_er_qi_pao").size() - pao_qian, 1, "应生成 1 颗诱饵气泡")
 	var qi_pao: YouErQiPao = get_tree().get_nodes_in_group("you_er_qi_pao")[pao_qian]
 	assert_eq(_xiang_deng(qi_pao.chi_xu, 3.0), 1, "气泡 1 档存在 3 秒")
-	assert_eq(1 if absf(qi_pao.ban_jing - 360.0 * maxf(1.0, yan_shi_bi)) <= 2.0 else 0, 1,
-			"气泡吸引半径 360（固定像素，按体型缩放一次；与释放瞬间的体型对齐）")
+	assert_eq(1 if absf(qi_pao.ban_jing - minf(
+			360.0 * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * maxf(1.0, yan_shi_bi),
+			yu.ti_chang() * YU_CE.FAN_WEI_SHANG_BEI)) <= 2.0 else 0, 1,
+			"气泡吸引半径 360（固定像素，按体型缩放一次；批次 3 ×范围乘数；批次 5 封顶 1.5 体长）")
 	assert_eq(1 if qi_pao.zha_yun else 0, 0, "气泡 1 档咬破不炸晕")
 	assert_eq(_xiang_deng(qi_pao.position.x, yu.position.x + 110.0), 1, "气泡吐在朝向前方 110 像素")
 	var mi_yu: YuNpc = _zao_yu(2)
@@ -2569,51 +2602,49 @@ func _ready() -> void:
 	yu.scale = jiu_scale
 	ZhangBen.chong_zhi()
 
-	# ---- 用例 6v3：地图上下边缘（2026-11-17）：Y 按体高夹 + 食物可达上限 ----
+	# ---- 用例 6v3：地图上下边缘（批次 3，2026-11-30 重写）：可游出九宫，夹在 ±WAI_HAI_HUO_DONG_BAN_JING ----
+	# 旧口径夹死在九宫内（食物可达上限压边距）；无限世界改「九宫向外扩 5000px」的矩形
 	ZhangBen.chong_zhi()
 	_she_deng_ji(6)
 	yu.ying_yong_xing_tai(dian_xt)
 	yu.scale = yu._ti_xing_vector() * 2.0  # 模拟进化后的大体型
 	yu.position = Vector2(688.0, -300.0)
 	yu._xian_zhi_zai_di_tu_nei()
-	assert_eq(1 if yu.position.y >= 0.0 else 0, 1, "地图上边缘：大体型也不穿出地图")
-	assert_eq(1 if yu.position.y <= yu.ti_gao() * 0.5 + 0.01 else 0, 1,
-			"地图上边缘：边距按体高一半，不再用体长把鱼顶到房间中线")
-	assert_eq(1 if yu.position.y < 384.0 else 0, 1,
-			"上排 1/2/3 图：大体型鱼能越过 384 中线继续往上（能够到上边缘植物）")
+	assert_eq(1 if yu.position == Vector2(688.0, -300.0) else 0, 1, "可以游出地图上边：九宫内不再被夹动")
 	yu.position = Vector2(688.0, Yu.DI_TU_DA_XIAO.y + 300.0)
 	yu._xian_zhi_zai_di_tu_nei()
-	assert_eq(1 if yu.position.y <= Yu.DI_TU_DA_XIAO.y else 0, 1, "地图下边缘：不穿出地图")
-	assert_eq(1 if yu.position.y >= Yu.DI_TU_DA_XIAO.y - yu.ti_gao() * 0.5 - 0.01 else 0, 1,
-			"地图下边缘：边距按体高一半")
-	assert_eq(1 if yu.position.y > Yu.DI_TU_DA_XIAO.y - 384.0 else 0, 1,
-			"下排 7/8/9 图：大体型鱼能越过倒数 384 中线继续往下")
+	assert_eq(1 if yu.position == Vector2(688.0, Yu.DI_TU_DA_XIAO.y + 300.0) else 0, 1, "可以游出地图下边：九宫内不再被夹动")
 	yu.position = Vector2(688.0, 1152.0)
 	yu._xian_zhi_zai_di_tu_nei()
 	assert_eq(_xiang_deng(yu.position.y, 1152.0), 1, "中排房内：正常位置不被边界夹动")
 	yu.position = Vector2(-500.0, 1152.0)
 	yu._xian_zhi_zai_di_tu_nei()
-	assert_eq(1 if yu.position.x >= 30.0 and yu.position.x <= yu.ti_chang() * 0.5 + 0.01 else 0,
-			1, "左边缘：X 边距按体宽，不混用体高")
-	# Y 用体高、不混用体长：旗鱼内容宽 191 × 高 135，小体型时两个轴的边距必须不同
+	assert_eq(1 if yu.position.x == -500.0 else 0, 1, "九宫外一点（左 500px）：也不再被夹回图内")
+	# 外海活动边界：超出 ±5000 才按体宽/体高各留半个鱼身夹回
+	yu.position = Vector2(688.0, -5200.0)
+	yu._xian_zhi_zai_di_tu_nei()
+	assert_eq(1 if yu.position.y < 0.0 else 0, 1, "外海上边界：确实停在祖海之外（能游出去）")
+	assert_eq(1 if absf(yu.position.y - (yu.ti_gao() * 0.5 - Yu.WAI_HAI_HUO_DONG_BAN_JING)) < 0.5 else 0, 1,
+			"外海上边界：夹到 -5000+体高一半，鱼身不出活动矩形")
+	# Y 用体高、不混用体长：旗鱼内容宽 191 × 高 135，外海边界也必须分开算
 	ZhangBen.chong_zhi()
 	_she_deng_ji(3)
 	yu.ying_yong_xing_tai(qi_yu_xt)
 	yu.scale = yu._ti_xing_vector()
-	yu.position = Vector2(688.0, -100.0)
+	yu.position = Vector2(688.0, -5100.0)
 	yu._xian_zhi_zai_di_tu_nei()
-	assert_eq(_xiang_deng(yu.position.y, yu.ti_gao() * 0.5), 1,
-			"Y 边距 = 体高一半（旗鱼体高 135 < 体长 191，不能再用体长）")
-	assert_eq(1 if yu.position.y < yu.ti_chang() * 0.5 - 1.0 else 0, 1,
-			"Y 边距确实小于体长一半：两个轴分开算")
-	# 极端体型 scale=50：食物可达上限压住边距，clamp 上下界不反序、不报错
+	assert_eq(1 if absf(yu.position.y - (yu.ti_gao() * 0.5 - Yu.WAI_HAI_HUO_DONG_BAN_JING)) < 0.5 else 0, 1,
+			"外海 Y 边距 = 体高一半（旗鱼体高 135 < 体长 191，不能再用体长）")
+	assert_eq(1 if yu.position.y < yu.ti_chang() * 0.5 - Yu.WAI_HAI_HUO_DONG_BAN_JING else 0, 1,
+			"外海 Y 边距确实小于体长口径：两个轴分开算")
+	# 极端体型 scale=50：外海边界夹取仍有合法区间、上下界不反序
 	yu.scale = Vector2.ONE * 50.0
 	yu.position = Vector2(-10000.0, -10000.0)
 	yu._xian_zhi_zai_di_tu_nei()
-	assert_eq(1 if yu.position.x >= 0.0 and yu.position.x <= Yu.DI_TU_DA_XIAO.x * 0.5 else 0, 1,
-			"极端体型 scale=50：X 夹取仍有合法区间（食物上限压住边距）")
-	assert_eq(1 if yu.position.y >= 0.0 and yu.position.y <= Yu.DI_TU_DA_XIAO.y * 0.5 else 0, 1,
-			"极端体型 scale=50：Y 夹取仍有合法区间（食物上限压住边距）")
+	assert_eq(1 if yu.position.x >= -Yu.WAI_HAI_HUO_DONG_BAN_JING - 0.01 and yu.position.x < 0.0 else 0, 1,
+			"极端体型 scale=50：X 夹到外海活动边界（有合法区间）")
+	assert_eq(1 if yu.position.y >= -Yu.WAI_HAI_HUO_DONG_BAN_JING - 0.01 and yu.position.y < 0.0 else 0, 1,
+			"极端体型 scale=50：Y 夹到外海活动边界（有合法区间）")
 	# 上排房角落植物真实可达：大体型夹到边界后，RouQu 仍能碰到株位 (120,120) 的珊瑚
 	ZhangBen.chong_zhi()
 	_she_deng_ji(19)  # 账本体型 20：ban 会超过 120，正好验证食物上限
@@ -2756,10 +2787,12 @@ func _ready() -> void:
 	jian_chuang._on_fen_zhi_dian(0)
 	assert_eq_ming(String(ZhangBen.dang_qian_jin_hua.bian_hao), String(jian_fen_zhi[0].bian_hao),
 			"剑鱼选定自己的第一条分支")
+	# 三段式进化演出：换装推迟到白闪时刻（3.0s，2026-11-27 演出放宽到 5 秒）——等它落地再断言外观
+	await get_tree().create_timer(3.25).timeout
 	assert_eq(1 if ben_jin_jian.sprite_frames == jian_fen_zhi[0].dong_hua else 0, 1,
 			"剑鱼进化后播剑鱼分支的 6 帧动画")
 	assert_eq(ben_jin_jian.sprite_frames.get_frame_count(&"you"), 6, "剑鱼进化动画 6 帧")
-	ZhangBen.jie_shu_jin_hua_yan_chu()  # 不真等 1.7 秒演出
+	ZhangBen.jie_shu_jin_hua_yan_chu()  # 演出标志清掉（免伤由 wudi 计时自己收）
 	jian_chuang.queue_free()
 	await get_tree().process_frame
 	ZhangBen.chong_zhi()
@@ -3222,6 +3255,8 @@ func _ready() -> void:
 	assert_eq(1 if jin_hua_chuang.visible else 0, 0, "选定分支后弹窗收起")
 	assert_eq_ming(String(ZhangBen.dang_qian_jin_hua.bian_hao), "tai_sui_rou_ling_zhi_shou",
 			"账本记录选中的进化形态")
+	# 三段式进化演出：数值乘在 _ying_yong_jin_hua 里，换装推迟到白闪（3.0s，2026-11-27 演出放宽到 5 秒）——等落地再断言
+	await get_tree().create_timer(3.25).timeout
 	assert_eq(_xiang_deng(yu.yidong_sudu, 450.0), 1, "进化：移动速度 ×1.5（300 → 450）")
 	assert_eq(_xiang_deng(yu.zui_ba, 1.5), 1, "进化：嘴巴系数 ×1.5")
 	assert_eq(_xiang_deng(yu.zhuanxiang_ji_su, 10.5), 1, "进化：转向速率 ×1.5")
@@ -3386,7 +3421,7 @@ func _ready() -> void:
 	if you_er_rou != null:
 		assert_eq(_xiang_deng(you_er_rou.ti_xing_liang, 1.0), 1, "诱饵肉携带 1 级体型")
 		assert_eq(_xiang_deng(you_er_rou.chi_shi_ti_xing(), 2.0), 1, "自己吃回按 2 块结算（×2）")
-		assert_eq(1 if you_er_rou.fu_rou_you_er_sheng_yu >= 6.0 else 0, 1, "诱饵肉 6 秒内吸引抢食")
+		assert_eq(1 if you_er_rou.fu_rou_you_er_sheng_yu >= 1.5 else 0, 1, "诱饵肉 1.5s 回收窗口内吸引抢食")
 		assert_eq(1 if you_er_rou.xi_yin_ban_jing > 0.0 else 0, 1, "诱饵肉有抢食吸引半径")
 	# 体型不足 1 级：割不动，空放不扣体型、不扣冷却
 	var ti_ge_qian := ZhangBen.dang_qian_ti_xing
@@ -3468,6 +3503,13 @@ func _ready() -> void:
 	yu._fang_shui_dao()
 	assert_eq(_xiang_deng(20.0 - boss_dao.tixing, 20.0 * 0.12 * 0.5), 1,
 			"首领受伤减半：水刀只扣 6%（20 → 18.8）")
+	# 2026-11-28 泄压机动：历史里有、层数 0 → 不后座；蒸汽特效和后座在同一个 if 里，也就不播
+	var t1_xy_ceng: int = ZhangBen.bei_dong_ceng.get(&"xie_ya_ji_dong", 0)
+	ZhangBen.bei_dong_ceng.erase(&"xie_ya_ji_dong")
+	yu._ni_liu_sheng_yu = 0.0
+	yu._fang_shui_dao()
+	assert_eq(_xiang_deng(yu._ni_liu_sheng_yu, 0.0), 1, "泄压机动：层数 0 → 不后座")
+	ZhangBen.bei_dong_ceng[&"xie_ya_ji_dong"] = t1_xy_ceng
 	# ---- 六状态层：直接生效、不进控制条、受击不打断、boss 全免疫 ----
 	var zt_yu := _zao_yu(3)
 	assert_eq(1 if zt_yu.jia_zhuang_tai(&"shi_hua", 2.0) else 0, 1, "普通鱼可挂石化 2 秒")
@@ -3531,6 +3573,13 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"ming_lei_lin"), 30.0), 1, "鸣雷鳞主值 30%")
 	assert_eq(_xiang_deng(yu._dian_xi_fan_bei(), 1.3), 1, "鸣雷鳞：电系范围 +30%")
 	assert_eq(_xiang_deng(yu._dian_xi_ji_bei(), 1.25), 1, "鸣雷鳞：电麻积累 +25%")
+	# 2026-11-28 鸣雷鳞：历史里有、层数 0（存档恢复丢弃了不属于当前形态的层数）→ 范围/积累都不加成，
+	# 电场特效的 if 读的就是 _dian_xi_fan_bei，也就不播
+	var t1_ming_ceng: int = ZhangBen.bei_dong_ceng.get(&"ming_lei_lin", 0)
+	ZhangBen.bei_dong_ceng.erase(&"ming_lei_lin")
+	assert_eq(_xiang_deng(yu._dian_xi_fan_bei(), 1.0), 1, "鸣雷鳞：层数 0 → 范围不加成")
+	assert_eq(_xiang_deng(yu._dian_xi_ji_bei(), 1.0), 1, "鸣雷鳞：层数 0 → 积累不加成")
+	ZhangBen.bei_dong_ceng[&"ming_lei_lin"] = t1_ming_ceng
 
 	# ---- 6zd-2 九头电网 / 多头容错（雷霆海德拉，电鳗系）----
 	var t1_lei_ting := _t1_kai_form(yu, &"lv_yu", &"lei_ting_hai_de_la")
@@ -3632,6 +3681,20 @@ func _ready() -> void:
 	yu.dang_qian_su_du = yu.yidong_sudu * t1_fan_bi * 0.84
 	var t1_fan_man := yu._zhuan_xiang(0.0, 1.0, 0.001)
 	assert_eq(_xiang_deng(t1_fan_man, t1_fan_di), 1, "夜叉帆：低速态不加转向")
+	# 2026-11-28 夜叉帆特效：装了才播、没装不播（修：以前只节流不查装备，没装的鱼高速转向也闪紫环）
+	var t1_fan_te_qian := get_tree().get_nodes_in_group(&"te_xiao_v2").size()
+	yu._bei_dong_aur_ji_shi.erase(&"ye_cha_fan")  # 清节流，保证这一次必过
+	yu.dang_qian_su_du = yu.yidong_sudu * t1_fan_bi * 0.9
+	yu._zhuan_xiang(0.0, 1.0, 0.001)
+	assert_eq(get_tree().get_nodes_in_group(&"te_xiao_v2").size() - t1_fan_te_qian, 1, "夜叉帆：装了 + 高速转向 → 播特效")
+	var t1_fan_ceng_bei_cun: int = ZhangBen.bei_dong_ceng.get(&"ye_cha_fan", 0)
+	ZhangBen.bei_dong_ceng.erase(&"ye_cha_fan")  # 临时当作没装
+	yu._bei_dong_aur_ji_shi.erase(&"ye_cha_fan")
+	yu._zhuan_xiang(0.0, 1.0, 0.001)
+	assert_eq(1 if ZhangBen.bei_dong_zhi(&"ye_cha_fan") > 0.0 else 0, 0, "夜叉帆：夹具确认没装")
+	assert_eq(get_tree().get_nodes_in_group(&"te_xiao_v2").size() - t1_fan_te_qian - 1, 0, "夜叉帆：没装 + 高速转向 → 不播特效")
+	ZhangBen.bei_dong_ceng[&"ye_cha_fan"] = t1_fan_ceng_bei_cun  # 还原层数
+	yu.dang_qian_su_du = 0.0
 
 	# ---- 6zd-5 幽灵齐射 / 幽灵船骸（幽灵海盗船，旗鱼系）----
 	var t1_you_ling := _t1_kai_form(yu, &"qi_yu", &"you_ling_hai_dao_fan")
@@ -3646,15 +3709,27 @@ func _ready() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_qi_zd) else 0, 1, "幽灵齐射释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"you_ling_qi_she"), 24.0), 1, "幽灵齐射冷却写入 24 秒")
 	assert_eq(yu._you_ling_dan.size(), 3, "幽灵齐射：一次排 3 发")
+	# 批次 4 拖动版：3 发葵花散布铺满落点圈（直放落点 = 前方 4 身位）；靶鱼放在第一发落点上，
+	# 凡「落点在爆圈 ban 内」的发数都命中——每步走帧前把靶鱼钉回落点（击退不改命中数）
+	var t1_dan_bei: Array = []
+	for dan in yu._you_ling_dan:
+		t1_dan_bei.append(dan.duplicate())
+	var t1_zhong_dian: Vector2 = t1_dan_bei[0]["dian"]
+	var t1_ban: float = float(t1_dan_bei[0]["ban_jing"])
+	var t1_shang: float = float(t1_dan_bei[0]["shang"])
+	var t1_hits := 0
+	for dan in t1_dan_bei:
+		if t1_zhong_dian.distance_to(Vector2(dan["dian"])) <= t1_ban:
+			t1_hits += 1
 	var t1_qi_yu := _zao_yu(12)
-	t1_qi_yu.position = yu.position + Vector2(t1_qi_sw * 3.0, 0.0)
+	t1_qi_yu.position = t1_zhong_dian
 	var t1_qi_ti0 := t1_qi_yu.tixing
-	yu._geng_xin_you_ling(0.79)
-	assert_eq(yu._you_ling_dan.size(), 2, "幽灵齐射：第一发到点离队")
-	assert_eq(_xiang_deng(t1_qi_ti0, t1_qi_yu.tixing), 1, "偏扇第一发不擦中正前目标")
-	yu._geng_xin_you_ling(0.02)
-	assert_eq(yu._you_ling_dan.size(), 1, "幽灵齐射：第二发到点离队")
-	assert_eq(_xiang_deng(t1_qi_ti0 - t1_qi_yu.tixing, 0.6), 1, "幽灵炮弹掉肉 0.6 级")
+	for i in t1_dan_bei.size():
+		yu._geng_xin_you_ling(0.41)
+		if is_instance_valid(t1_qi_yu):
+			t1_qi_yu.position = t1_zhong_dian
+	assert_eq(_xiang_deng(t1_qi_ti0 - t1_qi_yu.tixing, t1_shang * float(t1_hits)), 1,
+			"幽灵炮弹掉肉 0.6 级 × 命中 %d 发" % t1_hits)
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"you_ling_chuan_hai"), 25.0), 1, "幽灵船骸虚化率 25%")
 	var t1_chuan_att := _zao_yu(5)
 	t1_chuan_att.position = yu.position + Vector2(t1_qi_sw * 2.0, 0.0)
@@ -3698,13 +3773,30 @@ func _ready() -> void:
 	assert_eq(1 if yu.wudi else 0, 1, "跃水期间离场无敌")
 	assert_eq(1 if yu._fu_chong_li_chang else 0, 1, "跃水期间进入离场态（屏蔽咬/吃/其他主动）")
 	var t1_fu_yu := _zao_yu(12, load("res://data/yuzhong/qi_yu.tres") as YuZhong)
+	# 2026-11-27 破空俯冲改真位移：先走完几乎整个窗口，再把靶鱼放到落点旁，补最后一小帧触发落地
+	var t1_fu_qi := yu.position  # 2026-11-27 真位移：记起跳点
+	yu._geng_xin_zhuan_shu(2.49)
+	assert_eq(_xiang_deng(t1_fu_qi.distance_to(yu.position), yu._fu_chong_su_du * 2.49), 1,
+			"真位移：俯冲距离 = 线速度 × 时间")
+	assert_eq(_xiang_deng((yu.position - t1_fu_qi).angle(), yu._fu_chong_fang.angle()), 1,
+			"真位移：俯冲方向 = 释放方向")
 	t1_fu_yu.position = yu.position + Vector2(t1_fu_sw, 0.0)
 	var t1_fu_ti0 := t1_fu_yu.tixing
-	yu._geng_xin_zhuan_shu(2.51)
+	yu._geng_xin_zhuan_shu(0.02)
 	assert_eq(_xiang_deng(t1_fu_ti0 - t1_fu_yu.tixing, 1.0), 1, "落点轰炸掉肉 1 级")
 	assert_eq(_xiang_deng(t1_fu_yu._fan_ying_ji_shi, 0.5), 1, "落点硬直 0.5 秒")
 	assert_eq(_xiang_deng(yu._fu_chong_ban_jing, 0.0), 1, "落地后判定半径清零")
 	assert_eq(1 if yu._fu_chong_li_chang else 0, 0, "落地退出离场态")
+	# 2026-11-28 滑翔翼：历史里有、层数 0 → 滑翔窗口不延长；气流环和延长在同一个 if 里，也就不播
+	var t1_hua_ceng: int = ZhangBen.bei_dong_ceng.get(&"hua_xiang_yi", 0)
+	ZhangBen.bei_dong_ceng.erase(&"hua_xiang_yi")
+	yu.zhu_dong_leng_que.clear()
+	assert_eq(1 if yu.shi_fang_zhu_dong(t1_fu_zd) else 0, 1, "滑翔翼夹具：层数 0 仍能放俯冲")
+	assert_eq(_xiang_deng(yu._fu_chong_sheng_yu, 2.0), 1, "滑翔翼：层数 0 → 滑翔窗口回到 2.0 秒")
+	yu._geng_xin_zhuan_shu(1.98)  # 把这一跳走完落地，别影响后面的用例
+	yu._geng_xin_zhuan_shu(0.1)
+	assert_eq(1 if yu._fu_chong_li_chang else 0, 0, "滑翔翼夹具：第二跳已落地")
+	ZhangBen.bei_dong_ceng[&"hua_xiang_yi"] = t1_hua_ceng
 
 	# ---- 6zd-7 螺旋钻突 / 破甲龙鳞（破浪独角鲸，剑鱼系）----
 	var t1_po_lang := _t1_kai_form(yu, &"jian_yu", &"po_lang_du_jiao_jiao")
@@ -3742,6 +3834,16 @@ func _ready() -> void:
 	var t1_po_ti_da := ZhangBen.dang_qian_ti_xing
 	yu.shou_dao_yao_ji(1.0, t1_po_da)
 	assert_eq(_xiang_deng(t1_po_ti_da - ZhangBen.dang_qian_ti_xing, 0.9), 1, "破甲龙鳞：更大者咬 -10%")
+	# 2026-11-28 破甲龙鳞：历史里有、层数 0 → 不减伤；鳞光特效和减伤在同一个 if 里，也就不播
+	var t1_po_ceng: int = ZhangBen.bei_dong_ceng.get(&"po_jia_long_lin", 0)
+	ZhangBen.bei_dong_ceng.erase(&"po_jia_long_lin")
+	yu.wudi = false
+	yu._ni_liu_sheng_yu = 0.0
+	ZhangBen.dang_qian_ti_xing = ZhangBen.ti_xing_shang_xian()
+	var t1_po_ti_kong := ZhangBen.dang_qian_ti_xing
+	yu.shou_dao_yao_ji(1.0, t1_po_da)
+	assert_eq(_xiang_deng(t1_po_ti_kong - ZhangBen.dang_qian_ti_xing, 1.0), 1, "破甲龙鳞：层数 0 → 不减伤")
+	ZhangBen.bei_dong_ceng[&"po_jia_long_lin"] = t1_po_ceng
 	var t1_po_xiao := _zao_yu(5)
 	t1_po_xiao.position = yu.position - Vector2(t1_zu_sw * 3.0, 0.0)
 	yu.wudi = false
@@ -3772,11 +3874,14 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(t1_jd_ti0 - t1_jd_yu.tixing, t1_jd_shang), 1, "剧毒突刺双倍咬伤结算")
 	assert_eq(_xiang_deng(t1_jd_yu.du_yun, 60.0), 1, "剧毒突刺注入 60% 毒晕条")
 	yu.zui_ba = t1_jd_zui_yuan
-	t1_jd_yu.position = Vector2(100, 100)
 	yu.zhu_dong_leng_que.clear()
 	var t1_jd_kong := ZhangBen.zhao_zhu_dong(&"ju_du_tu_ci")
-	assert_eq(1 if yu.shi_fang_zhu_dong(t1_jd_kong) else 0, 0, "锥形内无目标：空放失败")
-	assert_eq(_xiang_deng(yu.leng_que_sheng(&"ju_du_tu_ci"), 0.0), 1, "空放不扣冷却")
+	var t1_jd_kong_ti := t1_jd_yu.tixing
+	t1_jd_yu.position = yu.position + Vector2(5000.0, 0.0)  # 远在 2.2 身位锥之外：真空放
+	assert_eq(1 if yu.shi_fang_zhu_dong(t1_jd_kong) else 0, 1,
+			"批次 3：锥形内无目标也空放出手（朝朝向刺毒牙，不再无反馈白按）")
+	assert_eq(_xiang_deng(yu.leng_que_sheng(&"ju_du_tu_ci"), 16.0), 1, "空放照常进冷却 16 秒")
+	assert_eq(_xiang_deng(t1_jd_yu.tixing, t1_jd_kong_ti), 1, "空放无伤害：锥外靶鱼不掉血")
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"wang_ling_gu_qu"), 3.0), 1, "亡灵骨躯主值 3 级")
 	var t1_wang_neng := load("res://data/nengli/wang_ling_gu_qu.tres") as NengLi
 	yu.wudi = false
@@ -3902,6 +4007,13 @@ func _ready() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_sh_zd2) else 0, 1, "首领在扇形内：前摇成功")
 	yu._geng_xin_zhuan_shu(0.61)
 	assert_eq(1 if t1_sh_boss.you_zhuang_tai(&"shi_hua") else 0, 0, "首领免疫石化")
+	# #10b：免疫不等于没反应——头顶要有 0.4 秒的抵抗光环 + 闪白
+	var t1_sh_kang := 0
+	for t1_sh_zi in t1_sh_boss.get_children():
+		if t1_sh_zi.get_meta(&"texiao_zt", &"") == &"shi_hua":
+			t1_sh_kang += 1
+	assert_eq(t1_sh_kang, 1, "首领抵抗石化：头顶挂了灰白抵抗光环")
+	assert_eq(1 if t1_sh_boss.modulate.r > 1.5 else 0, 1, "首领抵抗石化：闪白反馈")
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"she_fa_pen_du"), 30.0), 1, "蛇发喷毒主值 30%")
 	var t1_she_att := _zao_yu(5)
 	t1_she_att.position = yu.position - Vector2(t1_sh_sw * 2.0, 0.0)
@@ -3930,6 +4042,12 @@ func _ready() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(t1_jg_zd) else 0, 1, "棘冠反甲释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"ji_guan_fan_jia"), 24.0), 1, "棘冠反甲冷却写入 24 秒")
 	assert_eq(_xiang_deng(yu._ji_guan_sheng_yu, 4.0), 1, "反甲窗口 4 秒")
+	# #8（2026-11-27）：反甲是 4 秒常驻光环，不再是站桩读条——开着甲照样能游
+	var t1_jg_qi := yu.position
+	yu.fang_xiang = Vector2.RIGHT
+	yu._process(0.3)
+	yu.fang_xiang = Vector2.ZERO
+	assert_eq(1 if t1_jg_qi.distance_to(yu.position) > 1.0 else 0, 1, "棘冠反甲：开甲期间仍可移动（不再站桩）")
 	assert_eq(_xiang_deng(yu._ji_guan_fan_bei, 0.4), 1, "反甲反弹 40%")
 	assert_eq(_xiang_deng(yu._ji_guan_du, 25.0), 1, "反甲附带毒晕 25%")
 	var t1_jg_att := _zao_yu(10)
@@ -3941,7 +4059,9 @@ func _ready() -> void:
 	var t1_jg_wan0 := ZhangBen.dang_qian_ti_xing
 	yu.shou_dao_yao_ji(1.0, t1_jg_att)
 	assert_eq(_xiang_deng(t1_jg_wan0 - ZhangBen.dang_qian_ti_xing, 1.0), 1, "反甲窗口内仍吃 1.0 伤害")
-	assert_eq(_xiang_deng(t1_jg_att_ti0 - t1_jg_att.tixing, 0.4), 1, "棘冠反甲：反弹 0.4 给攻击者")
+	# 帮吃（2026-11-28）：反甲窗口内咬玩家的普通鱼多被撕一块肉（直扣 0.5、不掉反弹）→ 0.4 反弹 + 0.5 撕肉
+	assert_eq(_xiang_deng(t1_jg_att_ti0 - t1_jg_att.tixing, 0.9), 1, "棘冠反甲：反弹 0.4 + 撕肉 0.5 给攻击者")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(t1_jg_att.get_instance_id()) else 0, 1, "棘冠反甲：被刺的鱼登记免门槛整吞")
 	assert_eq(_xiang_deng(t1_jg_att.du_yun, 25.0), 1, "棘冠反甲：反弹附带 25% 毒晕")
 	assert_eq(_xiang_deng(ZhangBen.bei_dong_zhi(&"gong_sheng_hai_kui"), 20.0), 1, "共生海葵主值 20%")
 	var t1_hai_kui := _zao_yu(12)
@@ -3953,6 +4073,41 @@ func _ready() -> void:
 	var t1_hai_ti0 := t1_hai_kui.tixing
 	t1_hai_kui.shou_dao_yao_ji(0.1, yu)
 	assert_eq(_xiang_deng(t1_hai_ti0 - t1_hai_kui.tixing, 0.1), 1, "共生毒雾期间的咬伤不翻倍")
+
+	# ---- 6zd-13 星辰隐形透明度（星落游魂，灯笼鱼系；#7 批次 D，2026-11-27）----
+	var t1_xing := _t1_kai_form(yu, &"ye_deng_long_yu", &"xing_luo_you_hun")
+	var t1_xc_zd := load("res://data/nengli/xing_chen_yin_xing.tres") as NengLi
+	assert_eq(1 if ZhangBen.neng_li_ke_yong(t1_xc_zd) else 0, 0, "星辰隐形：未进化到绑定形态不放行")
+	assert_eq(1 if ZhangBen.jin_hua_wei(t1_xing) else 0, 1, "进化星落游魂：装配星辰隐形")
+	yu.scale = yu._ti_xing_vector()
+	assert_eq(1 if ZhangBen.zhuang_lei(&"xing_chen_yin_xing") else 0, 1, "星辰隐形已进主动槽")
+	var t1_xc_ben := yu.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	assert_eq(1 if yu.shi_fang_zhu_dong(t1_xc_zd) else 0, 1, "星辰隐形释放成功")
+	assert_eq(_xiang_deng(t1_xc_ben.modulate.a, 0.45), 1, "星辰隐形：施放瞬间本体半透明 0.45")
+	# 走真实的 _process：专属模块先写 0.45，随后主流程「恢复本色」会把它冲掉——修前这里恒为 1.0，
+	# 隐身 4 秒里玩家看不出自己在隐身
+	yu.fang_xiang = Vector2.ZERO
+	yu._process(0.016)
+	assert_eq(_xiang_deng(t1_xc_ben.modulate.a, 0.45), 1, "星辰隐形：过一帧主流程仍是 0.45（不被恢复本色冲掉）")
+	yu._process(1.5)
+	yu._process(1.5)
+	assert_eq(_xiang_deng(t1_xc_ben.modulate.a, 0.45), 1, "星辰隐形：隐身第 3 秒仍半透明")
+	assert_eq(1 if ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}) <= 0.0 else 0, 1, "星辰隐形：隐身中感知倍率为 0")
+	# 咬空（mu=null）不破隐：透明度保持 0.45、感知仍为 0
+	ZHUAN_SHU_KU.shi_jian(yu, &"yao_zhong", {"mu": null, "bu": "shen", "shang_hai": 1.0})
+	yu._process(0.016)
+	assert_eq(_xiang_deng(t1_xc_ben.modulate.a, 0.45), 1, "星辰隐形：咬空不破隐，仍半透明")
+	assert_eq(1 if ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}) <= 0.0 else 0, 1, "星辰隐形：咬空后感知倍率仍为 0")
+	# 咬比自己大的鱼（倍率伤害）才破隐：透明度立刻恢复，不残留半透明
+	var t1_xc_da := _zao_yu(99)
+	t1_xc_da.position = yu.global_position + Vector2(300, 0)
+	ZHUAN_SHU_KU.shi_jian(yu, &"yao_zhong", {"mu": t1_xc_da, "bu": "shen", "shang_hai": 1.0})
+	yu._process(0.016)
+	assert_eq(_xiang_deng(t1_xc_ben.modulate.a, 1.0), 1, "星辰隐形：咬大鱼破隐后恢复不透明")
+	assert_eq(_xiang_deng(ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}), 1.0), 1, "星辰隐形：破隐后感知倍率恢复")
+	if is_instance_valid(t1_xc_da):
+		t1_xc_da.queue_free()
+	yu.wudi_dingshi.stop()
 
 	# 6zd 收尾：清掉 T1 残留并还原玩家已解锁的开局技能，不污染后续死亡用例
 	_t1_qing_chi(yu)
@@ -4176,10 +4331,15 @@ func _ready() -> void:
 	var yao_xiao := _zhao_v2_te_xiao(&"fb_ming_zhong")
 	assert_eq(1 if yao_xiao != null else 0, 1, "v2 命中特效节点可查")
 	if yao_xiao != null:
-		assert_eq(1 if yao_xiao.sprite_frames.has_animation(&"bao") else 0, 1,
-				"像素命中特效动画名统一 bao")
-		assert_eq(1 if yao_xiao.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST else 0, 1,
-				"像素命中特效用最近邻过滤，放大不糊")
+		if yao_xiao is PixelVfxNode:
+			# 111 条版：命中反馈已是程序特效（纯 _draw 绘制无贴图，无过滤问题），校验新库口径
+			assert_eq(1 if yao_xiao.is_in_group(TeXiaoKu.ZU_V2) else 0, 1,
+					"程序命中特效入 v2 分组（新库口径）")
+		else:
+			assert_eq(1 if (yao_xiao as AnimatedSprite2D).sprite_frames.has_animation(&"bao") else 0, 1,
+					"像素命中特效动画名统一 bao")
+			assert_eq(1 if yao_xiao.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST else 0, 1,
+					"像素命中特效用最近邻过滤，放大不糊")
 	# 手动 2 秒冷却内再按：即使有目标也拒绝；越过冷却才恢复
 	yu._shou_dong_leng_que = 1.9
 	assert_eq(1 if yu.yao_ji_shou_dong() else 0, 0, "手动冷却 1.9 秒时再按被拒")
@@ -4305,12 +4465,12 @@ func _ready() -> void:
 	yu.scale = yu._ti_xing_vector()
 	await get_tree().process_frame
 	var ce_ban_xiao := yu.ji_neng_ban_jing(ce_tt_neng, 1)
-	var ce_fx_xiao: AnimatedSprite2D = TeXiaoKu.bo_ming(&"jn_fang_dian", yu.get_parent(),
+	var ce_fx_xiao: Node2D = TeXiaoKu.bo_ming(&"jn_fang_dian", yu.get_parent(),
 			yu.global_position, ce_ban_xiao * 2.0)
 	assert_eq(1 if ce_fx_xiao != null else 0, 1, "v2 放电圈可生成（小体型）")
 	var ce_kx := 0.0
 	if ce_fx_xiao != null:
-		ce_kx = float(TeXiaoKu.zi_yuan(&"jn_fang_dian")["kuan"]) * ce_fx_xiao.scale.x
+		ce_kx = TeXiaoKu.XIN_KU_JI_ZHUN * ce_fx_xiao.scale.x  # 新库：可见宽 = 基准宽 × 节点缩放
 		assert_eq(1 if absf(ce_kx - ce_ban_xiao * 2.0) < 1.0 else 0, 1,
 				"v2 范围特效可见宽 = 判定直径（小体型）")
 	ZhangBen.deng_ji = 10
@@ -4318,15 +4478,15 @@ func _ready() -> void:
 	yu.scale = yu._ti_xing_vector()
 	await get_tree().process_frame
 	var ce_ban_da := yu.ji_neng_ban_jing(ce_tt_neng, 1)
-	var ce_fx_da: AnimatedSprite2D = TeXiaoKu.bo_ming(&"jn_fang_dian", yu.get_parent(),
+	var ce_fx_da: Node2D = TeXiaoKu.bo_ming(&"jn_fang_dian", yu.get_parent(),
 			yu.global_position, ce_ban_da * 2.0)
 	assert_eq(1 if ce_fx_da != null else 0, 1, "v2 放电圈可生成（大体型）")
 	if ce_fx_da != null:
-		var ce_kd := float(TeXiaoKu.zi_yuan(&"jn_fang_dian")["kuan"]) * ce_fx_da.scale.x
+		var ce_kd := TeXiaoKu.XIN_KU_JI_ZHUN * ce_fx_da.scale.x  # 新库基准宽换算
 		assert_eq(1 if absf(ce_kd - ce_ban_da * 2.0) < 1.0 else 0, 1,
 				"v2 范围特效可见宽 = 判定直径（大体型）")
-		assert_eq(1 if ce_kd > ce_kx * 1.5 else 0, 1,
-				"技能特效随体型放大：10 级电圈明显大于 2 级")
+		assert_eq(1 if ce_kd > ce_kx * 1.2 else 0, 1,
+				"技能特效随体型放大：10 级电圈明显大于 2 级（批次 3 ×1.25 后 2 级小圈越过体长下限，比值回落到体型比）")
 		assert_eq(1 if absf((ce_kd / ce_kx) - (ce_ban_da / ce_ban_xiao)) < 0.05 else 0, 1,
 				"特效宽比 = 判定宽比（同一技能换体型）")
 	if ce_fx_xiao != null:
@@ -4335,7 +4495,7 @@ func _ready() -> void:
 		ce_fx_da.queue_free()
 	# 全屏技：两套不同体型下宽度都锁视口最长边 ×1.25
 	var ce_shi_kou := TeXiaoKu.shi_kou_chi_cun()
-	var ce_ui_fx: AnimatedSprite2D = TeXiaoKu.bo_jie_mian(&"jing_sha")
+	var ce_ui_fx: Node2D = TeXiaoKu.bo_jie_mian(&"jing_sha")
 	assert_eq(1 if ce_ui_fx != null else 0, 1, "全屏鲸鲨登场特效可生成")
 	if ce_ui_fx != null:
 		assert_eq(1 if ce_ui_fx.get_parent() is CanvasLayer else 0, 1,
@@ -4344,7 +4504,7 @@ func _ready() -> void:
 				"TeXiaoUI 层号 50（弹窗层之下）")
 		assert_eq(1 if ce_ui_fx.get_parent().process_mode == Node.PROCESS_MODE_ALWAYS else 0, 1,
 				"TeXiaoUI 在暂停中仍播放（三选一弹窗暂停树）")
-		var ce_quan_kuan := float(TeXiaoKu.zi_yuan(&"fb_jing_sha")["kuan"]) * ce_ui_fx.scale.x
+		var ce_quan_kuan := TeXiaoKu.XIN_KU_JI_ZHUN * ce_ui_fx.scale.x  # 新库基准宽换算
 		assert_eq(1 if absf(ce_quan_kuan - maxf(ce_shi_kou.x, ce_shi_kou.y) * 1.25) < 1.0 else 0, 1,
 				"全屏特效宽 = 视口最长边 ×1.25，与体型无关")
 		ce_ui_fx.queue_free()
@@ -4355,26 +4515,27 @@ func _ready() -> void:
 	assert_eq(1 if ce_zt_npc.ti_chang() > 0.0 else 0, 1,
 			"NPC 视觉体长可用（光环尺寸尺子）")
 	var ce_zt_kuan := ce_zt_npc.ti_chang()
-	var ce_zt: AnimatedSprite2D = TeXiaoKu.gua_zhuang_tai(&"shi_hua", ce_zt_npc, 1.2, {"chi_xu": 0.0})
+	var ce_zt: Node2D = TeXiaoKu.gua_zhuang_tai(&"shi_hua", ce_zt_npc, 1.2, {"chi_xu": 0.0})
 	var ce_zt_k := 0.0
 	assert_eq(1 if ce_zt != null else 0, 1, "石化光环挂上目标")
 	if ce_zt != null:
 		assert_eq(1 if ce_zt.get_parent() == ce_zt_npc else 0, 1, "光环挂在目标节点下，跟着鱼游")
 		assert_eq(1 if absf(ce_zt.position.y + ce_zt_npc.ti_gao() * 0.75) < 0.5 else 0, 1,
 				"光环锚点在头顶（-体高 75%）")
-		ce_zt_k = float(TeXiaoKu.zi_yuan(&"zt_shi_hua")["kuan"]) * ce_zt.scale.x
+		ce_zt_k = TeXiaoKu.XIN_KU_JI_ZHUN * ce_zt.scale.x  # 新库基准宽换算
 		assert_eq(1 if absf(ce_zt_k - ce_zt_kuan * 1.2) < 1.0 else 0, 1,
 				"光环可见宽 = 目标体长 ×1.2（随目标体型）")
 		assert_eq(1 if String(ce_zt.get_meta(&"texiao_zt")) == "shi_hua" else 0, 1,
 				"光环记录状态名，状态系统可按名清除")
 		TeXiaoKu.xia_zhuang_tai(&"shi_hua", ce_zt_npc)
-		assert_eq(1 if ce_zt.is_queued_for_deletion() else 0, 1, "状态结束释放光环")
+		assert_eq(1 if (ce_zt.is_queued_for_deletion()
+				or bool(ce_zt.get(&"stopping"))) else 0, 1, "状态结束释放光环")
 	ce_zt_npc.tixing = 10.0
 	ce_zt_npc._ying_she_ti_xing()
-	var ce_zt_da: AnimatedSprite2D = TeXiaoKu.gua_zhuang_tai(&"shi_hua", ce_zt_npc, 1.2, {"chi_xu": 0.0})
+	var ce_zt_da: Node2D = TeXiaoKu.gua_zhuang_tai(&"shi_hua", ce_zt_npc, 1.2, {"chi_xu": 0.0})
 	assert_eq(1 if ce_zt_da != null else 0, 1, "光环可挂大体型目标")
 	if ce_zt_da != null:
-		var ce_zt_kd := float(TeXiaoKu.zi_yuan(&"zt_shi_hua")["kuan"]) * ce_zt_da.scale.x
+		var ce_zt_kd := TeXiaoKu.XIN_KU_JI_ZHUN * ce_zt_da.scale.x  # 新库基准宽换算
 		assert_eq(1 if ce_zt_kd > ce_zt_k * 1.3 else 0, 1, "光环随目标体型放大（10 级 > 6 级）")
 		TeXiaoKu.xia_zhuang_tai(&"shi_hua", ce_zt_npc)
 	ce_zt_npc.queue_free()
@@ -4406,26 +4567,26 @@ func _ready() -> void:
 	ce_tj._bo_yu_lan(&"jn_fang_dian", "放电麻痹")
 	assert_eq(1 if ce_tj._yu_lan_zhe != null and ce_tj._yu_lan_zhe.visible else 0, 1,
 			"图鉴预览遮罩可打开")
-	var ce_tj_fx: AnimatedSprite2D = null
+	var ce_tj_fx: Node2D = null
 	for ce_zi in ce_tj._yu_lan_tai.get_children():
 		if ce_zi.is_in_group(&"xiang_su_te_xiao"):
 			ce_tj_fx = ce_zi
 	var ce_tj_k := 0.0
 	if ce_tj_fx != null:
-		ce_tj_k = float(TeXiaoKu.zi_yuan(&"jn_fang_dian")["kuan"]) * ce_tj_fx.scale.x
+		ce_tj_k = TeXiaoKu.XIN_KU_JI_ZHUN * ce_tj_fx.scale.x  # 新库基准宽换算
 	assert_eq(1 if ce_tj_fx != null else 0, 1, "图鉴预览在舞台上生成 v2 特效节点")
 	assert_eq(1 if absf(ce_tj_k - 320.0) < 1.0 else 0, 1, "图鉴预览默认按滑杆 320 px 播放")
 	assert_eq(1 if ce_tj._yu_lan_biao_ti.text.begins_with("特效预览") else 0, 1,
 			"预览标题带技能中文名")
 	ce_tj._on_yu_lan_chi_cun(480.0)
 	await get_tree().process_frame
-	var ce_tj_fx2: AnimatedSprite2D = null
+	var ce_tj_fx2: Node2D = null
 	for ce_zi in ce_tj._yu_lan_tai.get_children():
 		if ce_zi.is_in_group(&"xiang_su_te_xiao") and not ce_zi.is_queued_for_deletion():
 			ce_tj_fx2 = ce_zi
 	assert_eq(1 if ce_tj_fx2 != null else 0, 1, "拖动滑杆后立即重播新特效")
 	if ce_tj_fx2 != null:
-		var ce_tj_k2 := float(TeXiaoKu.zi_yuan(&"jn_fang_dian")["kuan"]) * ce_tj_fx2.scale.x
+		var ce_tj_k2 := TeXiaoKu.XIN_KU_JI_ZHUN * ce_tj_fx2.scale.x  # 新库基准宽换算
 		assert_eq(1 if absf(ce_tj_k2 - 480.0) < 1.0 else 0, 1,
 				"图鉴滑杆改到 480 px：特效按新宽度重播（体型缩放演示）")
 	ce_tj._guan_yu_lan()
@@ -4492,9 +4653,11 @@ func _ready() -> void:
 			# 掐断的流要墙钟时间才被音频线程释放引用——headless 帧间隔可能不足 1 毫秒，
 			# 数帧不保险（机器快时 4 帧只有几毫秒，曾整批报 resources still in use）；
 			# SceneTreeTimer 不挂节点、切场景拆不掉，与闭包链同一套哲学，墙钟走满再退出
+			# 用绑定方法不用 lambda：lambda 捕获 shu（Object），墙钟窗口内 quit 前后任何
+			# 一次重入都会报 "Lambda capture was freed" 污染门禁输出；绑定 callable 无捕获
 			var jie_guo_shu := shi_bai_shu
 			shu.create_timer(0.3).timeout.connect(
-					func() -> void: shu.quit(1 if jie_guo_shu > 0 else 0), CONNECT_ONE_SHOT)
+					shu.quit.bind(1 if jie_guo_shu > 0 else 0), CONNECT_ONE_SHOT)
 			return
 	lian.append(zou_zhen)
 	shu.process_frame.connect(zou_zhen, CONNECT_ONE_SHOT)
@@ -4572,11 +4735,11 @@ func _shu_v2_te_xiao(key: StringName) -> int:
 	return shu
 
 
-func _zhao_v2_te_xiao(key: StringName) -> AnimatedSprite2D:
-	# 按资源键取第一个 v2 节点：测试要验证动画名/过滤方式时用
+func _zhao_v2_te_xiao(key: StringName) -> Node2D:
+	# 按资源键取第一个 v2 节点：测试要验证动画名/过滤方式时用（111 条版可为 PixelVfxNode 或旧 AnimatedSprite2D）
 	for m in get_tree().get_nodes_in_group(&"xiang_su_te_xiao"):
 		if m.has_meta(&"texiao_key") and String(m.get_meta(&"texiao_key")) == String(key):
-			return m as AnimatedSprite2D
+			return m as Node2D
 	return null
 
 

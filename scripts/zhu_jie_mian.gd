@@ -12,6 +12,7 @@ const BAN_BEN_WEN_BEN := "v0.3-原型"  # 左上角版本号：原型阶段手�
 @onready var she_zhi: Button = $AnNiuZu/SheZhi
 @onready var tu_jian: Button = $AnNiuZu/TuJian
 @onready var cheng_jiu: Button = $AnNiuZu/ChengJiu
+@onready var lian_xi_chang: Button = $AnNiuZu/LianXiChang
 @onready var tui_chu: Button = $AnNiuZu/TuiChu
 @onready var zhu_she_zhi_mian_ban: CanvasLayer = $ZhuSheZhiMianBan  # 主界面设置面板：音量+摇杆侧边（scripts/zhu_she_zhi.gd）
 
@@ -26,13 +27,14 @@ func _ready() -> void:
 	she_zhi.pressed.connect(_on_she_zhi_pressed)
 	tu_jian.pressed.connect(_on_tu_jian_pressed)
 	cheng_jiu.pressed.connect(_on_cheng_jiu_pressed)
+	lian_xi_chang.pressed.connect(_on_lian_xi_chang_pressed)
 	tui_chu.pressed.connect(_on_tui_chu_pressed)
 	_gua_gao_liang_yang_shi()
 
 
 func _gua_gao_liang_yang_shi() -> void:
 	# 悬停/聚焦给一条浅底横带（参考稿的交互样式；样式简洁，后续美化只动这里）
-	for an_niu: Button in [kai_shi, ji_xu, she_zhi, tu_jian, cheng_jiu, tui_chu]:
+	for an_niu: Button in [kai_shi, ji_xu, she_zhi, tu_jian, cheng_jiu, lian_xi_chang, tui_chu]:
 		var gao_liang := StyleBoxFlat.new()
 		gao_liang.bg_color = Color(0.85, 0.93, 1.0, 0.22)
 		gao_liang.set_corner_radius_all(6)
@@ -81,6 +83,12 @@ func _on_cheng_jiu_pressed() -> void:
 	# 成就：花成就值永久解锁开局技能
 	YinXiang.fang(&"an_niu")
 	get_tree().change_scene_to_file("res://scenes/ChengJiu.tscn")
+
+
+func _on_lian_xi_chang_pressed() -> void:
+	# 练习场：真 Main 场景 + 全技能面板 + NPC 稻草人（不写中途存档，随时进出）
+	YinXiang.fang(&"an_niu")
+	get_tree().change_scene_to_file("res://scenes/LianXiChang.tscn")
 
 
 func _on_tui_chu_pressed() -> void:

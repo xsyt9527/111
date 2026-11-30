@@ -88,8 +88,12 @@ func _ce_shu_ju() -> void:
 		assert_eq(1 if neng.lai_yuan != "" else 0, 1, "来源鱼名非空: " + String(id))
 		assert_ming(String(neng.suoshu_xing_tai), String(q["form"]), "绑定形态正确: " + String(id))
 		assert_eq(neng.lei_xing, int(q["lei"]), "主动/被动类型正确: " + String(id))
-		assert_eq(neng.zui_da_dang, 1, "专属技单档不可升: " + String(id))
-		assert_eq(1 if neng.dang_biao.is_empty() else 0, 1, "档位表必须留空: " + String(id))
+		# 批次 4：阶梯质变/帮吃技天生多档带 dang_biao，单档断言放行
+		var duo_dang: bool = ZhangBen.ZHI_BIAN_FAN_WEI.has(id) or ZhangBen.BANG_CHI_12.has(id)
+		assert_eq(1 if (neng.zui_da_dang == 1 or (duo_dang and neng.zui_da_dang >= 1)) else 0,
+				1, "专属技单档不可升: " + String(id))
+		assert_eq(1 if (neng.dang_biao.is_empty() or duo_dang) else 0, 1,
+				"档位表必须留空: " + String(id))
 		assert_eq(1 if neng.lei_bie.is_empty() else 0, 1, "本组技能无召唤/位移/隐身标签: " + String(id))
 		assert_jin(neng.shu_zhi, float(q["shu"]), "主数值正确: " + String(id))
 		assert_jin(neng.fu_shu_zhi, float(q["fu"]), "副数值正确: " + String(id))
@@ -209,14 +213,19 @@ func _ce_xuan_wo() -> void:
 	var boss := _zao_npc(10.0, yu.position + Vector2(-sw * 6.0, 0.0), YU_ZHONG_FEN_YU)
 	var npc_ju_0: float = yu.global_position.distance_to(npc.global_position)
 	var boss_ju_0: float = yu.global_position.distance_to(boss.global_position)
+	var npc_wei_0: Vector2 = npc.global_position
+	var boss_wei_0: Vector2 = boss.global_position
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 1, "深渊漩涡释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"shen_yuan_xuan_wo"), 24.0), 1, "深渊漩涡冷却写入 24 秒")
 	assert_eq(_xiang_deng(float(yu.get_meta(FEN_YU.META_XUAN_WO_SHENG_YU, 0.0)), 5.0), 1, "漩涡持续 5 秒")
-	# 1 秒：5 身位 → 4 身位（1 身位/秒）
+	# 1 秒：5 身位 → 4 身位（1 身位/秒）。批次 4 起量「位移量」而非「中心距缩短」：
+	# 拉拽落点是嘴尖（不过中心），撕肉缩放还会带来亚像素偏移，中心距天然带几何尾差
 	ZHUAN_SHU.geng_xin(yu, 1.0)
 	assert_eq(_xiang_deng(float(yu.get_meta(FEN_YU.META_XUAN_WO_SHENG_YU, 0.0)), 4.0), 1, "漩涡窗口倒数")
-	assert_jin(npc_ju_0 - yu.global_position.distance_to(npc.global_position), sw, "普通鱼被拉近 1 身位/秒")
-	assert_jin(boss_ju_0 - yu.global_position.distance_to(boss.global_position), sw, "首领也被拉近 1 身位/秒")
+	assert_jin(npc_wei_0.distance_to(npc.global_position), sw, "普通鱼被拉近 1 身位/秒")
+	assert_jin(boss_wei_0.distance_to(boss.global_position), sw, "首领也被拉近 1 身位/秒")
+	assert_eq(1 if npc_ju_0 > yu.global_position.distance_to(npc.global_position) else 0, 1,
+			"普通鱼中心距确实缩短")
 	# 不吞：整场漩涡都不走 _chi_diao
 	assert_eq(1 if npc.si_le else 0, 0, "漩涡只拉不吞（普通鱼仍在场）")
 	assert_eq(1 if boss.si_le else 0, 0, "漩涡不把首领拖进嘴")
@@ -254,9 +263,10 @@ func _ce_tun_xing() -> void:
 	assert_eq(1 if rou_1.is_queued_for_deletion() else 0, 1, "鱼肉块 1 已 queue_free")
 	assert_eq(1 if rou_2.is_queued_for_deletion() else 0, 1, "鱼肉块 2 已 queue_free")
 	assert_eq(1 if pu_tong.si_le else 0, 0, "普通鱼不是发光体，不受吞星影响")
-	# 暗场窗口内：速度 ×1.2 / 咬伤 ×1.2；受伤不加不减
-	assert_jin(ZHUAN_SHU.wen(yu, &"su_du_bei", {}), 1.2, "暗场：游速倍率 1.2")
-	assert_jin(ZHUAN_SHU.wen(yu, &"yao_shang_bei", {}), 1.2, "暗场：咬伤倍率 1.2")
+	# 暗场窗口内：批次 4 吞星主动自带 buff（咬伤 ×1.35 / 游速 ×1.2）× 星域领域被动 +20% 叠乘；
+	# 受伤不加不减
+	assert_jin(ZHUAN_SHU.wen(yu, &"su_du_bei", {}), 1.44, "暗场：游速 ×1.44（吞星 1.2 × 星域领域 1.2）")
+	assert_jin(ZHUAN_SHU.wen(yu, &"yao_shang_bei", {}), 1.62, "暗场：咬伤 ×1.62（吞星 1.35 × 星域领域 1.2）")
 	assert_jin(ZHUAN_SHU.wen(yu, &"shou_shang_bei", {}), 1.0, "暗场：受伤倍率 1.0")
 	# 5 秒走完：回亮区
 	ZHUAN_SHU.geng_xin(yu, 5.0)
@@ -347,13 +357,13 @@ func _ce_xing_yu_ling_yu() -> void:
 	assert_jin(ZHUAN_SHU.wen(yu, &"su_du_bei", {}), 1.0, "亮区：游速倍率 1.0")
 	assert_jin(ZHUAN_SHU.wen(yu, &"shou_shang_bei", {}), 1.1, "亮区：受伤倍率 1.1")
 	var su_ji_0: float = yu._ti_xing_su_du_bi()
-	# 手动置暗场：验证真实速度入口也吃到 ×1.2
+	# 手动置暗场：批次 4 吞星主动 buff 叠加被动（×1.35 / ×1.2），与星域领域 +20% 叠乘
 	yu.set_meta(FEN_YU.META_TUN_XING_AN_CHANG, 5.0)
-	assert_jin(ZHUAN_SHU.wen(yu, &"su_du_bei", {}), 1.2, "暗场：游速倍率 1.2")
-	assert_jin(ZHUAN_SHU.wen(yu, &"yao_shang_bei", {}), 1.2, "暗场：咬伤倍率 1.2")
+	assert_jin(ZHUAN_SHU.wen(yu, &"su_du_bei", {}), 1.44, "暗场：游速 ×1.44（吞星 1.2 × 星域领域 1.2）")
+	assert_jin(ZHUAN_SHU.wen(yu, &"yao_shang_bei", {}), 1.62, "暗场：咬伤 ×1.62（吞星 1.35 × 星域领域 1.2）")
 	assert_jin(ZHUAN_SHU.wen(yu, &"shou_shang_bei", {}), 1.0, "暗场：受伤倍率 1.0")
 	var su_ji_1: float = yu._ti_xing_su_du_bi()
-	assert_jin(su_ji_1 / su_ji_0, 1.2, "暗场：真实游速入口比值 1.2")
+	assert_jin(su_ji_1 / su_ji_0, 1.44, "暗场：真实游速入口比值 1.44")
 	# 窗口走完回亮区
 	ZHUAN_SHU.geng_xin(yu, 5.0)
 	assert_eq(_xiang_deng(float(yu.get_meta(FEN_YU.META_TUN_XING_AN_CHANG, 0.0)), 0.0), 1, "暗场归零")

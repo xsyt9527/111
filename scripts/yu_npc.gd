@@ -312,6 +312,8 @@ func _dan_zhen_dong_hua(tie: Texture2D) -> SpriteFrames:
 func _process(delta: float) -> void:
 	if not is_inside_tree():
 		return  # 场景切换时旧场景节点可能还会被 processing 一帧：不在树里不读视口
+	if ZhangBen.jin_hua_dong_jie:
+		return  # 进化时停（2026-11-27）：野鱼定在原地，不游不咬不成长
 	_yao_ji_leng_que = maxf(0.0, _yao_ji_leng_que - delta)
 	_zou_kong_zhi(delta)  # 控制条消退 / 失控倒数
 	_zou_zhuang_tai(delta)  # 六状态倒数（石化/疯狂/恐惧/魅惑/致盲/束缚）
@@ -364,8 +366,12 @@ func _process(delta: float) -> void:
 		return
 	if bei_xi != null:
 		# 被吸中：朝玩家游（吸力略快于自身游速）；路自己走（设计决策 1A：NPC 自决）
-		var cha_xi: Vector2 = bei_xi.global_position - position
-		position = position.move_toward(bei_xi.global_position, sudu * 1.2 * delta)
+		# 落点 = 玩家嘴尖（2026-11-28）：进化形态的嘴不在身体中心，吸到身体中心的鱼卡在身体里进不了嘴圈
+		var xi_dian: Vector2 = bei_xi.global_position
+		if bei_xi.has_method("zui_jian_dian"):
+			xi_dian = bei_xi.call("zui_jian_dian")
+		var cha_xi: Vector2 = xi_dian - global_position
+		position = position.move_toward(xi_dian, sudu * 1.2 * delta)
 		_chao_xiang(cha_xi)
 	elif not ai_kai_qi:
 		_you_dang(delta)  # 测试/演示用：关 AI 就是一条直线巡游的鱼
@@ -874,8 +880,8 @@ func diao_rou(shu: int, mei_kuai_ti_xing := MEI_KUAI_ROU_TI_XING,
 		rou.xi_yin_ban_jing = xi_yin_ban_jing
 		var jiao := randf_range(0.0, TAU)
 		rou.position = position + Vector2(cos(jiao), sin(jiao)) * randf_range(46.0, 58.0)
-		rou.position.x = clampf(rou.position.x, 40.0, Yu.DI_TU_DA_XIAO.x - 40.0)
-		rou.position.y = clampf(rou.position.y, 40.0, Yu.DI_TU_DA_XIAO.y - 40.0)
+		rou.position.x = clampf(rou.position.x, 40.0 - Yu.WAI_HAI_HUO_DONG_BAN_JING, Yu.DI_TU_DA_XIAO.x - 40.0 + Yu.WAI_HAI_HUO_DONG_BAN_JING)
+		rou.position.y = clampf(rou.position.y, 40.0 - Yu.WAI_HAI_HUO_DONG_BAN_JING, Yu.DI_TU_DA_XIAO.y - 40.0 + Yu.WAI_HAI_HUO_DONG_BAN_JING)
 		# 咬击信号可能来自物理帧：直接 add_child(Area2D) 会报状态错误，必须推迟到空闲帧
 		if Engine.is_in_physics_frame():
 			get_parent().add_child.call_deferred(rou)
@@ -927,12 +933,18 @@ func _bo_gong_ji() -> void:
 	_zai_gong_ji = true
 	ti.sprite_frames = yu_zhong.gong_ji_dong_hua
 	ti.play(&"gong")
+	# 攻击帧画布内容宽与游动帧不一致：等比补偿精灵缩放，咬一口不再瞬间变大/变小
+	# 补偿比 = 攻击帧因子 ÷ 游动帧因子（= 游动内容宽 ÷ 攻击内容宽）；只动精灵层，根 scale/碰撞不受影响
+	var gong_bi := TiXingGuiYi.xing_xiang_bi(yu_zhong.gong_ji_dong_hua, &"gong")
+	var you_bi := TiXingGuiYi.xing_xiang_bi(yu_zhong.dong_hua, &"you")
+	ti.scale = Vector2.ONE * (gong_bi / maxf(you_bi, 0.0001)) if you_bi > 0.0 else Vector2.ONE
 	if _hong_guang != null:
 		_hong_guang.visible = false
 	await get_tree().create_timer(0.4).timeout
 	if not is_instance_valid(self) or ci != _gong_ci:
 		return
 	_zai_gong_ji = false
+	ti.scale = Vector2.ONE  # 攻击帧补偿缩放还原
 	if yu_zhong != null and yu_zhong.dong_hua != null:
 		ti.sprite_frames = yu_zhong.dong_hua
 		ti.play(&"you")
@@ -1272,8 +1284,7 @@ func jia_dian_ma(liang: float) -> void:
 	dian_ma = minf(ZhangBen.KONG_ZHI_SHANG_XIAN, dian_ma + liang)
 	if dian_ma >= ZhangBen.KONG_ZHI_SHANG_XIAN:
 		_chu_fa_yun_xuan()
-		# 电麻光环：满条才挂，寿命=失控时长；和毒晕光环互斥（条清空后只剩一个）
-		TeXiaoKu.gua_zhuang_tai(&"dian_ma", self, 1.2, {"chi_xu": ZhangBen.YUN_XUAN_SHI_CHANG})
+		_bo_kong_zhi_tu_biao(&"dian_ma")  # 满条被控制：头顶电麻图标（替代旧光环爆闪）
 
 
 func jia_du_yun(liang: float) -> void:
@@ -1283,13 +1294,22 @@ func jia_du_yun(liang: float) -> void:
 	du_yun = minf(ZhangBen.KONG_ZHI_SHANG_XIAN, du_yun + liang)
 	if du_yun >= ZhangBen.KONG_ZHI_SHANG_XIAN:
 		_chu_fa_yun_xuan()
-		# 毒晕光环：满条才挂，寿命=失控时长
-		TeXiaoKu.gua_zhuang_tai(&"du_yun", self, 1.2, {"chi_xu": ZhangBen.YUN_XUAN_SHI_CHANG})
+		_bo_kong_zhi_tu_biao(&"du_yun")  # 满条被控制：头顶毒晕图标
 
 
 func zai_kong_zhi() -> bool:
 	# 失控判定：只认这一个状态，AI 与表现都读它
 	return _yun_xuan_ji_shi > 0.0
+
+
+func _bo_kong_zhi_tu_biao(ming: StringName) -> void:
+	# 被控制（电麻/毒晕）状态图标：头顶一枚，寿命=失控时长；替代旧的光环爆闪
+	var zi := ZhuangTaiTuBiao.new()
+	zi.texture = load("res://assets/sucai/zhuang_tai/%s.png" % String(ming))
+	zi.mu_biao = self
+	zi.gao_pian = ti_gao() * 0.62 + 30.0
+	zi.sheng_yu = ZhangBen.YUN_XUAN_SHI_CHANG
+	get_parent().add_child(zi)
 
 
 func _chu_fa_yun_xuan() -> void:
@@ -1333,7 +1353,9 @@ func _fang_dian(delta: float) -> void:
 		return
 	_dian_ji_ji_shi = _neng_li.npc_jian_ge if _neng_li.npc_jian_ge > 0.0 else DIAN_JI_JIAN_GE
 	var ban_jing := _neng_li.ban_jing if _neng_li.ban_jing > 0.0 else DIAN_JI_BAN_JING
-	TE_XIAO.fang_dian(get_parent(), global_position)  # 先亮电圈：玩家能看到“这一下从哪来”
+	# 先亮电圈：玩家能看到“这一下从哪来”（A6 清仓，2026-11-27：走 v2 电圈，缺资源才回退旧帧）
+	if TeXiaoKu.bo_ming(&"jn_fang_dian", get_parent(), global_position, TeXiaoKu.ti_kuan(self)) == null:
+		TE_XIAO.fang_dian(get_parent(), global_position)
 	for yu in _zhou_wei_yu():
 		if global_position.distance_to(yu.global_position) <= ban_jing:
 			yu.jia_dian_ma(_neng_li.npc_zhi())
@@ -1365,7 +1387,10 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, bu := "shen") -> void:
 	if _neng_li != null and _neng_li.bian_hao == &"du_ji_hu_ti" and _neng_li.npc_zhi() > 0.0 \
 			and lai_yuan != null and is_instance_valid(lai_yuan) and lai_yuan.has_method("jia_du_yun"):
 		lai_yuan.jia_du_yun(_neng_li.npc_zhi())
-		TE_XIAO.zhong_du(get_parent(), global_position)  # 毒雾喷在蓑鲉身上：咬人者中毒的反馈
+		# 毒雾喷在蓑鲉身上：咬人者中毒的反馈（A6 清仓，2026-11-27：走 v2 毒洼，缺资源才回退旧帧）
+		if TeXiaoKu.bo_ming(&"jn_du_puddle", get_parent(), global_position,
+				TeXiaoKu.ti_kuan(self) * 0.8, {"chi_xu": 0.8}) == null:
+			TE_XIAO.zhong_du(get_parent(), global_position)
 	# 首领被咬到残血 = 击败：不是被吞，而是“打服了”——发信号给 Main 触发提前开战
 	if shi_boss and tixing <= ZhangBen.BOOS_BAI_TI_XING:
 		_bei_ji_bai()
@@ -1472,6 +1497,12 @@ func _shan_hong() -> void:
 	_yan_se_tween = create_tween()
 	_yan_se_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)  # 缓出：起手最亮，末段减速回落
 	_yan_se_tween.tween_property(self, "modulate", Color.WHITE, 0.14)  # 0.14 秒回到本色
+
+
+func di_kang_fan_kui() -> void:
+	# 控制技打到免疫目标时的「它扛住了」反馈（#10b，2026-11-27）：复用受击闪白，
+	# 配合调用方挂的 0.4 秒灰白光环——原先对首领放石化一点反应都没有，像技能空放
+	_shan_hong()
 
 
 func _geng_xin_bu_wei() -> void:
@@ -1653,8 +1684,8 @@ func _diao_ying_yang_rou() -> void:
 	rou.ti_xing_liang = MEI_KUAI_ROU_TI_XING  # 体型/饥饿按普通鱼肉块（A7）
 	var jiao := randf_range(0.0, TAU)
 	rou.position = position + Vector2(cos(jiao), sin(jiao)) * randf_range(46.0, 58.0)
-	rou.position.x = clampf(rou.position.x, 40.0, Yu.DI_TU_DA_XIAO.x - 40.0)
-	rou.position.y = clampf(rou.position.y, 40.0, Yu.DI_TU_DA_XIAO.y - 40.0)
+	rou.position.x = clampf(rou.position.x, 40.0 - Yu.WAI_HAI_HUO_DONG_BAN_JING, Yu.DI_TU_DA_XIAO.x - 40.0 + Yu.WAI_HAI_HUO_DONG_BAN_JING)
+	rou.position.y = clampf(rou.position.y, 40.0 - Yu.WAI_HAI_HUO_DONG_BAN_JING, Yu.DI_TU_DA_XIAO.y - 40.0 + Yu.WAI_HAI_HUO_DONG_BAN_JING)
 	if Engine.is_in_physics_frame():
 		get_parent().add_child.call_deferred(rou)
 	else:

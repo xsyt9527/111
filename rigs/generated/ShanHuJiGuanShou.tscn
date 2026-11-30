@@ -1,0 +1,778 @@
+[gd_scene format=3 uid="uid://oy8a3wxtfh2k"]
+
+[ext_resource type="Texture2D" uid="uid://8xe014j4g28r" path="res://assets/sucai/shenhai_yu/jinhua_hd/e3_2_shan_hu_ji_guan_shou.png" id="1_58lpf"]
+
+[sub_resource type="Animation" id="Animation_e0kko"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(520, 530)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/root/tou_bu:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(255, -75)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/root/tou_bu:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/root/tou_bu:scale")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/root/tou_bu/jaw:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(30, 57)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/root/tou_bu/jaw:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/root/tou_bu/jaw:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/root/tou_bu/shan_hu:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(23, -110)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/root/tou_bu/shan_hu:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton2D/root/tou_bu/shan_hu:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton2D/root/shen_1:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-210, 35)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Skeleton2D/root/shen_1:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Skeleton2D/root/shen_1:scale")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Skeleton2D/root/shen_1/shen_2:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-102, 93)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Skeleton2D/root/shen_1/shen_2:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Skeleton2D/root/shen_1/shen_2:scale")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3:position")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-20, 112)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3:rotation")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3:scale")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4:position")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(92, 80)]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4:rotation")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4:scale")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5:position")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(150, 22)]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5:rotation")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5:scale")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/27/type = "value"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi:position")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(170, -44)]
+}
+tracks/28/type = "value"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi:rotation")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi:scale")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_dvfop"]
+length = 0.55
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(520, 530), Vector2(520, 526), Vector2(534, 504), Vector2(544, 484)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 2.443460952792061, 5.934119456780721]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root:scale")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.28, 0.42, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.15, 0.82), Vector2(0.55, 0.55), Vector2(0.14, 0.14), Vector2(0.01, 0.01)]
+}
+
+[sub_resource type="Animation" id="Animation_xci6i"]
+length = 0.7
+loop_mode = 1
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.28, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(520, 530), Vector2(528, 532), Vector2(522, 530), Vector2(520, 530)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root/tou_bu:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.2, 0.28, 0.5, 0.58, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(255, -75), Vector2(269, -67), Vector2(267, -65), Vector2(259, -73), Vector2(263, -71), Vector2(258, -74), Vector2(255, -75)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root/tou_bu:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.2, 0.28, 0.5, 0.58, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.12217304763960307, 0.13962634015954636, 0.03490658503988659, 0.06981317007977318, 0.017453292519943295, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/root/tou_bu/jaw:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.2, 0.28, 0.5, 0.58, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.17453292519943295, 0.24434609527920614, 0.0, 0.13962634015954636, 0.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/root/tou_bu/shan_hu:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.06981317007977318, 0.04363323129985824, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/root/shen_1:rotation")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.013962634015954637, 0.008726646259971648, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/root/shen_1/shen_2:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.32, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.017453292519943295, 0.012217304763960306, 0.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3:rotation")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.19, 0.34, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.020943951023931952, 0.013962634015954637, 0.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4:rotation")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.21, 0.36, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.027925268031909273, 0.019198621771937627, 0.0]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5:rotation")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.23, 0.38, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.027925268031909273, 0.019198621771937627, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi:rotation")
+tracks/10/interp = 2
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.06981317007977318, 0.05235987755982989, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_l7167"]
+length = 1.2
+loop_mode = 1
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(520, 530), Vector2(520, 524), Vector2(520, 530)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root/tou_bu:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(255, -75), Vector2(255, -77), Vector2(255, -75)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root/tou_bu:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.7, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, -0.04363323129985824, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/root/tou_bu/jaw:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.026179938779914945, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/root/tou_bu/shan_hu:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.03490658503988659, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/root/shen_1:rotation")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.03700098014227979, 0.05235987755982989, 0.03700098014227979, 0.0, -0.03700098014227979, -0.05235987755982989, -0.03700098014227979, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/root/shen_1/shen_2:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.061784655520599266, 0.0, 0.061784655520599266, 0.08726646259971647, 0.061784655520599266, 0.0, -0.061784655520599266, -0.08726646259971647, -0.061784655520599266]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3:rotation")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.12217304763960307, -0.08639379797371932, 0.0, 0.08639379797371932, 0.12217304763960307, 0.08639379797371932, 0.0, -0.08639379797371932, -0.12217304763960307]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4:rotation")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.11100294042683936, -0.15707963267948966, -0.11100294042683936, 0.0, 0.11100294042683936, 0.15707963267948966, 0.11100294042683936, 0.0, -0.11100294042683936]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5:rotation")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, -0.11100294042683936, -0.15707963267948966, -0.11100294042683936, 0.0, 0.11100294042683936, 0.15707963267948966, 0.11100294042683936, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi:rotation")
+tracks/10/interp = 2
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.11100294042683936, 0.15707963267948966, 0.11100294042683936, 0.0, -0.11100294042683936, -0.15707963267948966, -0.11100294042683936, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_betc5"]
+_data = {
+&"RESET": SubResource("Animation_e0kko"),
+&"bei_chi": SubResource("Animation_dvfop"),
+&"ken_shi": SubResource("Animation_xci6i"),
+&"you_yong": SubResource("Animation_l7167")
+}
+
+[node name="ShanHuJiGuanShou" type="Node2D" unique_id=1552517690]
+texture_filter = 2
+metadata/ai_rig_source_json = "res://rigs/shan_hu_ji_guan_shou.json"
+metadata/ai_rig_schema_version = "1.1"
+
+[node name="Visuals" type="Node2D" parent="." unique_id=1211761027]
+
+[node name="BodyMesh" type="Polygon2D" parent="Visuals" unique_id=1891954839]
+texture = ExtResource("1_58lpf")
+skeleton = NodePath("../../Skeleton2D")
+polygon = PackedVector2Array(0, 0, 32, 0, 64, 0, 96, 0, 128, 0, 160, 0, 192, 0, 224, 0, 256, 0, 288, 0, 320, 0, 352, 0, 384, 0, 416, 0, 448, 0, 480, 0, 512, 0, 544, 0, 576, 0, 608, 0, 640, 0, 672, 0, 704, 0, 736, 0, 768, 0, 800, 0, 832, 0, 864, 0, 896, 0, 928, 0, 960, 0, 992, 0, 1024, 0, 0, 32, 32, 32, 64, 32, 96, 32, 128, 32, 160, 32, 192, 32, 224, 32, 256, 32, 288, 32, 320, 32, 352, 32, 384, 32, 416, 32, 448, 32, 480, 32, 512, 32, 544, 32, 576, 32, 608, 32, 640, 32, 672, 32, 704, 32, 736, 32, 768, 32, 800, 32, 832, 32, 864, 32, 896, 32, 928, 32, 960, 32, 992, 32, 1024, 32, 0, 64, 32, 64, 64, 64, 96, 64, 128, 64, 160, 64, 192, 64, 224, 64, 256, 64, 288, 64, 320, 64, 352, 64, 384, 64, 416, 64, 448, 64, 480, 64, 512, 64, 544, 64, 576, 64, 608, 64, 640, 64, 672, 64, 704, 64, 736, 64, 768, 64, 800, 64, 832, 64, 864, 64, 896, 64, 928, 64, 960, 64, 992, 64, 1024, 64, 0, 96, 32, 96, 64, 96, 96, 96, 128, 96, 160, 96, 192, 96, 224, 96, 256, 96, 288, 96, 320, 96, 352, 96, 384, 96, 416, 96, 448, 96, 480, 96, 512, 96, 544, 96, 576, 96, 608, 96, 640, 96, 672, 96, 704, 96, 736, 96, 768, 96, 800, 96, 832, 96, 864, 96, 896, 96, 928, 96, 960, 96, 992, 96, 1024, 96, 0, 128, 32, 128, 64, 128, 96, 128, 128, 128, 160, 128, 192, 128, 224, 128, 256, 128, 288, 128, 320, 128, 352, 128, 384, 128, 416, 128, 448, 128, 480, 128, 512, 128, 544, 128, 576, 128, 608, 128, 640, 128, 672, 128, 704, 128, 736, 128, 768, 128, 800, 128, 832, 128, 864, 128, 896, 128, 928, 128, 960, 128, 992, 128, 1024, 128, 0, 160, 32, 160, 64, 160, 96, 160, 128, 160, 160, 160, 192, 160, 224, 160, 256, 160, 288, 160, 320, 160, 352, 160, 384, 160, 416, 160, 448, 160, 480, 160, 512, 160, 544, 160, 576, 160, 608, 160, 640, 160, 672, 160, 704, 160, 736, 160, 768, 160, 800, 160, 832, 160, 864, 160, 896, 160, 928, 160, 960, 160, 992, 160, 1024, 160, 0, 192, 32, 192, 64, 192, 96, 192, 128, 192, 160, 192, 192, 192, 224, 192, 256, 192, 288, 192, 320, 192, 352, 192, 384, 192, 416, 192, 448, 192, 480, 192, 512, 192, 544, 192, 576, 192, 608, 192, 640, 192, 672, 192, 704, 192, 736, 192, 768, 192, 800, 192, 832, 192, 864, 192, 896, 192, 928, 192, 960, 192, 992, 192, 1024, 192, 0, 224, 32, 224, 64, 224, 96, 224, 128, 224, 160, 224, 192, 224, 224, 224, 256, 224, 288, 224, 320, 224, 352, 224, 384, 224, 416, 224, 448, 224, 480, 224, 512, 224, 544, 224, 576, 224, 608, 224, 640, 224, 672, 224, 704, 224, 736, 224, 768, 224, 800, 224, 832, 224, 864, 224, 896, 224, 928, 224, 960, 224, 992, 224, 1024, 224, 0, 256, 32, 256, 64, 256, 96, 256, 128, 256, 160, 256, 192, 256, 224, 256, 256, 256, 288, 256, 320, 256, 352, 256, 384, 256, 416, 256, 448, 256, 480, 256, 512, 256, 544, 256, 576, 256, 608, 256, 640, 256, 672, 256, 704, 256, 736, 256, 768, 256, 800, 256, 832, 256, 864, 256, 896, 256, 928, 256, 960, 256, 992, 256, 1024, 256, 0, 288, 32, 288, 64, 288, 96, 288, 128, 288, 160, 288, 192, 288, 224, 288, 256, 288, 288, 288, 320, 288, 352, 288, 384, 288, 416, 288, 448, 288, 480, 288, 512, 288, 544, 288, 576, 288, 608, 288, 640, 288, 672, 288, 704, 288, 736, 288, 768, 288, 800, 288, 832, 288, 864, 288, 896, 288, 928, 288, 960, 288, 992, 288, 1024, 288, 0, 320, 32, 320, 64, 320, 96, 320, 128, 320, 160, 320, 192, 320, 224, 320, 256, 320, 288, 320, 320, 320, 352, 320, 384, 320, 416, 320, 448, 320, 480, 320, 512, 320, 544, 320, 576, 320, 608, 320, 640, 320, 672, 320, 704, 320, 736, 320, 768, 320, 800, 320, 832, 320, 864, 320, 896, 320, 928, 320, 960, 320, 992, 320, 1024, 320, 0, 352, 32, 352, 64, 352, 96, 352, 128, 352, 160, 352, 192, 352, 224, 352, 256, 352, 288, 352, 320, 352, 352, 352, 384, 352, 416, 352, 448, 352, 480, 352, 512, 352, 544, 352, 576, 352, 608, 352, 640, 352, 672, 352, 704, 352, 736, 352, 768, 352, 800, 352, 832, 352, 864, 352, 896, 352, 928, 352, 960, 352, 992, 352, 1024, 352, 0, 384, 32, 384, 64, 384, 96, 384, 128, 384, 160, 384, 192, 384, 224, 384, 256, 384, 288, 384, 320, 384, 352, 384, 384, 384, 416, 384, 448, 384, 480, 384, 512, 384, 544, 384, 576, 384, 608, 384, 640, 384, 672, 384, 704, 384, 736, 384, 768, 384, 800, 384, 832, 384, 864, 384, 896, 384, 928, 384, 960, 384, 992, 384, 1024, 384, 0, 416, 32, 416, 64, 416, 96, 416, 128, 416, 160, 416, 192, 416, 224, 416, 256, 416, 288, 416, 320, 416, 352, 416, 384, 416, 416, 416, 448, 416, 480, 416, 512, 416, 544, 416, 576, 416, 608, 416, 640, 416, 672, 416, 704, 416, 736, 416, 768, 416, 800, 416, 832, 416, 864, 416, 896, 416, 928, 416, 960, 416, 992, 416, 1024, 416, 0, 448, 32, 448, 64, 448, 96, 448, 128, 448, 160, 448, 192, 448, 224, 448, 256, 448, 288, 448, 320, 448, 352, 448, 384, 448, 416, 448, 448, 448, 480, 448, 512, 448, 544, 448, 576, 448, 608, 448, 640, 448, 672, 448, 704, 448, 736, 448, 768, 448, 800, 448, 832, 448, 864, 448, 896, 448, 928, 448, 960, 448, 992, 448, 1024, 448, 0, 480, 32, 480, 64, 480, 96, 480, 128, 480, 160, 480, 192, 480, 224, 480, 256, 480, 288, 480, 320, 480, 352, 480, 384, 480, 416, 480, 448, 480, 480, 480, 512, 480, 544, 480, 576, 480, 608, 480, 640, 480, 672, 480, 704, 480, 736, 480, 768, 480, 800, 480, 832, 480, 864, 480, 896, 480, 928, 480, 960, 480, 992, 480, 1024, 480, 0, 512, 32, 512, 64, 512, 96, 512, 128, 512, 160, 512, 192, 512, 224, 512, 256, 512, 288, 512, 320, 512, 352, 512, 384, 512, 416, 512, 448, 512, 480, 512, 512, 512, 544, 512, 576, 512, 608, 512, 640, 512, 672, 512, 704, 512, 736, 512, 768, 512, 800, 512, 832, 512, 864, 512, 896, 512, 928, 512, 960, 512, 992, 512, 1024, 512, 0, 544, 32, 544, 64, 544, 96, 544, 128, 544, 160, 544, 192, 544, 224, 544, 256, 544, 288, 544, 320, 544, 352, 544, 384, 544, 416, 544, 448, 544, 480, 544, 512, 544, 544, 544, 576, 544, 608, 544, 640, 544, 672, 544, 704, 544, 736, 544, 768, 544, 800, 544, 832, 544, 864, 544, 896, 544, 928, 544, 960, 544, 992, 544, 1024, 544, 0, 576, 32, 576, 64, 576, 96, 576, 128, 576, 160, 576, 192, 576, 224, 576, 256, 576, 288, 576, 320, 576, 352, 576, 384, 576, 416, 576, 448, 576, 480, 576, 512, 576, 544, 576, 576, 576, 608, 576, 640, 576, 672, 576, 704, 576, 736, 576, 768, 576, 800, 576, 832, 576, 864, 576, 896, 576, 928, 576, 960, 576, 992, 576, 1024, 576, 0, 608, 32, 608, 64, 608, 96, 608, 128, 608, 160, 608, 192, 608, 224, 608, 256, 608, 288, 608, 320, 608, 352, 608, 384, 608, 416, 608, 448, 608, 480, 608, 512, 608, 544, 608, 576, 608, 608, 608, 640, 608, 672, 608, 704, 608, 736, 608, 768, 608, 800, 608, 832, 608, 864, 608, 896, 608, 928, 608, 960, 608, 992, 608, 1024, 608, 0, 640, 32, 640, 64, 640, 96, 640, 128, 640, 160, 640, 192, 640, 224, 640, 256, 640, 288, 640, 320, 640, 352, 640, 384, 640, 416, 640, 448, 640, 480, 640, 512, 640, 544, 640, 576, 640, 608, 640, 640, 640, 672, 640, 704, 640, 736, 640, 768, 640, 800, 640, 832, 640, 864, 640, 896, 640, 928, 640, 960, 640, 992, 640, 1024, 640, 0, 672, 32, 672, 64, 672, 96, 672, 128, 672, 160, 672, 192, 672, 224, 672, 256, 672, 288, 672, 320, 672, 352, 672, 384, 672, 416, 672, 448, 672, 480, 672, 512, 672, 544, 672, 576, 672, 608, 672, 640, 672, 672, 672, 704, 672, 736, 672, 768, 672, 800, 672, 832, 672, 864, 672, 896, 672, 928, 672, 960, 672, 992, 672, 1024, 672, 0, 704, 32, 704, 64, 704, 96, 704, 128, 704, 160, 704, 192, 704, 224, 704, 256, 704, 288, 704, 320, 704, 352, 704, 384, 704, 416, 704, 448, 704, 480, 704, 512, 704, 544, 704, 576, 704, 608, 704, 640, 704, 672, 704, 704, 704, 736, 704, 768, 704, 800, 704, 832, 704, 864, 704, 896, 704, 928, 704, 960, 704, 992, 704, 1024, 704, 0, 736, 32, 736, 64, 736, 96, 736, 128, 736, 160, 736, 192, 736, 224, 736, 256, 736, 288, 736, 320, 736, 352, 736, 384, 736, 416, 736, 448, 736, 480, 736, 512, 736, 544, 736, 576, 736, 608, 736, 640, 736, 672, 736, 704, 736, 736, 736, 768, 736, 800, 736, 832, 736, 864, 736, 896, 736, 928, 736, 960, 736, 992, 736, 1024, 736, 0, 768, 32, 768, 64, 768, 96, 768, 128, 768, 160, 768, 192, 768, 224, 768, 256, 768, 288, 768, 320, 768, 352, 768, 384, 768, 416, 768, 448, 768, 480, 768, 512, 768, 544, 768, 576, 768, 608, 768, 640, 768, 672, 768, 704, 768, 736, 768, 768, 768, 800, 768, 832, 768, 864, 768, 896, 768, 928, 768, 960, 768, 992, 768, 1024, 768, 0, 800, 32, 800, 64, 800, 96, 800, 128, 800, 160, 800, 192, 800, 224, 800, 256, 800, 288, 800, 320, 800, 352, 800, 384, 800, 416, 800, 448, 800, 480, 800, 512, 800, 544, 800, 576, 800, 608, 800, 640, 800, 672, 800, 704, 800, 736, 800, 768, 800, 800, 800, 832, 800, 864, 800, 896, 800, 928, 800, 960, 800, 992, 800, 1024, 800, 0, 832, 32, 832, 64, 832, 96, 832, 128, 832, 160, 832, 192, 832, 224, 832, 256, 832, 288, 832, 320, 832, 352, 832, 384, 832, 416, 832, 448, 832, 480, 832, 512, 832, 544, 832, 576, 832, 608, 832, 640, 832, 672, 832, 704, 832, 736, 832, 768, 832, 800, 832, 832, 832, 864, 832, 896, 832, 928, 832, 960, 832, 992, 832, 1024, 832, 0, 864, 32, 864, 64, 864, 96, 864, 128, 864, 160, 864, 192, 864, 224, 864, 256, 864, 288, 864, 320, 864, 352, 864, 384, 864, 416, 864, 448, 864, 480, 864, 512, 864, 544, 864, 576, 864, 608, 864, 640, 864, 672, 864, 704, 864, 736, 864, 768, 864, 800, 864, 832, 864, 864, 864, 896, 864, 928, 864, 960, 864, 992, 864, 1024, 864, 0, 896, 32, 896, 64, 896, 96, 896, 128, 896, 160, 896, 192, 896, 224, 896, 256, 896, 288, 896, 320, 896, 352, 896, 384, 896, 416, 896, 448, 896, 480, 896, 512, 896, 544, 896, 576, 896, 608, 896, 640, 896, 672, 896, 704, 896, 736, 896, 768, 896, 800, 896, 832, 896, 864, 896, 896, 896, 928, 896, 960, 896, 992, 896, 1024, 896, 0, 928, 32, 928, 64, 928, 96, 928, 128, 928, 160, 928, 192, 928, 224, 928, 256, 928, 288, 928, 320, 928, 352, 928, 384, 928, 416, 928, 448, 928, 480, 928, 512, 928, 544, 928, 576, 928, 608, 928, 640, 928, 672, 928, 704, 928, 736, 928, 768, 928, 800, 928, 832, 928, 864, 928, 896, 928, 928, 928, 960, 928, 992, 928, 1024, 928, 0, 960, 32, 960, 64, 960, 96, 960, 128, 960, 160, 960, 192, 960, 224, 960, 256, 960, 288, 960, 320, 960, 352, 960, 384, 960, 416, 960, 448, 960, 480, 960, 512, 960, 544, 960, 576, 960, 608, 960, 640, 960, 672, 960, 704, 960, 736, 960, 768, 960, 800, 960, 832, 960, 864, 960, 896, 960, 928, 960, 960, 960, 992, 960, 1024, 960, 0, 992, 32, 992, 64, 992, 96, 992, 128, 992, 160, 992, 192, 992, 224, 992, 256, 992, 288, 992, 320, 992, 352, 992, 384, 992, 416, 992, 448, 992, 480, 992, 512, 992, 544, 992, 576, 992, 608, 992, 640, 992, 672, 992, 704, 992, 736, 992, 768, 992, 800, 992, 832, 992, 864, 992, 896, 992, 928, 992, 960, 992, 992, 992, 1024, 992, 0, 1024, 32, 1024, 64, 1024, 96, 1024, 128, 1024, 160, 1024, 192, 1024, 224, 1024, 256, 1024, 288, 1024, 320, 1024, 352, 1024, 384, 1024, 416, 1024, 448, 1024, 480, 1024, 512, 1024, 544, 1024, 576, 1024, 608, 1024, 640, 1024, 672, 1024, 704, 1024, 736, 1024, 768, 1024, 800, 1024, 832, 1024, 864, 1024, 896, 1024, 928, 1024, 960, 1024, 992, 1024, 1024, 1024)
+uv = PackedVector2Array(0, 0, 32, 0, 64, 0, 96, 0, 128, 0, 160, 0, 192, 0, 224, 0, 256, 0, 288, 0, 320, 0, 352, 0, 384, 0, 416, 0, 448, 0, 480, 0, 512, 0, 544, 0, 576, 0, 608, 0, 640, 0, 672, 0, 704, 0, 736, 0, 768, 0, 800, 0, 832, 0, 864, 0, 896, 0, 928, 0, 960, 0, 992, 0, 1024, 0, 0, 32, 32, 32, 64, 32, 96, 32, 128, 32, 160, 32, 192, 32, 224, 32, 256, 32, 288, 32, 320, 32, 352, 32, 384, 32, 416, 32, 448, 32, 480, 32, 512, 32, 544, 32, 576, 32, 608, 32, 640, 32, 672, 32, 704, 32, 736, 32, 768, 32, 800, 32, 832, 32, 864, 32, 896, 32, 928, 32, 960, 32, 992, 32, 1024, 32, 0, 64, 32, 64, 64, 64, 96, 64, 128, 64, 160, 64, 192, 64, 224, 64, 256, 64, 288, 64, 320, 64, 352, 64, 384, 64, 416, 64, 448, 64, 480, 64, 512, 64, 544, 64, 576, 64, 608, 64, 640, 64, 672, 64, 704, 64, 736, 64, 768, 64, 800, 64, 832, 64, 864, 64, 896, 64, 928, 64, 960, 64, 992, 64, 1024, 64, 0, 96, 32, 96, 64, 96, 96, 96, 128, 96, 160, 96, 192, 96, 224, 96, 256, 96, 288, 96, 320, 96, 352, 96, 384, 96, 416, 96, 448, 96, 480, 96, 512, 96, 544, 96, 576, 96, 608, 96, 640, 96, 672, 96, 704, 96, 736, 96, 768, 96, 800, 96, 832, 96, 864, 96, 896, 96, 928, 96, 960, 96, 992, 96, 1024, 96, 0, 128, 32, 128, 64, 128, 96, 128, 128, 128, 160, 128, 192, 128, 224, 128, 256, 128, 288, 128, 320, 128, 352, 128, 384, 128, 416, 128, 448, 128, 480, 128, 512, 128, 544, 128, 576, 128, 608, 128, 640, 128, 672, 128, 704, 128, 736, 128, 768, 128, 800, 128, 832, 128, 864, 128, 896, 128, 928, 128, 960, 128, 992, 128, 1024, 128, 0, 160, 32, 160, 64, 160, 96, 160, 128, 160, 160, 160, 192, 160, 224, 160, 256, 160, 288, 160, 320, 160, 352, 160, 384, 160, 416, 160, 448, 160, 480, 160, 512, 160, 544, 160, 576, 160, 608, 160, 640, 160, 672, 160, 704, 160, 736, 160, 768, 160, 800, 160, 832, 160, 864, 160, 896, 160, 928, 160, 960, 160, 992, 160, 1024, 160, 0, 192, 32, 192, 64, 192, 96, 192, 128, 192, 160, 192, 192, 192, 224, 192, 256, 192, 288, 192, 320, 192, 352, 192, 384, 192, 416, 192, 448, 192, 480, 192, 512, 192, 544, 192, 576, 192, 608, 192, 640, 192, 672, 192, 704, 192, 736, 192, 768, 192, 800, 192, 832, 192, 864, 192, 896, 192, 928, 192, 960, 192, 992, 192, 1024, 192, 0, 224, 32, 224, 64, 224, 96, 224, 128, 224, 160, 224, 192, 224, 224, 224, 256, 224, 288, 224, 320, 224, 352, 224, 384, 224, 416, 224, 448, 224, 480, 224, 512, 224, 544, 224, 576, 224, 608, 224, 640, 224, 672, 224, 704, 224, 736, 224, 768, 224, 800, 224, 832, 224, 864, 224, 896, 224, 928, 224, 960, 224, 992, 224, 1024, 224, 0, 256, 32, 256, 64, 256, 96, 256, 128, 256, 160, 256, 192, 256, 224, 256, 256, 256, 288, 256, 320, 256, 352, 256, 384, 256, 416, 256, 448, 256, 480, 256, 512, 256, 544, 256, 576, 256, 608, 256, 640, 256, 672, 256, 704, 256, 736, 256, 768, 256, 800, 256, 832, 256, 864, 256, 896, 256, 928, 256, 960, 256, 992, 256, 1024, 256, 0, 288, 32, 288, 64, 288, 96, 288, 128, 288, 160, 288, 192, 288, 224, 288, 256, 288, 288, 288, 320, 288, 352, 288, 384, 288, 416, 288, 448, 288, 480, 288, 512, 288, 544, 288, 576, 288, 608, 288, 640, 288, 672, 288, 704, 288, 736, 288, 768, 288, 800, 288, 832, 288, 864, 288, 896, 288, 928, 288, 960, 288, 992, 288, 1024, 288, 0, 320, 32, 320, 64, 320, 96, 320, 128, 320, 160, 320, 192, 320, 224, 320, 256, 320, 288, 320, 320, 320, 352, 320, 384, 320, 416, 320, 448, 320, 480, 320, 512, 320, 544, 320, 576, 320, 608, 320, 640, 320, 672, 320, 704, 320, 736, 320, 768, 320, 800, 320, 832, 320, 864, 320, 896, 320, 928, 320, 960, 320, 992, 320, 1024, 320, 0, 352, 32, 352, 64, 352, 96, 352, 128, 352, 160, 352, 192, 352, 224, 352, 256, 352, 288, 352, 320, 352, 352, 352, 384, 352, 416, 352, 448, 352, 480, 352, 512, 352, 544, 352, 576, 352, 608, 352, 640, 352, 672, 352, 704, 352, 736, 352, 768, 352, 800, 352, 832, 352, 864, 352, 896, 352, 928, 352, 960, 352, 992, 352, 1024, 352, 0, 384, 32, 384, 64, 384, 96, 384, 128, 384, 160, 384, 192, 384, 224, 384, 256, 384, 288, 384, 320, 384, 352, 384, 384, 384, 416, 384, 448, 384, 480, 384, 512, 384, 544, 384, 576, 384, 608, 384, 640, 384, 672, 384, 704, 384, 736, 384, 768, 384, 800, 384, 832, 384, 864, 384, 896, 384, 928, 384, 960, 384, 992, 384, 1024, 384, 0, 416, 32, 416, 64, 416, 96, 416, 128, 416, 160, 416, 192, 416, 224, 416, 256, 416, 288, 416, 320, 416, 352, 416, 384, 416, 416, 416, 448, 416, 480, 416, 512, 416, 544, 416, 576, 416, 608, 416, 640, 416, 672, 416, 704, 416, 736, 416, 768, 416, 800, 416, 832, 416, 864, 416, 896, 416, 928, 416, 960, 416, 992, 416, 1024, 416, 0, 448, 32, 448, 64, 448, 96, 448, 128, 448, 160, 448, 192, 448, 224, 448, 256, 448, 288, 448, 320, 448, 352, 448, 384, 448, 416, 448, 448, 448, 480, 448, 512, 448, 544, 448, 576, 448, 608, 448, 640, 448, 672, 448, 704, 448, 736, 448, 768, 448, 800, 448, 832, 448, 864, 448, 896, 448, 928, 448, 960, 448, 992, 448, 1024, 448, 0, 480, 32, 480, 64, 480, 96, 480, 128, 480, 160, 480, 192, 480, 224, 480, 256, 480, 288, 480, 320, 480, 352, 480, 384, 480, 416, 480, 448, 480, 480, 480, 512, 480, 544, 480, 576, 480, 608, 480, 640, 480, 672, 480, 704, 480, 736, 480, 768, 480, 800, 480, 832, 480, 864, 480, 896, 480, 928, 480, 960, 480, 992, 480, 1024, 480, 0, 512, 32, 512, 64, 512, 96, 512, 128, 512, 160, 512, 192, 512, 224, 512, 256, 512, 288, 512, 320, 512, 352, 512, 384, 512, 416, 512, 448, 512, 480, 512, 512, 512, 544, 512, 576, 512, 608, 512, 640, 512, 672, 512, 704, 512, 736, 512, 768, 512, 800, 512, 832, 512, 864, 512, 896, 512, 928, 512, 960, 512, 992, 512, 1024, 512, 0, 544, 32, 544, 64, 544, 96, 544, 128, 544, 160, 544, 192, 544, 224, 544, 256, 544, 288, 544, 320, 544, 352, 544, 384, 544, 416, 544, 448, 544, 480, 544, 512, 544, 544, 544, 576, 544, 608, 544, 640, 544, 672, 544, 704, 544, 736, 544, 768, 544, 800, 544, 832, 544, 864, 544, 896, 544, 928, 544, 960, 544, 992, 544, 1024, 544, 0, 576, 32, 576, 64, 576, 96, 576, 128, 576, 160, 576, 192, 576, 224, 576, 256, 576, 288, 576, 320, 576, 352, 576, 384, 576, 416, 576, 448, 576, 480, 576, 512, 576, 544, 576, 576, 576, 608, 576, 640, 576, 672, 576, 704, 576, 736, 576, 768, 576, 800, 576, 832, 576, 864, 576, 896, 576, 928, 576, 960, 576, 992, 576, 1024, 576, 0, 608, 32, 608, 64, 608, 96, 608, 128, 608, 160, 608, 192, 608, 224, 608, 256, 608, 288, 608, 320, 608, 352, 608, 384, 608, 416, 608, 448, 608, 480, 608, 512, 608, 544, 608, 576, 608, 608, 608, 640, 608, 672, 608, 704, 608, 736, 608, 768, 608, 800, 608, 832, 608, 864, 608, 896, 608, 928, 608, 960, 608, 992, 608, 1024, 608, 0, 640, 32, 640, 64, 640, 96, 640, 128, 640, 160, 640, 192, 640, 224, 640, 256, 640, 288, 640, 320, 640, 352, 640, 384, 640, 416, 640, 448, 640, 480, 640, 512, 640, 544, 640, 576, 640, 608, 640, 640, 640, 672, 640, 704, 640, 736, 640, 768, 640, 800, 640, 832, 640, 864, 640, 896, 640, 928, 640, 960, 640, 992, 640, 1024, 640, 0, 672, 32, 672, 64, 672, 96, 672, 128, 672, 160, 672, 192, 672, 224, 672, 256, 672, 288, 672, 320, 672, 352, 672, 384, 672, 416, 672, 448, 672, 480, 672, 512, 672, 544, 672, 576, 672, 608, 672, 640, 672, 672, 672, 704, 672, 736, 672, 768, 672, 800, 672, 832, 672, 864, 672, 896, 672, 928, 672, 960, 672, 992, 672, 1024, 672, 0, 704, 32, 704, 64, 704, 96, 704, 128, 704, 160, 704, 192, 704, 224, 704, 256, 704, 288, 704, 320, 704, 352, 704, 384, 704, 416, 704, 448, 704, 480, 704, 512, 704, 544, 704, 576, 704, 608, 704, 640, 704, 672, 704, 704, 704, 736, 704, 768, 704, 800, 704, 832, 704, 864, 704, 896, 704, 928, 704, 960, 704, 992, 704, 1024, 704, 0, 736, 32, 736, 64, 736, 96, 736, 128, 736, 160, 736, 192, 736, 224, 736, 256, 736, 288, 736, 320, 736, 352, 736, 384, 736, 416, 736, 448, 736, 480, 736, 512, 736, 544, 736, 576, 736, 608, 736, 640, 736, 672, 736, 704, 736, 736, 736, 768, 736, 800, 736, 832, 736, 864, 736, 896, 736, 928, 736, 960, 736, 992, 736, 1024, 736, 0, 768, 32, 768, 64, 768, 96, 768, 128, 768, 160, 768, 192, 768, 224, 768, 256, 768, 288, 768, 320, 768, 352, 768, 384, 768, 416, 768, 448, 768, 480, 768, 512, 768, 544, 768, 576, 768, 608, 768, 640, 768, 672, 768, 704, 768, 736, 768, 768, 768, 800, 768, 832, 768, 864, 768, 896, 768, 928, 768, 960, 768, 992, 768, 1024, 768, 0, 800, 32, 800, 64, 800, 96, 800, 128, 800, 160, 800, 192, 800, 224, 800, 256, 800, 288, 800, 320, 800, 352, 800, 384, 800, 416, 800, 448, 800, 480, 800, 512, 800, 544, 800, 576, 800, 608, 800, 640, 800, 672, 800, 704, 800, 736, 800, 768, 800, 800, 800, 832, 800, 864, 800, 896, 800, 928, 800, 960, 800, 992, 800, 1024, 800, 0, 832, 32, 832, 64, 832, 96, 832, 128, 832, 160, 832, 192, 832, 224, 832, 256, 832, 288, 832, 320, 832, 352, 832, 384, 832, 416, 832, 448, 832, 480, 832, 512, 832, 544, 832, 576, 832, 608, 832, 640, 832, 672, 832, 704, 832, 736, 832, 768, 832, 800, 832, 832, 832, 864, 832, 896, 832, 928, 832, 960, 832, 992, 832, 1024, 832, 0, 864, 32, 864, 64, 864, 96, 864, 128, 864, 160, 864, 192, 864, 224, 864, 256, 864, 288, 864, 320, 864, 352, 864, 384, 864, 416, 864, 448, 864, 480, 864, 512, 864, 544, 864, 576, 864, 608, 864, 640, 864, 672, 864, 704, 864, 736, 864, 768, 864, 800, 864, 832, 864, 864, 864, 896, 864, 928, 864, 960, 864, 992, 864, 1024, 864, 0, 896, 32, 896, 64, 896, 96, 896, 128, 896, 160, 896, 192, 896, 224, 896, 256, 896, 288, 896, 320, 896, 352, 896, 384, 896, 416, 896, 448, 896, 480, 896, 512, 896, 544, 896, 576, 896, 608, 896, 640, 896, 672, 896, 704, 896, 736, 896, 768, 896, 800, 896, 832, 896, 864, 896, 896, 896, 928, 896, 960, 896, 992, 896, 1024, 896, 0, 928, 32, 928, 64, 928, 96, 928, 128, 928, 160, 928, 192, 928, 224, 928, 256, 928, 288, 928, 320, 928, 352, 928, 384, 928, 416, 928, 448, 928, 480, 928, 512, 928, 544, 928, 576, 928, 608, 928, 640, 928, 672, 928, 704, 928, 736, 928, 768, 928, 800, 928, 832, 928, 864, 928, 896, 928, 928, 928, 960, 928, 992, 928, 1024, 928, 0, 960, 32, 960, 64, 960, 96, 960, 128, 960, 160, 960, 192, 960, 224, 960, 256, 960, 288, 960, 320, 960, 352, 960, 384, 960, 416, 960, 448, 960, 480, 960, 512, 960, 544, 960, 576, 960, 608, 960, 640, 960, 672, 960, 704, 960, 736, 960, 768, 960, 800, 960, 832, 960, 864, 960, 896, 960, 928, 960, 960, 960, 992, 960, 1024, 960, 0, 992, 32, 992, 64, 992, 96, 992, 128, 992, 160, 992, 192, 992, 224, 992, 256, 992, 288, 992, 320, 992, 352, 992, 384, 992, 416, 992, 448, 992, 480, 992, 512, 992, 544, 992, 576, 992, 608, 992, 640, 992, 672, 992, 704, 992, 736, 992, 768, 992, 800, 992, 832, 992, 864, 992, 896, 992, 928, 992, 960, 992, 992, 992, 1024, 992, 0, 1024, 32, 1024, 64, 1024, 96, 1024, 128, 1024, 160, 1024, 192, 1024, 224, 1024, 256, 1024, 288, 1024, 320, 1024, 352, 1024, 384, 1024, 416, 1024, 448, 1024, 480, 1024, 512, 1024, 544, 1024, 576, 1024, 608, 1024, 640, 1024, 672, 1024, 704, 1024, 736, 1024, 768, 1024, 800, 1024, 832, 1024, 864, 1024, 896, 1024, 928, 1024, 960, 1024, 992, 1024, 1024, 1024)
+polygons = Array[PackedInt32Array]([PackedInt32Array(118, 119, 152), PackedInt32Array(118, 152, 151), PackedInt32Array(119, 120, 153), PackedInt32Array(119, 153, 152), PackedInt32Array(123, 124, 157), PackedInt32Array(123, 157, 156), PackedInt32Array(149, 150, 183), PackedInt32Array(149, 183, 182), PackedInt32Array(150, 151, 184), PackedInt32Array(150, 184, 183), PackedInt32Array(151, 152, 185), PackedInt32Array(151, 185, 184), PackedInt32Array(153, 154, 187), PackedInt32Array(153, 187, 186), PackedInt32Array(155, 156, 189), PackedInt32Array(155, 189, 188), PackedInt32Array(156, 157, 190), PackedInt32Array(156, 190, 189), PackedInt32Array(181, 182, 215), PackedInt32Array(181, 215, 214), PackedInt32Array(182, 183, 216), PackedInt32Array(182, 216, 215), PackedInt32Array(183, 184, 217), PackedInt32Array(183, 217, 216), PackedInt32Array(184, 185, 218), PackedInt32Array(184, 218, 217), PackedInt32Array(185, 186, 219), PackedInt32Array(185, 219, 218), PackedInt32Array(186, 187, 220), PackedInt32Array(186, 220, 219), PackedInt32Array(187, 188, 221), PackedInt32Array(187, 221, 220), PackedInt32Array(188, 189, 222), PackedInt32Array(188, 222, 221), PackedInt32Array(189, 190, 223), PackedInt32Array(189, 223, 222), PackedInt32Array(190, 191, 224), PackedInt32Array(190, 224, 223), PackedInt32Array(214, 215, 248), PackedInt32Array(214, 248, 247), PackedInt32Array(215, 216, 249), PackedInt32Array(215, 249, 248), PackedInt32Array(216, 217, 250), PackedInt32Array(216, 250, 249), PackedInt32Array(217, 218, 251), PackedInt32Array(217, 251, 250), PackedInt32Array(218, 219, 252), PackedInt32Array(218, 252, 251), PackedInt32Array(219, 220, 253), PackedInt32Array(219, 253, 252), PackedInt32Array(221, 222, 255), PackedInt32Array(221, 255, 254), PackedInt32Array(222, 223, 256), PackedInt32Array(222, 256, 255), PackedInt32Array(223, 224, 257), PackedInt32Array(223, 257, 256), PackedInt32Array(224, 225, 258), PackedInt32Array(224, 258, 257), PackedInt32Array(225, 226, 259), PackedInt32Array(225, 259, 258), PackedInt32Array(246, 247, 280), PackedInt32Array(246, 280, 279), PackedInt32Array(248, 249, 282), PackedInt32Array(248, 282, 281), PackedInt32Array(249, 250, 283), PackedInt32Array(249, 283, 282), PackedInt32Array(250, 251, 284), PackedInt32Array(250, 284, 283), PackedInt32Array(251, 252, 285), PackedInt32Array(251, 285, 284), PackedInt32Array(252, 253, 286), PackedInt32Array(252, 286, 285), PackedInt32Array(253, 254, 287), PackedInt32Array(253, 287, 286), PackedInt32Array(254, 255, 288), PackedInt32Array(254, 288, 287), PackedInt32Array(255, 256, 289), PackedInt32Array(255, 289, 288), PackedInt32Array(256, 257, 290), PackedInt32Array(256, 290, 289), PackedInt32Array(257, 258, 291), PackedInt32Array(257, 291, 290), PackedInt32Array(258, 259, 292), PackedInt32Array(258, 292, 291), PackedInt32Array(277, 278, 311), PackedInt32Array(277, 311, 310), PackedInt32Array(278, 279, 312), PackedInt32Array(278, 312, 311), PackedInt32Array(279, 280, 313), PackedInt32Array(279, 313, 312), PackedInt32Array(280, 281, 314), PackedInt32Array(280, 314, 313), PackedInt32Array(281, 282, 315), PackedInt32Array(281, 315, 314), PackedInt32Array(282, 283, 316), PackedInt32Array(282, 316, 315), PackedInt32Array(283, 284, 317), PackedInt32Array(283, 317, 316), PackedInt32Array(284, 285, 318), PackedInt32Array(284, 318, 317), PackedInt32Array(285, 286, 319), PackedInt32Array(285, 319, 318), PackedInt32Array(286, 287, 320), PackedInt32Array(286, 320, 319), PackedInt32Array(287, 288, 321), PackedInt32Array(287, 321, 320), PackedInt32Array(288, 289, 322), PackedInt32Array(288, 322, 321), PackedInt32Array(289, 290, 323), PackedInt32Array(289, 323, 322), PackedInt32Array(290, 291, 324), PackedInt32Array(290, 324, 323), PackedInt32Array(291, 292, 325), PackedInt32Array(291, 325, 324), PackedInt32Array(309, 310, 343), PackedInt32Array(309, 343, 342), PackedInt32Array(310, 311, 344), PackedInt32Array(310, 344, 343), PackedInt32Array(311, 312, 345), PackedInt32Array(311, 345, 344), PackedInt32Array(312, 313, 346), PackedInt32Array(312, 346, 345), PackedInt32Array(313, 314, 347), PackedInt32Array(313, 347, 346), PackedInt32Array(314, 315, 348), PackedInt32Array(314, 348, 347), PackedInt32Array(315, 316, 349), PackedInt32Array(315, 349, 348), PackedInt32Array(316, 317, 350), PackedInt32Array(316, 350, 349), PackedInt32Array(317, 318, 351), PackedInt32Array(317, 351, 350), PackedInt32Array(318, 319, 352), PackedInt32Array(318, 352, 351), PackedInt32Array(319, 320, 353), PackedInt32Array(319, 353, 352), PackedInt32Array(320, 321, 354), PackedInt32Array(320, 354, 353), PackedInt32Array(321, 322, 355), PackedInt32Array(321, 355, 354), PackedInt32Array(322, 323, 356), PackedInt32Array(322, 356, 355), PackedInt32Array(323, 324, 357), PackedInt32Array(323, 357, 356), PackedInt32Array(324, 325, 358), PackedInt32Array(324, 358, 357), PackedInt32Array(325, 326, 359), PackedInt32Array(325, 359, 358), PackedInt32Array(342, 343, 376), PackedInt32Array(342, 376, 375), PackedInt32Array(343, 344, 377), PackedInt32Array(343, 377, 376), PackedInt32Array(344, 345, 378), PackedInt32Array(344, 378, 377), PackedInt32Array(345, 346, 379), PackedInt32Array(345, 379, 378), PackedInt32Array(346, 347, 380), PackedInt32Array(346, 380, 379), PackedInt32Array(347, 348, 381), PackedInt32Array(347, 381, 380), PackedInt32Array(348, 349, 382), PackedInt32Array(348, 382, 381), PackedInt32Array(349, 350, 383), PackedInt32Array(349, 383, 382), PackedInt32Array(350, 351, 384), PackedInt32Array(350, 384, 383), PackedInt32Array(351, 352, 385), PackedInt32Array(351, 385, 384), PackedInt32Array(352, 353, 386), PackedInt32Array(352, 386, 385), PackedInt32Array(353, 354, 387), PackedInt32Array(353, 387, 386), PackedInt32Array(354, 355, 388), PackedInt32Array(354, 388, 387), PackedInt32Array(355, 356, 389), PackedInt32Array(355, 389, 388), PackedInt32Array(356, 357, 390), PackedInt32Array(356, 390, 389), PackedInt32Array(357, 358, 391), PackedInt32Array(357, 391, 390), PackedInt32Array(358, 359, 392), PackedInt32Array(358, 392, 391), PackedInt32Array(367, 368, 401), PackedInt32Array(367, 401, 400), PackedInt32Array(368, 369, 402), PackedInt32Array(368, 402, 401), PackedInt32Array(369, 370, 403), PackedInt32Array(369, 403, 402), PackedInt32Array(371, 372, 405), PackedInt32Array(371, 405, 404), PackedInt32Array(372, 373, 406), PackedInt32Array(372, 406, 405), PackedInt32Array(373, 374, 407), PackedInt32Array(373, 407, 406), PackedInt32Array(374, 375, 408), PackedInt32Array(374, 408, 407), PackedInt32Array(375, 376, 409), PackedInt32Array(375, 409, 408), PackedInt32Array(376, 377, 410), PackedInt32Array(376, 410, 409), PackedInt32Array(377, 378, 411), PackedInt32Array(377, 411, 410), PackedInt32Array(378, 379, 412), PackedInt32Array(378, 412, 411), PackedInt32Array(379, 380, 413), PackedInt32Array(379, 413, 412), PackedInt32Array(380, 381, 414), PackedInt32Array(380, 414, 413), PackedInt32Array(381, 382, 415), PackedInt32Array(381, 415, 414), PackedInt32Array(382, 383, 416), PackedInt32Array(382, 416, 415), PackedInt32Array(383, 384, 417), PackedInt32Array(383, 417, 416), PackedInt32Array(384, 385, 418), PackedInt32Array(384, 418, 417), PackedInt32Array(385, 386, 419), PackedInt32Array(385, 419, 418), PackedInt32Array(386, 387, 420), PackedInt32Array(386, 420, 419), PackedInt32Array(387, 388, 421), PackedInt32Array(387, 421, 420), PackedInt32Array(388, 389, 422), PackedInt32Array(388, 422, 421), PackedInt32Array(389, 390, 423), PackedInt32Array(389, 423, 422), PackedInt32Array(390, 391, 424), PackedInt32Array(390, 424, 423), PackedInt32Array(391, 392, 425), PackedInt32Array(391, 425, 424), PackedInt32Array(401, 402, 435), PackedInt32Array(401, 435, 434), PackedInt32Array(402, 403, 436), PackedInt32Array(402, 436, 435), PackedInt32Array(403, 404, 437), PackedInt32Array(403, 437, 436), PackedInt32Array(404, 405, 438), PackedInt32Array(404, 438, 437), PackedInt32Array(405, 406, 439), PackedInt32Array(405, 439, 438), PackedInt32Array(406, 407, 440), PackedInt32Array(406, 440, 439), PackedInt32Array(407, 408, 441), PackedInt32Array(407, 441, 440), PackedInt32Array(408, 409, 442), PackedInt32Array(408, 442, 441), PackedInt32Array(409, 410, 443), PackedInt32Array(409, 443, 442), PackedInt32Array(410, 411, 444), PackedInt32Array(410, 444, 443), PackedInt32Array(411, 412, 445), PackedInt32Array(411, 445, 444), PackedInt32Array(412, 413, 446), PackedInt32Array(412, 446, 445), PackedInt32Array(413, 414, 447), PackedInt32Array(413, 447, 446), PackedInt32Array(414, 415, 448), PackedInt32Array(414, 448, 447), PackedInt32Array(415, 416, 449), PackedInt32Array(415, 449, 448), PackedInt32Array(416, 417, 450), PackedInt32Array(416, 450, 449), PackedInt32Array(417, 418, 451), PackedInt32Array(417, 451, 450), PackedInt32Array(418, 419, 452), PackedInt32Array(418, 452, 451), PackedInt32Array(419, 420, 453), PackedInt32Array(419, 453, 452), PackedInt32Array(420, 421, 454), PackedInt32Array(420, 454, 453), PackedInt32Array(421, 422, 455), PackedInt32Array(421, 455, 454), PackedInt32Array(422, 423, 456), PackedInt32Array(422, 456, 455), PackedInt32Array(423, 424, 457), PackedInt32Array(423, 457, 456), PackedInt32Array(424, 425, 458), PackedInt32Array(424, 458, 457), PackedInt32Array(434, 435, 468), PackedInt32Array(434, 468, 467), PackedInt32Array(435, 436, 469), PackedInt32Array(435, 469, 468), PackedInt32Array(436, 437, 470), PackedInt32Array(436, 470, 469), PackedInt32Array(437, 438, 471), PackedInt32Array(437, 471, 470), PackedInt32Array(438, 439, 472), PackedInt32Array(438, 472, 471), PackedInt32Array(439, 440, 473), PackedInt32Array(439, 473, 472), PackedInt32Array(440, 441, 474), PackedInt32Array(440, 474, 473), PackedInt32Array(441, 442, 475), PackedInt32Array(441, 475, 474), PackedInt32Array(442, 443, 476), PackedInt32Array(442, 476, 475), PackedInt32Array(443, 444, 477), PackedInt32Array(443, 477, 476), PackedInt32Array(444, 445, 478), PackedInt32Array(444, 478, 477), PackedInt32Array(445, 446, 479), PackedInt32Array(445, 479, 478), PackedInt32Array(446, 447, 480), PackedInt32Array(446, 480, 479), PackedInt32Array(447, 448, 481), PackedInt32Array(447, 481, 480), PackedInt32Array(448, 449, 482), PackedInt32Array(448, 482, 481), PackedInt32Array(449, 450, 483), PackedInt32Array(449, 483, 482), PackedInt32Array(450, 451, 484), PackedInt32Array(450, 484, 483), PackedInt32Array(451, 452, 485), PackedInt32Array(451, 485, 484), PackedInt32Array(452, 453, 486), PackedInt32Array(452, 486, 485), PackedInt32Array(453, 454, 487), PackedInt32Array(453, 487, 486), PackedInt32Array(454, 455, 488), PackedInt32Array(454, 488, 487), PackedInt32Array(455, 456, 489), PackedInt32Array(455, 489, 488), PackedInt32Array(456, 457, 490), PackedInt32Array(456, 490, 489), PackedInt32Array(457, 458, 491), PackedInt32Array(457, 491, 490), PackedInt32Array(458, 459, 492), PackedInt32Array(458, 492, 491), PackedInt32Array(466, 467, 500), PackedInt32Array(466, 500, 499), PackedInt32Array(467, 468, 501), PackedInt32Array(467, 501, 500), PackedInt32Array(468, 469, 502), PackedInt32Array(468, 502, 501), PackedInt32Array(469, 470, 503), PackedInt32Array(469, 503, 502), PackedInt32Array(470, 471, 504), PackedInt32Array(470, 504, 503), PackedInt32Array(471, 472, 505), PackedInt32Array(471, 505, 504), PackedInt32Array(472, 473, 506), PackedInt32Array(472, 506, 505), PackedInt32Array(473, 474, 507), PackedInt32Array(473, 507, 506), PackedInt32Array(474, 475, 508), PackedInt32Array(474, 508, 507), PackedInt32Array(475, 476, 509), PackedInt32Array(475, 509, 508), PackedInt32Array(476, 477, 510), PackedInt32Array(476, 510, 509), PackedInt32Array(477, 478, 511), PackedInt32Array(477, 511, 510), PackedInt32Array(478, 479, 512), PackedInt32Array(478, 512, 511), PackedInt32Array(479, 480, 513), PackedInt32Array(479, 513, 512), PackedInt32Array(480, 481, 514), PackedInt32Array(480, 514, 513), PackedInt32Array(481, 482, 515), PackedInt32Array(481, 515, 514), PackedInt32Array(482, 483, 516), PackedInt32Array(482, 516, 515), PackedInt32Array(483, 484, 517), PackedInt32Array(483, 517, 516), PackedInt32Array(484, 485, 518), PackedInt32Array(484, 518, 517), PackedInt32Array(485, 486, 519), PackedInt32Array(485, 519, 518), PackedInt32Array(486, 487, 520), PackedInt32Array(486, 520, 519), PackedInt32Array(487, 488, 521), PackedInt32Array(487, 521, 520), PackedInt32Array(488, 489, 522), PackedInt32Array(488, 522, 521), PackedInt32Array(489, 490, 523), PackedInt32Array(489, 523, 522), PackedInt32Array(490, 491, 524), PackedInt32Array(490, 524, 523), PackedInt32Array(491, 492, 525), PackedInt32Array(491, 525, 524), PackedInt32Array(499, 500, 533), PackedInt32Array(499, 533, 532), PackedInt32Array(500, 501, 534), PackedInt32Array(500, 534, 533), PackedInt32Array(501, 502, 535), PackedInt32Array(501, 535, 534), PackedInt32Array(502, 503, 536), PackedInt32Array(502, 536, 535), PackedInt32Array(503, 504, 537), PackedInt32Array(503, 537, 536), PackedInt32Array(504, 505, 538), PackedInt32Array(504, 538, 537), PackedInt32Array(505, 506, 539), PackedInt32Array(505, 539, 538), PackedInt32Array(506, 507, 540), PackedInt32Array(506, 540, 539), PackedInt32Array(507, 508, 541), PackedInt32Array(507, 541, 540), PackedInt32Array(508, 509, 542), PackedInt32Array(508, 542, 541), PackedInt32Array(509, 510, 543), PackedInt32Array(509, 543, 542), PackedInt32Array(510, 511, 544), PackedInt32Array(510, 544, 543), PackedInt32Array(511, 512, 545), PackedInt32Array(511, 545, 544), PackedInt32Array(512, 513, 546), PackedInt32Array(512, 546, 545), PackedInt32Array(513, 514, 547), PackedInt32Array(513, 547, 546), PackedInt32Array(514, 515, 548), PackedInt32Array(514, 548, 547), PackedInt32Array(515, 516, 549), PackedInt32Array(515, 549, 548), PackedInt32Array(516, 517, 550), PackedInt32Array(516, 550, 549), PackedInt32Array(517, 518, 551), PackedInt32Array(517, 551, 550), PackedInt32Array(518, 519, 552), PackedInt32Array(518, 552, 551), PackedInt32Array(519, 520, 553), PackedInt32Array(519, 553, 552), PackedInt32Array(520, 521, 554), PackedInt32Array(520, 554, 553), PackedInt32Array(521, 522, 555), PackedInt32Array(521, 555, 554), PackedInt32Array(522, 523, 556), PackedInt32Array(522, 556, 555), PackedInt32Array(523, 524, 557), PackedInt32Array(523, 557, 556), PackedInt32Array(524, 525, 558), PackedInt32Array(524, 558, 557), PackedInt32Array(532, 533, 566), PackedInt32Array(532, 566, 565), PackedInt32Array(533, 534, 567), PackedInt32Array(533, 567, 566), PackedInt32Array(534, 535, 568), PackedInt32Array(534, 568, 567), PackedInt32Array(535, 536, 569), PackedInt32Array(535, 569, 568), PackedInt32Array(536, 537, 570), PackedInt32Array(536, 570, 569), PackedInt32Array(537, 538, 571), PackedInt32Array(537, 571, 570), PackedInt32Array(538, 539, 572), PackedInt32Array(538, 572, 571), PackedInt32Array(539, 540, 573), PackedInt32Array(539, 573, 572), PackedInt32Array(540, 541, 574), PackedInt32Array(540, 574, 573), PackedInt32Array(541, 542, 575), PackedInt32Array(541, 575, 574), PackedInt32Array(542, 543, 576), PackedInt32Array(542, 576, 575), PackedInt32Array(543, 544, 577), PackedInt32Array(543, 577, 576), PackedInt32Array(544, 545, 578), PackedInt32Array(544, 578, 577), PackedInt32Array(545, 546, 579), PackedInt32Array(545, 579, 578), PackedInt32Array(546, 547, 580), PackedInt32Array(546, 580, 579), PackedInt32Array(547, 548, 581), PackedInt32Array(547, 581, 580), PackedInt32Array(548, 549, 582), PackedInt32Array(548, 582, 581), PackedInt32Array(549, 550, 583), PackedInt32Array(549, 583, 582), PackedInt32Array(550, 551, 584), PackedInt32Array(550, 584, 583), PackedInt32Array(551, 552, 585), PackedInt32Array(551, 585, 584), PackedInt32Array(552, 553, 586), PackedInt32Array(552, 586, 585), PackedInt32Array(553, 554, 587), PackedInt32Array(553, 587, 586), PackedInt32Array(554, 555, 588), PackedInt32Array(554, 588, 587), PackedInt32Array(555, 556, 589), PackedInt32Array(555, 589, 588), PackedInt32Array(556, 557, 590), PackedInt32Array(556, 590, 589), PackedInt32Array(557, 558, 591), PackedInt32Array(557, 591, 590), PackedInt32Array(565, 566, 599), PackedInt32Array(565, 599, 598), PackedInt32Array(566, 567, 600), PackedInt32Array(566, 600, 599), PackedInt32Array(567, 568, 601), PackedInt32Array(567, 601, 600), PackedInt32Array(568, 569, 602), PackedInt32Array(568, 602, 601), PackedInt32Array(569, 570, 603), PackedInt32Array(569, 603, 602), PackedInt32Array(570, 571, 604), PackedInt32Array(570, 604, 603), PackedInt32Array(571, 572, 605), PackedInt32Array(571, 605, 604), PackedInt32Array(572, 573, 606), PackedInt32Array(572, 606, 605), PackedInt32Array(573, 574, 607), PackedInt32Array(573, 607, 606), PackedInt32Array(574, 575, 608), PackedInt32Array(574, 608, 607), PackedInt32Array(575, 576, 609), PackedInt32Array(575, 609, 608), PackedInt32Array(576, 577, 610), PackedInt32Array(576, 610, 609), PackedInt32Array(577, 578, 611), PackedInt32Array(577, 611, 610), PackedInt32Array(578, 579, 612), PackedInt32Array(578, 612, 611), PackedInt32Array(579, 580, 613), PackedInt32Array(579, 613, 612), PackedInt32Array(580, 581, 614), PackedInt32Array(580, 614, 613), PackedInt32Array(581, 582, 615), PackedInt32Array(581, 615, 614), PackedInt32Array(582, 583, 616), PackedInt32Array(582, 616, 615), PackedInt32Array(583, 584, 617), PackedInt32Array(583, 617, 616), PackedInt32Array(584, 585, 618), PackedInt32Array(584, 618, 617), PackedInt32Array(589, 590, 623), PackedInt32Array(589, 623, 622), PackedInt32Array(598, 599, 632), PackedInt32Array(598, 632, 631), PackedInt32Array(599, 600, 633), PackedInt32Array(599, 633, 632), PackedInt32Array(600, 601, 634), PackedInt32Array(600, 634, 633), PackedInt32Array(601, 602, 635), PackedInt32Array(601, 635, 634), PackedInt32Array(602, 603, 636), PackedInt32Array(602, 636, 635), PackedInt32Array(603, 604, 637), PackedInt32Array(603, 637, 636), PackedInt32Array(604, 605, 638), PackedInt32Array(604, 638, 637), PackedInt32Array(605, 606, 639), PackedInt32Array(605, 639, 638), PackedInt32Array(606, 607, 640), PackedInt32Array(606, 640, 639), PackedInt32Array(607, 608, 641), PackedInt32Array(607, 641, 640), PackedInt32Array(608, 609, 642), PackedInt32Array(608, 642, 641), PackedInt32Array(609, 610, 643), PackedInt32Array(609, 643, 642), PackedInt32Array(610, 611, 644), PackedInt32Array(610, 644, 643), PackedInt32Array(611, 612, 645), PackedInt32Array(611, 645, 644), PackedInt32Array(612, 613, 646), PackedInt32Array(612, 646, 645), PackedInt32Array(613, 614, 647), PackedInt32Array(613, 647, 646), PackedInt32Array(614, 615, 648), PackedInt32Array(614, 648, 647), PackedInt32Array(615, 616, 649), PackedInt32Array(615, 649, 648), PackedInt32Array(616, 617, 650), PackedInt32Array(616, 650, 649), PackedInt32Array(631, 632, 665), PackedInt32Array(631, 665, 664), PackedInt32Array(632, 633, 666), PackedInt32Array(632, 666, 665), PackedInt32Array(633, 634, 667), PackedInt32Array(633, 667, 666), PackedInt32Array(634, 635, 668), PackedInt32Array(634, 668, 667), PackedInt32Array(635, 636, 669), PackedInt32Array(635, 669, 668), PackedInt32Array(636, 637, 670), PackedInt32Array(636, 670, 669), PackedInt32Array(637, 638, 671), PackedInt32Array(637, 671, 670), PackedInt32Array(638, 639, 672), PackedInt32Array(638, 672, 671), PackedInt32Array(639, 640, 673), PackedInt32Array(639, 673, 672), PackedInt32Array(641, 642, 675), PackedInt32Array(641, 675, 674), PackedInt32Array(642, 643, 676), PackedInt32Array(642, 676, 675), PackedInt32Array(643, 644, 677), PackedInt32Array(643, 677, 676), PackedInt32Array(644, 645, 678), PackedInt32Array(644, 678, 677), PackedInt32Array(645, 646, 679), PackedInt32Array(645, 679, 678), PackedInt32Array(646, 647, 680), PackedInt32Array(646, 680, 679), PackedInt32Array(647, 648, 681), PackedInt32Array(647, 681, 680), PackedInt32Array(648, 649, 682), PackedInt32Array(648, 682, 681), PackedInt32Array(649, 650, 683), PackedInt32Array(649, 683, 682), PackedInt32Array(662, 663, 696), PackedInt32Array(662, 696, 695), PackedInt32Array(663, 664, 697), PackedInt32Array(663, 697, 696), PackedInt32Array(664, 665, 698), PackedInt32Array(664, 698, 697), PackedInt32Array(665, 666, 699), PackedInt32Array(665, 699, 698), PackedInt32Array(666, 667, 700), PackedInt32Array(666, 700, 699), PackedInt32Array(667, 668, 701), PackedInt32Array(667, 701, 700), PackedInt32Array(668, 669, 702), PackedInt32Array(668, 702, 701), PackedInt32Array(669, 670, 703), PackedInt32Array(669, 703, 702), PackedInt32Array(670, 671, 704), PackedInt32Array(670, 704, 703), PackedInt32Array(671, 672, 705), PackedInt32Array(671, 705, 704), PackedInt32Array(673, 674, 707), PackedInt32Array(673, 707, 706), PackedInt32Array(674, 675, 708), PackedInt32Array(674, 708, 707), PackedInt32Array(675, 676, 709), PackedInt32Array(675, 709, 708), PackedInt32Array(676, 677, 710), PackedInt32Array(676, 710, 709), PackedInt32Array(677, 678, 711), PackedInt32Array(677, 711, 710), PackedInt32Array(678, 679, 712), PackedInt32Array(678, 712, 711), PackedInt32Array(679, 680, 713), PackedInt32Array(679, 713, 712), PackedInt32Array(680, 681, 714), PackedInt32Array(680, 714, 713), PackedInt32Array(681, 682, 715), PackedInt32Array(681, 715, 714), PackedInt32Array(682, 683, 716), PackedInt32Array(682, 716, 715), PackedInt32Array(695, 696, 729), PackedInt32Array(695, 729, 728), PackedInt32Array(696, 697, 730), PackedInt32Array(696, 730, 729), PackedInt32Array(697, 698, 731), PackedInt32Array(697, 731, 730), PackedInt32Array(698, 699, 732), PackedInt32Array(698, 732, 731), PackedInt32Array(699, 700, 733), PackedInt32Array(699, 733, 732), PackedInt32Array(700, 701, 734), PackedInt32Array(700, 734, 733), PackedInt32Array(701, 702, 735), PackedInt32Array(701, 735, 734), PackedInt32Array(702, 703, 736), PackedInt32Array(702, 736, 735), PackedInt32Array(703, 704, 737), PackedInt32Array(703, 737, 736), PackedInt32Array(706, 707, 740), PackedInt32Array(706, 740, 739), PackedInt32Array(707, 708, 741), PackedInt32Array(707, 741, 740), PackedInt32Array(708, 709, 742), PackedInt32Array(708, 742, 741), PackedInt32Array(709, 710, 743), PackedInt32Array(709, 743, 742), PackedInt32Array(710, 711, 744), PackedInt32Array(710, 744, 743), PackedInt32Array(712, 713, 746), PackedInt32Array(712, 746, 745), PackedInt32Array(713, 714, 747), PackedInt32Array(713, 747, 746), PackedInt32Array(714, 715, 748), PackedInt32Array(714, 748, 747), PackedInt32Array(715, 716, 749), PackedInt32Array(715, 749, 748), PackedInt32Array(716, 717, 750), PackedInt32Array(716, 750, 749), PackedInt32Array(717, 718, 751), PackedInt32Array(717, 751, 750), PackedInt32Array(718, 719, 752), PackedInt32Array(718, 752, 751), PackedInt32Array(719, 720, 753), PackedInt32Array(719, 753, 752), PackedInt32Array(720, 721, 754), PackedInt32Array(720, 754, 753), PackedInt32Array(721, 722, 755), PackedInt32Array(721, 755, 754), PackedInt32Array(727, 728, 761), PackedInt32Array(727, 761, 760), PackedInt32Array(728, 729, 762), PackedInt32Array(728, 762, 761), PackedInt32Array(729, 730, 763), PackedInt32Array(729, 763, 762), PackedInt32Array(730, 731, 764), PackedInt32Array(730, 764, 763), PackedInt32Array(731, 732, 765), PackedInt32Array(731, 765, 764), PackedInt32Array(732, 733, 766), PackedInt32Array(732, 766, 765), PackedInt32Array(733, 734, 767), PackedInt32Array(733, 767, 766), PackedInt32Array(734, 735, 768), PackedInt32Array(734, 768, 767), PackedInt32Array(735, 736, 769), PackedInt32Array(735, 769, 768), PackedInt32Array(738, 739, 772), PackedInt32Array(738, 772, 771), PackedInt32Array(739, 740, 773), PackedInt32Array(739, 773, 772), PackedInt32Array(740, 741, 774), PackedInt32Array(740, 774, 773), PackedInt32Array(741, 742, 775), PackedInt32Array(741, 775, 774), PackedInt32Array(742, 743, 776), PackedInt32Array(742, 776, 775), PackedInt32Array(745, 746, 779), PackedInt32Array(745, 779, 778), PackedInt32Array(746, 747, 780), PackedInt32Array(746, 780, 779), PackedInt32Array(747, 748, 781), PackedInt32Array(747, 781, 780), PackedInt32Array(748, 749, 782), PackedInt32Array(748, 782, 781), PackedInt32Array(749, 750, 783), PackedInt32Array(749, 783, 782), PackedInt32Array(750, 751, 784), PackedInt32Array(750, 784, 783), PackedInt32Array(751, 752, 785), PackedInt32Array(751, 785, 784), PackedInt32Array(752, 753, 786), PackedInt32Array(752, 786, 785), PackedInt32Array(753, 754, 787), PackedInt32Array(753, 787, 786), PackedInt32Array(754, 755, 788), PackedInt32Array(754, 788, 787), PackedInt32Array(760, 761, 794), PackedInt32Array(760, 794, 793), PackedInt32Array(761, 762, 795), PackedInt32Array(761, 795, 794), PackedInt32Array(762, 763, 796), PackedInt32Array(762, 796, 795), PackedInt32Array(763, 764, 797), PackedInt32Array(763, 797, 796), PackedInt32Array(764, 765, 798), PackedInt32Array(764, 798, 797), PackedInt32Array(765, 766, 799), PackedInt32Array(765, 799, 798), PackedInt32Array(766, 767, 800), PackedInt32Array(766, 800, 799), PackedInt32Array(771, 772, 805), PackedInt32Array(771, 805, 804), PackedInt32Array(772, 773, 806), PackedInt32Array(772, 806, 805), PackedInt32Array(773, 774, 807), PackedInt32Array(773, 807, 806), PackedInt32Array(777, 778, 811), PackedInt32Array(777, 811, 810), PackedInt32Array(778, 779, 812), PackedInt32Array(778, 812, 811), PackedInt32Array(779, 780, 813), PackedInt32Array(779, 813, 812), PackedInt32Array(780, 781, 814), PackedInt32Array(780, 814, 813), PackedInt32Array(781, 782, 815), PackedInt32Array(781, 815, 814), PackedInt32Array(782, 783, 816), PackedInt32Array(782, 816, 815), PackedInt32Array(783, 784, 817), PackedInt32Array(783, 817, 816), PackedInt32Array(784, 785, 818), PackedInt32Array(784, 818, 817), PackedInt32Array(793, 794, 827), PackedInt32Array(793, 827, 826), PackedInt32Array(794, 795, 828), PackedInt32Array(794, 828, 827), PackedInt32Array(795, 796, 829), PackedInt32Array(795, 829, 828), PackedInt32Array(796, 797, 830), PackedInt32Array(796, 830, 829), PackedInt32Array(797, 798, 831), PackedInt32Array(797, 831, 830), PackedInt32Array(798, 799, 832), PackedInt32Array(798, 832, 831), PackedInt32Array(799, 800, 833), PackedInt32Array(799, 833, 832), PackedInt32Array(800, 801, 834), PackedInt32Array(800, 834, 833), PackedInt32Array(807, 808, 841), PackedInt32Array(807, 841, 840), PackedInt32Array(808, 809, 842), PackedInt32Array(808, 842, 841), PackedInt32Array(809, 810, 843), PackedInt32Array(809, 843, 842), PackedInt32Array(810, 811, 844), PackedInt32Array(810, 844, 843), PackedInt32Array(811, 812, 845), PackedInt32Array(811, 845, 844), PackedInt32Array(812, 813, 846), PackedInt32Array(812, 846, 845), PackedInt32Array(813, 814, 847), PackedInt32Array(813, 847, 846), PackedInt32Array(814, 815, 848), PackedInt32Array(814, 848, 847), PackedInt32Array(815, 816, 849), PackedInt32Array(815, 849, 848), PackedInt32Array(816, 817, 850), PackedInt32Array(816, 850, 849), PackedInt32Array(830, 831, 864), PackedInt32Array(830, 864, 863), PackedInt32Array(831, 832, 865), PackedInt32Array(831, 865, 864), PackedInt32Array(832, 833, 866), PackedInt32Array(832, 866, 865), PackedInt32Array(833, 834, 867), PackedInt32Array(833, 867, 866), PackedInt32Array(834, 835, 868), PackedInt32Array(834, 868, 867), PackedInt32Array(835, 836, 869), PackedInt32Array(835, 869, 868), PackedInt32Array(836, 837, 870), PackedInt32Array(836, 870, 869), PackedInt32Array(837, 838, 871), PackedInt32Array(837, 871, 870), PackedInt32Array(838, 839, 872), PackedInt32Array(838, 872, 871), PackedInt32Array(839, 840, 873), PackedInt32Array(839, 873, 872), PackedInt32Array(840, 841, 874), PackedInt32Array(840, 874, 873), PackedInt32Array(841, 842, 875), PackedInt32Array(841, 875, 874), PackedInt32Array(842, 843, 876), PackedInt32Array(842, 876, 875), PackedInt32Array(843, 844, 877), PackedInt32Array(843, 877, 876), PackedInt32Array(844, 845, 878), PackedInt32Array(844, 878, 877), PackedInt32Array(845, 846, 879), PackedInt32Array(845, 879, 878), PackedInt32Array(846, 847, 880), PackedInt32Array(846, 880, 879), PackedInt32Array(847, 848, 881), PackedInt32Array(847, 881, 880), PackedInt32Array(848, 849, 882), PackedInt32Array(848, 882, 881), PackedInt32Array(851, 852, 885), PackedInt32Array(851, 885, 884), PackedInt32Array(852, 853, 886), PackedInt32Array(852, 886, 885), PackedInt32Array(863, 864, 897), PackedInt32Array(863, 897, 896), PackedInt32Array(864, 865, 898), PackedInt32Array(864, 898, 897), PackedInt32Array(865, 866, 899), PackedInt32Array(865, 899, 898), PackedInt32Array(866, 867, 900), PackedInt32Array(866, 900, 899), PackedInt32Array(867, 868, 901), PackedInt32Array(867, 901, 900), PackedInt32Array(868, 869, 902), PackedInt32Array(868, 902, 901), PackedInt32Array(869, 870, 903), PackedInt32Array(869, 903, 902), PackedInt32Array(870, 871, 904), PackedInt32Array(870, 904, 903), PackedInt32Array(871, 872, 905), PackedInt32Array(871, 905, 904), PackedInt32Array(872, 873, 906), PackedInt32Array(872, 906, 905), PackedInt32Array(873, 874, 907), PackedInt32Array(873, 907, 906), PackedInt32Array(874, 875, 908), PackedInt32Array(874, 908, 907), PackedInt32Array(875, 876, 909), PackedInt32Array(875, 909, 908), PackedInt32Array(876, 877, 910), PackedInt32Array(876, 910, 909), PackedInt32Array(877, 878, 911), PackedInt32Array(877, 911, 910), PackedInt32Array(878, 879, 912), PackedInt32Array(878, 912, 911), PackedInt32Array(879, 880, 913), PackedInt32Array(879, 913, 912), PackedInt32Array(880, 881, 914), PackedInt32Array(880, 914, 913), PackedInt32Array(881, 882, 915), PackedInt32Array(881, 915, 914), PackedInt32Array(883, 884, 917), PackedInt32Array(883, 917, 916), PackedInt32Array(884, 885, 918), PackedInt32Array(884, 918, 917), PackedInt32Array(885, 886, 919), PackedInt32Array(885, 919, 918), PackedInt32Array(898, 899, 932), PackedInt32Array(898, 932, 931), PackedInt32Array(899, 900, 933), PackedInt32Array(899, 933, 932), PackedInt32Array(900, 901, 934), PackedInt32Array(900, 934, 933), PackedInt32Array(901, 902, 935), PackedInt32Array(901, 935, 934), PackedInt32Array(902, 903, 936), PackedInt32Array(902, 936, 935), PackedInt32Array(903, 904, 937), PackedInt32Array(903, 937, 936), PackedInt32Array(904, 905, 938), PackedInt32Array(904, 938, 937), PackedInt32Array(905, 906, 939), PackedInt32Array(905, 939, 938), PackedInt32Array(906, 907, 940), PackedInt32Array(906, 940, 939), PackedInt32Array(907, 908, 941), PackedInt32Array(907, 941, 940), PackedInt32Array(908, 909, 942), PackedInt32Array(908, 942, 941), PackedInt32Array(909, 910, 943), PackedInt32Array(909, 943, 942), PackedInt32Array(910, 911, 944), PackedInt32Array(910, 944, 943), PackedInt32Array(911, 912, 945), PackedInt32Array(911, 945, 944), PackedInt32Array(912, 913, 946), PackedInt32Array(912, 946, 945), PackedInt32Array(913, 914, 947), PackedInt32Array(913, 947, 946), PackedInt32Array(914, 915, 948), PackedInt32Array(914, 948, 947), PackedInt32Array(915, 916, 949), PackedInt32Array(915, 949, 948), PackedInt32Array(916, 917, 950), PackedInt32Array(916, 950, 949), PackedInt32Array(917, 918, 951), PackedInt32Array(917, 951, 950), PackedInt32Array(933, 934, 967), PackedInt32Array(933, 967, 966), PackedInt32Array(934, 935, 968), PackedInt32Array(934, 968, 967), PackedInt32Array(935, 936, 969), PackedInt32Array(935, 969, 968), PackedInt32Array(936, 937, 970), PackedInt32Array(936, 970, 969), PackedInt32Array(937, 938, 971), PackedInt32Array(937, 971, 970), PackedInt32Array(938, 939, 972), PackedInt32Array(938, 972, 971), PackedInt32Array(940, 941, 974), PackedInt32Array(940, 974, 973), PackedInt32Array(941, 942, 975), PackedInt32Array(941, 975, 974), PackedInt32Array(942, 943, 976), PackedInt32Array(942, 976, 975), PackedInt32Array(943, 944, 977), PackedInt32Array(943, 977, 976), PackedInt32Array(944, 945, 978), PackedInt32Array(944, 978, 977), PackedInt32Array(945, 946, 979), PackedInt32Array(945, 979, 978), PackedInt32Array(946, 947, 980), PackedInt32Array(946, 980, 979), PackedInt32Array(947, 948, 981), PackedInt32Array(947, 981, 980), PackedInt32Array(948, 949, 982), PackedInt32Array(948, 982, 981), PackedInt32Array(949, 950, 983), PackedInt32Array(949, 983, 982), PackedInt32Array(968, 969, 1002), PackedInt32Array(968, 1002, 1001), PackedInt32Array(969, 970, 1003), PackedInt32Array(969, 1003, 1002), PackedInt32Array(970, 971, 1004), PackedInt32Array(970, 1004, 1003), PackedInt32Array(978, 979, 1012), PackedInt32Array(978, 1012, 1011), PackedInt32Array(979, 980, 1013), PackedInt32Array(979, 1013, 1012), PackedInt32Array(980, 981, 1014), PackedInt32Array(980, 1014, 1013)])
+bones = ["root", PackedFloat32Array(0.6078222, 0.60386264, 0.59886014, 0.59261835, 0.5834827, 0.57174426, 0.55807334, 0.5422008, 0.52385247, 0.5027719, 0.47875753, 0.45171657, 0.4217391, 0.38918602, 0.35520598, 0.3222242, 0.2916139, 0.26484036, 0.24346028, 0.22896318, 0.22163714, 0.22165841, 0.22910199, 0.24323922, 0.2626702, 0.28561524, 0.31026846, 0.33508956, 0.3581276, 0.37745005, 0.3932063, 0.40576825, 0.4155221, 0.6158125, 0.6124497, 0.6080485, 0.6023926, 0.5947387, 0.583319, 0.56981397, 0.5538799, 0.53514516, 0.5132305, 0.4877874, 0.45856205, 0.42549163, 0.38883436, 0.34957972, 0.31055415, 0.27359933, 0.24061373, 0.21368921, 0.19488667, 0.18525936, 0.18509674, 0.19456062, 0.21262611, 0.23726183, 0.26589683, 0.29600632, 0.3244333, 0.34873024, 0.3687896, 0.3849203, 0.39756796, 0.40718934, 0.62432736, 0.62169814, 0.61806405, 0.61319447, 0.60680974, 0.5966322, 0.58361024, 0.56797266, 0.54924196, 0.5268961, 0.50040245, 0.46928546, 0.4332431, 0.39232567, 0.34729418, 0.30124596, 0.25665233, 0.21597083, 0.18203396, 0.15768841, 0.14493397, 0.14442722, 0.1564519, 0.17960598, 0.21094649, 0.2467237, 0.28175545, 0.3121095, 0.3377518, 0.35861823, 0.37514424, 0.38786596, 0.39732507, 0.6332925, 0.63092476, 0.626892, 0.6220819, 0.61623335, 0.6089954, 0.59955245, 0.5846551, 0.5664423, 0.54423964, 0.51730186, 0.48487255, 0.44630948, 0.40130934, 0.35028058, 0.2963399, 0.24276595, 0.19272019, 0.15007676, 0.11880793, 0.101998344, 0.100920774, 0.116047926, 0.1456156, 0.18542203, 0.22752798, 0.26520166, 0.29770687, 0.32482788, 0.3465896, 0.36354303, 0.37633473, 0.385609, 0.6395846, 0.6368221, 0.63362724, 0.62983453, 0.62520397, 0.61939436, 0.61193156, 0.60217524, 0.58693653, 0.56563073, 0.5391179, 0.5063209, 0.46616235, 0.41781282, 0.3611454, 0.29884475, 0.23515475, 0.17406207, 0.120916106, 0.08140072, 0.059824273, 0.05793613, 0.076462545, 0.113710254, 0.16022477, 0.2052329, 0.24578983, 0.28072175, 0.3094976, 0.33226886, 0.34970042, 0.36257353, 0.371689, 0.6444611, 0.6423772, 0.6400464, 0.6373474, 0.6340856, 0.62996024, 0.62452227, 0.6171262, 0.6068772, 0.59123665, 0.56627613, 0.53446186, 0.49423084, 0.4440736, 0.3830536, 0.31291088, 0.23870036, 0.16525888, 0.09989713, 0.051069595, 0.024829723, 0.022093764, 0.04358039, 0.08422855, 0.13155285, 0.17922363, 0.222883, 0.2605147, 0.29118255, 0.31511468, 0.33310598, 0.34615248, 0.356611, 0.64877754, 0.64730495, 0.64579105, 0.64417887, 0.6423479, 0.64007586, 0.6369863, 0.63248456, 0.62568384, 0.61532885, 0.598816, 0.5696932, 0.5315334, 0.482097, 0.41938913, 0.34365043, 0.26020426, 0.17440669, 0.09553543, 0.036030587, 0.005800714, 0.0027974937, 0.0197954, 0.053711437, 0.09944866, 0.1489657, 0.19574963, 0.2363328, 0.26917356, 0.29446924, 0.31323692, 0.32860696, 0.34130377, 0.6522986, 0.65129226, 0.65045035, 0.64980006, 0.64932626, 0.6489303, 0.64836746, 0.6471655, 0.64452624, 0.6392225, 0.6295008, 0.61166185, 0.5781559, 0.5328651, 0.4727256, 0.39605555, 0.30767998, 0.2127366, 0.12114206, 0.048613343, 0.009966397, 0.00017398046, 0.0037765524, 0.025294904, 0.06500339, 0.11425947, 0.16366583, 0.20732418, 0.24264419, 0.2697212, 0.2925347, 0.3113082, 0.3260389, 0.6545189, 0.65401876, 0.65358186, 0.6536122, 0.6542312, 0.6555143, 0.6574217, 0.65969455, 0.6617227, 0.6624056, 0.6600318, 0.65219665, 0.6327284, 0.5953427, 0.54308546, 0.47246584, 0.3871906, 0.29186314, 0.19496351, 0.11250107, 0.05233478, 0.013394106, 0.00023482146, 0.0050974344, 0.031581026, 0.07597083, 0.12623167, 0.17269254, 0.211019, 0.24505621, 0.2734307, 0.2947764, 0.31085047, 0.65468144, 0.6548848, 0.6547462, 0.654981, 0.656174, 0.65862864, 0.6626, 0.66816586, 0.67503923, 0.682355, 0.6885045, 0.6910853, 0.686947, 0.66581774, 0.6263217, 0.5692272, 0.49682096, 0.4142224, 0.32781366, 0.24074438, 0.15225762, 0.07295511, 0.018205725, 0.00031399727, 0.0066736815, 0.037655756, 0.08426618, 0.13268237, 0.18217732, 0.22515568, 0.25720036, 0.2789033, 0.29514384, 0.6521767, 0.65283704, 0.6532258, 0.65329635, 0.65422183, 0.6569148, 0.66203344, 0.6701731, 0.6815905, 0.6958288, 0.7113969, 0.72572666, 0.73547566, 0.7369125, 0.714162, 0.6754535, 0.6226548, 0.56270856, 0.4941574, 0.4121376, 0.3166306, 0.21067081, 0.10164909, 0.024276175, 0.0004020936, 0.008198026, 0.04278672, 0.10368582, 0.16584598, 0.21283951, 0.24345781, 0.26199305, 0.27719793, 0.63212246, 0.6331881, 0.63557935, 0.6394297, 0.6448561, 0.6489346, 0.65353614, 0.6626828, 0.67758745, 0.6986026, 0.7244333, 0.751885, 0.7766131, 0.7943818, 0.79675823, 0.7765139, 0.74403965, 0.70462215, 0.6548923, 0.5919075, 0.5124826, 0.4137031, 0.28086996, 0.13335475, 0.029996024, 0.0011549293, 0.03523927, 0.106127866, 0.1671484, 0.20587766, 0.22706841, 0.23933004, 0.25403708, 0.6026364, 0.60160226, 0.60201234, 0.6041665, 0.6081555, 0.61406714, 0.62473863, 0.6418803, 0.6578103, 0.6846756, 0.7219331, 0.76499677, 0.8066461, 0.84048474, 0.86298555, 0.8607813, 0.8436658, 0.8201538, 0.78942776, 0.7484753, 0.69302654, 0.6177346, 0.4954586, 0.31545514, 0.14572808, 0.07417628, 0.09530259, 0.14032668, 0.17229803, 0.18881662, 0.19550365, 0.20392552, 0.22277409, 0.56847835, 0.56436235, 0.56162894, 0.5607902, 0.5621766, 0.565599, 0.5709059, 0.5828676, 0.6064308, 0.6445545, 0.69481725, 0.7589728, 0.822744, 0.87395227, 0.9084718, 0.922621, 0.9163482, 0.9052083, 0.89014864, 0.86889976, 0.83725417, 0.7868871, 0.67546576, 0.4190299, 0.18644658, 0.1423085, 0.13270757, 0.13313082, 0.13511784, 0.13597256, 0.13616106, 0.1530046, 0.18431093, 0.5297852, 0.52117205, 0.5138385, 0.5082618, 0.5051069, 0.50445324, 0.50498915, 0.50574344, 0.5166944, 0.5517488, 0.62496024, 0.7229409, 0.8215711, 0.8953708, 0.9399298, 0.9626035, 0.9637279, 0.9605527, 0.9561499, 0.94965345, 0.939179, 0.9198575, 0.8527799, 0.4768543, 0.016889317, 0.01661321, 0.02948088, 0.039615937, 0.0474809, 0.05372076, 0.06264156, 0.098472334, 0.14705484, 0.48845527, 0.47250473, 0.4587126, 0.4463148, 0.4361338, 0.42872253, 0.42267, 0.4128423, 0.3972453, 0.40512946, 0.47916377, 0.6336239, 0.79711735, 0.9052859, 0.9600165, 0.9835837, 0.9894881, 0.9897785, 0.9900707, 0.9903435, 0.99055034, 0.99058956, 0.9812141, 0.75435185, 0.1981946, 0.044733256, 0.00689891, 0.00053659687, 0.0004895883, 0.0032270579, 0.01655814, 0.062920764, 0.12460716, 0.44640604, 0.421606, 0.39768603, 0.37625158, 0.35645425, 0.3394133, 0.3240204, 0.30303666, 0.26269343, 0.21357177, 0.25380972, 0.46628803, 0.73672634, 0.89896595, 0.96788335, 0.99273545, 0.99897975, 0.9994861, 0.9998094, 0.99977636, 0.999676, 0.99928796, 0.9939444, 0.8953935, 0.55335253, 0.0142387645, 0.0052978853, 0.016502855, 0.015565949, 0.0068288418, 0.017040217, 0.061731562, 0.12326598, 0.40610304, 0.3720517, 0.3365214, 0.30192637, 0.27074847, 0.24231473, 0.21677533, 0.18533838, 0.13161106, 0.057988077, 0.044888917, 0.27308908, 0.65807945, 0.87919164, 0.963578, 0.99223083, 0.9993106, 0.9989444, 0.9975523, 0.99488944, 0.98984724, 0.98011047, 0.9613597, 0.89169407, 0.6916686, 0.3872529, 0.20569515, 0.097990304, 0.041826203, 0.01490241, 0.047790427, 0.09323034, 0.148394, 0.3704247, 0.32790548, 0.28158286, 0.23345968, 0.1879254, 0.14930126, 0.11695677, 0.08291853, 0.034848403, 0.0016102405, 0.015014378, 0.2231327, 0.6133715, 0.8489659, 0.94382906, 0.97922873, 0.99007195, 0.98690885, 0.9802218, 0.97036105, 0.955779, 0.9345055, 0.90511847, 0.8521217, 0.7553625, 0.6036579, 0.4475425, 0.30880767, 0.20224044, 0.13028413, 0.12399028, 0.15377404, 0.18595605, 0.34216163, 0.29319763, 0.23876598, 0.1807014, 0.12352168, 0.075645186, 0.04366317, 0.01935294, 0.00046610815, 0.01331155, 0.113492616, 0.33894753, 0.626275, 0.81519055, 0.9062425, 0.94618934, 0.9600323, 0.9519969, 0.9361608, 0.9155353, 0.88901764, 0.8559026, 0.8167634, 0.76505435, 0.6803042, 0.5672831, 0.44571045, 0.3455946, 0.27314627, 0.22338724, 0.20143966, 0.2010442, 0.21366723, 0.32246348, 0.2703513, 0, 0, 0, 0, 0, 0.00012556906, 0.01135833, 0.0790686, 0.2340251, 0.45395863, 0.65138906, 0.77749467, 0.8497933, 0.88496804, 0.8870531, 0.8685436, 0.8407483, 0.810798, 0.7712178, 0.7238552, 0.67189467, 0.6125404, 0.5277629, 0.42528936, 0.32159993, 0.24932039, 0.21484806, 0.20232372, 0.20198995, 0.20927541, 0.2221152, 0.30809122, 0, 0, 0, 0, 0, 0, 0, 0.046312723, 0.14925374, 0.3171594, 0.5125775, 0.65132076, 0.72791785, 0.7696264, 0.76672363, 0.7475243, 0.70865846, 0.66020006, 0.61242825, 0.56545454, 0.51669663, 0.4595739, 0.39388332, 0.31628838, 0.23520343, 0.16243218, 0.118837595, 0.117862284, 0.13846382, 0.16481438, 0.1898591, 0.2125865, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.20169763, 0.36865592, 0.53394985, 0.6211405, 0.63155746, 0.6200145, 0.5923956, 0.5456406, 0.48299637, 0.42048183, 0.36711022, 0.32009697, 0.27373984, 0.22546102, 0.17681403, 0.12657866, 0.082031466, 0.04806957, 0.030084958, 0.044429585, 0.07985312, 0.1221436, 0.16152173, 0.19490649, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.33606863, 0.43553698, 0.469014, 0.47611684, 0.44579282, 0.39754313, 0.332148, 0.2598504, 0.20123172, 0.16140607, 0.13037188, 0.10033393, 0.07118491, 0.046017814, 0.02603431, 0.012144098, 0.004208765, 0.0012612403, 0.014685908, 0.049422763, 0.094695136, 0.13965794, 0.17906596, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.17658068, 0, 0.2688251, 0.28530344, 0.2757042, 0.2263845, 0.16740835, 0.10874824, 0.06657859, 0.04640734, 0.03261247, 0.019451939, 0.009305594, 0.0031750344, 0.0004605925, 0.00015605142, 0.00080226903, 0.0031552992, 0.01485476, 0.045214422, 0.08678114, 0.13048579, 0.17069224, 0.24771011, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03434867, 0.012786177, 0.0053787082, 0.0019344084, 0.00017679454, 0.00014533907, 0.0012744826, 0.0043822434, 0.009338421, 0.015711991, 0.022897033, 0.033833906, 0.059374213, 0.09488209, 0.13374157, 0.17112727, 0.25356358, 0.20368025, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.00013172915, 0.00016491851, 0.0016258073, 0.004872361, 0.010048314, 0.017147115, 0.026002964, 0.03588212, 0.046088852, 0.05605871, 0.06578828, 0.08542391, 0.11401493, 0.14658457, 0.17925864, 0.2686114, 0.22445756, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.00864056, 0.008101425, 0.014423803, 0.023361744, 0.033765443, 0.045451976, 0.05823582, 0.071132086, 0.083403125, 0.09463226, 0.10423248, 0.117906906, 0.13968268, 0.16576567, 0.19307879, 0.29054528, 0.25284016, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.028249541, 0.036361337, 0.048597377, 0.0625848, 0.077415794, 0.09275136, 0.1075575, 0.12102815, 0.13289858, 0.14306474, 0.15259017, 0.16835158, 0.18847528, 0.21054704, 0.3170784, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.056349017, 0.06434683, 0.07744052, 0.0927101, 0.108982965, 0.1256082, 0.14153664, 0.15573132, 0.16800058, 0.17831428, 0.18671462, 0.19756192, 0.21259628, 0.22995754, 0.34618393, 0.32102066, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.088163465, 0.095035546, 0.10784691, 0.122876786, 0.13914908, 0.15590847, 0.17218392, 0.18666375, 0.19912498, 0.20954375, 0.21803762, 0.22579792, 0.2366909, 0.25003767, 0.37620306, 0.35125214, 0.32113472, 0, 0, 0, 0.19356458, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12080392, 0.12639767, 0.13813391, 0.15223148, 0.1676675, 0.18376759, 0.19971924, 0.21406409, 0.2264765, 0.23689902, 0.24539548, 0.25224492, 0.25987428, 0.26991725, 0.39816025, 0.3727997, 0.3456409, 0.31709734, 0.28787252, 0.26028726, 0.237715, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1531468, 0.15256274, 0.15703656, 0.16721737, 0.18015108, 0.19439289, 0.20941077, 0.22458416, 0.23846442, 0.2505966, 0.26088423, 0.26935005, 0.2765505, 0.28166196, 0.28904915), "root/tou_bu", PackedFloat32Array(0, 0, 0, 0, 0.10477253, 0.1038741, 0.102937974, 0.101935074, 0.10082445, 0.099551395, 0.09804723, 0.096232556, 0.09402676, 0.09136664, 0.08817775, 0.084387235, 0.08027248, 0.0762662, 0.072916254, 0.07082337, 0.07063028, 0.07280021, 0.077518374, 0.08468632, 0.093914755, 0.10459102, 0.116001144, 0.1274608, 0.13813217, 0.14814799, 0.15795538, 0.16763958, 0.17726235, 0, 0, 0, 0, 0.1026757, 0.10169958, 0.10069108, 0.09961924, 0.09843754, 0.09707971, 0.0954565, 0.09345571, 0.090949364, 0.08781368, 0.08393395, 0.0791701, 0.07379871, 0.0683474, 0.06353721, 0.060202762, 0.059206102, 0.061236788, 0.06661106, 0.07522731, 0.0865366, 0.09964607, 0.11352697, 0.12678926, 0.13844548, 0.14955665, 0.16042268, 0.17113577, 0.18176119, 0, 0, 0, 0, 0, 0.099462055, 0.09838573, 0.09725871, 0.09603262, 0.094633445, 0.09295395, 0.09084815, 0.08813251, 0.08460287, 0.08006374, 0.07427427, 0.06746271, 0.06024805, 0.053563643, 0.04855788, 0.04641948, 0.04814739, 0.05427512, 0.064732745, 0.07874948, 0.095002726, 0.11134133, 0.1258817, 0.1387827, 0.1512056, 0.16333401, 0.1752668, 0.18707211, 0, 0, 0, 0, 0, 0, 0.09599734, 0.09482339, 0.09357659, 0.09218217, 0.0905226, 0.088423915, 0.08564624, 0.08188982, 0.07683376, 0.07008635, 0.06174453, 0.052492134, 0.04351301, 0.036369726, 0.032702453, 0.033908058, 0.040860318, 0.053626724, 0.07115199, 0.09048133, 0.10858333, 0.124617584, 0.13912839, 0.15314174, 0.16679297, 0.18018645, 0.19339211, 0, 0, 0, 0, 0, 0, 0, 0, 0.091015235, 0.08966363, 0.08810141, 0.08614243, 0.08350375, 0.079790585, 0.07451927, 0.06709053, 0.05733567, 0.045931574, 0.034338076, 0.024673296, 0.019166157, 0.019617705, 0.027377445, 0.042955797, 0.063547224, 0.08484971, 0.10501609, 0.122887276, 0.13944954, 0.15541878, 0.1709313, 0.18609387, 0.200995, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08698036, 0.08557277, 0.08388042, 0.081610814, 0.078305036, 0.073318675, 0.06579013, 0.05511746, 0.041807413, 0.027554868, 0.015237978, 0.00792569, 0.0075355005, 0.01590315, 0.0328017, 0.05432195, 0.07771319, 0.10030573, 0.120549776, 0.13967925, 0.15809332, 0.17591527, 0.19327836, 0.21105276, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.082760975, 0.08141293, 0.07971339, 0.077212244, 0.07317768, 0.06650108, 0.05598975, 0.04169873, 0.025294902, 0.010491408, 0.0018362154, 0.00095968606, 0.007380796, 0.021705838, 0.043180898, 0.068559594, 0.09395104, 0.11729008, 0.139687, 0.16121484, 0.18200465, 0.203391, 0.22500259, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07842374, 0.07737619, 0.07597638, 0.07356557, 0.0689658, 0.06038325, 0.04713424, 0.030272897, 0.013634552, 0.003104363, 5.9842983e-05, 0.0014426709, 0.0107025225, 0.03009576, 0.056756325, 0.085201174, 0.112589076, 0.13922001, 0.16489477, 0.19152984, 0.2188355, 0.24468341, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07403954, 0.07375398, 0.07333221, 0.07188166, 0.06733646, 0.05831406, 0.044874366, 0.029791333, 0.015821896, 0.004589874, 9.2140814e-05, 0.002286399, 0.015912464, 0.041727778, 0.07307368, 0.1055792, 0.1379724, 0.17262058, 0.2082382, 0.24292013, 0.27279764, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0696082, 0.07089232, 0.072798364, 0.07364783, 0.07184513, 0.06705918, 0.058353923, 0.04364684, 0.02458993, 0.007347022, 0.00015201623, 0.0037762283, 0.023722317, 0.056402605, 0.09519948, 0.14171039, 0.1908672, 0.23787618, 0.28083175, 0.313058, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.064900726, 0.069018856, 0.074637435, 0.08031196, 0.085236855, 0.08708493, 0.0826663, 0.06806158, 0.04205042, 0.013033575, 0.00026902615, 0.006278369, 0.035204124, 0.09299038, 0.16348264, 0.23098838, 0.29026, 0.33968657, 0.3698925, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.055110134, 0.059353992, 0.067105, 0.07671776, 0.088089965, 0.10089078, 0.113521375, 0.12147182, 0.1170462, 0.08281491, 0.026028277, 0.0011863974, 0.039457243, 0.13149902, 0.22988534, 0.31328785, 0.38000187, 0.4279335, 0.44689927, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.045110706, 0.05179256, 0.061115857, 0.07366465, 0.090903714, 0.11484763, 0.14744018, 0.19559911, 0.2417199, 0.19796829, 0.123516075, 0.17443946, 0.28467682, 0.38608524, 0.4637143, 0.52156216, 0.54963994, 0.5430639, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.029487679, 0.033143897, 0.039333165, 0.048183143, 0.061521675, 0.08299233, 0.12041525, 0.20738345, 0.42236117, 0.63796794, 0.60061103, 0.5805685, 0.61088216, 0.6501932, 0.68347794, 0.7083319, 0.6925308, 0.6475031, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.01639857, 0.018857377, 0.022399206, 0.027849847, 0.037050854, 0.0548674, 0.11572967, 0.47788748, 0.97874415, 0.97444224, 0.94669104, 0.92293346, 0.9067103, 0.8963851, 0.8824427, 0.82030225, 0.73845345, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0052184183, 0.005374469, 0.005580271, 0.0058635096, 0.0062762722, 0.0069267587, 0.0155494, 0.22683875, 0.7762292, 0.9204366, 0.9853714, 0.99875045, 0.9987726, 0.9914149, 0.95807016, 0.87525374, 0.7930711, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.00052297185, 0.00028693763, 0.00011309016, 0.00014198435, 0.0002217431, 0.00053062965, 0.004932061, 0.09087784, 0.31338993, 0.02626774, 0.027336285, 0.22853339, 0.605753, 0.8788831, 0.89328825, 0.8359396, 0.7746295, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.00030019972, 0.00051158376, 0.0013239738, 0.0030854389, 0.0068133306, 0.014575894, 0.030201767, 0.08519104, 0.1905945, 0.26269302, 0.30896503, 0.3048356, 0.2603221, 0.18198036, 0.61125386, 0.73577166, 0.72181875, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0050790636, 0.0085430695, 0.01426481, 0.023631852, 0.038476057, 0.06011058, 0.097953826, 0.16429956, 0.25247934, 0.34874594, 0.43161318, 0.49162924, 0.5238058, 0.5972125, 0.6570817, 0.62704945, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.013825627, 0.020207392, 0.029367862, 0.042165287, 0.059080016, 0.07923609, 0.10329557, 0.13931899, 0.18670183, 0.2381434, 0.2966625, 0.37064725, 0.4534008, 0.50209594, 0.51243556, 0.4982863, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.054247856, 0.068002574, 0.08154762, 0.09328343, 0.108016245, 0.123995796, 0.13712226, 0.15645641, 0.19770618, 0.258718, 0.315726, 0.3545932, 0.37346387, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.064566664, 0.06572971, 0.06595104, 0.06443632, 0.060246635, 0.06054895, 0.082798146, 0.12760426, 0.18295339, 0.23368818, 0.27114633, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.027026583, 0.021767253, 0.016315171, 0.013292565, 0.025680557, 0.057923306, 0.10483678, 0.15465282, 0.19770773, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0031721399, 0.0013479044, 0.0005042367, 0.007351018, 0.029974049, 0.066747315, 0.10960108, 0.15040092, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.00024713384, 0.0011740936, 0.0066736005, 0.023924615, 0.052480094, 0.087359466, 0.12272141, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.008081012, 0.013993981, 0.028264916, 0.05084802, 0.0787756, 0.10819772, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.025516802, 0.037419926, 0.055479825, 0.07779921, 0.10187051, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.038428526, 0.04833341, 0.06287036, 0.08077268, 0.10037657, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.05928717, 0.07109795, 0.08556821, 0.10157376, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06943802, 0.07916308, 0.09099035, 0.10415044, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08660433, 0.09640211, 0.107330546, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.09325828, 0.10149248, 0.11067264, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.099113956, 0.106133506, 0.11393854), "root/tou_bu/jaw", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.025576208, 0.034830138, 0.007729685, 0.00071295927, 0.0007378194, 0.0053580273, 0.025371728, 0.061825506, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0137286475, 0.13325752, 0.9594935, 0.9673658, 0.75496376, 0.37868103, 0.114288054, 0.08967155, 0.10232887, 0.10210454, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02311491, 0.11773686, 0.3500541, 0.48533982, 0.5971741, 0.6978517, 0.8031172, 0.3409557, 0.170998, 0.12978727, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14386277, 0.20371158, 0.25957915, 0.30613032, 0.34591007, 0.27879724, 0.18914422, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/tou_bu/shan_hu", PackedFloat32Array(0.27238062, 0.280484, 0.28973982, 0.30033985, 0.31174478, 0.32438165, 0.3389887, 0.3558641, 0.3753231, 0.39767668, 0.42319524, 0.45205086, 0.48423415, 0.5194473, 0.55661625, 0.59338856, 0.6281136, 0.65889347, 0.68362343, 0.70021343, 0.70773256, 0.7055414, 0.69337964, 0.67207444, 0.6434151, 0.6097937, 0.5737304, 0.53744966, 0.50374025, 0.47440198, 0.44883832, 0.42659217, 0.40721557, 0.26434153, 0.27200624, 0.28082928, 0.2910214, 0.3025856, 0.3149814, 0.32949492, 0.34650084, 0.36641732, 0.3896898, 0.41675612, 0.44798225, 0.483559, 0.52335197, 0.56648636, 0.61027575, 0.65260196, 0.69103885, 0.7227736, 0.74491054, 0.7555345, 0.75366646, 0.7388283, 0.7121466, 0.6762016, 0.6344571, 0.5904667, 0.54877746, 0.5128243, 0.48165375, 0.45465702, 0.4312963, 0.4110495, 0.2555905, 0.26268154, 0.2709083, 0.28049427, 0.2917124, 0.30390576, 0.31800404, 0.3347686, 0.3547254, 0.37847045, 0.4066436, 0.4398664, 0.4786244, 0.52307147, 0.5726421, 0.6244798, 0.67588496, 0.7237811, 0.7644024, 0.7937537, 0.80864656, 0.8074254, 0.78927296, 0.7556613, 0.710304, 0.6582736, 0.6069032, 0.5620088, 0.5234655, 0.49017617, 0.46152174, 0.43686724, 0.4156028, 0.24618435, 0.2523233, 0.25922593, 0.26756334, 0.27764395, 0.28984544, 0.30445024, 0.3205215, 0.3399811, 0.36357823, 0.39217556, 0.4267035, 0.46804428, 0.5168008, 0.57288563, 0.6335738, 0.6954895, 0.7547877, 0.8064102, 0.84482235, 0.8652992, 0.8651712, 0.8430917, 0.8007577, 0.74342597, 0.6819907, 0.62621504, 0.5776755, 0.5360437, 0.50026864, 0.46966398, 0.44347882, 0.42099887, 0.23509525, 0.2398591, 0.24572085, 0.25293183, 0.26180482, 0.27273005, 0.28619564, 0.3028113, 0.32204825, 0.3447056, 0.3727807, 0.4075367, 0.4503339, 0.5023966, 0.56433535, 0.63406473, 0.7075096, 0.78000635, 0.8447458, 0.89392596, 0.9210096, 0.9224462, 0.89616, 0.84333396, 0.776228, 0.70991737, 0.64919406, 0.59639096, 0.55105287, 0.51231235, 0.4793683, 0.4513326, 0.427316, 0.22310577, 0.22678848, 0.23145072, 0.23733369, 0.24474147, 0.2540589, 0.26577562, 0.28051737, 0.29908714, 0.321783, 0.34815112, 0.38165772, 0.42415836, 0.47762138, 0.54362774, 0.62129897, 0.7061822, 0.7929337, 0.872548, 0.93369246, 0.96724457, 0.9703707, 0.9405165, 0.88296974, 0.8141252, 0.74306315, 0.6768113, 0.6189355, 0.56913817, 0.526792, 0.49097875, 0.46056914, 0.4323362, 0.21077996, 0.2132782, 0.21660809, 0.22099164, 0.22671162, 0.23412901, 0.24370815, 0.25605074, 0.27194536, 0.29243538, 0.31842306, 0.34889385, 0.38875318, 0.44069076, 0.5074332, 0.5898485, 0.683806, 0.7838946, 0.87916964, 0.953478, 0.9923631, 0.9962428, 0.9728238, 0.9245827, 0.85737044, 0.7824747, 0.7102993, 0.64637715, 0.59113944, 0.54431593, 0.5047584, 0.46800205, 0.43369365, 0.19828372, 0.19952278, 0.20142257, 0.20417868, 0.20804241, 0.213336, 0.22047463, 0.22999759, 0.2426167, 0.2592913, 0.2813398, 0.3099144, 0.34446797, 0.39115852, 0.45370883, 0.5349786, 0.6319368, 0.7401292, 0.84858507, 0.9377521, 0.98692924, 0.9997662, 0.9947808, 0.96400255, 0.90490085, 0.8289842, 0.751133, 0.68008673, 0.6181358, 0.56538403, 0.5159354, 0.4698563, 0.4292777, 0.18571922, 0.18573658, 0.18614995, 0.18720317, 0.1891105, 0.19214739, 0.19666573, 0.2031158, 0.21208277, 0.22435094, 0.24101688, 0.26366785, 0.29323208, 0.33090332, 0.38358232, 0.45565248, 0.5454729, 0.6498228, 0.7601621, 0.8577076, 0.93184334, 0.982016, 0.999673, 0.9926162, 0.9525065, 0.8823014, 0.80069464, 0.72172827, 0.6510086, 0.5823232, 0.5183311, 0.46230346, 0.41635188, 0.17314297, 0.17206472, 0.17105915, 0.17038992, 0.17031421, 0.17106172, 0.17292196, 0.17625159, 0.18148802, 0.18918538, 0.20010206, 0.21537258, 0.23678169, 0.26457405, 0.30278602, 0.3579744, 0.42953122, 0.51393247, 0.60512716, 0.7009017, 0.80409557, 0.902455, 0.97444725, 0.999534, 0.9895501, 0.93862194, 0.8593312, 0.77211815, 0.6761123, 0.5839771, 0.50492346, 0.44026494, 0.39179817, 0.1606709, 0.15854989, 0.1563379, 0.1540603, 0.15204278, 0.1505602, 0.14985743, 0.15022123, 0.15196222, 0.15540427, 0.16092339, 0.16909175, 0.18095486, 0.19840999, 0.22093725, 0.25552768, 0.3027078, 0.35697946, 0.42060572, 0.5007775, 0.6007031, 0.7212676, 0.8563005, 0.96269023, 0.99932885, 0.9855236, 0.92200917, 0.8033238, 0.6706714, 0.55617213, 0.46628222, 0.39832038, 0.35290956, 0, 0, 0, 0, 0, 0.13106377, 0.12798564, 0.12568584, 0.12441748, 0.124338396, 0.12547122, 0.12781546, 0.13166673, 0.13804238, 0.14813165, 0.16413212, 0.18885535, 0.2186601, 0.2570177, 0.30720174, 0.37399605, 0.46482506, 0.60208386, 0.78383034, 0.9439757, 0.99765867, 0.92530346, 0.7623731, 0.60296625, 0.48083448, 0.39292973, 0.33273646, 0.29906365, 0, 0, 0, 0, 0, 0, 0, 0.10305631, 0.0993755, 0.096759856, 0.094966285, 0.09343443, 0.09176635, 0.09035311, 0.090693936, 0.09410801, 0.104541674, 0.11873036, 0.1369076, 0.16062096, 0.19212581, 0.23482518, 0.3089423, 0.44282496, 0.65630364, 0.80230767, 0.7302579, 0.5749965, 0.4416167, 0.3474691, 0.28293416, 0.24643457, 0.234162, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07270897, 0.06962674, 0.06645146, 0.061994743, 0.05627412, 0.050743233, 0.047891323, 0.050507877, 0.055458535, 0.061668225, 0.06957857, 0.079753526, 0.09269766, 0.11715079, 0.15860894, 0.17558548, 0.2570805, 0.28672394, 0.25598702, 0.21468894, 0.1805495, 0.15550704, 0.15446457, 0.168186, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.04611047, 0.041388147, 0.0341604, 0.026555134, 0.021110656, 0.019873535, 0.020589903, 0.021450939, 0.022496734, 0.023770154, 0.02527508, 0.031490397, 0.0452582, 0.004366535, 0.008944534, 0.023828113, 0.037450608, 0.045808785, 0.04989416, 0.054915756, 0.08122539, 0.11449171, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.028058432, 0.02132203, 0.013634048, 0.0077485987, 0.005293464, 0.004847002, 0.004349016, 0.0037929723, 0.0031734013, 0.002483661, 0.0032364917, 0.018809417, 0, 0, 0, 0, 0, 0, 0, 0, 0.08232178, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0002269774, 7.7510645e-05, 8.162439e-05, 0.00010225952, 0.00018143516, 0.0011235212, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.005313635, 0.008438546, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/shen_1", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.116751924, 0.113882095, 0.1103548, 0.10612272, 0.101159155, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12532014, 0.123318784, 0.12065189, 0.11723362, 0.112991214, 0.10787559, 0.10187278, 0.0950135, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13243312, 0.13083431, 0.12850286, 0.12531894, 0.121172935, 0.11598087, 0.10970208, 0.102356404, 0.09403565, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14044249, 0.13941686, 0.13760087, 0.13482949, 0.13094053, 0.12579513, 0.119305536, 0.11146468, 0.10237083, 0.09223576, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14941764, 0.14918494, 0.1481271, 0.14602128, 0.14263129, 0.13773368, 0.1311579, 0.12283695, 0.112857066, 0.10148619, 0.08915937, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.15976189, 0.16024469, 0.16026817, 0.15918462, 0.15665829, 0.15233828, 0.14591256, 0.13718966, 0.12619449, 0.11324344, 0.09895135, 0.08413549, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.17217557, 0.17305046, 0.17419468, 0.17462903, 0.17351177, 0.17030962, 0.16447805, 0.15558253, 0.14347273, 0.12845966, 0.11139343, 0.093542114, 0.07627131, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1871524, 0.18861304, 0.19043633, 0.19264337, 0.19373536, 0.19252504, 0.18810913, 0.17960568, 0.16644727, 0.14876692, 0.12767977, 0.10518157, 0.08356949, 0.06467751, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.20081519, 0.20321554, 0.20657891, 0.21114519, 0.21695632, 0.22000161, 0.21847822, 0.2116314, 0.19799508, 0.17705901, 0.15009548, 0.12029958, 0.09172013, 0.06757581, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.21545306, 0.21843627, 0.2226459, 0.22844923, 0.23625754, 0.24598962, 0.25357708, 0.25506338, 0.2428142, 0.21856456, 0.18310057, 0.14156878, 0.10158752, 0.06916215, 0.04632054, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.23302475, 0.23673306, 0.24201693, 0.24946968, 0.25980243, 0.2737887, 0.29096884, 0.30365014, 0.30401647, 0.2827365, 0.235556, 0.17457572, 0.11526123, 0.069773585, 0.04078492, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2537845, 0.25868416, 0.26517954, 0.27460536, 0.28823704, 0.30759373, 0.3342282, 0.36636832, 0.38718334, 0.37811863, 0.32432625, 0.23094858, 0.13704073, 0.07046884, 0.033515062, 0.016285831, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2760804, 0.28468004, 0.2926901, 0.3040602, 0.32140967, 0.34777772, 0.3865746, 0.44061887, 0.5024568, 0.5286271, 0.47413567, 0.33225554, 0.17482424, 0.07339206, 0.02634949, 0.0086676935, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.29876268, 0.31213224, 0.32502565, 0.33793765, 0.35823405, 0.39215833, 0.44732693, 0.52967775, 0.6383629, 0.7376558, 0.71418893, 0.5037611, 0.23660277, 0.08167712, 0.022218948, 0.004126498, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3205021, 0.33885622, 0.3580027, 0.3766409, 0.3969974, 0.4353767, 0.5091139, 0.63138777, 0.7851007, 0.9217464, 0.94720244, 0.70418036, 0.31395283, 0.09832106, 0.02467778, 0.0041680364, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3397478, 0.36266267, 0.3876168, 0.41352594, 0.43802583, 0.4700468, 0.5570152, 0.7354588, 0.9222456, 0.997452, 0.98106235, 0.7511545, 0.35175672, 0.119040206, 0.035562415, 0.009973353, 0.0035200529, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.35499734, 0.38138336, 0.41069838, 0.4419377, 0.4726416, 0.4982659, 0.56894165, 0.8444689, 0.9982288, 0.9732747, 0.84204423, 0.6057402, 0.32122937, 0.13295838, 0.051829934, 0.021498427, 0.011270624, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.36399627, 0.39251345, 0.42237258, 0.44794124, 0.48100922, 0.51460254, 0.5331431, 0.99369574, 0.9167546, 0.7958159, 0.6378414, 0.44484833, 0.26383027, 0.1348109, 0.06653124, 0.035022963, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3610241, 0.37121543, 0.38101706, 0.3977206, 0.42310286, 0.4409689, 0.27319756, 0.45009932, 0.6004259, 0.57316494, 0.47396553, 0.3441773, 0.21523708, 0.1269447, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.32960913, 0.32393414, 0.31617314, 0.30452508, 0.2822098, 0.21076259, 0.013705857, 0.16603112, 0.37365165, 0.42566094, 0.37015235, 0.27927253, 0.1811212, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2899915, 0.27221772, 0.24617869, 0.20660846, 0.1463267, 0.064897165, 0.00041291924, 0.077180564, 0.2055391, 0.26949072, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25501758, 0.2281831, 0.19097798, 0.14000608, 0.07615084, 0.017659478, 0.00017748283, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.20079626, 0.16252038, 0.11557799, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/shen_1/shen_2", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.16706234, 0.16359632, 0.15784176, 0.14942512, 0.13818757, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.18191057, 0.17996146, 0.17534178, 0.1673843, 0.155587, 0.13994324, 0.121684305, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.19849692, 0.19890456, 0.19635415, 0.18974012, 0.17802098, 0.16061229, 0.13812523, 0.113482215, 0.089552715, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.21643025, 0.22014378, 0.22098193, 0.21713284, 0.20665604, 0.18795303, 0.1607827, 0.12788823, 0.09612224, 0.07013256, 0.05071353, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.23546433, 0.24281523, 0.24859731, 0.24962501, 0.24245654, 0.22349975, 0.19075537, 0.14653884, 0.100297935, 0.06624347, 0.046700567, 0.03412059, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25483128, 0.26626176, 0.27728832, 0.28581077, 0.2853117, 0.2684284, 0.2286527, 0.16728559, 0.09894367, 0.048772417, 0.032001358, 0.029950857, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.27339485, 0.28909212, 0.30547592, 0.32143274, 0.33225417, 0.32230857, 0.2741108, 0.18327384, 0.08328825, 0.020265523, 0.007908636, 0.022730596, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2898275, 0.30943185, 0.33080035, 0.35301438, 0.37404877, 0.38065195, 0.32602805, 0.1816227, 0.042905957, 0.0009377486, 0.0039232695, 0.025712805, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.302841, 0.325419, 0.35053563, 0.37736085, 0.40383673, 0.42608893, 0.38739517, 0.1361782, 0.0013050792, 0.01341376, 0.044463128, 0.05531226, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.31354025, 0.33713526, 0.3616597, 0.38263148, 0.41109768, 0.44067064, 0.4588434, 0.0061786706, 0.07188705, 0.12511551, 0.12813348, 0.10119306, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.33088467, 0.3428283, 0.35600218, 0.37904122, 0.41975883, 0.49077585, 0.72084534, 0.5417078, 0.35326138, 0.2775813, 0.20887505, 0.14324519, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3403532, 0.34816906, 0.36215353, 0.39028397, 0.4565027, 0.63923275, 0.98069286, 0.7842604, 0.49040836, 0.3726414, 0.26119173, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.35489652, 0.3640777, 0.37862694, 0.40401092, 0.45646533, 0.6146407, 0.996922, 0.7152347, 0.46453542, 0.35965836, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.37246546, 0.38587472, 0.40446335, 0.4299209, 0.46177304, 0.4906297, 0.592135, 0.3013904, 0.24661785, 0.18990692, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3762126, 0.39971012, 0.4189238, 0.44256365, 0.46691436, 0.48463193, 0.2694447, 0.001266194, 0.045592263, 0.062258545, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.37336567, 0.39838317, 0.41680837, 0.4271806, 0.43655655, 0.41819498, 0.26825482, 0.056155942, 0.00024905356, 0.005691813, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.36589667, 0.38806078, 0.39552334, 0.3974168, 0.38872987, 0.3386332, 0.22361718, 0.08680376, 0.0138710495, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3549588, 0.37389332, 0.37253907, 0.36520433, 0.3393127, 0.28266585, 0.1935615, 0.09892423, 0.038826983, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3417008, 0.35707113, 0.3508923, 0.33484507, 0.30292335, 0.25126904, 0.1836661, 0.116207115, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.32714298, 0.33961865, 0.33110222, 0.31107917, 0.27939177, 0.23554553, 0.18363652, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3120895, 0, 0, 0.29394698, 0.2648816, 0.2282045, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/shen_1/shen_2/shen_3", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.21596773, 0.16942729, 0.1078931, 0.04472681, 0.008013475, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.28595626, 0.26298076, 0.22323817, 0.15713832, 0.06825523, 0.0059570884, 0.008192872, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.33003768, 0.3278968, 0.32167333, 0.30519095, 0.26128745, 0.15000467, 0.0056012706, 0.049708497, 0.13593999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.355112, 0.3637046, 0.37519434, 0.38938063, 0.39720798, 0.32046214, 0.002665037, 0.20758474, 0.32992548, 0.3708509, 0.32721803, 0.2335665, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.37251696, 0.3859422, 0.4045587, 0.43007302, 0.46207613, 0.4917108, 0.40768752, 0.66956836, 0.594509, 0.47168234, 0.37214327, 0.2666249, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3760773, 0.3994936, 0.41855583, 0.44185835, 0.46530083, 0.47997805, 0.7134291, 0.9982581, 0.8467359, 0.5234793, 0.3416044, 0.20612068, 0.11431692, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.37307075, 0.39793658, 0.4161098, 0.42604086, 0.43459412, 0.4603201, 0.60294294, 0.8386051, 0.9954635, 0.46223775, 0.15807436, 0.07183249, 0.038772095, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.36549193, 0.38748166, 0.3947045, 0.39625087, 0.39739874, 0.4216944, 0.47915226, 0.5282938, 0.48541108, 0.32596108, 0.015744628, 0.0005595534, 0.00018172571, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3544959, 0.37326652, 0.37172794, 0.36734173, 0.36970228, 0.383536, 0.40542257, 0.42199683, 0.44220912, 0.41302583, 0.21734889, 0.07988972, 0.02619685, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34122083, 0.35645306, 0.35120448, 0.3485825, 0.35173002, 0.3620416, 0.37961626, 0.4065427, 0.4193865, 0.39098907, 0.28097543, 0.15571885, 0.07231859, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3266731, 0.33936068, 0.3380252, 0.33789867, 0.34285074, 0.35457966, 0.37552932, 0.3961996, 0.38987878, 0.3594911, 0.2834349, 0.19018655, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.31170744, 0.32067627, 0.3276857, 0.33311298, 0.34053215, 0.35503513, 0.37099975, 0.37372437, 0.3628326, 0.33321315, 0.27677652, 0.20866486, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.29322535, 0.29974654, 0.30718157, 0.3161006, 0.3275945, 0.34029883, 0.35070777, 0.35387358, 0.34110737, 0.31428567, 0.27115855, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/shen_1/shen_2/shen_3/shen_4", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.18677764, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.33671334, 0.33089653, 0.27308175, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.029041223, 0.15887314, 0.33841074, 0.45127603, 0.4768978, 0.39857754, 0.33208713, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06778481, 0.03539001, 0.017126175, 0.0004757138, 0.10767184, 0.41426218, 0.5696187, 0.6033587, 0.54156137, 0.41402593, 0.30297646, 0.16654924, 0.06832275, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.16708185, 0.14677857, 0.12884933, 0.12148494, 0.12880225, 0.10523894, 0.0042874827, 0.53207046, 0.8200277, 0.85774356, 0.74947715, 0.49879348, 0.29281357, 0.08140862, 0.0156219145, 0.0020328125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.20977218, 0.20633231, 0.21387137, 0.23967238, 0.29723054, 0.38490248, 0.5007179, 0.67149687, 0.98194355, 0.9987439, 0.99796253, 0.9031823, 0.01225611, 0.0028125744, 0.008978865, 0.011402722, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25573298, 0.26745394, 0.29098502, 0.33379814, 0.40101594, 0.47907895, 0.5189639, 0.5465537, 0.7098529, 0.78976995, 0.7219303, 0.48063797, 0.39378312, 0.20329645, 0.11096397, 0.060458034, 0.031587046, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2864758, 0.29790318, 0.31657246, 0.34534663, 0.38668936, 0.43671766, 0.47725022, 0.49195975, 0.4934015, 0.5383476, 0.554617, 0.4976982, 0.4168838, 0.40246838, 0.3077494, 0.19281517, 0.11149837, 0.06576218, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.33087257, 0.35102215, 0.3777575, 0.4098748, 0.44083416, 0.4649626, 0.45733613, 0.44629544, 0.45073617, 0.44618988, 0.41376716, 0.38015652, 0.36265022, 0.30687982, 0.22189295, 0.14815515, 0.09950183, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3280716, 0.35117957, 0.37294006, 0.39458624, 0.41676039, 0.43543565, 0.43853313, 0.42562747, 0.41034216, 0.40340358, 0.39703354, 0.3654735, 0.3458093, 0.32630333, 0.2868636, 0.22771311, 0.17015012, 0.12645236, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3086144, 0.32745376, 0.34717754, 0.36680207, 0.38453302, 0.39941394, 0.41157722, 0.4152204, 0.40018976, 0.38518798, 0.37651664, 0.3565437, 0.33109996, 0.31628343, 0.2975981, 0.26761854, 0.2257504, 0.18229093, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/shen_1/shen_2/shen_3/shen_4/shen_5", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.030333837, 0.034289144, 0.040433288, 0.044338603, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07624827, 0.07018799, 0.06986635, 0.07647225, 0.08690228, 0.09032232, 0.084426455, 0.071715854, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.15243948, 0.1411815, 0.13447773, 0.13315967, 0.138234, 0.14948048, 0.1462136, 0.12227367, 0.08905449, 0.058641136, 0.036087986, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25790426, 0.25738317, 0.24402335, 0.2316, 0.21914968, 0.20814335, 0.20770821, 0.19074528, 0.134513, 0.076245554, 0.037842795, 0.017296538, 0.0072963387, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2564773, 0.33259737, 0.38260943, 0.40351424, 0.38001427, 0.34206104, 0.28920186, 0.24658036, 0.20937347, 0.10236415, 0.034263737, 0.0095021, 0.002038201, 0.00020258152, 5.1292882e-05, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.088776864, 0.19052063, 0.34412172, 0.44997764, 0.5134822, 0.5750062, 0.5732722, 0.47409132, 0.30881664, 0.18865949, 0.020647671, 0.0006533317, 0.00025228073, 0.0012544936, 0.0027734507, 0.0042127897, 0.005459278, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.021897946, 0.07042393, 0.21175076, 0.46253952, 0.6553357, 0.8556802, 0.92482203, 0.95304126, 0.9752801, 0.13649903, 0.035729058, 0.027181271, 0.024109563, 0.022465376, 0.021384496, 0.020586787, 0.019957967, 0.019444264, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.002542069, 0.0023118032, 0.00069654087, 0.0018557344, 0.09606219, 0.9874568, 0.99607706, 0.96874684, 0.8421842, 0.47914723, 0.2592145, 0.19506593, 0.124647886, 0.08810501, 0.068148226, 0.056034908, 0.048048265, 0.042450327, 0.0383434, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.040420536, 0.07279821, 0.13034032, 0.25187284, 0.5061796, 0.58377194, 0.71704847, 0.68252724, 0.52417004, 0.344694, 0.25768536, 0.23988588, 0.1926225, 0.14889473, 0.11728443, 0.09528136, 0.07977704, 0.06857839, 0.06026412, 0.053935602, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08865374, 0.11560943, 0.18067695, 0.28966418, 0.42998323, 0.5166175, 0.50298, 0.5058522, 0.47233382, 0.3865573, 0.30112737, 0.25273708, 0.24274004, 0.21871692, 0.1851877, 0.15408257, 0.12872349, 0.10897787, 0.09380611, 0.082087554, 0.072935924, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13883781, 0.1527851, 0.19421345, 0.26582894, 0.36362356, 0.4508772, 0.4758991, 0.4523654, 0.41528353, 0.3756786, 0.32425952, 0.2773104, 0.24571566, 0.23601346, 0.22458638, 0.201932, 0.17644258, 0.15261285, 0.13212882, 0.11527073, 0.10159274, 0.090523206, 0.081542976, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.18774252, 0.21153992, 0.2564447, 0.3198199, 0.3943016, 0.4309167, 0.43254066, 0.4072683, 0.36612877, 0.3282338, 0.29211786, 0.26222143, 0.23788515, 0.22780855, 0.22220117, 0.20743592, 0.18802068, 0.16772217, 0.14868753, 0.13196878, 0.11771079, 0.105717584, 0.09568046, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.23090601, 0.25870284, 0.30052635, 0.3523248, 0.390475, 0.40308496, 0.39537585, 0.3715181, 0.3353617, 0.3018457, 0.27384517, 0.25013164, 0.22995342, 0.22029227, 0.21663074, 0.20711896, 0.1927434, 0.1762564, 0.15960704, 0.14410797, 0.13026394, 0.11817131, 0.10773568, 0, 0, 0), "root/shen_1/shen_2/shen_3/shen_4/shen_5/wei_qi", PackedFloat32Array(0.11979721, 0.115653366, 0.11140005, 0.10704181, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.119845994, 0.11554407, 0.111122236, 0.10658597, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.120082155, 0.115620315, 0.11102768, 0.10631125, 0.101477854, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12052317, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.026670871, 0.019356923, 0.009897704, 0.0031380518, 0.00049726875, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.027967736, 0.022487292, 0.01174424, 0.003601142, 0.00038918946, 0.0005439897, 0.0011237257, 0.0020251286, 0.0033394485, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0348718, 0.031993937, 0.020608509, 0.010797882, 0.0064080018, 0.008012064, 0.011235137, 0.015374162, 0.020589113, 0.027018443, 0.034770943, 0.049924467, 0.080337934, 0, 0, 0, 0, 0, 0, 0, 0.1869945, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.05249564, 0.05185103, 0.041927554, 0.0323122, 0.02869708, 0.034177452, 0.04363183, 0.05509688, 0.068817064, 0.08501735, 0.1040005, 0.13165008, 0.18037677, 0.24601506, 0.31614614, 0.35774285, 0.3562065, 0.32321197, 0.2964644, 0.2865202, 0.28804645, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.084780656, 0.087694414, 0.08367547, 0.080008976, 0.08261312, 0.097167216, 0.11881843, 0.1448634, 0.17453434, 0.2081422, 0.24655768, 0.29417616, 0.3642209, 0.45071483, 0.5412778, 0.5942232, 0.5874458, 0.53895825, 0.48228404, 0.43613142, 0.4044209, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13344218, 0.14513744, 0.15412536, 0.16308835, 0.18260932, 0.21486932, 0.25289765, 0.29724947, 0.35011896, 0.41158754, 0.47585946, 0.540387, 0.61776054, 0.70036024, 0.7773212, 0.82061344, 0.7993396, 0.7339319, 0.6522322, 0.57645273, 0.5162672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.19773833, 0.21600308, 0.238804, 0.27312666, 0.32119974, 0.37876964, 0.4300377, 0.48667616, 0.55762935, 0.63720566, 0.71589786, 0.787098, 0.8463948, 0.89620125, 0.93561524, 0.9566225, 0.92988986, 0.86222357, 0.7730196, 0.68382543, 0.60738575, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2665, 0.31018385, 0.37085688, 0.44870234, 0.5320062, 0.5910601, 0.64784867, 0.7351151, 0.8234205, 0.8909723, 0.9366856, 0.9666694, 0.98468375, 0.99444336, 0.9982345, 0.9779631, 0.9206032, 0.83855754, 0.750741, 0.6705331, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.32078153, 0.3936012, 0.4905306, 0.6020499, 0.6868411, 0.7442192, 0.8650234, 0.9462843, 0.9811923, 0.99478674, 0.99933684, 0.99979264, 0.9989506, 0.9956706, 0.97847164, 0.93086094, 0.86073875, 0.78215474, 0.70658636, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13599643, 0.18354131, 0.25844458, 0.358405, 0.49156, 0.6783972, 0.8059618, 0.97741795, 0.9991699, 0.9996024, 0.99747103, 0.9928443, 0.98644876, 0.9788287, 0.969022, 0.9521721, 0.91236085, 0.85426986, 0.78748286, 0.720675, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.038666993, 0.05185068, 0.06291114, 0.05955607, 0.04492593, 0.024588138, 0.863336, 0.9626451, 0.96794635, 0.9658421, 0.9603875, 0.9526125, 0.9435311, 0.93395317, 0.924497, 0.9086949, 0.87715614, 0.83050525, 0.7756162, 0.7188708, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0007554633, 0.00028709965, 0.0011103472, 0.022274265, 0.14641309, 0.5122122, 0.7326841, 0.7905103, 0.85199034, 0.87812954, 0.8863998, 0.88572925, 0.8808197, 0.8741465, 0.86702436, 0.85733896, 0.83375967, 0.79744697, 0.75346166, 0.70654464, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.013182453, 0.022444928, 0.0796551, 0.20650879, 0.41537195, 0.623719, 0.7140651, 0.7237528, 0.7587801, 0.78852046, 0.80529976, 0.81196725, 0.81266546, 0.81039345, 0.8068373, 0.8029997, 0.78812265, 0.7605505, 0.7259565, 0.6878792, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06649871, 0.094551645, 0.1863984, 0.334851, 0.5019443, 0.63311046, 0.6909139, 0.6929131, 0.7038426, 0.7221022, 0.7369345, 0.7456683, 0.7494855, 0.7504626, 0.7499119, 0.7487498, 0.74384737, 0.723275, 0.6964134, 0.665892, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13535568, 0.14394438, 0.18498442, 0.27783665, 0.40242845, 0.5275853, 0.6231878, 0.6661209, 0.668951, 0.6675667, 0.6751912, 0.68440837, 0.69147867, 0.69568723, 0.6980655, 0.6992823, 0.69993305, 0.7004194, 0.68759775, 0.666907, 0.64263177, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.20360981, 0.22165003, 0.26642838, 0.34700763, 0.44405308, 0.537732, 0.6113262, 0.64131093, 0.6457938, 0.63966495, 0.6403326, 0.64431185, 0.6485103, 0.65159327, 0.65396714, 0.6558127, 0.6573834, 0.65892404, 0.6544968, 0.63863325, 0.6194101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2529813, 0.26581508, 0.28834075, 0.3308838, 0.39701977, 0.4724039, 0.5438639, 0.59672153, 0.61748385, 0.6226712, 0.61615187, 0.61272997, 0.6128637, 0.61433285, 0.6158088, 0.61742765, 0.61913943, 0.62094444, 0.62291425, 0.6243355, 0.61220455, 0.5970123)]
+
+[node name="Skeleton2D" type="Skeleton2D" parent="." unique_id=1607273667]
+
+[node name="root" type="Bone2D" parent="Skeleton2D" unique_id=258293853]
+position = Vector2(520, 530)
+rest = Transform2D(1, 0, 0, 1, 520, 530)
+auto_calculate_length_and_angle = false
+length = 175.0
+bone_angle = -9.999999
+
+[node name="tou_bu" type="Bone2D" parent="Skeleton2D/root" unique_id=486834819]
+position = Vector2(255, -75)
+rest = Transform2D(1, 0, 0, 1, 255, -75)
+auto_calculate_length_and_angle = false
+length = 165.0
+bone_angle = 13.999999
+
+[node name="jaw" type="Bone2D" parent="Skeleton2D/root/tou_bu" unique_id=60979997]
+position = Vector2(30, 57)
+rest = Transform2D(1, 0, 0, 1, 30, 57)
+auto_calculate_length_and_angle = false
+length = 127.0
+bone_angle = 9.099999
+
+[node name="shan_hu" type="Bone2D" parent="Skeleton2D/root/tou_bu" unique_id=1059761276]
+position = Vector2(23, -110)
+rest = Transform2D(1, 0, 0, 1, 23, -110)
+auto_calculate_length_and_angle = false
+length = 196.0
+bone_angle = -134.59999
+
+[node name="shen_1" type="Bone2D" parent="Skeleton2D/root" unique_id=141849696]
+position = Vector2(-210, 35)
+rest = Transform2D(1, 0, 0, 1, -210, 35)
+auto_calculate_length_and_angle = false
+length = 138.0
+bone_angle = 137.59999
+
+[node name="shen_2" type="Bone2D" parent="Skeleton2D/root/shen_1" unique_id=503372563]
+position = Vector2(-102, 93)
+rest = Transform2D(1, 0, 0, 1, -102, 93)
+auto_calculate_length_and_angle = false
+length = 114.0
+bone_angle = 100.1
+
+[node name="shen_3" type="Bone2D" parent="Skeleton2D/root/shen_1/shen_2" unique_id=394451527]
+position = Vector2(-20, 112)
+rest = Transform2D(1, 0, 0, 1, -20, 112)
+auto_calculate_length_and_angle = false
+length = 122.0
+bone_angle = 40.999996
+
+[node name="shen_4" type="Bone2D" parent="Skeleton2D/root/shen_1/shen_2/shen_3" unique_id=399000380]
+position = Vector2(92, 80)
+rest = Transform2D(1, 0, 0, 1, 92, 80)
+auto_calculate_length_and_angle = false
+length = 152.0
+bone_angle = 8.299999
+
+[node name="shen_5" type="Bone2D" parent="Skeleton2D/root/shen_1/shen_2/shen_3/shen_4" unique_id=901284796]
+position = Vector2(150, 22)
+rest = Transform2D(1, 0, 0, 1, 150, 22)
+auto_calculate_length_and_angle = false
+length = 176.0
+bone_angle = -14.499999
+
+[node name="wei_qi" type="Bone2D" parent="Skeleton2D/root/shen_1/shen_2/shen_3/shen_4/shen_5" unique_id=103297906]
+position = Vector2(170, -44)
+rest = Transform2D(1, 0, 0, 1, 170, -44)
+auto_calculate_length_and_angle = false
+length = 272.0
+bone_angle = -17.099998
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1443869318]
+libraries/ = SubResource("AnimationLibrary_betc5")

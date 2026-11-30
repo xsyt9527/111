@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"qiang_suan_pen_tu"
 ming_zi = "强酸喷吐"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "锥形酸雾 2.5 身位：命中者每秒掉 0.25 级体型共 4 秒，期间被咬掉肉 ×2。"
+miao_shu = "锥形酸雾 2.5 身位：命中者每秒掉 0.25 级体型共 4 秒，期间被咬掉肉 ×2。吞鱼12条升1档：锥半径2.5→3.5→4.5身位、锥角90°→120°→150°；3档酸蚀加深到每秒0.45级共6s。"
 lai_yuan = "深海史莱姆女王"
 suoshu_xing_tai = &"shen_hai_shi_lai_mu_nv_wang"
 lei_xing = 0
@@ -20,8 +20,20 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 45.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"suan_wu"])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 3.5,
+&"fu_shu_zhi": 60.0
+},
+3: {
+&"ban_jing": 4.5,
+&"fu_shu_zhi": 75.0,
+&"chi_xu": 6.0,
+&"shu_zhi": 0.45
+}
+}

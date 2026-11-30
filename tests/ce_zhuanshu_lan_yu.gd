@@ -4,6 +4,7 @@ extends Node2D
 
 const LAN_YU := preload("res://scripts/zhuan_shu_ku/lan_yu.gd")
 const ZHUAN_SHU_KU := preload("res://scripts/zhuan_shu_ku.gd")
+const SHU_ZHI := preload("res://scripts/shu_zhi.gd")
 const YU_CHANG_JING := preload("res://scenes/Yu.tscn")
 const NPC_CHANG_JING := preload("res://scenes/YuNpc.tscn")
 const LAN_YU_XING_TAI: XingTai = preload("res://data/xingtai/lan_yu.tres")
@@ -20,6 +21,7 @@ const MK_GJ_QI := &"zs_lan_yu_gui_ji_qi_dian"
 const MK_GJ_ZHONG := &"zs_lan_yu_gui_ji_zhong_dian"
 const MK_GJ_SHENG := &"zs_lan_yu_gui_ji_sheng_yu"
 const MK_GJ_TU := &"zs_lan_yu_gui_ji_tu"
+const MK_GJ_BAN := &"zs_lan_yu_gui_ji_ban_kuan"
 
 var passed := 0
 var failed := 0
@@ -74,7 +76,7 @@ func _ce_shu_ju() -> void:
 			"zd": true, "cd": 18.0, "chi": 6.0, "ban": 6.0, "shu": 0.15, "fu": 0.15,
 			"nbcd": 1.0, "tag": &""},
 		{"id": &"deng_li_zi_qi_she", "ming": "等离子齐射", "xing": &"deng_li_zi_chuan_jia_yu",
-			"zd": true, "cd": 26.0, "chi": 0.0, "ban": 7.0, "shu": 0.1, "fu": 0.0,
+			"zd": true, "cd": 26.0, "chi": 0.0, "ban": 7.0, "shu": 0.3, "fu": 0.0,
 			"nbcd": 0.0, "tag": &"dan_dao"},
 		{"id": &"ju_qun", "ming": "聚群", "xing": &"shi_xing_ying_huo_chong",
 			"zd": false, "cd": 0.0, "chi": 0.0, "ban": 2.0, "shu": 0.3, "fu": 0.0,
@@ -100,12 +102,16 @@ func _ce_shu_ju() -> void:
 		assert_eq(1 if neng.suoshu_xing_tai == d["xing"] else 0, 1,
 				"%s：绑定形态正确" % String(id))
 		assert_eq(neng.lei_xing, 0 if d["zd"] else 1, "%s：主动/被动类型正确" % String(id))
-		assert_eq(neng.zui_da_dang, 1, "%s：专属技单档 zui_da_dang=1" % String(id))
-		assert_eq(1 if neng.dang_biao.is_empty() else 0, 1, "%s：档位表留空" % String(id))
+		# 批次 4：阶梯质变/帮吃技天生多档带 dang_biao，单档断言放行
+		var duo_dang: bool = ZhangBen.ZHI_BIAN_FAN_WEI.has(id) or ZhangBen.BANG_CHI_12.has(id)
+		assert_eq(1 if (neng.zui_da_dang == 1 or (duo_dang and neng.zui_da_dang >= 1)) else 0, 1,
+				"%s：专属技单档 zui_da_dang=1（阶梯质变/帮吃放行多档）" % String(id))
+		assert_eq(1 if (neng.dang_biao.is_empty() or duo_dang) else 0, 1,
+				"%s：档位表留空（放行同上）" % String(id))
 		if neng.shi_zhu_dong():
 			assert_eq(1 if neng.tu_biao != null else 0, 1, "%s：主动图标已接入" % String(id))
 		else:
-			assert_eq(1 if neng.tu_biao == null else 0, 1, "%s：被动图标待补（留空）" % String(id))
+			assert_eq(1 if neng.tu_biao != null else 0, 1, "%s：被动图标已接入" % String(id))
 		assert_eq(1 if neng.ban_jing_shen_wei else 0, 1, "%s：半径按身位计" % String(id))
 		assert_eq(_jin_si(neng.leng_que, d["cd"]), 1, "%s：冷却 %s 秒" % [String(id), str(d["cd"])])
 		assert_eq(_jin_si(neng.chi_xu, d["chi"]), 1, "%s：持续 %s 秒" % [String(id), str(d["chi"])])
@@ -192,6 +198,12 @@ func _ce_ying_ju_cheng_long() -> void:
 	assert_eq(_jin_si(float(yu.get_meta(MK_YJ_SHENG, 0.0)), 6.0), 1, "萤聚成龙：持续 6 秒")
 	var lie: Array = yu.get_meta(MK_YJ_LIST, [])
 	assert_eq(lie.size(), 5, "萤聚成龙：召唤 5 个光点分身")
+	# 主体画面：新库特效跟着玩家、撑满整个持续时长（2026-11-27）
+	var zhu = yu.get_meta(&"zs_lan_yu_ying_ju_zhu") if yu.has_meta(&"zs_lan_yu_ying_ju_zhu") else null
+	assert_eq(1 if (zhu != null and is_instance_valid(zhu)) else 0, 1, "萤聚成龙：新库主体特效在场")
+	if zhu != null and is_instance_valid(zhu):
+		assert_eq(1 if bool(zhu.get("loop")) else 0, 1, "萤聚成龙：主体特效循环（撑满时长)")
+		# 「主体特效跟着玩家走」要在真实帧里验，放在门禁内的 ce_fang_xiang（这里一跑真实帧夹具就会清场）
 	if lie.is_empty():
 		return
 	var huan := 2.0 * sw
@@ -201,7 +213,7 @@ func _ce_ying_ju_cheng_long() -> void:
 		if sp == null:
 			continue
 		assert_eq(1 if sp.get_parent() == yu.get_parent() else 0, 1, "萤聚成龙：分身挂场景层")
-		assert_eq(1 if sp.texture != null else 0, 1, "萤聚成龙：分身有贴图")
+		assert_eq(1 if sp.texture == null else 0, 1, "萤聚成龙：有新库主体特效时分身不画旧残影")
 		assert_eq(1 if sp.is_in_group("yu_npc") else 0, 0, "萤聚成龙：分身不进 NPC 组")
 		assert_eq(1 if sp.is_in_group("player") else 0, 0, "萤聚成龙：分身不进玩家组")
 		var you_area := false
@@ -297,17 +309,31 @@ func _ce_deng_li_zi_qi_she() -> void:
 	boss.position = yu.position + Vector2(sw * 6.0, -sw * 0.2)
 	var c := _zao_yu(10.0)
 	c.position = yu.position + Vector2(sw * 3.0, sw * 1.5)
+	# 帮吃（2026-11-28）：轴上再放一条吞得下的小鱼——命中后掉肉、烫软（免门槛整吞）、被拖向嘴尖
+	var d := _zao_yu(3.0)
+	d.position = yu.position + Vector2(sw * 2.0, sw * 0.1)
 	var a0 := a.tixing
 	var b0 := b.tixing
 	var boss0 := boss.tixing
 	var c0 := c.tixing
+	var d0 := d.tixing
+	var rou0 := get_tree().get_nodes_in_group("rou_kuai").size()
+	var zui: Vector2 = yu.zui_jian_dian()
+	var d_ju: float = d.global_position.distance_to(zui)
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 1, "等离子齐射：释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"deng_li_zi_qi_she"), 26.0), 1, "等离子齐射：冷却写入 26 秒")
-	assert_eq(_jin_si(a0 - a.tixing, 0.1), 1, "等离子齐射：轴上第一个目标直扣 0.1 级")
-	assert_eq(_jin_si(b0 - b.tixing, 0.1), 1, "等离子齐射：贯穿第二个目标不停车")
-	assert_eq(_jin_si(boss0 - boss.tixing, 0.05), 1, "等离子齐射：首领无视防御减半为 0.05")
+	assert_eq(_jin_si(a0 - a.tixing, 0.8), 1, "等离子齐射：轴上第一个目标 = 0.3 直扣 + 0.5 撕肉")
+	assert_eq(_jin_si(b0 - b.tixing, 0.8), 1, "等离子齐射：贯穿第二个目标不停车（同样 0.8）")
+	assert_eq(_jin_si(boss0 - boss.tixing, 0.15), 1, "等离子齐射：首领无视防御减半为 0.15")
 	assert_eq(_jin_si(c0, c.tixing), 1, "等离子齐射：轴外目标不受击")
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 0, "等离子齐射：冷却中按不出")
+	# 帮吃（2026-11-28）：命中的普通鱼各掉一块肉（a/b/d 三条，首领不掉）
+	assert_eq(get_tree().get_nodes_in_group("rou_kuai").size(), rou0 + 3, "等离子齐射：命中的普通鱼各掉一块肉")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(a.get_instance_id()) else 0, 1, "等离子齐射：命中的鱼烫软，登记免门槛整吞")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(d.get_instance_id()) else 0, 1, "等离子齐射：小鱼也登记免门槛整吞")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(boss.get_instance_id()) else 0, 0, "等离子齐射：首领不登记整吞豁免")
+	assert_eq(_jin_si(d0 - d.tixing, 0.8), 1, "等离子齐射：小鱼 = 0.3 直扣 + 0.5 撕肉")
+	assert_eq(_xiang_deng(d.global_position.distance_to(zui), maxf(0.0, d_ju - 2.0 * sw)), 1, "等离子齐射：吞得下的小鱼被拖向嘴尖 2 身位")
 
 
 # ---- 用例 7：聚群（被动）----
@@ -365,7 +391,7 @@ func _ce_xing_chuan_bo_san() -> void:
 	var yun: Dictionary = yun_lie[0]
 	assert_eq(_jin_si((yun["wei"] as Vector2).distance_to(npc.global_position), 0.0), 1,
 			"星传播散：云在死亡位置")
-	assert_eq(1 if is_instance_valid(yun.get("tu")) and (yun.get("tu") as Node) is Sprite2D else 0, 1,
+	assert_eq(1 if is_instance_valid(yun.get("tu")) and (yun.get("tu") as Node) is Node2D else 0, 1,
 			"星传播散：云视觉节点已生成")
 	assert_eq(_jin_si(float(yun["sheng_yu"]), 4.0), 1, "星传播散：云持续 4 秒（出生帧不计时）")
 	# 云内靶鱼：每 0.5s +10 毒晕（每秒 +20%）
@@ -376,8 +402,40 @@ func _ce_xing_chuan_bo_san() -> void:
 	assert_eq(_jin_si(du0, yun_npc.du_yun), 1, "星传播散：内部节拍未到不叠毒晕")
 	yu._geng_xin_zhu_dong(0.11)
 	assert_eq(_jin_si(yun_npc.du_yun - du0, 10.0), 1, "星传播散：每 0.5s +10（每秒 +20%）")
+	# 帮吃（2026-11-28）：云里的普通鱼每跳各掉一块肉（登记免门槛整吞），吞得下的再被拖向嘴尖 1 身位；
+	# 首领不掉肉；云外的鱼不受影响。（这一跳之前 yun_npc 已经吃过一跳：毒晕 +10、掉肉 0.5、掉了一块肉）
+	var yun_xiao := _zao_yu(3.0)
+	yun_xiao.position = (yun["wei"] as Vector2) + Vector2(sw * 0.3, 0.0)
+	var wai := _zao_yu(3.0)
+	wai.position = (yun["wei"] as Vector2) + Vector2(sw * 20.0, 0.0)
+	var yun_boss := _zao_yu(3.0)
+	yun_boss.shi_boss = true
+	yun_boss.position = (yun["wei"] as Vector2) + Vector2(0.0, sw * 0.3)
+	var rou0 := get_tree().get_nodes_in_group("rou_kuai").size()
+	var xiao0 := yun_xiao.tixing
+	var da0 := yun_npc.tixing
+	var wai0 := wai.tixing
+	var boss0 := yun_boss.tixing
+	var zui: Vector2 = yu.zui_jian_dian()
+	var xiao_ju := yun_xiao.global_position.distance_to(zui)
+	var wai_wei := wai.global_position
 	yu._geng_xin_zhu_dong(0.5)
-	assert_eq(_jin_si(yun_npc.du_yun - du0, 20.0), 1, "星传播散：再一拍累计 20 毒晕")
+	assert_eq(get_tree().get_nodes_in_group("rou_kuai").size(), rou0 + 2, "星传播散：云里的普通鱼每跳各掉一块肉（小鱼+吞不下的 10 级鱼）")
+	assert_eq(_jin_si(xiao0 - yun_xiao.tixing, 0.5), 1, "星传播散：小鱼掉 0.5 级")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(yun_xiao.get_instance_id()) else 0, 1,
+			"星传播散：被撕软的鱼登记免门槛整吞")
+	assert_eq(_xiang_deng(yun_xiao.global_position.distance_to(zui), maxf(0.0, xiao_ju - sw)), 1,
+			"星传播散：吞得下的小鱼被拖向嘴尖 1 身位")
+	assert_eq(_jin_si(da0 - yun_npc.tixing, 0.5), 1, "星传播散：吞不下的普通大鱼也掉肉 0.5（只是不被拖）")
+	assert_eq(_jin_si(wai0, wai.tixing), 1, "星传播散：云外的鱼不掉肉")
+	assert_eq(_jin_si(wai.global_position.distance_to(wai_wei), 0.0), 1, "星传播散：云外的鱼不被拖")
+	assert_eq(_jin_si(boss0, yun_boss.tixing), 1, "星传播散：首领不掉肉")
+	assert_eq(1 if yu._ji_neng_tun_mian_jian.has(yun_boss.get_instance_id()) else 0, 0,
+			"星传播散：首领不登记整吞豁免")
+	yu._geng_xin_zhu_dong(0.5)
+	assert_eq(get_tree().get_nodes_in_group("rou_kuai").size(), rou0 + 4, "星传播散：下一跳再各掉一块")
+	yu._geng_xin_zhu_dong(0.5)
+	assert_eq(_jin_si(yun_npc.du_yun - du0, 40.0), 1, "星传播散：四拍累计 40 毒晕")
 	var sheng := float(yun["sheng_yu"])
 	yu._geng_xin_zhu_dong(sheng + 0.01)
 	assert_eq((yu.get_meta(MK_YUN, []) as Array).size(), 0, "星传播散：4 秒到期云移除")
@@ -397,13 +455,34 @@ func _ce_ji_guang_gui_ji() -> void:
 	var qi: Vector2 = yu.get_meta(MK_GJ_QI, Vector2.ZERO)
 	var zhong: Vector2 = yu.get_meta(MK_GJ_ZHONG, Vector2.ZERO)
 	assert_eq(_jin_si(qi.distance_to(yu.position), 0.0), 1, "极光轨迹：meta 记录射线起点")
-	assert_eq(_jin_si(zhong.distance_to(yu.position + Vector2(sw * 7.0, 0.0)), 0.0), 1,
-			"极光轨迹：meta 记录射线终点 7 身位")
+	# 批次 3 起射程乘全技能范围乘数（与 yu.miao_zhun_she_cheng 同口径）：7 身位 × 1.25
+	var zhong_qi_wang: Vector2 = yu.position + Vector2(
+			yu.fan_wei_xiu_zheng(7.0 * SHU_ZHI.JI_NENG_FAN_WEI_BEI * sw, 1.5), 0.0)
+	assert_eq(_jin_si(zhong.distance_to(zhong_qi_wang), 0.0), 1,
+			"极光轨迹：meta 记录射线终点 7 身位（含范围乘数）")
 	assert_eq(_jin_si(float(yu.get_meta(MK_GJ_SHENG, 0.0)), 3.0), 1, "极光轨迹：路径持续 3 秒")
 	var guang: Node = yu.get_meta(MK_GJ_TU, null)
-	assert_eq(1 if guang is Sprite2D else 0, 1, "极光轨迹：路径视觉节点已生成")
+	assert_eq(1 if guang is Node2D else 0, 1, "极光轨迹：路径视觉节点已生成")
 	assert_eq(1 if guang != null and guang.get_parent() == yu.get_parent() else 0, 1,
 			"极光轨迹：路径视觉挂场景层")
+	# A4（#15b，2026-11-27）：光束是 Line2D 程序生成，不再拉伸旧电脉冲帧
+	var xian_shu := 0
+	var jiu_tie := 0
+	var wai_kuan := 0.0
+	if guang != null:
+		for zi in guang.get_children():
+			if zi is Line2D:
+				xian_shu += 1
+				if (zi as Line2D).width > wai_kuan:
+					wai_kuan = (zi as Line2D).width
+			if zi is Sprite2D and (zi as Sprite2D).texture != null:
+				jiu_tie += 1
+	assert_eq(1 if xian_shu >= 2 else 0, 1, "等离子光束：至少外层光带 + 内层白芯两条 Line2D（实际 %d）" % xian_shu)
+	assert_eq(jiu_tie, 0, "等离子光束：不再引用旧图集贴图")
+	assert_eq(_jin_si(wai_kuan, float(yu.get_meta(MK_GJ_BAN, -1.0)) * 2.0), 1,
+			"等离子光束：外层宽度 = 判定半宽 × 2（看到多宽打多宽）")
+	assert_eq(_jin_si(guang.global_position.distance_to(qi), 0.0) if guang != null else 0, 1,
+			"等离子光束：起点 = 射线起点")
 	var ti0 := npc.tixing
 	yu._geng_xin_zhu_dong(0.4)
 	assert_eq(_jin_si(ti0, npc.tixing), 1, "极光轨迹：内部节拍未到不掉肉")

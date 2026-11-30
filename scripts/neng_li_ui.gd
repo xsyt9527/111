@@ -72,7 +72,8 @@ func _process(delta: float) -> void:
 		if dang_hao > 1:
 			hou_zhui = " ·%d" % dang_hao
 		if sheng <= 0.0:
-			an.text = neng.ming_zi + hou_zhui + "\n就绪"
+			# 脱手瞄准中（E1）：按钮上写明「再按取消」，取消方式不用猜
+			an.text = neng.ming_zi + hou_zhui + ("\n瞄准中·再按取消" if wan.miao_zhun_neng != null and wan.miao_zhun_neng.bian_hao == neng.bian_hao else "\n就绪")
 		else:
 			an.text = neng.ming_zi + hou_zhui + "\n冷却 %.1fs" % sheng
 		# 可释放 = 玩家存在 + 该能力冷却好 + 没失控 + 没在施放中（释放互斥，跨能力生效）
@@ -88,6 +89,12 @@ func _process(delta: float) -> void:
 	_geng_xin_chang_an(delta, wan)
 	_geng_xin_bei_dong()
 	_geng_xin_jin_hua_ti_shi(delta)
+
+
+func she_miao_zhong_mian_ban(kai: bool) -> void:
+	# 脱手瞄准期间整树暂停（E1，2026-11-27）：技能面板平时跟着树一起停，但瞄准时必须照常醒着——
+	# 否则按钮文案不刷新、「再按技能键取消」也点不动。瞄准结束恢复原样（专属技时停期间面板照旧冻结）
+	process_mode = Node.PROCESS_MODE_ALWAYS if kai else Node.PROCESS_MODE_INHERIT
 
 
 func shan_liang_di_yi_ge(shi_chang := 2.0) -> void:

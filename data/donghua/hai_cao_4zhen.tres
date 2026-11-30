@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dke4oolntfgbk"]
 
-[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_zhuangshi/hai_cao_4zhen.png" id="1_tiao"]
+[ext_resource type="Texture2D" uid="uid://b5w6w4gy3s4r" path="res://assets/sucai/shenhai_zhuangshi/hai_cao_4zhen.png" id="1_tiao"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_tiao")
@@ -20,7 +20,19 @@ region = Rect2(381, 0, 127, 192)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_0")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_1")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_2")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_3")}],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3")
+}],
 "loop": 1,
 "name": &"bai",
 "speed": 5.0

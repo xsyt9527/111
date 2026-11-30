@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vfx/all_119/vfx_gallery_test.gd" id="1_vfxtj"]
+
+[node name="VfxTuJian" type="Node2D"]
+script = ExtResource("1_vfxtj")

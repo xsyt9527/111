@@ -69,9 +69,12 @@ static func _sheng_chu_xiang_su(gen: Node, ming: StringName, ji: Dictionary, wei
 	fx.global_position = wei
 	fx.play(&"bao")
 	if not bool(ji["xun_huan"]):
+		# 捕获走 WeakRef：节点被外部提前释放时 lambda 报 capture freed 会污染门禁输出
+		var ruan: WeakRef = weakref(fx)
 		fx.animation_finished.connect(func() -> void:
-			if is_instance_valid(fx):
-				fx.queue_free())
+			var zhu = ruan.get_ref()
+			if zhu != null and is_instance_valid(zhu):
+				zhu.queue_free())
 	_ding_shi_xiao_hui(fx, shi_chang)
 
 

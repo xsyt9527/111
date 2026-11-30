@@ -75,6 +75,11 @@ custom_minimum_size = Vector2(0, 52)
 theme_override_font_sizes/font_size = 22
 text = "成就"
 
+[node name="LianXiChang" type="Button" parent="AnNiuZu"]
+custom_minimum_size = Vector2(0, 52)
+theme_override_font_sizes/font_size = 22
+text = "练习场"
+
 [node name="TuiChu" type="Button" parent="AnNiuZu"]
 custom_minimum_size = Vector2(0, 52)
 theme_override_font_sizes/font_size = 22

@@ -75,91 +75,169 @@
         "jiao": {
           "rotation_deg": [
             { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.85, "drot_deg": -1.5 },
+            { "t": 0.15, "drot_deg": -1.1 },
+            { "t": 0.3, "drot_deg": -1.5 },
+            { "t": 0.45, "drot_deg": -1.1 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.75, "drot_deg": 1.1 },
+            { "t": 0.9, "drot_deg": 1.5 },
+            { "t": 1.05, "drot_deg": 1.1 },
             { "t": 1.2, "drot_deg": 0 }
           ]
         },
         "mane": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.8, "drot_deg": 3 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -2.1 },
+            { "t": 0.15, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": 2.1 },
+            { "t": 0.45, "drot_deg": 3 },
+            { "t": 0.6, "drot_deg": 2.1 },
+            { "t": 0.75, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -2.1 },
+            { "t": 1.05, "drot_deg": -3 },
+            { "t": 1.2, "drot_deg": -2.1 }
           ]
         },
         "shen_1": {
           "rotation_deg": [
             { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.5, "drot_deg": 3 },
+            { "t": 0.15, "drot_deg": 1.8 },
+            { "t": 0.3, "drot_deg": 2.5 },
+            { "t": 0.45, "drot_deg": 1.8 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.75, "drot_deg": -1.8 },
+            { "t": 0.9, "drot_deg": -2.5 },
+            { "t": 1.05, "drot_deg": -1.8 },
             { "t": 1.2, "drot_deg": 0 }
           ]
         },
         "shen_2": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.65, "drot_deg": 5 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -2.8 },
+            { "t": 0.15, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": 2.8 },
+            { "t": 0.45, "drot_deg": 4 },
+            { "t": 0.6, "drot_deg": 2.8 },
+            { "t": 0.75, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -2.8 },
+            { "t": 1.05, "drot_deg": -4 },
+            { "t": 1.2, "drot_deg": -2.8 }
           ]
         },
         "shen_3": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.8, "drot_deg": 7 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -2.8 },
+            { "t": 0.15, "drot_deg": 0 },
+            { "t": 0.3, "drot_deg": 2.8 },
+            { "t": 0.45, "drot_deg": 4 },
+            { "t": 0.6, "drot_deg": 2.8 },
+            { "t": 0.75, "drot_deg": 0 },
+            { "t": 0.9, "drot_deg": -2.8 },
+            { "t": 1.05, "drot_deg": -4 },
+            { "t": 1.2, "drot_deg": -2.8 }
           ]
         },
         "shen_4": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.95, "drot_deg": 9 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -5 },
+            { "t": 0.15, "drot_deg": -3.5 },
+            { "t": 0.3, "drot_deg": 0 },
+            { "t": 0.45, "drot_deg": 3.5 },
+            { "t": 0.6, "drot_deg": 5 },
+            { "t": 0.75, "drot_deg": 3.5 },
+            { "t": 0.9, "drot_deg": 0 },
+            { "t": 1.05, "drot_deg": -3.5 },
+            { "t": 1.2, "drot_deg": -5 }
           ]
         },
         "shen_5": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 1.05, "drot_deg": 8 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -3.5 },
+            { "t": 0.15, "drot_deg": -5 },
+            { "t": 0.3, "drot_deg": -3.5 },
+            { "t": 0.45, "drot_deg": 0 },
+            { "t": 0.6, "drot_deg": 3.5 },
+            { "t": 0.75, "drot_deg": 5 },
+            { "t": 0.9, "drot_deg": 3.5 },
+            { "t": 1.05, "drot_deg": 0 },
+            { "t": 1.2, "drot_deg": -3.5 }
           ]
         },
         "shen_6": {
           "rotation_deg": [
             { "t": 0.0, "drot_deg": 0 },
-            { "t": 1.1, "drot_deg": 6 },
+            { "t": 0.15, "drot_deg": -2.8 },
+            { "t": 0.3, "drot_deg": -4 },
+            { "t": 0.45, "drot_deg": -2.8 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.75, "drot_deg": 2.8 },
+            { "t": 0.9, "drot_deg": 4 },
+            { "t": 1.05, "drot_deg": 2.8 },
             { "t": 1.2, "drot_deg": 0 }
           ]
         },
         "bei_qi": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.7, "drot_deg": 2.5 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -5 },
+            { "t": 0.15, "drot_deg": -3.5 },
+            { "t": 0.3, "drot_deg": 0 },
+            { "t": 0.45, "drot_deg": 3.5 },
+            { "t": 0.6, "drot_deg": 5 },
+            { "t": 0.75, "drot_deg": 3.5 },
+            { "t": 0.9, "drot_deg": 0 },
+            { "t": 1.05, "drot_deg": -3.5 },
+            { "t": 1.2, "drot_deg": -5 }
           ]
         },
         "fu_qi": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.85, "drot_deg": -3 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -2.1 },
+            { "t": 0.15, "drot_deg": -3 },
+            { "t": 0.3, "drot_deg": -2.1 },
+            { "t": 0.45, "drot_deg": 0 },
+            { "t": 0.6, "drot_deg": 2.1 },
+            { "t": 0.75, "drot_deg": 3 },
+            { "t": 0.9, "drot_deg": 2.1 },
+            { "t": 1.05, "drot_deg": 0 },
+            { "t": 1.2, "drot_deg": -2.1 }
           ]
         },
         "tail_1": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.8, "drot_deg": 4 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -4 },
+            { "t": 0.15, "drot_deg": -2.8 },
+            { "t": 0.3, "drot_deg": 0 },
+            { "t": 0.45, "drot_deg": 2.8 },
+            { "t": 0.6, "drot_deg": 4 },
+            { "t": 0.75, "drot_deg": 2.8 },
+            { "t": 0.9, "drot_deg": 0 },
+            { "t": 1.05, "drot_deg": -2.8 },
+            { "t": 1.2, "drot_deg": -4 }
           ]
         },
         "tail_2": {
           "rotation_deg": [
-            { "t": 0.0, "drot_deg": 0 },
-            { "t": 0.95, "drot_deg": 6 },
-            { "t": 1.2, "drot_deg": 0 }
+            { "t": 0.0, "drot_deg": -3.5 },
+            { "t": 0.15, "drot_deg": -5 },
+            { "t": 0.3, "drot_deg": -3.5 },
+            { "t": 0.45, "drot_deg": 0 },
+            { "t": 0.6, "drot_deg": 3.5 },
+            { "t": 0.75, "drot_deg": 5 },
+            { "t": 0.9, "drot_deg": 3.5 },
+            { "t": 1.05, "drot_deg": 0 },
+            { "t": 1.2, "drot_deg": -3.5 }
           ]
         },
         "wei_qi": {
           "rotation_deg": [
             { "t": 0.0, "drot_deg": 0 },
-            { "t": 1.1, "drot_deg": 8 },
+            { "t": 0.15, "drot_deg": -5 },
+            { "t": 0.3, "drot_deg": -7 },
+            { "t": 0.45, "drot_deg": -5 },
+            { "t": 0.6, "drot_deg": 0 },
+            { "t": 0.75, "drot_deg": 5 },
+            { "t": 0.9, "drot_deg": 7 },
+            { "t": 1.05, "drot_deg": 5 },
             { "t": 1.2, "drot_deg": 0 }
           ]
         }

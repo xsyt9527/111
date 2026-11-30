@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"lei_bao_zhao_huan"
 ming_zi = "雷暴召唤"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "半径4身位雷暴5s，每0.8s随机落雷，电麻+35%、掉肉0.3级。"
+miao_shu = "半径4身位雷暴5s，每0.8s一道雷必中圈内最近的敌人：电麻+35%、掉肉0.3级；被劈中的鱼再掉一块肉并被拖向嘴边。吞鱼12条升1档：雷暴圈4→5→6身位，2档起每拍落雷2→3道。"
 lai_yuan = "电鳗"
 suoshu_xing_tai = &"lei_yuan_ming_she"
 lei_xing = 0
@@ -20,8 +20,18 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dian_xi"])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 5.0,
+&"luo_lei_shu": 2.0
+},
+3: {
+&"ban_jing": 6.0,
+&"luo_lei_shu": 3.0
+}
+}

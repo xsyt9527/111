@@ -8,20 +8,31 @@ script = ExtResource("1_neng_li")
 bian_hao = &"deng_li_zi_qi_she"
 ming_zi = "等离子齐射"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "沿朝向射出穿透射线7身位，命中所有敌人各直扣0.1级体型（无视减伤，首领减半），可贯穿不停车。"
+miao_shu = "沿朝向射出穿透射线7身位，命中所有敌人各直扣0.3级体型（无视减伤，首领减半）；命中的鱼掉一块肉并被烫软，3s内免门槛整吞。吞鱼12条升1档：直扣0.3→0.45→0.6级，2档起命中溅射电麻25→40。"
 lai_yuan = "钻光鱼"
 suoshu_xing_tai = &"deng_li_zi_chuan_jia_yu"
 lei_xing = 0
 leng_que = 26.0
 chi_xu = 0.0
 ban_jing = 7.0
-shu_zhi = 0.1
+shu_zhi = 0.3
 npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dan_dao"])
 ban_jing_shen_wei = true
+ke_xuan_wei = true
+dang_biao = {
+2: {
+&"shu_zhi": 0.45,
+&"jian_she_dian": 25.0
+},
+3: {
+&"shu_zhi": 0.6,
+&"jian_she_dian": 40.0
+}
+}

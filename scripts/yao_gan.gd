@@ -23,7 +23,15 @@ func _ready() -> void:
 		zhong_xin = Vector2(ping_mu.x - 180.0, ping_mu.y - 180.0)  # 右下角
 	else:
 		zhong_xin = Vector2(180.0, ping_mu.y - 180.0)  # 左下角（默认）
+	# 脱手瞄准时全树暂停（批次 E1，2026-11-27）：暂停中 Pausable 节点收不到输入，摇杆必须照常醒着；
+	# 顺带修掉「暂停期间松手、事件被吞、恢复后鱼朝旧方向一直游」
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	queue_redraw()
+
+
+func tui_du() -> float:
+	# 推行力度 0~1（脱手瞄准分档用）：摇杆头偏移 ÷ 底板半径；没在推就是 0
+	return clampf(_pian_yi.length() / BAN_JING, 0.0, 1.0)
 
 
 func _draw() -> void:

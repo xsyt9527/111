@@ -1,4 +1,4 @@
-[gd_resource type="AnimationLibrary" format=3]
+[gd_resource type="AnimationLibrary" format=3 uid="uid://bbf0pwesxx2yn"]
 
 [sub_resource type="Animation" id="Animation_5torq"]
 length = 0.001

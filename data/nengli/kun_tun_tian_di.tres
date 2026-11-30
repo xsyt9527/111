@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"kun_tun_tian_di"
 ming_zi = "鲲吞天地"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "蓄力2秒后3秒巨口吸水：6身位内体型≤7的鱼被拉向口中，进入1身位即吞（无视门槛，首领除外）。"
+miao_shu = "蓄力2秒后3秒巨口吸水：6身位内体型≤7的鱼被拉向口中，进入1身位即吞（无视门槛，首领除外）。吞鱼12条升1档：范围6→7→8身位、可吞体型7→8→9、时长3→4s；3档吸速×1.5。"
 lai_yuan = "鲸鲨"
 suoshu_xing_tai = &"bei_ming_ju_kun"
 lei_xing = 0
@@ -20,8 +20,20 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 7.0,
+&"shu_zhi": 8.0
+},
+3: {
+&"ban_jing": 8.0,
+&"shu_zhi": 9.0,
+&"chi_xu": 4.0,
+&"xi_su_bei": 1.5
+}
+}

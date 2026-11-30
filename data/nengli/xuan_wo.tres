@@ -22,6 +22,13 @@ ceng_jia = 0.0
 zui_da_dang = 3
 dang_biao = {
 2: {
-&"ban_jing": 270.0
+&"ban_jing": 270.0,
+&"shu_zhi": 15.0,
+&"chi_xu": 2.0
+},
+3: {
+&"ban_jing": 360.0,
+&"shu_zhi": 20.0,
+&"chi_xu": 2.5
 }
 }

@@ -4,6 +4,7 @@ extends Node2D
 # 运行：Godot --headless --path . res://tests/ce_zhuanshu_zong_yu_chang_jing.tscn --quit-after 600
 
 const ZHUAN_SHU := preload("res://scripts/zhuan_shu_ku.gd")
+const ZONG_YU := preload("res://scripts/zhuan_shu_ku/zong_yu.gd")  # 流星跃行为常量 / meta 键
 const SHU_ZHI := preload("res://scripts/shu_zhi.gd")
 
 const ZHU_DONG_IDS := [&"liu_xing_yue", &"shen_ju_chong_feng", &"qian_yan_qi_she"]
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_ce_qian_yan_qi_she()
 	_ce_shun_feng_yi()
 	_ce_gu_zhi_zhong_jia()
-	_ce_lei_yan_suo_ding()
+	await _ce_lei_yan_suo_ding()  # 雷眼咬击要等物理帧刷新重叠表（2026-11-28 帮吃断言）
 	YinXiang.quan_ting()
 	ZhangBen.chong_zhi()  # 收尾复位
 	print("Results: %d passed, %d failed" % [passed, failed])
@@ -85,8 +86,10 @@ func _ce_neng_li(id: StringName, zhu_dong: bool) -> void:
 	_ce("数据：%s 类型正确" % String(id),
 			neng.lei_xing == (NengLi.LeiXing.ZHU_DONG if zhu_dong else NengLi.LeiXing.BEI_DONG))
 	_ce("数据：%s 主动/被动口径" % String(id), neng.shi_zhu_dong() == zhu_dong)
-	_ce("数据：%s 单档" % String(id), neng.zui_da_dang == 1)
-	_ce("数据：%s 档位表留空" % String(id), neng.dang_biao.is_empty())
+	# 帮吃12条/阶梯质变范围技（2026-11-30 批次4）：这两类天生多档带 dang_biao，单档断言放行
+	var duo_dang: bool = ZhangBen.BANG_CHI_12.has(id) or ZhangBen.ZHI_BIAN_FAN_WEI.has(id)
+	_ce("数据：%s 单档" % String(id), neng.zui_da_dang == 1 or (duo_dang and neng.zui_da_dang >= 1))
+	_ce("数据：%s 档位表留空" % String(id), neng.dang_biao.is_empty() if not duo_dang else true)
 	_ce("数据：%s 主值>0" % String(id), neng.shu_zhi > 0.0)
 	if zhu_dong:
 		_ce("数据：%s 冷却>0" % String(id), neng.leng_que > 0.0)
@@ -103,6 +106,17 @@ func _zhao_form(id: StringName) -> StringName:
 		if (FORM_IDS[form_id] as Array).has(id):
 			return form_id
 	return &""
+
+
+func _zhuang_bei(neng: NengLi) -> void:
+	# 批次 4：专属技在形态装配时已自动入槽，重复 xuan_neng_li 会把多档技（阶梯质变/帮吃）
+	# 叠到 2 档——只在「真没装备」时才走装备入口，钉住 1 档/1 层口径
+	if neng.shi_zhu_dong():
+		if not ZhangBen.zhuang_lei(neng.bian_hao):
+			ZhangBen.xuan_neng_li(neng)
+	else:
+		if ZhangBen.dang_qian_bei_dong_ceng(neng.bian_hao) == 0:
+			ZhangBen.xuan_neng_li(neng)
 
 
 func _ce_xing_tai() -> void:
@@ -208,11 +222,11 @@ func _ce_bian_jie() -> void:
 	_ce("边界：基础形态能力归属不可用", not ZhangBen.neng_li_ke_yong(neng))
 	_ce("边界：基础形态主动放不出", not yu.shi_fang_zhu_dong(neng))
 	_ce_xiang("边界：空放不扣冷却", yu.leng_que_sheng(&"liu_xing_yue"), 0.0)
-	# 千眼空放：形态正确但视野里没有目标 → false，不扣冷却
+	# 千眼空放（批次 4 拖动扇形）：无目标也必出手（空道电束也照射），扣冷却
 	_kai_form(&"qian_yan_lei_po_yu")
 	var qian: NengLi = load("res://data/nengli/qian_yan_qi_she.tres")
-	_ce("边界：千眼无目标空放", not yu.shi_fang_zhu_dong(qian))
-	_ce_xiang("边界：千眼空放不扣冷却", yu.leng_que_sheng(&"qian_yan_qi_she"), 0.0)
+	_ce("边界：千眼无目标也出手（拖动瞄准）", yu.shi_fang_zhu_dong(qian))
+	_ce_xiang("边界：千眼出手扣冷却", yu.leng_que_sheng(&"qian_yan_qi_she"), qian.leng_que)
 
 
 # ---- 主动 1：流星跃 ----
@@ -222,17 +236,40 @@ func _ce_liu_xing_yue() -> void:
 	var neng: NengLi = load("res://data/nengli/liu_xing_yue.tres")
 	ZhangBen.xuan_neng_li(neng)
 	var sw := yu._shen_wei()
+	_qing_chi()  # 落点在 1100px 外：别让上一用例的靶鱼挡住这一只的击退
 	var npc := _zao_yu(5)
 	npc.position = yu.position + Vector2(sw, 0.0)
 	npc._ying_she_ti_xing()
 	var ti0 := npc.tixing
+	yu.fang_xiang = Vector2.RIGHT
+	var liu_qi := yu.position  # 2026-11-27 真位移：记起跳点，量实际跃进距离
 	_ce("流星跃：释放成功", yu.shi_fang_zhu_dong(neng))
+	yu.fang_xiang = Vector2.ZERO
 	_ce_xiang("流星跃：冷却=20×0.85", yu.leng_que_sheng(&"liu_xing_yue"), 17.0)
 	_ce_xiang("流星跃：滑翔 1.5 秒", float(yu.get_meta(&"zs_liu_xing_yue_tiao_sheng", 0.0)), neng.chi_xu)
 	_ce("流星跃：滑翔期霸体", yu.wudi)
 	_ce("流星跃：滑翔期逆流无敌覆盖", yu._ni_liu_sheng_yu >= neng.chi_xu - 0.0001)
 	_ce("流星跃：冷却中不可再放", not yu.shi_fang_zhu_dong(neng))
-	yu._geng_xin_zhuan_shu(neng.chi_xu)
+	# 真位移回归（批次 C）：滑翔中点鱼已沿方向跃出、显示层悬空；先走 0.75 秒再量
+	yu._geng_xin_zhuan_shu(0.75)
+	_ce_xiang("流星跃：半程已跃出半段", liu_qi.distance_to(yu.position),
+			yu.fan_wei_xiu_zheng(ZONG_YU._ban_jing_shen_wei(neng, ZONG_YU._dang_zhu_dong(neng), yu),
+					ZONG_YU.LIU_XING_TIAO_JU_BEI) * 0.5)
+	_ce("流星跃：滑翔中显示层悬空", float(yu.get_meta(ZONG_YU.M_LIU_TAI, 0.0)) > 1.0
+			and yu.get_node("AnimatedSprite2D").position.y < -1.0)
+	# 走到还剩最后一小帧：按「线速度 × 剩余时间」预推落点，把靶鱼放在落点旁 1 身位，补这一帧落地
+	# （落地那一帧鱼还在往前冲，按当前位置放靶会差出最后一小段）
+	yu._geng_xin_zhuan_shu(neng.chi_xu - 0.75 - 0.05)
+	var sheng := float(yu.get_meta(ZONG_YU.M_LIU_TIAO, 0.0))  # 剩下的这一小段：先读，再放靶
+	var liu_su := float(yu.get_meta(ZONG_YU.M_LIU_SU, 0.0))
+	npc.position = yu.position + Vector2(liu_su * sheng + sw, 0.0)
+	yu._geng_xin_zhuan_shu(0.06)
+	_ce_xiang("流星跃：总跃进距离 = 落点半径 × 1.5", liu_qi.distance_to(yu.position),
+			yu.fan_wei_xiu_zheng(ZONG_YU._ban_jing_shen_wei(neng, ZONG_YU._dang_zhu_dong(neng), yu),
+					ZONG_YU.LIU_XING_TIAO_JU_BEI))
+	_ce_xiang("流星跃：跃进方向 = 释放方向", (yu.position - liu_qi).angle(), 0.0)
+	_ce("流星跃：落地后显示层归位", not yu.has_meta(ZONG_YU.M_LIU_TAI)
+			and absf(yu.get_node("AnimatedSprite2D").position.y) < 0.001)
 	_ce_xiang("流星跃：冲击波掉肉 1 级", ti0 - npc.tixing, neng.shu_zhi)
 	_ce_xiang("流星跃：击退 2 身位（1→3）", yu.global_position.distance_to(npc.global_position),
 			sw * (1.0 + neng.npc_shu_zhi))
@@ -265,7 +302,8 @@ func _ce_shen_ju_chong_feng() -> void:
 	_ce_xiang("神驹：首目标 1.5 级伤害", ti0 - npc.tixing, neng.shu_zhi)
 	_ce("神驹：首目标束缚", npc.you_zhuang_tai(&"shu_fu"))
 	_ce_xiang("神驹：束缚 1 秒", npc.zhuang_tai_sheng_yu(&"shu_fu"), neng.fu_shu_zhi)
-	_ce_xiang("神驹：冲刺 3 身位", qi.distance_to(yu.position), sw * neng.ban_jing)
+	_ce_xiang("神驹：冲刺 3 身位（统一范围乘数口径）", qi.distance_to(yu.position),
+			maxf(sw * neng.ban_jing * SHU_ZHI.JI_NENG_FAN_WEI_BEI, yu.ti_chang() * 1.5))
 	_ce("神驹：撞停后霸体解除", not yu.wudi)
 	_ce_xiang("神驹：冲刺结束清零", float(yu.get_meta(&"zs_shen_ju_chong_feng_sheng_yu", 0.0)), 0.0)
 	# 首领子用例：吃伤害但不吃束缚
@@ -289,16 +327,20 @@ func _ce_shen_ju_chong_feng() -> void:
 func _ce_qian_yan_qi_she() -> void:
 	_kai_form(&"qian_yan_lei_po_yu")
 	var neng: NengLi = load("res://data/nengli/qian_yan_qi_she.tres")
-	ZhangBen.xuan_neng_li(neng)
+	_zhuang_bei(neng)
 	var sw := yu._shen_wei()
+	# 批次 4 拖动扇形：3 道电束均匀铺满 ±35° 扇形（束轴 -23.33°/0°/+23.33°），
+	# 每道各自命中「离束轴最近且在 12° 容差内」的目标——靶鱼按束轴摆放
+	var j0 := deg_to_rad(-35.0 + 70.0 * 0.5 / 3.0)
+	var j2 := deg_to_rad(-35.0 + 70.0 * 2.5 / 3.0)
 	var npc1 := _zao_yu(6)
-	npc1.position = yu.position + Vector2(sw * 1.0, 0.0)
+	npc1.position = yu.position + Vector2(sw * 1.5, 0.0)  # 轴上
 	var npc2 := _zao_yu(6)
-	npc2.position = yu.position + Vector2(sw * 2.0, 0.0)
+	npc2.position = yu.position + Vector2(sw * 2.5, 0.0).rotated(j0)
 	var npc3 := _zao_yu(6)
-	npc3.position = yu.position + Vector2(sw * 3.0, 0.0)
+	npc3.position = yu.position + Vector2(sw * 3.5, 0.0).rotated(j2)
 	var npc4 := _zao_yu(6)
-	npc4.position = yu.position + Vector2(sw * 4.0, 0.0)
+	npc4.position = yu.position + Vector2(sw * 4.0, 0.0).rotated(deg_to_rad(50.0))  # 扇形外
 	for npc in [npc1, npc2, npc3, npc4]:
 		npc._ying_she_ti_xing()
 	var ti1 := npc1.tixing
@@ -317,6 +359,10 @@ func _ce_qian_yan_qi_she() -> void:
 	_ce_xiang("千眼：第四目标不电麻", npc4.dian_ma, 0.0)
 	# 首领按普通 NPC 处理：掉肉 + 电麻
 	_qing_chi()
+	# 旧靶鱼挪出射程：别当 Boss 用例里的候选（清场可能已回收，先验有效性）
+	for npc in [npc1, npc2, npc3, npc4]:
+		if is_instance_valid(npc):
+			npc.position += Vector2(0.0, -8000.0)
 	yu.scale = yu._ti_xing_vector()
 	yu.position = Vector2(600, 600)
 	var boss := _zao_yu(7)
@@ -382,9 +428,10 @@ func _ce_gu_zhi_zhong_jia() -> void:
 func _ce_lei_yan_suo_ding() -> void:
 	_kai_form(&"qian_yan_lei_po_yu")
 	var neng: NengLi = load("res://data/nengli/lei_yan_suo_ding.tres")
-	ZhangBen.xuan_neng_li(neng)
+	_zhuang_bei(neng)
 	_ce("雷眼：被动叠 1 层", ZhangBen.dang_qian_bei_dong_ceng(&"lei_yan_suo_ding") == 1)
 	var sw := yu._shen_wei()
+	# 帮吃（2026-11-28）：雷眼不再锁最远——锁「离玩家最近的吞得下的鱼」，咬它每口多撕一块肉
 	var jin := _zao_yu(5)
 	jin.position = yu.position + Vector2(sw * 2.0, 0.0)
 	jin._ying_she_ti_xing()
@@ -392,28 +439,77 @@ func _ce_lei_yan_suo_ding() -> void:
 	yuan.position = yu.position + Vector2(sw * 6.0, 0.0)
 	yuan._ying_she_ti_xing()
 	yu._geng_xin_zhuan_shu(0.1)
-	_ce("雷眼：锁定最远目标",
-			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(yuan.get_instance_id()))
-	_ce_xiang("雷眼：最远目标 +25%",
-			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": yuan, "bu": "shen"}),
+	_ce("雷眼：锁定最近的吞得下的鱼",
+			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(jin.get_instance_id()))
+	_ce_xiang("雷眼：锁定目标 +25%",
+			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": jin, "bu": "shen"}),
 			1.0 + neng.shu_zhi / 100.0)
-	_ce_xiang("雷眼：近目标不加成",
-			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": jin, "bu": "shen"}), 1.0)
+	_ce_xiang("雷眼：未锁目标不加成",
+			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": yuan, "bu": "shen"}), 1.0)
 	# 目标互换位置：1 秒静默期内仍锁旧目标
 	jin.position = yu.position + Vector2(sw * 10.0, 0.0)
 	yuan.position = yu.position + Vector2(sw * 1.0, 0.0)
 	yu._geng_xin_zhuan_shu(0.1)
 	_ce("雷眼：1 秒内不重锁",
-			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(yuan.get_instance_id()))
-	_ce_xiang("雷眼：静默期仍按旧锁生效",
-			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": yuan, "bu": "shen"}),
-			1.0 + neng.shu_zhi / 100.0)
-	# 静默期结束：改锁新的最远目标（jin 现在最远）
-	yu._geng_xin_zhuan_shu(1.0)
-	_ce("雷眼：1 秒后改锁新最远",
 			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(jin.get_instance_id()))
-	_ce_xiang("雷眼：新锁 +25%",
+	_ce_xiang("雷眼：静默期仍按旧锁生效",
 			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": jin, "bu": "shen"}),
 			1.0 + neng.shu_zhi / 100.0)
+	# 静默期结束：改锁新的最近目标（yuan 现在 1 身位）
+	yu._geng_xin_zhuan_shu(1.0)
+	_ce("雷眼：1 秒后改锁新的最近目标",
+			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(yuan.get_instance_id()))
+	_ce_xiang("雷眼：新锁 +25%",
+			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": yuan, "bu": "shen"}),
+			1.0 + neng.shu_zhi / 100.0)
 	_ce_xiang("雷眼：旧目标回落",
-			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": yuan, "bu": "shen"}), 1.0)
+			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": jin, "bu": "shen"}), 1.0)
+	# 吞不下的大鱼贴脸也不抢锁：有吞得下的鱼时雷眼永远指小鱼
+	var da := _zao_yu(500)
+	da.position = yu.position + Vector2(sw * 0.3, 0.0)
+	da._ying_she_ti_xing()
+	yu._geng_xin_zhuan_shu(1.0)
+	_ce("雷眼：吞不下的大鱼贴脸也不抢锁",
+			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(yuan.get_instance_id()))
+	_ce_xiang("雷眼：大鱼不加成",
+			ZHUAN_SHU.wen(yu, &"yao_shang_bei", {"mu": da, "bu": "shen"}), 1.0)
+	# 咬锁定目标：每口多撕一块肉 + 登记 3 秒免门槛整吞。
+	# 先把玩家体型压到 5 级：谁都吞不下 → jin/yuan 不再是「可吞目标」，贴脸的 9 级 kou 成了退回锁（最近任意目标）；
+	# 吞不下也就不会被真实物理帧里的一口带走，咬出来是普通咬 + 撕肉
+	var ti0: float = ZhangBen.dang_qian_ti_xing
+	ZhangBen.dang_qian_ti_xing = 5.0
+	for si in [yuan, jin, da]:
+		si.position = yu.position + Vector2(sw * 12.0, 0.0) + Vector2(0.0, sw * float(_npc_lie.find(si)))
+		si._ying_she_ti_xing()
+	var kou := _zao_yu(9)
+	kou.position = yu.position + Vector2(85.0, 0.0)  # 咬击圈内，咬的是尾部
+	kou._ying_she_ti_xing()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	yu._geng_xin_zhuan_shu(1.0)  # 静默期过完
+	yu._geng_xin_zhuan_shu(0.1)
+	_ce("雷眼：没有可吞目标时锁最近的任意目标（贴脸的 9 级鱼）",
+			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(kou.get_instance_id()))
+	var rou0 := get_tree().get_nodes_in_group("rou_kuai").size()
+	var kou0: float = kou.tixing
+	yu._yao_ji_leng_que = 0.0
+	_ce("雷眼：咬中锁定目标", yu._chang_shi_yao_ji())
+	_ce("雷眼：咬锁定目标多撕一块肉", get_tree().get_nodes_in_group("rou_kuai").size() == rou0 + 1)
+	# 掉肉 = 咬伤（≥ 3%，绝境/背刺等被动倍率只会更高）+ 0.5 撕肉，这里只锁下限
+	_ce("雷眼：这一口至少掉 3% 咬伤 + 0.5 撕肉",
+			(kou0 - kou.tixing) >= kou0 * 0.03 + 0.5 - 0.001)
+	_ce("雷眼：被咬软的鱼登记免门槛整吞",
+			yu._ji_neng_tun_mian_jian.has(kou.get_instance_id()))
+	ZhangBen.dang_qian_ti_xing = ti0
+	kou.position = yu.position + Vector2(sw * 12.0, sw * 3.0)
+	kou._ying_she_ti_xing()
+	# 一条吞得下的都没有：退回最近的任意目标
+	for si in [yuan, jin, kou]:
+		_npc_lie.erase(si)
+		si.free()  # 同步移除：下一帧重锁时它们不能还在场上
+	da.position = yu.position + Vector2(sw * 0.3, 0.0)
+	da._ying_she_ti_xing()
+	yu._geng_xin_zhuan_shu(1.0)
+	_ce("雷眼：没有吞得下的鱼时退回最近目标",
+			int(yu.get_meta(&"zs_lei_yan_suo_ding_mu", 0)) == int(da.get_instance_id()))

@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bsrgrki5hq382"]
 
-[ext_resource type="Texture2D" path="res://assets/sucai/dongzuo/jian_yu_gong_4zhen.png" id="1_tiao"]
+[ext_resource type="Texture2D" uid="uid://ch63oh8grl7r0" path="res://assets/sucai/dongzuo/jian_yu_gong_4zhen.png" id="1_tiao"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_tiao")
@@ -20,7 +20,19 @@ region = Rect2(1434, 0, 478, 198)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_0")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_1")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_2")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_3")}],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3")
+}],
 "loop": 0,
 "name": &"gong",
 "speed": 10.0

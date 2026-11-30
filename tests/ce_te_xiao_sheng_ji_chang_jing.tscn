@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/ce_te_xiao_sheng_ji.gd" id="1_ts"]
+
+[node name="CeTeXiaoShengJiChangJing" type="Node2D"]
+script = ExtResource("1_ts")

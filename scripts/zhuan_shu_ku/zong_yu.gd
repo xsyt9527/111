@@ -16,15 +16,25 @@ const BEI_DONG_IDS: Array[StringName] = [
 ]
 
 const TE_XIAO := preload("res://scripts/te_xiao.gd")
+const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # 批次 3（2026-11-30）：读 JI_NENG_FAN_WEI_BEI 全技能范围乘数
 
 # 行为常量（不是数值表：原文固定的节奏 / 判定下限）
 const LIU_XING_YAO_MIAO := 1.0       # 流星跃落地后咬伤加成窗口（策划原文固定 1 秒）
 const SHEN_JU_SAO_MIAO_BI := 0.6     # 神驹冲锋命中判定的下限半径（身位）
 const QIAN_YAN_MU_SHU := 3           # 千眼齐射最多锁几个目标（原文“最近 3 个”）
+# 流星跃真位移（批次 C，2026-11-27 玩家反馈 #20）：跃进距离 = 落点半径 × 1.5（身位），
+# 弧顶抬升 = 体长 × 0.35。策划没给这两个数，先按手感定行为常量，要调改这里
+const LIU_XING_TIAO_JU_BEI := 1.5
+const LIU_XING_TAI_GAO_BEI := 0.35
 
 # meta 键：流星跃
 const M_LIU_TIAO := &"zs_liu_xing_yue_tiao_sheng"        # 剩余滑翔秒
 const M_LIU_YAO := &"zs_liu_xing_yue_yao_shang_sheng"    # 落地咬伤加成剩余秒
+const M_LIU_FANG := &"zs_liu_xing_yue_fang"              # 跃进方向（释放瞬间锁定）
+const M_LIU_SU := &"zs_liu_xing_yue_su_du"               # 跃进线速度（像素/秒）
+const M_LIU_ZONG := &"zs_liu_xing_yue_zong_sheng"        # 本次滑翔总秒（算弧线进度用）
+const M_LIU_TAI := &"zs_liu_xing_yue_tai_sheng"          # 显示层当前抬升的像素数（>0 = 悬空）
+const M_LIU_WEI := &"zs_liu_xing_yue_wei_ji"             # 批次 4：流星拖尾计时（每 0.06 秒一颗星尘残影）
 # meta 键：神驹冲锋
 const M_SHEN_SHENG := &"zs_shen_ju_chong_feng_sheng_yu"  # 剩余冲刺秒
 const M_SHEN_FANG := &"zs_shen_ju_chong_feng_fang"       # 冲刺方向
@@ -101,13 +111,30 @@ static func wen(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary = {}) -> 
 static func _shi_fang_liu_xing_yue(yu, neng: NengLi, dang: int) -> bool:
 	# 跃出滑翔：起跳即开霸体窗口，到点由 geng_xin 结算落点冲击波
 	var chi_xu := maxf(0.1, float(neng.dang_zhi(&"chi_xu", dang)))
+	# 真位移（#20，2026-11-27）：以前只播特效、鱼原地不动，落点冲击波炸在自己脚下。
+	# 现在沿释放方向（摇杆优先）真跳出去一段，落点才是冲击波的中心
+	_tai_liu_xing_yuan(yu, 0.0)  # 上一跳没落地就重放：先把悬空的显示归位
+	var fang: Vector2 = yu._chao_xiang_fang()
+	var ju_li: float = yu.fan_wei_xiu_zheng(_ban_jing_shen_wei(neng, dang, yu), LIU_XING_TIAO_JU_BEI)
 	yu.set_meta(M_LIU_TIAO, chi_xu)
 	yu.set_meta(M_LIU_YAO, 0.0)
+	yu.set_meta(M_LIU_FANG, fang)
+	yu.set_meta(M_LIU_SU, ju_li / chi_xu)
+	yu.set_meta(M_LIU_ZONG, chi_xu)
+	yu.dang_qian_jiao = fang.angle()
+	if absf(fang.x) > 0.05:
+		yu.get_node("AnimatedSprite2D").flip_h = fang.x < 0.0
 	_kai_wu_di(yu, chi_xu)
 	# v2 流星跃起跳：青色脱离水面的滑翔尾迹，尺寸随体长；缺资源回退旧逆流
+	# gen_sui + jiao：尾迹贴身跟着鱼、朝跃进方向——鱼真跳出去后它就是「空中拖尾」
 	if TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.3) == null:
+			TeXiaoKu.ti_kuan(yu) * 1.3, {"gen_sui": yu, "jiao": fang.angle(), "xun_huan": true, "chi_xu": chi_xu}) == null:  # 尾迹循环到落地（2026-11-27）
 		TE_XIAO.ni_liu(yu.get_parent(), yu.global_position, 1.2)
+	# 批次 4（2026-11-30）：鱼光并行——主尾迹之外再叠一层贴身小号亮光（暖白），流星感翻倍
+	TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 0.8, {"gen_sui": yu, "jiao": fang.angle(),
+			"xun_huan": true, "chi_xu": chi_xu, "tint": Color(1.0, 0.9, 0.6)})
+	yu.set_meta(M_LIU_WEI, 0.0)
 	return true
 
 
@@ -119,11 +146,46 @@ static func _geng_xin_liu_xing_yue(yu, neng: NengLi, delta: float) -> void:
 	if tiao <= 0.0:
 		return
 	yu.wudi = true  # 滑翔全程保持：防别的路径提前把 wudi 关掉
+	# 真位移：沿锁定方向匀速推进，最后一帧只走剩余时间的量（总距离才准）
+	var bu := minf(delta, tiao)
+	var fang: Vector2 = yu.get_meta(M_LIU_FANG, Vector2.RIGHT)
+	var su := float(yu.get_meta(M_LIU_SU, 0.0))
+	yu.position += fang * su * bu
+	yu._xian_zhi_zai_di_tu_nei()
 	tiao = maxf(0.0, tiao - delta)
 	yu.set_meta(M_LIU_TIAO, tiao)
 	if tiao > 0.0:
+		# 抛物线弧：进度 u∈[0,1]，抬升 = 弧顶 × 4u(1−u)（两端为 0）。
+		# 只抬显示层（本体 + rig），真实坐标走直线——判定和落点仍按真实坐标算
+		var zong := maxf(0.01, float(yu.get_meta(M_LIU_ZONG, 0.01)))
+		var u := clampf(1.0 - tiao / zong, 0.0, 1.0)
+		var gao: float = LIU_XING_TAI_GAO_BEI * yu.ti_chang() * 4.0 * u * (1.0 - u)
+		_tai_liu_xing_yuan(yu, gao)
+		# 批次 4：流星拖尾——每 0.06 秒在鱼显示层位置留一颗渐隐星尘，跟鱼并行飞
+		var ji := float(yu.get_meta(M_LIU_WEI, 0.0)) + bu
+		if ji >= 0.06:
+			ji = 0.0
+			TeXiaoKu.can_ying(yu.get_parent(), yu, Color(1.0, 0.95, 0.75, 0.55), 0.3,
+					yu.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D)
+		yu.set_meta(M_LIU_WEI, ji)
 		return
+	_tai_liu_xing_yuan(yu, 0.0)
 	_luo_di_liu_xing_yue(yu, neng)
+
+
+static func _tai_liu_xing_yuan(yu, gao: float) -> void:
+	# 悬空高度写显示层：只抬序列帧本体；rig（YuRig）每帧照抄本体的 position.y 跟着抬，
+	# 别直接改它的 position（rig 自己每帧按内容中心重算，会被覆盖）。
+	# gao=0 = 落回水面（归位并清标记）
+	if gao <= 0.0:
+		if not yu.has_meta(M_LIU_TAI):
+			return  # 本来就在水面：不白写一遍 position
+		yu.remove_meta(M_LIU_TAI)
+	else:
+		yu.set_meta(M_LIU_TAI, gao)
+	var ben_ti := yu.get_node_or_null("AnimatedSprite2D") as Node2D
+	if ben_ti != null:
+		ben_ti.position.y = -gao
 
 
 static func _luo_di_liu_xing_yue(yu, neng: NengLi) -> void:
@@ -154,6 +216,10 @@ static func _luo_di_liu_xing_yue(yu, neng: NengLi) -> void:
 	if TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
 			ban_jing * 2.0) == null:
 		TE_XIAO.xuan_wo(yu.get_parent(), yu.global_position, 1.5)
+	# 批次 4 特效叠加：落地再压一层暖白小号冲击波 + 打击顿帧
+	TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
+			ban_jing * 1.2, {"tint": Color(1.0, 0.9, 0.6)})
+	VfxImpact.da_ji(yu, 1, Vector2.RIGHT.rotated(float(yu.get_meta(M_LIU_FANG, Vector2.RIGHT).angle())), &"ji_neng")
 	_guan_wu_di(yu)
 
 
@@ -179,8 +245,9 @@ static func _shi_fang_shen_ju_chong_feng(yu, neng: NengLi, dang: int) -> bool:
 	yu.set_meta(M_SHEN_MING, false)
 	_kai_wu_di(yu, chi_xu)
 	# v2 神驹冲锋：蹄下青色冲刺浪，尺寸随体长；缺资源回退旧水花
+	# gen_sui + jiao（批次 C，2026-11-27）：浪花贴着鱼、朝冲刺方向，不再钉在起跑点
 	if TeXiaoKu.bo_ming(&"shen_ju", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.4) == null:
+			TeXiaoKu.ti_kuan(yu) * 1.4, {"gen_sui": yu, "jiao": fang.angle()}) == null:
 		TE_XIAO.yu_lei(yu.get_parent(), yu.global_position, 1.1)
 	return true
 
@@ -233,24 +300,64 @@ static func _ming_zhong_shen_ju_chong_feng(yu, neng: NengLi, mu: Node2D) -> void
 # ---- 千眼齐射（qian_yan_lei_po_yu）----
 
 static func _shi_fang_qian_yan_qi_she(yu, neng: NengLi, dang: int) -> bool:
-	# 复眼电击：最近 3 个不同目标，各吃 0.3 级直伤 + 40% 电麻；一个目标都没有 = 空放
+	# 复眼电击（批次 4 拖动扇形版，2026-11-30）：落点方向为轴的扇形（ban_jiao 半角）内齐射
+	# mu_shu 道电束，电束均匀铺满扇形；每道各自命中「离自己束轴最近、且在容差内」的目标，
+	# 没有目标也照样照射——拖动瞄准本来就是奔着电幕去的，不再空放白按
 	var ban_jing: float = yu.fan_wei_xiu_zheng(_ban_jing_shen_wei(neng, dang, yu), 0.5)
-	var mu_lie := _zhao_zui_jin_mu_biao(yu, ban_jing, QIAN_YAN_MU_SHU)
-	if mu_lie.is_empty():
-		return false
+	# 阶梯质变（2026-11-29 档3）：电束 3→8 道
+	var mu_shu := maxi(1, int(neng.dang_zhi(&"mu_shu", dang))) if neng.dang_zhi(&"mu_shu", dang) > 0.0 else QIAN_YAN_MU_SHU
+	var ban_jiao_zhi := float(neng.dang_zhi(&"ban_jiao", dang))
+	var ban_jiao := deg_to_rad(ban_jiao_zhi) if ban_jiao_zhi > 0.0 else deg_to_rad(35.0)
+	var fang: Vector2 = yu._miao_zhun_fang(yu._chao_xiang_fang())
+	var yu_wei: Vector2 = yu.global_position
 	var shang_hai := maxf(0.0, float(neng.dang_zhi(&"shu_zhi", dang)))
 	var dian_ma := maxf(0.0, float(neng.dang_zhi(&"fu_shu_zhi", dang)))
-	for npc in mu_lie:
+	# 扇形内候选目标
+	var hou_xuan: Array = []
+	for n in _di_ren(yu):
+		var npc := n as Node2D
 		if not _ke_yong_mu_biao(npc) or not npc.has_method("shou_zhi_jie_shang"):
 			continue
-		# 无视防御直伤对首领减半；机械船由自己的 shou_zhi_jie_shang 把「级」换 HP
-		npc.call("shou_zhi_jie_shang", shang_hai * (0.5 if bool(npc.get("shi_boss")) else 1.0))
-		if _ke_yong_mu_biao(npc) and npc.has_method("jia_dian_ma"):
-			npc.call("jia_dian_ma", dian_ma)
-			# v2 千眼齐射：每只眼锁一道青绿电束，尺寸随目标体长；缺资源回退旧电圈
-			if TeXiaoKu.bo_ming(&"qian_yan", yu.get_parent(), npc.global_position,
-					TeXiaoKu.ti_kuan(npc) * 1.0) == null:
-				TE_XIAO.fang_dian(yu.get_parent(), npc.global_position, 0.6)
+		var cha: Vector2 = npc.global_position - yu_wei
+		var ju := cha.length()
+		if ju < 0.001 or ju > ban_jing:
+			continue
+		var li_axis := absf(wrapf(cha.angle() - fang.angle(), -PI, PI))
+		if li_axis > ban_jiao:
+			continue
+		hou_xuan.append({"npc": npc, "yong": false})
+	# mu_shu 道电束均匀铺满扇形；每道找「离束轴最近且未占用」的目标（12° 容差）
+	var rong := deg_to_rad(12.0)
+	for i in mu_shu:
+		var jiao := fang.angle() + (-ban_jiao + 2.0 * ban_jiao * (float(i) + 0.5) / float(mu_shu))
+		var mu: Node2D = null
+		var zui_jin := rong
+		for k in hou_xuan.size():
+			if bool(hou_xuan[k]["yong"]):
+				continue
+			var npc: Node2D = hou_xuan[k]["npc"]
+			var li := absf(wrapf((npc.global_position - yu_wei).angle() - jiao, -PI, PI))
+			if li < zui_jin:
+				zui_jin = li
+				mu = npc
+		if mu != null:
+			for k in hou_xuan.size():
+				if hou_xuan[k]["npc"] == mu:
+					hou_xuan[k]["yong"] = true
+					break
+			# 无视防御直伤对首领减半；机械船由自己的 shou_zhi_jie_shang 把「级」换 HP
+			mu.call("shou_zhi_jie_shang", shang_hai * (0.5 if bool(mu.get("shi_boss")) else 1.0))
+			if _ke_yong_mu_biao(mu) and mu.has_method("jia_dian_ma"):
+				mu.call("jia_dian_ma", dian_ma)
+		var zhong: Vector2 = mu.global_position if mu != null else yu_wei + Vector2.RIGHT.rotated(jiao) * ban_jing
+		# v2 千眼齐射：每只眼锁一道青绿电束；缺资源回退旧电圈
+		# jiao（#2 千眼齐射，批次 D，2026-11-27）：电束是横着画的条状素材，不转就永远横躺；
+		# 转到「玩家→目标」方向，看着才是从玩家这边劈过去
+		# 批次 3（2026-11-30）：宽吃玩家体长兜底——以前跟目标体长走，目标小整条电束就几十像素
+		if TeXiaoKu.bo_ming(&"qian_yan", yu.get_parent(), zhong,
+				maxf(TeXiaoKu.ti_kuan(yu), TeXiaoKu.ti_kuan(mu) if mu != null else 0.0),
+				{"jiao": jiao}) == null:
+			TE_XIAO.fang_dian(yu.get_parent(), zhong, 0.6)
 	return true
 
 
@@ -305,7 +412,7 @@ static func _fan_shang_gu_zhi_zhong_jia(yu, neng: NengLi, shu_ju: Dictionary) ->
 # ---- 雷眼锁定（被动）----
 
 static func _geng_xin_lei_yan_suo_ding(yu, neng: NengLi, delta: float) -> void:
-	# 每帧维护“最远目标”锁：目标失效清锁；换锁后有 1 秒静默期，期内不重锁
+	# 每帧维护「最近可吞目标」锁：目标失效清锁；换锁后有 1 秒静默期，期内不重锁
 	var leng := maxf(0.0, float(yu.get_meta(M_LEI_LENG, 0.0)) - delta)
 	yu.set_meta(M_LEI_LENG, leng)
 	var suo_id := int(yu.get_meta(M_LEI_MU, 0))
@@ -315,22 +422,22 @@ static func _geng_xin_lei_yan_suo_ding(yu, neng: NengLi, delta: float) -> void:
 		suo_id = 0
 		if leng > 0.0:
 			return  # 旧目标刚失效但静默期未过：这 1 秒内保持无锁，不立刻换人
-	var zui_yuan := _zhao_zui_yuan_mu_biao(yu)
-	if zui_yuan == null:
+	var zui_jin := _zhao_zui_jin_ke_tun_mu_biao(yu)
+	if zui_jin == null:
 		return
-	var zui_id := int(zui_yuan.get_instance_id())
+	var zui_id := int(zui_jin.get_instance_id())
 	if zui_id == suo_id:
 		return
 	if suo != null and leng > 0.0:
-		return  # 旧锁还有效且仍在静默期：新的更远目标先不抢锁
+		return  # 旧锁还有效且仍在静默期：新目标先不抢锁
 	yu.set_meta(M_LEI_MU, zui_id)
 	yu.set_meta(M_LEI_LENG, maxf(0.0, float(neng.dang_zhi(&"fu_shu_zhi", 1))))
 	# 雷眼锁定（被动）：换锁瞬间雷眼准星在目标上亮起（TASK-032；lei_yan 即专属键）
-	TeXiaoKu.bo_bei_dong(&"lei_yan_suo_ding", yu, zui_yuan)
+	TeXiaoKu.bo_bei_dong(&"lei_yan_suo_ding", yu, zui_jin)
 
 
 static func _wen_lei_yan_suo_ding(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary) -> float:
-	# 只对“当前锁定的最远目标”加咬伤；没锁/目标不匹配一律 1.0
+	# 只对“当前锁定的目标”加咬伤；没锁/目标不匹配一律 1.0
 	if jian != &"yao_shang_bei":
 		return 1.0
 	var mu = shu_ju.get("mu", null)
@@ -359,10 +466,11 @@ static func _shen_wei(yu) -> float:
 
 static func _ban_jing_shen_wei(neng: NengLi, dang: int, yu) -> float:
 	# 读 ban_jing；数据标了 ban_jing_shen_wei 就按身位换算（本鱼种三条主动都标了）
+	# 批次 3（2026-11-30）：统一乘全技能范围乘数（与 yu.ji_neng_ban_jing 同口径）
 	var ban := maxf(0.0, float(neng.dang_zhi(&"ban_jing", dang)))
 	if neng.ban_jing_shen_wei:
-		return ban * _shen_wei(yu)
-	return ban
+		return ban * SHU_ZHI.JI_NENG_FAN_WEI_BEI * _shen_wei(yu)
+	return ban * SHU_ZHI.JI_NENG_FAN_WEI_BEI
 
 
 static func _dang_zhu_dong(neng: NengLi) -> int:
@@ -410,23 +518,29 @@ static func _zhao_zui_jin_mu_biao(yu, ban_jing: float, shu: int) -> Array[Node2D
 	return jie_guo
 
 
-static func _zhao_zui_yuan_mu_biao(yu) -> Node2D:
-	# 全场最远的有效目标（雷眼锁定用）；没有目标返回 null；机械船也可被锁定
+static func _zhao_zui_jin_ke_tun_mu_biao(yu) -> Node2D:
+	# 雷眼锁定选靶（帮吃 2026-11-28）：全场离玩家最近的「吞得下的普通鱼」优先——雷眼指的就是下一口该吃的鱼；
+	# 一条都没有（只剩船/首领/吞不下的大鱼）才退回最近的任意有效目标。没有目标返回 null
 	var zui: Node2D = null
-	var zui_ju := -1.0
+	var zui_ju := INF
+	var hou: Node2D = null
+	var hou_ju := INF
 	for n in _di_ren(yu):
 		var npc := n as Node2D
 		if not _ke_yong_mu_biao(npc):
 			continue
 		var ju: float = yu.global_position.distance_to(npc.global_position)
-		if ju > zui_ju:
+		if ju < hou_ju:
+			hou_ju = ju
+			hou = npc
+		if ju < zui_ju and yu._ke_ji_neng_tun(npc) and yu._tun_de_xia(npc):
 			zui_ju = ju
 			zui = npc
-	return zui
+	return zui if zui != null else hou
 
 
 static func _zhao_yi_id(yu, id: int) -> Node2D:
-	# 按 instance_id 找回锁定目标：死亡/被释放后返回 null（下一帧重新选最远）
+	# 按 instance_id 找回锁定目标：死亡/被释放后返回 null（下一帧重新选最近）
 	if id == 0:
 		return null
 	for n in _di_ren(yu):

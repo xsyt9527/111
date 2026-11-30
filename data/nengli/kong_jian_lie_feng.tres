@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"kong_jian_lie_feng"
 ming_zi = "空间裂缝"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "真空刃射程8/宽1身位，无视防御与体型判定直扣15%体型（boss减半）。"
+miao_shu = "真空刃射程8/宽1身位，无视防御与体型判定直扣15%体型（boss减半）。吞鱼12条升1档：射程8→10→12身位、直扣15→25→35%；3档命中的鱼被裂隙扯向你并撕下一块肉。"
 lai_yuan = "剑鱼"
 suoshu_xing_tai = &"kong_jian_lie_ren_yu"
 lei_xing = 0
@@ -20,8 +20,20 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dan_dao"])
 ban_jing_shen_wei = true
+ke_xuan_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 10.0,
+&"shu_zhi": 25.0
+},
+3: {
+&"ban_jing": 12.0,
+&"shu_zhi": 35.0,
+&"si_lie_la": 3.0
+}
+}

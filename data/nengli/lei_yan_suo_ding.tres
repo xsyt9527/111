@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"lei_yan_suo_ding"
 ming_zi = "雷眼锁定"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "雷眼锁定最远目标：对它造成的伤害+25%；切换目标后1秒内不重新锁定。"
+miao_shu = "雷眼锁定最近的吞得下的鱼：对它造成的伤害+25%，每口咬中多撕一块肉（3s内免门槛整吞）；切换目标后1秒内不重新锁定。吞鱼12条升1档：撕肉直扣0.5→0.75→1.0级。"
 lai_yuan = "大眼金枪鱼"
 suoshu_xing_tai = &"qian_yan_lei_po_yu"
 lei_xing = 1
@@ -20,7 +20,18 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 1.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 ban_jing_shen_wei = false
+dang_biao = {
+1: {
+&"si_rou_shang": 0.5
+},
+2: {
+&"si_rou_shang": 0.75
+},
+3: {
+&"si_rou_shang": 1.0
+}
+}

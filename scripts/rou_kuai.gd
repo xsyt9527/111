@@ -15,6 +15,7 @@ const SHOU_MING := 12.0  # 存活 12 秒，最后 1 秒淡出
 const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # A 核心数值表
 
 var piao_su := Vector2.ZERO  # 漂浮速度（像素/秒）
+var chu_su := Vector2.ZERO  # 投掷初速度（脱手技能用）：非零时 _ready 不随机漂，按这个方向飞
 var yi_cun_huo := 0.0  # 已存活时长（秒）
 var fu_rou_you_er_sheng_yu := 0.0  # 腐肉诱饵剩余（秒）：>0 时发光并主动吸引附近 NPC
 var xi_yin_ban_jing := 0.0  # 腐肉诱饵的吸引半径（世界像素）
@@ -26,9 +27,12 @@ func _ready() -> void:
 	add_to_group("rou_kuai")  # 测试/清场按组找，不靠节点名
 	ji_e = SHU_ZHI.ROU_HUI_JI_E  # A7：鱼肉回饥饿 8（原来硬编码 5）
 	$Sprite2D.texture = TIE_TU_ZU.pick_random()
-	# 随机方向漂出去：别让鱼肉叠在受伤者身上
-	var jiao := randf_range(0.0, TAU)
-	piao_su = Vector2(cos(jiao), sin(jiao)) * randf_range(18.0, 32.0) + Vector2(0.0, -12.0)
+	# 随机方向漂出去：别让鱼肉叠在受伤者身上；脱手投掷的肉按 chu_su 定向飞
+	if chu_su != Vector2.ZERO:
+		piao_su = chu_su
+	else:
+		var jiao := randf_range(0.0, TAU)
+		piao_su = Vector2(cos(jiao), sin(jiao)) * randf_range(18.0, 32.0) + Vector2(0.0, -12.0)
 	rotation = randf_range(-0.25, 0.25)
 	$KeChiDingshi.timeout.connect(_jie_chu_bao_hu)
 	$KeChiDingshi.start()
@@ -38,7 +42,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	yi_cun_huo += delta
 	position += piao_su * delta
-	piao_su = piao_su.move_toward(Vector2(0.0, -8.0), 12.0 * delta)  # 水的阻力：慢慢漂停
+	# 投掷肉用 3 倍水阻：飞行 ~3 秒就刹住（普通掉落肉的慢漂不受影响）
+	piao_su = piao_su.move_toward(Vector2(0.0, -8.0),
+			(36.0 if chu_su != Vector2.ZERO else 12.0) * delta)
 	rotation += sin(yi_cun_huo * 3.0) * 0.15 * delta
 	if yi_cun_huo > SHOU_MING - 1.0:
 		modulate.a = clampf(SHOU_MING - yi_cun_huo, 0.0, 1.0)  # 最后 1 秒淡出

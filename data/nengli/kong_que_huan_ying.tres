@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"kong_que_huan_ying"
 ming_zi = "孔雀幻影"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "生成2个独立游动幻影5s：攻击幻影的NPC中毒（毒晕40%+掉肉0.2级）；真身混入同速开局。"
+miao_shu = "生成2个独立游动幻影5s：幻影身边3身位内的鱼和肉块被引向你的嘴边（4身位/s）；攻击幻影的NPC中毒（毒晕40%+掉肉0.2级）。吞鱼12条升1档：幻影2→3→4个、引鱼圈3→3.75→4.5身位。"
 lai_yuan = "蓑鲉"
 suoshu_xing_tai = &"jiu_wei_du_yu_yao"
 lei_xing = 0
@@ -20,8 +20,25 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.2
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"zhao_huan"])
 ban_jing_shen_wei = false
+dang_biao = {
+1: {
+&"la_ban": 3.0,
+&"la_su": 4.0,
+&"ying_shu": 2.0
+},
+2: {
+&"la_ban": 3.75,
+&"la_su": 4.0,
+&"ying_shu": 3.0
+},
+3: {
+&"la_ban": 4.5,
+&"la_su": 4.0,
+&"ying_shu": 4.0
+}
+}

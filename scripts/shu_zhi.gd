@@ -118,7 +118,7 @@ const JIU_TOU_DIAN_WANG_DIAN_MA := 50.0  # 穿越电网的电麻积累
 const ZUAN_TU_JI_TUI := 1.5  # 螺旋钻突：每目标击退距离（身位）
 const ZUAN_TU_ZUI_DUO := 4  # 最多串 4 条
 const ZUAN_TU_DI_SAN_JIAN := 0.2  # 第 3 条起每条伤害 -20%
-const JU_DU_TU_CI_JU_LI := 1.6  # 剧毒突刺：命中距离（身位）
+const JU_DU_TU_CI_JU_LI := 2.2  # 剧毒突刺：命中距离（身位，2026-11-30 批次3：1.6 太短按不出去）
 const JU_DU_TU_CI_BEI_LV := 2.0  # 剧毒突刺：双倍掉肉
 const KONG_JIAN_KUAN := 1.0  # 空间裂缝：刃宽（身位）
 # 旗鱼组
@@ -140,6 +140,20 @@ const GONG_SHENG_HAI_KUI_JIAN_GE := 4.0  # 共生海葵：自动放毒雾间隔
 const GONG_SHENG_HAI_KUI_MEI_MIAO := 0.1  # 共生海葵：每秒掉肉量
 const GONG_SHENG_HAI_KUI_SHI_CHANG := 3.0  # 共生海葵：毒雾持续
 const MING_LEI_LIN_JI_LEI_BEI := 0.25  # 鸣雷鳞：电麻积累 +25%（范围 +30% 走能力表主值）
-const JU_DU_TU_CI_BAN_JIAO := 30.0  # 剧毒突刺：前方锥形半角（度）
+const JU_DU_TU_CI_BAN_JIAO := 40.0  # 剧毒突刺：前方锥形半角（度，2026-11-30 批次3：30° 太窄按不出去）
 const SHI_HUA_BAN_JIAO := 30.0  # 石化之瞳：前方扇形半角（度，总 60°）
 const KONG_QUE_HUAN_YING_BAN_JING := 1.2  # 孔雀幻影：NPC 咬到幻影的判定半径（身位）
+
+# ---- 连吞狂热（2026-11-29 阶梯质变·爽感批次 1）----
+# 不占技能槽的全局爽感系统：短窗口连吞达标 → 连锁狂热（咬速翻倍 + 自动把身边鱼吸向嘴边 + 金字 COMBO）
+const LIAN_TUN_CHUANG_KOU := 3.0  # 连吞窗口（秒）：窗口内累计吞条数，归零断连
+const LIAN_TUN_MU_BIAO := 4  # 触发连锁狂热所需连吞条数
+const LIAN_TUN_KUANG_RE_SHI_CHANG := 3.0  # 连锁狂热持续（秒）
+const LIAN_TUN_JIA_SU := 0.5  # 连锁狂热咬击间隔倍率（×0.5 = 攻速翻倍）
+const LIAN_TUN_XI_SHEN := 2.5  # 触发时自动吸引身边鱼的范围（身位）
+
+# ---- 批次 3（2026-11-30）：全技能范围统一乘数 ----
+# 用户口径：所有技能的范围判定/指示器一起放大 25%，只动代码入口，不改 data/nengli/*.tres。
+# 落点四处口径一致：yu.ji_neng_ban_jing / yu.miao_zhun_she_cheng（kong_jian+deng_li_zi 分支）/
+# yu._shi_fang_kong_jian / zong_yu._ban_jing_shen_wei / lan_yu._shi_fang_deng_li_zi
+const JI_NENG_FAN_WEI_BEI := 1.25

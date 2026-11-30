@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"ci_chang_hu_bi"
 ming_zi = "磁场护壁"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "半径4身位磁场6s，机器船弹道招（鱼叉/深水炸弹）进入磁场即偏转失效。"
+miao_shu = "半径4身位磁场6s：吞得下的鱼和肉块被吸向嘴边（4身位/s）；机器船弹道招进入磁场即偏转失效。吞鱼12条升1档：拉速4→5→6身位/s，2档起开圈瞬间电麻全圈鱼50→100。"
 lai_yuan = "电鳗"
 suoshu_xing_tai = &"ci_bao_shen_yuan_chong"
 lei_xing = 0
@@ -17,11 +17,21 @@ chi_xu = 6.0
 ban_jing = 4.0
 shu_zhi = 1.0
 npc_shu_zhi = 0.0
-fu_shu_zhi = 0.0
+fu_shu_zhi = 4.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dan_dao"])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"fu_shu_zhi": 5.0,
+&"ci_bao_dian": 50.0
+},
+3: {
+&"fu_shu_zhi": 6.0,
+&"ci_bao_dian": 100.0
+}
+}

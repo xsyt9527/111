@@ -1,24 +1,6 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://dd1nhalynpacu"]
 
-
-[gd_resource type="SpriteFrames" load_steps=17 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/sucai/ji_qi_chuan/chuan_zhao_4zhen.png" id="1_zhao"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
-atlas = ExtResource("1_zhao")
-region = Rect2(0, 0, 512, 512)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
-atlas = ExtResource("1_zhao")
-region = Rect2(512, 0, 512, 512)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
-atlas = ExtResource("1_zhao")
-region = Rect2(1024, 0, 512, 512)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
-atlas = ExtResource("1_zhao")
-region = Rect2(1536, 0, 512, 512)
+[ext_resource type="Texture2D" uid="uid://dx5wk2knj0cjw" path="res://assets/sucai/ji_qi_chuan/chuan_zhao_4zhen.png" id="1_zhao"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4"]
 atlas = ExtResource("1_zhao")
@@ -52,6 +34,22 @@ region = Rect2(5120, 0, 512, 512)
 atlas = ExtResource("1_zhao")
 region = Rect2(5632, 0, 512, 512)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
+atlas = ExtResource("1_zhao")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("1_zhao")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("1_zhao")
+region = Rect2(1024, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("1_zhao")
+region = Rect2(1536, 0, 512, 512)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_12"]
 atlas = ExtResource("1_zhao")
 region = Rect2(6144, 0, 512, 512)
@@ -69,97 +67,72 @@ atlas = ExtResource("1_zhao")
 region = Rect2(7680, 0, 512, 512)
 
 [resource]
-animations = [
-{
-"frames": [
-{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0")
-},
-{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_1")
-},
-{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2")
-},
-{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_3")
-}
-],
-"loop": 0,
-"name": &"tan_zhao",
-"speed": 4.4444
-},
-{
-"frames": [
-{
+animations = [{
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7")
-}
-],
+}],
 "loop": 0,
 "name": &"chuan_mao",
 "speed": 4.4444
-},
-{
-"frames": [
-{
+}, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_9")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_10")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_11")
-}
-],
+}],
 "loop": 0,
 "name": &"shen_zha_dan",
-"speed": 4.0000
-},
-{
-"frames": [
-{
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3")
+}],
+"loop": 0,
+"name": &"tan_zhao",
+"speed": 4.4444
+}, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_12")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_13")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_14")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_15")
-}
-],
+}],
 "loop": 0,
 "name": &"yu_cha",
 "speed": 6.6667
-}
-]
+}]

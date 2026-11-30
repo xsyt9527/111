@@ -1,0 +1,816 @@
+{
+  "schema_version": "1.1",
+  "rig_name": "ShenYuanQuanShiZhiYan",
+  "provider": {
+    "type": "single_image",
+    "texture_path": "res://assets/sucai/shenhai_yu/jinhua_hd/e3_3_shen_yuan_quan_shi_zhi_yan.png",
+    "fallback_size": [
+      1024,
+      1024
+    ],
+    "grid_size": [
+      32,
+      32
+    ],
+    "alpha_threshold": 0.02,
+    "cull_transparent_cells": true
+  },
+  "render_settings": {
+    "pixel_art_mode": false,
+    "integer_pixel_snap": false,
+    "nearest_neighbor": false,
+    "deform_mode": "mesh_weights"
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [
+        560,
+        620
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 150.0,
+      "bone_angle_deg": 0.0,
+      "envelope_radius": 130.0
+    },
+    {
+      "name": "tou_bu",
+      "parent": "root",
+      "position": [
+        200,
+        -225
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 216.4,
+      "bone_angle_deg": -49.7,
+      "envelope_radius": 70.0
+    },
+    {
+      "name": "yan",
+      "parent": "tou_bu",
+      "position": [
+        98,
+        -43
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 90.0,
+      "bone_angle_deg": 90.0,
+      "envelope_radius": 60.0
+    },
+    {
+      "name": "jaw",
+      "parent": "tou_bu",
+      "position": [
+        35,
+        47
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 104.4,
+      "bone_angle_deg": 30.5,
+      "envelope_radius": 46.0
+    },
+    {
+      "name": "shen_1",
+      "parent": "root",
+      "position": [
+        188,
+        -205
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 115.4,
+      "bone_angle_deg": 114.6,
+      "envelope_radius": 72.0
+    },
+    {
+      "name": "shen_2",
+      "parent": "shen_1",
+      "position": [
+        -48,
+        105
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 107.0,
+      "bone_angle_deg": 110.8,
+      "envelope_radius": 74.0
+    },
+    {
+      "name": "shen_3",
+      "parent": "shen_2",
+      "position": [
+        -38,
+        100
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 101.2,
+      "bone_angle_deg": 127.8,
+      "envelope_radius": 76.0
+    },
+    {
+      "name": "shen_4",
+      "parent": "shen_3",
+      "position": [
+        -62,
+        80
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 123.7,
+      "bone_angle_deg": 166.0,
+      "envelope_radius": 80.0
+    },
+    {
+      "name": "shen_5",
+      "parent": "shen_4",
+      "position": [
+        -120,
+        30
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 138.9,
+      "bone_angle_deg": -149.7,
+      "envelope_radius": 76.0
+    },
+    {
+      "name": "wei_ba",
+      "parent": "shen_5",
+      "position": [
+        -120,
+        -70
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 98.5,
+      "bone_angle_deg": -156.0,
+      "envelope_radius": 68.0
+    },
+    {
+      "name": "wei_qi",
+      "parent": "wei_ba",
+      "position": [
+        -90,
+        -40
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 197.2,
+      "bone_angle_deg": 149.5,
+      "envelope_radius": 85.0
+    },
+    {
+      "name": "bei_qi",
+      "parent": "root",
+      "position": [
+        70,
+        -330
+      ],
+      "rotation_deg": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "length": 333.8,
+      "bone_angle_deg": -171.4,
+      "envelope_radius": 85.0
+    }
+  ],
+  "weights": {
+    "mode": "hybrid",
+    "falloff_power": 2.4,
+    "max_influences": 3,
+    "normalize": true
+  },
+  "animations": {
+    "you_yong": {
+      "length": 1.2,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            {
+              "t": 0.0,
+              "dp": [
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.6,
+              "dp": [
+                0,
+                -6
+              ]
+            },
+            {
+              "t": 1.2,
+              "dp": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "tou_bu": {
+          "position": [
+            {
+              "t": 0.0,
+              "dp": [
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.85,
+              "dp": [
+                0,
+                -2
+              ]
+            },
+            {
+              "t": 1.2,
+              "dp": [
+                0,
+                0
+              ]
+            }
+          ],
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.9,
+              "drot_deg": -2.5
+            },
+            {
+              "t": 1.2,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "yan": {
+          "scale": [
+            {
+              "t": 0.0,
+              "dscale": [
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "t": 0.6,
+              "dscale": [
+                1.04,
+                1.04
+              ]
+            },
+            {
+              "t": 1.2,
+              "dscale": [
+                1.0,
+                1.0
+              ]
+            }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.6,
+              "drot_deg": 1.5
+            },
+            {
+              "t": 1.2,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.6,
+              "drot_deg": 4
+            },
+            {
+              "t": 1.2,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "shen_1": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": 2.92},
+            {"t": 0.15, "drot_deg": 1.59},
+            {"t": 0.3, "drot_deg": -0.67},
+            {"t": 0.45, "drot_deg": -2.54},
+            {"t": 0.6, "drot_deg": -2.92},
+            {"t": 0.75, "drot_deg": -1.59},
+            {"t": 0.9, "drot_deg": 0.67},
+            {"t": 1.05, "drot_deg": 2.54},
+            {"t": 1.2, "drot_deg": 2.92}
+          ]
+        },
+        "shen_2": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": 4.24},
+            {"t": 0.15, "drot_deg": 4.87},
+            {"t": 0.3, "drot_deg": 2.65},
+            {"t": 0.45, "drot_deg": -1.12},
+            {"t": 0.6, "drot_deg": -4.24},
+            {"t": 0.75, "drot_deg": -4.87},
+            {"t": 0.9, "drot_deg": -2.65},
+            {"t": 1.05, "drot_deg": 1.12},
+            {"t": 1.2, "drot_deg": 4.24}
+          ]
+        },
+        "shen_3": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": 1.57},
+            {"t": 0.15, "drot_deg": 5.94},
+            {"t": 0.3, "drot_deg": 6.82},
+            {"t": 0.45, "drot_deg": 3.71},
+            {"t": 0.6, "drot_deg": -1.57},
+            {"t": 0.75, "drot_deg": -5.94},
+            {"t": 0.9, "drot_deg": -6.82},
+            {"t": 1.05, "drot_deg": -3.71},
+            {"t": 1.2, "drot_deg": 1.57}
+          ]
+        },
+        "shen_4": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": -4.77},
+            {"t": 0.15, "drot_deg": 2.02},
+            {"t": 0.3, "drot_deg": 7.63},
+            {"t": 0.45, "drot_deg": 8.77},
+            {"t": 0.6, "drot_deg": 4.77},
+            {"t": 0.75, "drot_deg": -2.02},
+            {"t": 0.9, "drot_deg": -7.63},
+            {"t": 1.05, "drot_deg": -8.77},
+            {"t": 1.2, "drot_deg": -4.77}
+          ]
+        },
+        "shen_5": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": -7.79},
+            {"t": 0.15, "drot_deg": -4.24},
+            {"t": 0.3, "drot_deg": 1.8},
+            {"t": 0.45, "drot_deg": 6.78},
+            {"t": 0.6, "drot_deg": 7.79},
+            {"t": 0.75, "drot_deg": 4.24},
+            {"t": 0.9, "drot_deg": -1.8},
+            {"t": 1.05, "drot_deg": -6.78},
+            {"t": 1.2, "drot_deg": -7.79}
+          ]
+        },
+        "wei_ba": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": -5.94},
+            {"t": 0.15, "drot_deg": -6.82},
+            {"t": 0.3, "drot_deg": -3.71},
+            {"t": 0.45, "drot_deg": 1.57},
+            {"t": 0.6, "drot_deg": 5.94},
+            {"t": 0.75, "drot_deg": 6.82},
+            {"t": 0.9, "drot_deg": 3.71},
+            {"t": 1.05, "drot_deg": -1.57},
+            {"t": 1.2, "drot_deg": -5.94}
+          ]
+        },
+        "wei_qi": {
+          "rotation_deg": [
+            {"t": 0.0, "drot_deg": 2.02},
+            {"t": 0.15, "drot_deg": 7.63},
+            {"t": 0.3, "drot_deg": 8.77},
+            {"t": 0.45, "drot_deg": 4.77},
+            {"t": 0.6, "drot_deg": -2.02},
+            {"t": 0.75, "drot_deg": -7.63},
+            {"t": 0.9, "drot_deg": -8.77},
+            {"t": 1.05, "drot_deg": -4.77},
+            {"t": 1.2, "drot_deg": 2.02}
+          ]
+        }
+      }
+    },
+    "ken_shi": {
+      "length": 0.7,
+      "loop": true,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            {
+              "t": 0.0,
+              "dp": [
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.12,
+              "dp": [
+                8,
+                2
+              ]
+            },
+            {
+              "t": 0.28,
+              "dp": [
+                2,
+                0
+              ]
+            },
+            {
+              "t": 0.7,
+              "dp": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "tou_bu": {
+          "position": [
+            {
+              "t": 0.0,
+              "dp": [
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.12,
+              "dp": [
+                14,
+                8
+              ]
+            },
+            {
+              "t": 0.2,
+              "dp": [
+                12,
+                10
+              ]
+            },
+            {
+              "t": 0.28,
+              "dp": [
+                4,
+                2
+              ]
+            },
+            {
+              "t": 0.5,
+              "dp": [
+                8,
+                4
+              ]
+            },
+            {
+              "t": 0.58,
+              "dp": [
+                3,
+                1
+              ]
+            },
+            {
+              "t": 0.7,
+              "dp": [
+                0,
+                0
+              ]
+            }
+          ],
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.12,
+              "drot_deg": 7
+            },
+            {
+              "t": 0.2,
+              "drot_deg": 8
+            },
+            {
+              "t": 0.28,
+              "drot_deg": 2
+            },
+            {
+              "t": 0.5,
+              "drot_deg": 4
+            },
+            {
+              "t": 0.58,
+              "drot_deg": 1
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "jaw": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.12,
+              "drot_deg": 10
+            },
+            {
+              "t": 0.2,
+              "drot_deg": 14
+            },
+            {
+              "t": 0.28,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.5,
+              "drot_deg": 8
+            },
+            {
+              "t": 0.58,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "yan": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.18,
+              "drot_deg": -2
+            },
+            {
+              "t": 0.33,
+              "drot_deg": 1.5
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "bei_qi": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.15,
+              "drot_deg": -3
+            },
+            {
+              "t": 0.3,
+              "drot_deg": 2
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "shen_4": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.12,
+              "drot_deg": -2
+            },
+            {
+              "t": 0.28,
+              "drot_deg": 1.5
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "shen_5": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.14,
+              "drot_deg": -3
+            },
+            {
+              "t": 0.3,
+              "drot_deg": 2
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "wei_ba": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.15,
+              "drot_deg": -4
+            },
+            {
+              "t": 0.3,
+              "drot_deg": 3
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        },
+        "wei_qi": {
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.2,
+              "drot_deg": -3
+            },
+            {
+              "t": 0.35,
+              "drot_deg": 2
+            },
+            {
+              "t": 0.7,
+              "drot_deg": 0
+            }
+          ]
+        }
+      }
+    },
+    "bei_chi": {
+      "length": 0.55,
+      "loop": false,
+      "step": 0.05,
+      "interpolation": "cubic",
+      "tracks": {
+        "root": {
+          "position": [
+            {
+              "t": 0.0,
+              "dp": [
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.1,
+              "dp": [
+                0,
+                -4
+              ]
+            },
+            {
+              "t": 0.3,
+              "dp": [
+                14,
+                -26
+              ]
+            },
+            {
+              "t": 0.55,
+              "dp": [
+                24,
+                -46
+              ]
+            }
+          ],
+          "scale": [
+            {
+              "t": 0.0,
+              "dscale": [
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "t": 0.1,
+              "dscale": [
+                1.15,
+                0.82
+              ]
+            },
+            {
+              "t": 0.28,
+              "dscale": [
+                0.55,
+                0.55
+              ]
+            },
+            {
+              "t": 0.42,
+              "dscale": [
+                0.14,
+                0.14
+              ]
+            },
+            {
+              "t": 0.55,
+              "dscale": [
+                0.01,
+                0.01
+              ]
+            }
+          ],
+          "rotation_deg": [
+            {
+              "t": 0.0,
+              "drot_deg": 0
+            },
+            {
+              "t": 0.28,
+              "drot_deg": 140
+            },
+            {
+              "t": 0.55,
+              "drot_deg": 340
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "scene_path": "res://rigs/generated/ShenYuanQuanShiZhiYan.tscn",
+    "anim_library_path": "res://rigs/generated/ShenYuanQuanShiZhiYan_anims.tres"
+  }
+}

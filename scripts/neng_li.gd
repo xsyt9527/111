@@ -30,6 +30,10 @@ enum LeiXing { ZHU_DONG, BEI_DONG }  # 主动 / 被动
 # TASK-019 单位口径：false 时 ban_jing 是世界像素基准，随玩家 scale 线性放大；
 # true 时 ban_jing 是身位（×100×scale）；两者最终都在 Yu.ji_neng_ban_jing() 换算并套体长下限。
 # 被动不参与这套技能范围换算，保持各自原有口径。
+# ---- 脱手选位（批次 E1，2026-11-27）----
+@export var ke_xuan_wei := false  # true = 脱手选位技：按下先进瞄准态（世界时停，摇杆拖落点），松手才放
+# ---- 大招演出（批次 F，2026-11-27）----
+@export var yan_chu_shi_chang := 1.0  # 专属技出手后的慢放恢复时长（秒）：时间流速爬回正常 + 灰屏退净；只对非脱手专属技生效
 
 
 func shi_zhu_dong() -> bool:

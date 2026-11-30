@@ -1,0 +1,21 @@
+{
+  "task": "TASK-031_jinhua_rig",
+  "status": "verified",
+  "title": "进化形态骨骼动画接入（玩家局内 + 进化弹窗 + 图鉴）",
+  "baseline_note": "接入前所有进化形态外观由 JinHua.dong_hua（6 帧 SpriteFrames）驱动",
+  "entry_points": [
+    "scenes/Yu.tscn: 根节点下 YuRig（scripts/yu_rig_ying_ling.gd）",
+    "scripts/jin_hua_rig_ku.gd: 30 形态注册表（懒加载）",
+    "scripts/yu.gd: _geng_xin_jin_hua_rig / _tun_chi_maichong / _si_wang",
+    "scripts/jin_hua_dan_chuang.gd: _bu_rig（分支卡预览）",
+    "scripts/tu_jian.gd: _bu_ka_rig + TIAN_JIN_HUA_RIG 开关（已点亮进化卡预览）"
+  ],
+  "verification": {
+    "rig_jie_ru_jian_cha": "RIG_JIERU_OK（30/30 可加载、三动画齐全、YuRig 就位、jian_ui 可用）",
+    "main_menu_boot": "pass（headless 90 帧无脚本错误）",
+    "main_scene_boot": "pass（headless 90 帧无脚本错误）",
+    "ui_rig_jie_ru": "TUJIAN_RIGS=27（=已点亮数）、JINHUA_RIGS=3、UI_RIG_OK",
+    "visual": "tests/yu_rig_yanshi.tscn 录制：游戏内尺寸正确、翻转镜像正常、you_yong→ken_shi→bei_chi 顺序播放正常"
+  },
+  "resume_hint": "验证命令见 TASK.md；再跑一遍： -s tests/rig_jie_ru_jian_cha.gd 与 --quit-after 600 res://tests/ui_rig_jie_ru.tscn"
+}

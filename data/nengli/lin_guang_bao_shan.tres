@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"lin_guang_bao_shan"
 ming_zi = "磷光爆闪"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "前摇0.5s后以自身为心，半径3身位致盲3s+电麻50+掉肉0.5；自身反致盲1s、咬伤×0.75。"
+miao_shu = "前摇0.5s后以自身为心，半径3身位致盲3s+电麻50+掉肉0.5；自身反致盲1s、咬伤×0.75。吞鱼12条升1档：半径3→4→5身位、电麻50→75→100、掉肉0.5→0.75；3档致盲3→6s。"
 lai_yuan = "灯笼鱼"
 suoshu_xing_tai = &"bao_lie_lin_guang_shou"
 lei_xing = 0
@@ -20,8 +20,21 @@ npc_shu_zhi = 1.0
 fu_shu_zhi = 0.5
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dian_xi"])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 4.0,
+&"shu_zhi": 75.0,
+&"fu_shu_zhi": 0.75
+},
+3: {
+&"ban_jing": 5.0,
+&"shu_zhi": 100.0,
+&"fu_shu_zhi": 0.75,
+&"chi_xu": 6.0
+}
+}

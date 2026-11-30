@@ -10,14 +10,14 @@ const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # A 核心数值表
 const SHENG_JI_BIAO := preload("res://data/shengji/sheng_ji_biao.tres")  # 隐藏成长升级曲线：与 YuNpc 同表
 const YING_YANG := preload("res://scripts/ying_yang.gd")  # 隐藏营养值系统纯逻辑层（2026-11-20）
 const ER_LIAO_CHANGJING := preload("res://scripts/er_liao_yu.gd")  # 饵料鱼层（A 方案生态死锁防护）
-const ER_LIAO_MEI_FANG_SHU := 10  # 每房常驻饵料鱼条数：1 级 NPC 的基础食物，被吃后持续补
+const ER_LIAO_MEI_FANG_SHU := 14  # 每房常驻饵料鱼条数：1 级 NPC 的基础食物，被吃后持续补（批次 6：10→14）
 const ER_LIAO_BU_HUO_JIAN_GE := 1.5  # 饵料补充检查节拍（秒）：不用每帧扫组
 const SHUA_XIN_JI_CHU := 2  # 第 0 档能刷到 2 级
 const SHUA_XIN_FENG_DING := 10  # 体型上限封顶 10 级（与鱼种表最高级一致）
 const DU_YU_ZUI_DI_DANG := 2  # 狮子鱼（cheng_yu）最低刷新档位：40 秒后（_dang>=2）才可抽到
 const SHUA_XIN_MEI_DANG_SHI_JIAN := 20.0  # 每 20 秒刷新分布上一档（原 60 秒：升级太慢）
-const ZUI_XIAO_JIAN_GE := 0.6  # 两条鱼之间的最短刷新间隔（秒）
-const ZUI_DA_JIAN_GE := 1.8  # 最长刷新间隔（秒）
+const ZUI_XIAO_JIAN_GE := 0.4  # 两条鱼之间的最短刷新间隔（秒）（批次 6：0.6→0.4 补密度）
+const ZUI_DA_JIAN_GE := 1.2  # 最长刷新间隔（秒）（批次 6：1.8→1.2 补密度）
 const LU_REN_JIAN_SHUAI := 0.8  # 每过一档，最低等级鱼占比 ×0.8
 const LU_REN_ZUI_DI := 0.2  # 最低等级鱼占比下限：局末再凶，垫底档也得留口饭吃
 const DA_YU_QUAN_ZHONG_ZHI_SHU := 2.0  # 非小孩鱼的权重 =（体型 / 当前上限）^2
@@ -29,8 +29,16 @@ const JIA_ZAI_AN_QUAN_JIAN_JU := 240.0  # 加载时与玩家的最小距离：�
 const XU_NI_YOU_DONG_JIAN_GE := 0.25  # 未加载房虚拟游动推进节拍（秒）
 const DANG_WEI_TAO_TAI_BI_LI := 0.2  # 每档淘汰未加载房最小约 20%
 const WEI_JIA_ZAI_BAO_DI_BI_LI := 0.6  # 未加载房数量保底 = 上限×0.6（最低 8）
+# ---- 无限世界（2026-11-29）：祖海九宫之外四向外海分块 ----
+const WAI_KUAI_MEI_KUAI_TIAO := 18  # 外海每块预置记录数（批次 6：12→18，用户反馈鱼太少）
+const WAI_KUAI_CHUANG_JIAN_BAN_JING := 2  # 惰性建块半径（块，切比雪夫）：玩家走近才生成
+const WAI_KUAI_BAO_LIU_BAN_JING := 3  # 外海块保留半径：玩家走远整块丢弃（祖海九宫永不丢）
+const WU_XIAN_JIA_ZAI_BIAN_JU := 180.0  # 视野外扩这么多内的记录才建实体
+const WU_XIAN_HUI_SHOU_BIAN_JU := 420.0  # 实体游出视野外扩这么多就写回记录（迟滞带防抖）
+const WU_XIAN_SHI_TI_SHANG_XIAN := 62  # 无限世界全场实体上限（批次 6：42→62，随同屏上限 50 抬）
+const WU_XIAN_JIE_PAI := 0.25  # 无限世界窗口管理节拍（秒）
 
-@export var zuida_shuliang := 35   # 同屏 NPC 鱼数量上限（v0.4 上调 20→35：密度与吞食机会↑；性能靠 0.3 秒思考节流扛）
+@export var zuida_shuliang := 50   # 同屏 NPC 鱼数量上限（批次 6 上调 35→50：用户反馈鱼太少不够爽；性能靠 0.3 秒思考节流扛）
 @export var yu_zhong_zu: Array[YuZhong]  # 鱼种注册表：检查器拖入 .tres——加新鱼不改代码
 @export var lu_ren_zhan_bi := 0.7  # 第 0 档的最低等级鱼（此时即 1 级小孩鱼）占比
 
@@ -47,6 +55,12 @@ var _xu_ni_you_dong_ji_shi := 0.0  # 未加载房虚拟游动累计（每 0.25 �
 var _er_liao_ceng: Node2D = null  # 饵料鱼容器（_ready 里建）
 var _er_liao_bu_huo_ji_shi := 0.0  # 补充检查累计（秒）
 var _an_chi_jie_suan_ji_shi := 0.0  # 暗池统计结算累计（每 30 秒推进一次区域平均等级）
+# 无限世界状态（2026-11-29）：默认关闭，九房记录制门禁行为不变；Main 注入玩家后开启
+var _wu_xian := false  # 无限世界模式开关
+var _wu_xian_wan_jia: Node2D = null  # 跟随的玩家（贴脸保护/窗口中心都按它算）
+var _wai_kuai_zu := {}  # 外海块记录：Vector2i → 记录数组（祖海仍用 _fang_jian_yu_qun）
+var _dang_qian_kuai := Vector2i(1, 1)  # 玩家所在块（祖海中心开局）
+var _chuang_kou_ji_shi := 0.0  # 窗口管理累计（秒）
 
 @onready var dingshi: Timer = $Dingshi  # 定时器子节点（one_shot：每刷一条重新排程）
 
@@ -63,10 +77,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if ZhangBen.jin_hua_dong_jie:
+		return  # 进化时停（2026-11-27）：刷鱼全停（世界是静止的，这 5 秒不补鱼不互吃）
 	# 只负责读档位：刷新分布随档位变化，节奏本身是持续的
 	# 用账本时钟而不是自己累计：暂停、重开、终局都跟账本一致
 	var shang_yi_dang := _dang
 	_dang = int(ZhangBen.ju_nei_shi_jian / SHUA_XIN_MEI_DANG_SHI_JIAN)
+	# 无限世界（2026-11-29）：走窗口制主循环，九房旧逻辑只在未开启时走（门禁行为不变）
+	if _wu_xian:
+		_zou_wu_xian(delta, shang_yi_dang)
+		return
 	# 九房尚未初始化（裸 YuQun 测试夹具）：只更新档位，保持旧的纯函数行为
 	if _fang_jian_yu_qun.is_empty():
 		if shua_xin_ting_zhi:
@@ -96,6 +116,8 @@ func _process(delta: float) -> void:
 
 func _geng_xin_da_yu(delta: float) -> void:
 	# A11：第 4 分钟起按线性收紧的间隔补一条大体型；船降临前一直生效
+	if _wu_xian and _dang_qian_kuai_ring() > 0:
+		return  # 无限世界（2026-11-29）：高营养专线只在祖海生态圈生效，外海成色按环数静态
 	if ZhangBen.ju_nei_shi_jian < da_yu_qi_dian():
 		return
 	_da_yu_ji_shi += delta
@@ -123,6 +145,12 @@ func _geng_xin_er_liao(delta: float) -> void:
 	if _er_liao_bu_huo_ji_shi < ER_LIAO_BU_HUO_JIAN_GE:
 		return
 	_er_liao_bu_huo_ji_shi = 0.0
+	# 无限世界（2026-11-29）：玩家远走后，旧块残留的饵料鱼按距离回收，防止无限堆积
+	if _wu_xian:
+		var shi_wu := _shi_jiao_fan_wei().grow(800.0)
+		for er in _er_liao_ceng.get_children():
+			if er is Node2D and not shi_wu.has_point(er.position):
+				er.queue_free()
 	var xian_you := _er_liao_ceng.get_child_count()
 	var qu := fang_jian_qu
 	for i in range(maxi(0, ER_LIAO_MEI_FANG_SHU - xian_you)):
@@ -158,9 +186,12 @@ func _an_chi_jie_suan_yi_pai() -> void:
 		suo_duan = 1
 	var zeng_liang := YING_YANG.an_chi_cheng_zhang_liang(suo_duan)
 	for pian in range(JIU_FANG_SHU):
-		if pian == _dang_qian_fang_jian or pian >= _fang_jian_yu_qun.size():
+		if pian == _dang_qian_fang_jian:
 			continue
 		for rec in _fang_jian_yu_qun[pian]:
+			var chi_huo = rec.get("node")
+			if typeof(chi_huo) != TYPE_NIL and is_instance_valid(chi_huo) and not chi_huo.si_le:
+				continue  # 无限世界（2026-11-29）：活实体记录的成长由实体自己走
 			if bool(rec.get("man_yang", false)):
 				# 满营养鱼跨区追踪（提案 3.6）：命名个体在暗池也按 20 秒/0.5 级成长，
 				# 与实体 _zou_man_yang_cheng_zhang 同节拍；上限仍 min(玩家+4, 6)，首 120 秒冻结。
@@ -273,10 +304,29 @@ func ting_zhi_shua_xin() -> void:
 	qing_chu_qi_ta_fang_ji_lu()  # TASK-026：人类战开始后玩家不再换房，清掉不可达房间的雷达记录
 
 
+func hui_fu_shua_xin() -> void:
+	# 决战结束复刷（2026-11-29 三次遭遇）：船沉了、结局关闭了 → 回到正常生态继续刷鱼
+	# 停刷时 dingshi 被 stop 过，这里要把下一轮排程重启；九房/无限世界两条主循环共用它
+	shua_xin_ting_zhi = false
+	if is_instance_valid(dingshi) and dingshi.is_stopped():
+		_kai_xia_yi_lun()
+
+
 func qing_chu_qi_ta_fang_ji_lu() -> void:
 	# 人类战开始后玩家不再换房：其它房的鱼永远碰不到——清掉它们的记录，雷达不画不可达红点
 	# 当前房记录保留：停刷不清存量（2026-11-02 拍板）
 	if _fang_jian_yu_qun.is_empty():
+		return
+	if _wu_xian:
+		# 无限世界（2026-11-29）：只清无实体记录（在场鱼继续游），玩家当前块不动
+		for key in _quan_kuai_ming_dan():
+			if key == _dang_qian_kuai:
+				continue
+			var ji_lu: Array = _kuai_ji_lu_qu(key)
+			for i in range(ji_lu.size() - 1, -1, -1):
+				var yu = ji_lu[i].get("node")
+				if typeof(yu) == TYPE_NIL:
+					ji_lu.remove_at(i)
 		return
 	for pian in range(JIU_FANG_SHU):
 		if pian == _dang_qian_fang_jian:
@@ -287,6 +337,19 @@ func qing_chu_qi_ta_fang_ji_lu() -> void:
 func yu_wang_shu(pian: int = -1) -> int:
 	# 某房的鱼王数（默认当前房）：九房记录是权威；裸夹具（测试）退回直接子节点统计
 	# 只数存活的记录：当前房同步会删死鱼记录，未加载房不会被同步，按节点有效性兜底
+	if _wu_xian and pian < 0:
+		# 无限世界（2026-11-29）：名额按「玩家所在块」读记录（祖海/外海同口径）
+		if not is_instance_valid(_wu_xian_wan_jia):
+			return 0
+		var ji_lu_w := _kuai_ji_lu_qu(kuai_hao(_wu_xian_wan_jia.global_position))
+		var shu_w := 0
+		for rec in ji_lu_w:
+			var jie = rec.get("node")
+			if typeof(jie) != TYPE_NIL and (not is_instance_valid(jie) or jie.si_le):
+				continue
+			if int(rec.get("nei_deng", 1)) >= YuNpc.YU_WANG_DENG_JI:
+				shu_w += 1
+		return shu_w
 	var p := _dang_qian_fang_jian if pian < 0 else pian
 	if p < 0 or _fang_jian_yu_qun.is_empty():
 		var shu := 0
@@ -308,6 +371,17 @@ func yu_wang_shu(pian: int = -1) -> int:
 
 func hui_xie_ji_lu(yu: YuNpc) -> void:
 	# 即时回写：鱼王晋升 / 满营养静默成长后同帧就要让记录跟上，不能等下一帧同步
+	if _wu_xian:
+		# 无限世界（2026-11-29）：实体可能属于任意块，全表找它的记录
+		var rec := _zhao_shi_ti_ji_lu(yu)
+		if rec.is_empty():
+			return
+		rec["ti"] = yu.tixing
+		rec["nei_deng"] = yu.deng_ji_nei
+		rec["nei_jing_yan"] = yu.jing_yan_nei
+		rec["ying_yang"] = yu.ying_yang_zhi
+		rec["man_yang"] = yu.man_yang_pin
+		return
 	if _fang_jian_yu_qun.is_empty() or _dang_qian_fang_jian < 0:
 		return
 	for rec in _fang_jian_yu_qun[_dang_qian_fang_jian]:
@@ -571,6 +645,9 @@ func _on_dingshi_timeout() -> void:
 	# 停刷后不再补鱼，也不重新排程：让定时器彻底安静下来
 	if shua_xin_ting_zhi:
 		return
+	if ZhangBen.jin_hua_dong_jie:
+		_kai_xia_yi_lun()  # 进化时停（2026-11-27）：这 5 秒不刷鱼，只把下一轮排到演出之后
+		return
 	# 持续补充：没到上限就再刷一条；满了也照常等下一轮（鱼被吃掉后马上会有新的补进来）
 	if _dangqian_yu_shu() < dang_qian_shang_xian():
 		_shengcheng_yi_tiao()
@@ -647,19 +724,55 @@ func _tong_ping_man_yang_shu() -> int:
 		if zi is YuNpc and zi.man_yang_pin and not zi.si_le:
 			shu += 1
 	for pian in range(JIU_FANG_SHU):
-		if pian == _dang_qian_fang_jian or pian >= _fang_jian_yu_qun.size():
+		if pian == _dang_qian_fang_jian:
 			continue
 		for rec in _fang_jian_yu_qun[pian]:
+			var man_huo = rec.get("node")
+			if typeof(man_huo) != TYPE_NIL and is_instance_valid(man_huo) and not man_huo.si_le:
+				continue  # 活实体已由上面的子节点统计，不重复计数
 			if rec.get("man_yang", false):
 				shu += 1
 	return shu
 
 
 func _sheng_yu(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
-	# 生成一条指定鱼种的 NPC：普通刷新与高营养专刷共用；生成后统一登记到当前房记录
+	# 生成一条指定鱼种的 NPC：普通刷新与高营养专刷共用；生成后统一登记记录
 	# zai_he：生成前注入的字段载荷（如 A11 强制满营养），必须在 add_child 前写入供 _ready 读取
 	var xin_yu: YuNpc = YU_NPC_CHANGJING.instantiate()
 	xin_yu.yu_zhong = zhong  # 数据注入必须在 add_child 前：_ready 要读它
+	if _wu_xian:
+		# 无限世界（2026-11-29）：出生带跟着视野走（祖海/外海都从画面外游入）；
+		# 外海按环数直接成体（不锁出生级），祖海保持出生锁 1 级的温和口径
+		var ring := _dang_qian_kuai_ring()
+		var wai_deng := -1
+		if ring > 0:
+			var fan := wai_hai_deng_ji_fan_wei(ring)
+			wai_deng = randi_range(maxi(fan.x, int(zhong.dengji)), fan.y)
+			xin_yu.chu_sheng_suo_ding = false
+			xin_yu.zai_ru_ti_xing(float(wai_deng), wai_deng, 0, -1.0, false)
+		else:
+			xin_yu.chu_sheng_suo_ding = true
+		for key in zai_he.keys():
+			xin_yu.set(key, zai_he[key])
+		xin_yu.sudu = randf_range(zhong.sudu_fanwei.x, zhong.sudu_fanwei.y)
+		var shi := _shi_jiao_fan_wei()
+		var gao := randf_range(shi.position.y + FANG_JIAN_WAI_BIAN_JU, shi.end.y - FANG_JIAN_WAI_BIAN_JU)
+		var tui := randf_range(0.0, FANG_JIAN_WAI_BIAN_JU)
+		if randf() < 0.5:
+			xin_yu.fangxiang = 1.0
+			xin_yu.position = Vector2(shi.position.x - tui, gao)
+		else:
+			xin_yu.fangxiang = -1.0
+			xin_yu.position = Vector2(shi.end.x + tui, gao)
+		xin_yu.you_yu_qun_guan_li = true
+		add_child(xin_yu)
+		var rec := _xin_ji_lu(zhong, xin_yu.position, xin_yu.fangxiang, xin_yu.sudu)
+		if wai_deng > 0:
+			rec["ti"] = float(wai_deng)
+			rec["nei_deng"] = wai_deng
+		rec["node"] = xin_yu
+		_bao_zheng_kuai(kuai_hao(xin_yu.position)).append(rec)
+		return
 	# A 方案出生锁 1 级（提案 4A）：刷新只定鱼种+营养，体型交给成长系统涌现；首领不受锁
 	xin_yu.chu_sheng_suo_ding = true
 	for key in zai_he.keys():
@@ -767,13 +880,16 @@ func _xu_ni_you_dong_yi_pai(bu_chang: float) -> void:
 	if _fang_jian_yu_qun.is_empty():
 		return
 	for pian in range(JIU_FANG_SHU):
-		if pian == _dang_qian_fang_jian:
-			continue  # 当前房由实体 AI 自己游
+		# 无限世界（2026-11-29）：当前块也可能有无实体记录、别的块也可能有实体；
+		# 统一按「记录有没有活实体」判定——旧模式下等价于只跳过当前房
 		var ji_lu: Array = _fang_jian_yu_qun[pian]
 		var qu := fang_jian_qu_an(pian)
 		var nei := qu.grow(-FANG_JIAN_NEI_BIAN_JU)
 		for i in range(ji_lu.size()):
 			var rec: Dictionary = ji_lu[i]
+			var huo = rec.get("node")
+			if typeof(huo) != TYPE_NIL and is_instance_valid(huo) and not huo.si_le:
+				continue  # 有实体：游动交给实体 AI，记录由同步回写
 			var wei: Vector2 = rec.get("wei", qu.get_center())
 			var fang: float = float(rec.get("fang", -1.0))
 			var su: float = float(rec.get("su", 100.0))
@@ -831,6 +947,10 @@ func _xu_ni_hu_chi(gai_lv := -1.0) -> void:
 		var i := 0
 		while i < ji_lu.size():
 			var chi: Dictionary = ji_lu[i]
+			var chi_huo = chi.get("node")
+			if typeof(chi_huo) != TYPE_NIL and is_instance_valid(chi_huo) and not chi_huo.si_le:
+				i += 1  # 无限世界（2026-11-29）：有实体的记录交给实体互吃，这里只动纯记录
+				continue
 			var zui_xiao_idx := -1
 			var zui_ti := INF
 			var zui_ju := INF
@@ -838,6 +958,9 @@ func _xu_ni_hu_chi(gai_lv := -1.0) -> void:
 				if j == i:
 					continue
 				var mu: Dictionary = ji_lu[j]
+				var mu_huo = mu.get("node")
+				if typeof(mu_huo) != TYPE_NIL and is_instance_valid(mu_huo) and not mu_huo.si_le:
+					continue  # 活实体记录不做虚拟猎物：实体有自己的互吃判定
 				if int(mu.get("nei_deng", 1)) >= YuNpc.YU_WANG_DENG_JI:
 					continue  # TASK-026：鱼王不参与虚拟互吃
 				if float(chi.get("ti", 1.0)) < float(mu.get("ti", 1.0)) * SHU_ZHI.TUN_CHI_BEI_LV:
@@ -897,12 +1020,18 @@ func _dang_ti_tao_tai_he_bu_di() -> void:
 		if pian == _dang_qian_fang_jian:
 			continue  # 当前房走 Dingshi 节奏，不在这里整批换
 		var ji_lu: Array = _fang_jian_yu_qun[pian]
+		# 无限世界（2026-11-29）：有活实体的记录是场上的鱼，档位淘汰只从纯记录里挑
+		var ke_tao: Array[int] = []
+		for idx in range(ji_lu.size()):
+			var tao_huo = ji_lu[idx].get("node")
+			if typeof(tao_huo) != TYPE_NIL and is_instance_valid(tao_huo) and not tao_huo.si_le:
+				continue
+			ke_tao.append(idx)
 		var tao := 0
-		if not ji_lu.is_empty():
-			tao = maxi(1, int(floor(float(ji_lu.size()) * DANG_WEI_TAO_TAI_BI_LI)))
+		if not ke_tao.is_empty():
+			tao = maxi(1, int(floor(float(ke_tao.size()) * DANG_WEI_TAO_TAI_BI_LI)))
 			var pai: Array[int] = []
-			for idx in range(ji_lu.size()):
-				pai.append(idx)
+			pai.assign(ke_tao)
 			pai.sort_custom(func(a, b): return float(ji_lu[a]["ti"]) < float(ji_lu[b]["ti"]))
 			var shan := {}
 			for k in range(tao):
@@ -991,3 +1120,361 @@ func _shi_jiao_fan_wei() -> Rect2:
 	if shi_jiao != null:
 		return Rect2(shi_jiao.get_screen_center_position() - pingmu * 0.5, pingmu)
 	return Rect2(Vector2.ZERO, pingmu)
+
+
+# ============================================================================
+# 无限世界（2026-11-29）：祖海九宫之外四向外海分块生成
+# 祖海（核心九宫）保持温和生态（出生锁 1 级 + 时间档位 + 暗池成长）；
+# 外海块按「环数」定成色——离出生点越远鱼越大越凶；出生点与固定物留在原点。
+# ============================================================================
+
+func kai_qi_wu_xian(wan_jia: Node2D) -> void:
+	# Main 开局注入玩家：祖海九宫照旧预置记录，随后按窗口管理实体进出
+	_wu_xian = true
+	_wu_xian_wan_jia = wan_jia
+	if _fang_jian_yu_qun.is_empty():
+		_chu_shi_hua_jiu_fang()
+	_guan_li_chuang_kou()
+
+
+static func kuai_hao(wei: Vector2) -> Vector2i:
+	# 世界坐标 → 块号：与房间尺寸同款换算，四个方向不设限
+	return Vector2i(int(floor(wei.x / FANG_JIAN_CHI_CUN.x)), int(floor(wei.y / FANG_JIAN_CHI_CUN.y)))
+
+
+func kuai_rect(key: Vector2i) -> Rect2:
+	# 块号 → 世界矩形：外海块与祖海房间同一套尺寸
+	return Rect2(Vector2(float(key.x) * FANG_JIAN_CHI_CUN.x, float(key.y) * FANG_JIAN_CHI_CUN.y), FANG_JIAN_CHI_CUN)
+
+
+static func _shi_he_xin(key: Vector2i) -> bool:
+	# 是否祖海核心九宫（0..2 × 0..2）
+	return key.x >= 0 and key.x <= 2 and key.y >= 0 and key.y <= 2
+
+
+static func kuai_ring(key: Vector2i) -> int:
+	# 距祖海核心的环数（切比雪夫）：0 = 祖海内，1 = 紧贴祖海，越大越远
+	var dx := 0
+	if key.x < 0:
+		dx = -key.x
+	elif key.x > 2:
+		dx = key.x - 2
+	var dy := 0
+	if key.y < 0:
+		dy = -key.y
+	elif key.y > 2:
+		dy = key.y - 2
+	return maxi(dx, dy)
+
+
+static func wai_hai_deng_ji_fan_wei(ring: int) -> Vector2i:
+	# 外海成色区间：环 1 → 1~3 级，环 2 → 3~5，环 3 → 5~7，环 4 → 7~9，环 5+ → 9~10
+	var di := clampi(2 * maxi(ring, 1) - 1, 1, 9)
+	var gao := clampi(2 * maxi(ring, 1) + 1, 2, 10)
+	return Vector2i(di, gao)
+
+
+func _dang_qian_kuai_ring() -> int:
+	return kuai_ring(_dang_qian_kuai)
+
+
+func wai_kuai_ji_lu(key: Vector2i) -> Array:
+	# 测试只读接口：某个外海块的记录数组
+	return _wai_kuai_zu.get(key, [])
+
+
+func wai_kuai_shu() -> int:
+	# 测试只读接口：当前保留的外海块数
+	return _wai_kuai_zu.size()
+
+
+func _zou_wu_xian(delta: float, shang_yi_dang: int) -> void:
+	# 无限世界主循环：窗口按节拍管理实体进出，记录每帧回写；祖海档位生态照常运转
+	_chuang_kou_ji_shi += delta
+	var bao_xian := 0
+	while _chuang_kou_ji_shi >= WU_XIAN_JIE_PAI and bao_xian < 4:
+		_chuang_kou_ji_shi -= WU_XIAN_JIE_PAI
+		_guan_li_chuang_kou()
+		bao_xian += 1
+	_tong_bu_shi_ti()  # 记录是唯一权威：每帧回写 + 清死鱼
+	if shua_xin_ting_zhi:
+		_da_yu_ji_shi = 0.0
+		_hu_chi_ji_shi = 0.0
+		return
+	if _dang > shang_yi_dang:
+		_dang_ti_tao_tai_he_bu_di()  # 祖海温和生态的档位刷新照常（有实体的记录不碰）
+	_xu_ni_you_dong(delta)  # 祖海无实体记录的虚拟游动（外海记录静态，靠近时再活）
+	_xu_ni_hu_chi_wai_kuai()  # 外海块的虚拟互吃（世界不围玩家转）
+	if _dang_qian_kuai_ring() == 0:
+		_geng_xin_da_yu(delta)  # A11 高营养专线只在祖海生态圈生效
+	_geng_xin_an_chi(delta)  # 暗池成长只推进祖海记录（外海成色是静态的）
+	_geng_xin_hu_chi(delta)  # 实体互吃：全场实体统一判定
+	_geng_xin_er_liao(delta)  # 饵料鱼跟着玩家当前块维护
+
+
+func _guan_li_chuang_kou() -> void:
+	# 窗口管理一拍：玩家块号 → 惰性建外海块 → 丢弃走远的外海块 → 实体贴视野进出
+	if not is_instance_valid(_wu_xian_wan_jia):
+		return
+	_dang_qian_kuai = kuai_hao(_wu_xian_wan_jia.global_position)
+	if _shi_he_xin(_dang_qian_kuai):
+		_dang_qian_fang_jian = _dang_qian_kuai.y * 3 + _dang_qian_kuai.x
+	else:
+		_dang_qian_fang_jian = -1  # XiaoDiTu 据此跳过祖海高亮
+	fang_jian_qu = kuai_rect(_dang_qian_kuai)  # 饵料鱼 / A 方案旧接口继续用当前块矩形
+	var shi_jiao := _shi_jiao_fan_wei()
+	# 1) 惰性建块：玩家周围半径 2 的外海块按环数成色预置记录
+	for dy in range(-WAI_KUAI_CHUANG_JIAN_BAN_JING, WAI_KUAI_CHUANG_JIAN_BAN_JING + 1):
+		for dx in range(-WAI_KUAI_CHUANG_JIAN_BAN_JING, WAI_KUAI_CHUANG_JIAN_BAN_JING + 1):
+			var key := _dang_qian_kuai + Vector2i(dx, dy)
+			if _shi_he_xin(key) or _wai_kuai_zu.has(key):
+				continue
+			_chu_jian_wai_kuai(key)
+	# 2) 弃块：超出保留半径的外海块整块丢弃（重访时按新随机重新生成；祖海九宫永不丢）
+	for key in _wai_kuai_zu.keys():
+		if maxi(absi(key.x - _dang_qian_kuai.x), absi(key.y - _dang_qian_kuai.y)) > WAI_KUAI_BAO_LIU_BAN_JING:
+			_wai_kuai_zu.erase(key)
+	# 3) 实体进出：加载圈紧贴视野外沿、回收圈更远一圈（迟滞带防抖）；记录在哪块归哪块管
+	var jia_zai_qu := shi_jiao.grow(WU_XIAN_JIA_ZAI_BIAN_JU)
+	var hui_shou_qu := shi_jiao.grow(WU_XIAN_HUI_SHOU_BIAN_JU)
+	for key in _quan_kuai_ming_dan():
+		var ji_lu: Array = _kuai_ji_lu_qu(key)
+		for i in range(ji_lu.size() - 1, -1, -1):
+			var rec: Dictionary = ji_lu[i]
+			var yu = rec.get("node")
+			if typeof(yu) == TYPE_NIL:
+				if _dangqian_yu_shu() < WU_XIAN_SHI_TI_SHANG_XIAN \
+						and jia_zai_qu.has_point(rec.get("wei", Vector2.INF)):
+					_shi_ti_hua(rec)
+				continue
+			if not is_instance_valid(yu) or yu.si_le:
+				ji_lu.remove_at(i)  # 死鱼/失效：清记录（实体自己会退场）
+				continue
+			if not hui_shou_qu.has_point(yu.position):
+				_xie_hui_shi_ti(rec)  # 游出回收圈：写回记录、释放实体
+
+
+func _quan_kuai_ming_dan() -> Array[Vector2i]:
+	# 全部在册块号：祖海九宫 + 外海字典
+	var men: Array[Vector2i] = []
+	for pian in range(JIU_FANG_SHU):
+		men.append(Vector2i(pian % 3, pian / 3))
+	men.append_array(_wai_kuai_zu.keys())
+	return men
+
+
+func _kuai_ji_lu_qu(key: Vector2i) -> Array:
+	# 块号 → 记录数组（只读语义：外海块不存在时返回临时空数组，别往里 append）
+	if _shi_he_xin(key):
+		return _fang_jian_yu_qun[key.y * 3 + key.x]
+	return _wai_kuai_zu.get(key, [])
+
+
+func _bao_zheng_kuai(key: Vector2i) -> Array:
+	# 块号 → 记录数组（可写语义：外海块不存在就先按环数生成）
+	if _shi_he_xin(key):
+		return _fang_jian_yu_qun[key.y * 3 + key.x]
+	if not _wai_kuai_zu.has(key):
+		_chu_jian_wai_kuai(key)
+	return _wai_kuai_zu[key]
+
+
+func _fu_gai_kuai(qu: Rect2) -> Array[Vector2i]:
+	# 与矩形相交的全部块号
+	var qi := kuai_hao(qu.position)
+	var mo := kuai_hao(qu.end)
+	var men: Array[Vector2i] = []
+	for y in range(qi.y, mo.y + 1):
+		for x in range(qi.x, mo.x + 1):
+			men.append(Vector2i(x, y))
+	return men
+
+
+func _chu_jian_wai_kuai(key: Vector2i) -> void:
+	# 外海块成色：按环数定等级区间，越远越大越凶；只建记录，实体等窗口加载
+	var fan := wai_hai_deng_ji_fan_wei(kuai_ring(key))
+	var ji_lu: Array = []
+	var qu := kuai_rect(key)
+	for i in range(WAI_KUAI_MEI_KUAI_TIAO):
+		var zhong := _chou_wai_hai_zhong(fan.y)
+		if zhong == null:
+			break
+		var deng := randi_range(maxi(fan.x, int(zhong.dengji)), fan.y)
+		var rec := _xin_ji_lu(zhong, _sui_ji_fang_nei_dian(qu),
+				1.0 if randf() < 0.5 else -1.0,
+				randf_range(zhong.sudu_fanwei.x, zhong.sudu_fanwei.y))
+		rec["ti"] = float(deng)
+		rec["nei_deng"] = deng
+		ji_lu.append(rec)
+	_wai_kuai_zu[key] = ji_lu
+
+
+func _chou_wai_hai_zhong(zui_gao: int) -> YuZhong:
+	# 外海鱼种：从上限往下 4 级里抽，等级越高权重越大（远处是猛兽的领地）
+	var ke_xuan: Array[YuZhong] = []
+	var zong := 0.0
+	for z in yu_zhong_zu:
+		if z == null or z.dengji > zui_gao or z.dengji < maxi(1, zui_gao - 4):
+			continue
+		ke_xuan.append(z)
+		zong += pow(float(z.dengji), 1.5)
+	if ke_xuan.is_empty() or zong <= 0.0:
+		return null
+	var dian := randf() * zong
+	for z in ke_xuan:
+		dian -= pow(float(z.dengji), 1.5)
+		if dian <= 0.0:
+			return z
+	return ke_xuan.back()
+
+
+func _shi_ti_hua(rec: Dictionary) -> void:
+	# 记录 → 实体：按记录恢复鱼种/速度/朝向/体型/隐藏成长；贴脸记录沿远离方向推开
+	var zhong = rec.get("zhong")
+	if zhong == null:
+		return
+	var xin_yu: YuNpc = YU_NPC_CHANGJING.instantiate()
+	xin_yu.yu_zhong = zhong
+	xin_yu.sudu = float(rec.get("su", 100.0))
+	xin_yu.fangxiang = float(rec.get("fang", -1.0))
+	var luo_dian := _tui_kai_wan_jia(rec.get("wei", fang_jian_qu.get_center()))
+	xin_yu.position = luo_dian
+	xin_yu.zai_ru_ti_xing(float(rec.get("ti", 1.0)),
+			int(rec.get("nei_deng", 1)), int(rec.get("nei_jing_yan", 0)),
+			float(rec.get("ying_yang", -1.0)), bool(rec.get("man_yang", false)))
+	xin_yu.you_yu_qun_guan_li = true
+	add_child(xin_yu)
+	rec["node"] = xin_yu
+	rec["wei"] = luo_dian
+
+
+func _tui_kai_wan_jia(luo: Vector2) -> Vector2:
+	# 贴脸保护（无房间可夹版）：离玩家不足 240px 的落点沿远离方向推到 240px
+	if not is_instance_valid(_wu_xian_wan_jia):
+		return luo
+	var tui := luo - _wu_xian_wan_jia.global_position
+	if tui.length() >= JIA_ZAI_AN_QUAN_JIAN_JU:
+		return luo
+	if tui.length_squared() < 0.001:
+		tui = Vector2.RIGHT
+	return _wu_xian_wan_jia.global_position + tui.normalized() * JIA_ZAI_AN_QUAN_JIAN_JU
+
+
+func _xie_hui_shi_ti(rec: Dictionary) -> void:
+	# 实体 → 记录：回写全部状态字段并释放节点（记录保留，窗口再回来时恢复）
+	var yu = rec.get("node")
+	if typeof(yu) == TYPE_NIL:
+		return
+	if not is_instance_valid(yu):
+		rec["node"] = null
+		return
+	if yu.si_le:
+		return  # 死鱼交给同步清理
+	rec["wei"] = yu.position
+	rec["ti"] = yu.tixing
+	rec["nei_deng"] = yu.deng_ji_nei
+	rec["nei_jing_yan"] = yu.jing_yan_nei
+	rec["ying_yang"] = yu.ying_yang_zhi
+	rec["man_yang"] = yu.man_yang_pin
+	rec["su"] = yu.sudu
+	rec["fang"] = yu.fangxiang
+	rec["node"] = null
+	if yu.get_parent() == self:
+		remove_child(yu)
+	yu.queue_free()
+
+
+func _tong_bu_shi_ti() -> void:
+	# 每帧同步：视野附近各块的有实体记录回写状态、清死鱼；跨块迁移的记录归入新块
+	if not is_instance_valid(_wu_xian_wan_jia):
+		return
+	var fang_wei := _shi_jiao_fan_wei().grow(WU_XIAN_HUI_SHOU_BIAN_JU + 400.0)
+	for key in _fu_gai_kuai(fang_wei):
+		var ji_lu: Array = _kuai_ji_lu_qu(key)
+		for i in range(ji_lu.size() - 1, -1, -1):
+			var rec: Dictionary = ji_lu[i]
+			var yu = rec.get("node")
+			if typeof(yu) == TYPE_NIL:
+				continue
+			if not is_instance_valid(yu) or yu.si_le:
+				ji_lu.remove_at(i)
+				continue
+			rec["wei"] = yu.position
+			rec["ti"] = yu.tixing
+			rec["nei_deng"] = yu.deng_ji_nei
+			rec["nei_jing_yan"] = yu.jing_yan_nei
+			rec["ying_yang"] = yu.ying_yang_zhi
+			rec["man_yang"] = yu.man_yang_pin
+			rec["su"] = yu.sudu
+			rec["fang"] = yu.fangxiang
+			_jia_zhu_dao_kuai(yu, key)  # 家块外扩 60px 缓冲带：越界夹回并翻转
+			var xin_kuai := kuai_hao(yu.position)
+			if xin_kuai != key:
+				ji_lu.remove_at(i)
+				_bao_zheng_kuai(xin_kuai).append(rec)
+
+
+func _jia_zhu_dao_kuai(yu: YuNpc, key: Vector2i) -> void:
+	# 无限世界版边界夹取：托管鱼留在自己家块外扩 60px 的缓冲带内（与祖海房间规则同款）
+	var bian := kuai_rect(key).grow(FANG_JIAN_WAI_BIAN_JU)
+	var wei: Vector2 = yu.position
+	if wei.x < bian.position.x:
+		wei.x = bian.position.x
+		yu.fangxiang = 1.0
+	elif wei.x > bian.end.x:
+		wei.x = bian.end.x
+		yu.fangxiang = -1.0
+	if wei.y < bian.position.y:
+		wei.y = bian.position.y
+	elif wei.y > bian.end.y:
+		wei.y = bian.end.y
+	if wei != yu.position:
+		yu.position = wei
+
+
+func _xu_ni_hu_chi_wai_kuai() -> void:
+	# 外海块虚拟互吃：与 A14 实体互吃同口径（140px / 1.1 倍 / 35%），按块内记录结算
+	if _wai_kuai_zu.is_empty():
+		return
+	for key in _wai_kuai_zu.keys():
+		var ji_lu: Array = _wai_kuai_zu[key]
+		var i := 0
+		while i < ji_lu.size():
+			var chi: Dictionary = ji_lu[i]
+			var chi_huo = chi.get("node")
+			if typeof(chi_huo) != TYPE_NIL and is_instance_valid(chi_huo) and not chi_huo.si_le:
+				i += 1
+				continue
+			var zui_xiao_idx := -1
+			var zui_ti := INF
+			for j in range(ji_lu.size()):
+				if j == i:
+					continue
+				var mu: Dictionary = ji_lu[j]
+				var mu_huo = mu.get("node")
+				if typeof(mu_huo) != TYPE_NIL and is_instance_valid(mu_huo) and not mu_huo.si_le:
+					continue
+				if float(chi.get("ti", 1.0)) < float(mu.get("ti", 1.0)) * SHU_ZHI.TUN_CHI_BEI_LV:
+					continue
+				var ju: float = (mu.get("wei", Vector2.ZERO) as Vector2).distance_to(
+						chi.get("wei", Vector2.ZERO))
+				if ju > SHU_ZHI.NPC_HU_CHI_BAN_JING:
+					continue
+				if float(mu.get("ti", 1.0)) < zui_ti - 0.0001:
+					zui_ti = float(mu.get("ti", 1.0))
+					zui_xiao_idx = j
+			if zui_xiao_idx >= 0 and randf() < SHU_ZHI.NPC_HU_CHI_GAI_LV:
+				_xu_ni_chi_diao(chi, ji_lu[zui_xiao_idx], -1)
+				ji_lu.remove_at(zui_xiao_idx)
+				if zui_xiao_idx < i:
+					i -= 1
+			i += 1
+
+
+func _zhao_shi_ti_ji_lu(yu: Node) -> Dictionary:
+	# 全表找某实体的记录（即时回写用）：按块扫，找不到返回空字典
+	for key in _quan_kuai_ming_dan():
+		for rec in _kuai_ji_lu_qu(key):
+			if rec.get("node") == yu:
+				return rec
+	return {}

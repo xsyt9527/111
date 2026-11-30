@@ -26,6 +26,9 @@ const YIN_XIAO_BIAO: Dictionary = {
 	&"sheng_li": preload("res://assets/yinxiao/yin_xiao_sheng_li.wav"),        # F18 胜利结算
 	&"shi_bai": preload("res://assets/yinxiao/yin_xiao_shi_bai.wav"),          # F19 失败结算
 	&"an_niu": preload("res://assets/yinxiao/yin_xiao_an_niu.wav"),            # F13 按钮点击
+	# 2026-11-27 进化演出专用（当前是程序合成占位，正式素材见 docs/音乐音效需求_替换采购清单）
+	&"jin_hua_qi": preload("res://assets/yinxiao/yin_xiao_jin_hua_qi.wav"),   # 进化聚能：上行 riser（旧形态发白颤抖阶段）
+	&"jin_hua_bao": preload("res://assets/yinxiao/yin_xiao_jin_hua_bao.wav"),  # 进化亮相：白闪 + 大调琶音钟
 }
 const BGM_SHEN_HAI := preload("res://assets/yinxiao/bgm_shen_hai.wav")  # 深海摇篮：主界面/选角/结算/默认氛围
 const BGM_QU_MU: Dictionary = {
@@ -62,7 +65,9 @@ func _ready() -> void:
 		_kai_xun_huan(BGM_QU_MU[qu])
 	# 兜底：万一某个流没打上循环（例如将来换成 ogg），播完手动续，
 	# 选择页/主场景/结算页同一首不断曲
-	_bgm.finished.connect(func() -> void: _bgm.play())
+	# 绑定方法而非 lambda：lambda 隐式捕获 self，退出时音频停播触发 finished 时 self 可能已释放，
+	# 会报 "Lambda capture was freed" 污染门禁输出；绑定 callable 随播放器释放自动失效，无此问题
+	_bgm.finished.connect(_bgm.play)
 	# 启动时应用玩家设置：CunDang 在本 Autoload 之前 ready（project.godot 顺序），缓存字段已就绪
 	# 按路径找：--script 模式不注册 Autoload，编译期引用会让那些测试全红（ce_panding 老规矩）
 	var cd := get_node_or_null("/root/CunDang")

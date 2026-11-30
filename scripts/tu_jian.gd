@@ -5,12 +5,22 @@ extends CanvasLayer
 const CHUAN_ZHAO_DONG_HUA := preload("res://data/donghua/chuan_zhao_4zhen.tres")
 const CHUAN_DONG_HUA := preload("res://data/donghua/ji_qi_chuan_4zhen.tres")
 
+const TIAN_JIN_HUA_RIG := true  # 图鉴进化卡：true=骨骼动画预览，false=退回静态贴图（低配机可关）
+
 const CHUAN_KA: Array[Dictionary] = [
 	{"ming": "深水炸弹", "tu": "shen_zha_dan", "miao": "0.5 秒预警后在目标位置爆炸，半径 240。对鲸鲨伤害 ×0.8，是船开局优先打鲸鲨的手段。"},
 	{"ming": "船锚横扫", "tu": "chuan_mao", "miao": "朝目标方向横扫 150°：内径 100、外径 480。命中吃 0.7 伤害并被击退 440 像素。"},
 	{"ming": "探照灯扫描", "tu": "tan_zhao", "miao": "1120 长、±18° 的光锥，无伤害；被照到移速降到 55%，离开后仍残留 0.4 秒。"},
 	{"ming": "鱼叉齐射", "tu": "yu_cha", "miao": "三发鱼叉间隔 0.1 秒，射程 1300，会预判 0.15 秒后的位置；单发命中 0.6 伤害。"},
 ]
+
+# 船四招图鉴卡图（2026-11-26 boss_skill_cards_1024 交付；旧 16 帧合图取帧已退役）
+const CHUAN_KA_TU := {
+	"shen_zha_dan": preload("res://assets/sucai/chuan_ka/shen_zha_dan.png"),
+	"chuan_mao": preload("res://assets/sucai/chuan_ka/chuan_mao.png"),
+	"tan_zhao": preload("res://assets/sucai/chuan_ka/tan_zhao.png"),
+	"yu_cha": preload("res://assets/sucai/chuan_ka/yu_cha.png"),
+}
 
 # 船四招 → v2 特效键（渔网/机械臂招式已删除，图鉴卡同步移除，不挂预览按钮）
 const CHUAN_YU_LAN := {
@@ -51,14 +61,24 @@ const BEI_DONG_YU_LAN := {
 	&"ju_qun": &"bd_ju_qun",
 	&"xing_chuan_bo_san": &"bd_xing_chuan_bo_san",
 	&"ji_guang_gui_ji": &"ji_guang",
-	&"dian_gan_shou_qi": &"jn_dian_gan",
+	&"dian_gan_shou_qi": &"dian_gan_shou_qi",
 	&"du_ji_hu_ti": &"bd_du_ji_hu_ti",
 	&"du_xian": &"bd_du_xian",
-	&"xiu_lin": &"jn_dian_gan",
-	&"bao_shi_lian_suo": &"fb_lian_suo",
+	&"xiu_lin": &"xiu_lin",
+	&"bao_shi_lian_suo": &"bao_shi_lian_suo",
 	&"jue_jing_fan_yao": &"bd_jue_jing_fan_yao",
-	&"si_lie_chi": &"fb_chi_rou",
+	&"si_lie_chi": &"si_lie_chi",
+	# 被动补全批（all_119）：通用被动专属 bd_ 键（xin_ku_id 的 bd_ 兜底解析）
+	&"bei_ci_zhi_jue": &"bd_bei_ci_zhi_jue",
+	&"fu_rou_you_er": &"bd_fu_rou_you_er",
+	&"lie_shou_zhi_jue": &"bd_lie_shou_zhi_jue",
+	&"ruan_lin": &"bd_ruan_lin",
+	&"shi_fu_zhe": &"bd_shi_fu_zhe",
+	&"da_wei_wang": &"bd_da_wei_wang",
+	&"ling_min_wei_qi": &"bd_ling_min_wei_qi",
+	&"ji_e_nai_shou": &"bd_ji_e_nai_shou",
 }
+# TASK-032 新程序特效库映射表与基准宽统一收在 TeXiaoKu（战斗与图鉴共用一份，xin_ku_id 查询）
 
 const YU_KA: Array[Dictionary] = [
 	{"ming": "凹凸蜗牛鱼", "id": &"ao_tu_wo_niu_yu", "path": "res://data/xingtai/ao_tu_wo_niu_yu.tres"},
@@ -150,6 +170,8 @@ func _tian_chuan() -> void:
 		var tu: Texture2D = null
 		if ka["tu"] == "chuan":
 			tu = CHUAN_DONG_HUA.get_frame_texture(&"dong", 0)
+		elif CHUAN_KA_TU.has(ka["tu"]):
+			tu = CHUAN_KA_TU[ka["tu"]]  # 2026-11-26 boss skill cards 专属卡图
 		else:
 			tu = CHUAN_ZHAO_DONG_HUA.get_frame_texture(StringName(ka["tu"]), 0)
 		# 现存四招挂特效预览：点按钮直接播，不必开船进局等 CD
@@ -203,6 +225,39 @@ func _tian_jin_hua() -> void:
 			_jia_ka(jin_hua.ming_zi, "%s · %s" % [jin_hua.ji_yu_ming, jin_hua.fen_zhi_ming()],
 					miao, jin_hua.tie_tu, jin_hua.fen_zhi_se(),
 					_xiang_qing_shu_ju(jin_hua, true), false)
+			_bu_ka_rig(jin_hua)  # 点亮的进化卡：换上骨骼动画预览（you_yong 循环）
+
+
+func _bu_ka_rig(jin_hua: JinHua) -> void:
+	# 上图鉴卡面动态预览：刚建的卡（wang_ge 最后一个孩子）里塞 rig，静态贴图让位
+	if not TIAN_JIN_HUA_RIG:
+		return
+	var ka := wang_ge.get_child(wang_ge.get_child_count() - 1)
+	var kuang := _zhao_tu_kuang(ka)
+	if kuang == null:
+		return
+	var kuan := kuang.custom_minimum_size.x
+	if kuan <= 1.0:
+		kuan = 248.0
+	var biao := YuRigYingLing.jian_ui(jin_hua.bian_hao, kuan)
+	if biao == null:
+		return  # 没有 rig 的形态：保留静态贴图兜底
+	biao.name = "YuRig"
+	kuang.texture = null
+	kuang.add_child(biao)
+	await get_tree().process_frame
+	biao.position = kuang.size * 0.5
+
+
+func _zhao_tu_kuang(node: Node) -> TextureRect:
+	# 找卡里的卡图区：_jia_ka 固定结构 PanelContainer>VBox>TextureRect 第一个
+	if node is TextureRect:
+		return node as TextureRect
+	for zi in node.get_children():
+		var r := _zhao_tu_kuang(zi)
+		if r != null:
+			return r
+	return null
 
 
 func _jin_hua_fen_zhi_wen(yu_zhong_id: StringName) -> String:
@@ -341,8 +396,8 @@ func _jia_ka(ti_ming: String, fu_ming: String, miao: String,
 	jie_shao.custom_minimum_size = Vector2(248, 72)
 	lie.add_child(jie_shao)
 
-	if String(yu_lan_key) != "" and TeXiaoKu.you(yu_lan_key):
-		# 预览按钮：只挂有 v2 资源的卡；子控件默认 STOP，父容器 IGNORE 不影响它收点击
+	if String(yu_lan_key) != "" and (TeXiaoKu.you(yu_lan_key) or _xin_ku_you(yu_lan_key)):
+		# 预览按钮：有 v2 资源或命中 TASK-032 新程序特效库都挂；子控件默认 STOP，父容器 IGNORE 不影响它收点击
 		var yu_lan := Button.new()
 		yu_lan.text = "预览特效 ＞"
 		yu_lan.custom_minimum_size = Vector2(0, 36)
@@ -545,25 +600,54 @@ func _on_yu_lan_chi_cun(zhi: float) -> void:
 
 
 func _chong_bo_yu_lan() -> void:
-	# 播一帧预览：chi_xu=0 交给重播定时器接管，循环特效不会自己淡出
+	# 播一帧预览：优先播 TASK-032 新程序特效库，库里没有再回退旧 v2 烘焙资源
 	if _yu_lan_zhe == null or not _yu_lan_zhe.visible:
 		return
 	_yu_lan_ci += 1
 	_qing_yu_lan_tai()
 	if String(_yu_lan_key) == "":
 		return
+	var xin_fx := _bo_xin_ku_yu_lan()
+	if xin_fx != null:
+		_yu_lan_pai_cheng(xin_fx.loop, xin_fx.duration, "新程序特效 %s" % xin_fx.vfx_id)
+		return
 	var fx := TeXiaoKu.bo_ming(_yu_lan_key, _yu_lan_tai, _yu_lan_tai.global_position,
-			_yu_lan_kuan, {"chi_xu": 0.0})
+			_yu_lan_kuan, {"chi_xu": 0.0}) as AnimatedSprite2D
 	if fx == null:
 		_yu_lan_ti_shi.text = "资源缺失：%s" % _yu_lan_key
 		return
-	var xun_huan := fx.sprite_frames.get_animation_loop(&"bao")
-	var zhen := fx.sprite_frames.get_frame_count(&"bao")
-	var fps := fx.sprite_frames.get_animation_speed(&"bao")
-	var shi := float(zhen) / maxf(fps, 1.0)
-	_yu_lan_ti_shi.text = "拖动滑杆：特效随目标像素宽等比放大 · %s · 自动循环预览" % (
-			"循环" if xun_huan else "单次")
-	# 单次播完停半秒再重播；循环播两轮再重播（确保看到完整节奏）
+	var shi := float(fx.sprite_frames.get_frame_count(&"bao")) \
+			/ maxf(fx.sprite_frames.get_animation_speed(&"bao"), 1.0)
+	_yu_lan_pai_cheng(fx.sprite_frames.get_animation_loop(&"bao"), shi,
+			"拖动滑杆：特效随目标像素宽等比放大")
+
+
+func _xin_ku_you(key: StringName) -> bool:
+	# 该预览键能否落到 TASK-032 新程序特效库：能落到就给预览按钮
+	return TeXiaoKu.xin_ku_id(key) != ""
+
+
+func _bo_xin_ku_yu_lan() -> PixelVfxNode:
+	# 新库播放：id 由 TeXiaoKu.xin_ku_id 统一解析；库内无此 id 返回 null 走旧资源
+	var xin_id := TeXiaoKu.xin_ku_id(_yu_lan_key)
+	if xin_id == "":
+		return null
+	var fx := VfxManager.play_vfx(_yu_lan_tai, xin_id, Vector2.ZERO, 0.0, 1.0)
+	if fx == null:
+		return null
+	# 缩放归一：滑杆宽就是目标宽，覆盖库内设计系数（与战斗口径一致）
+	var suo := _yu_lan_kuan / TeXiaoKu.XIN_KU_JI_ZHUN
+	fx.effect_scale = suo
+	fx.scale = Vector2.ONE * suo
+	if fx == null:
+		return null
+	fx.add_to_group(&"xiang_su_te_xiao")  # 关预览时与旧特效节点一起被清掉
+	return fx
+
+
+func _yu_lan_pai_cheng(xun_huan: bool, shi: float, qian_zhui: String) -> void:
+	# 预览排程：单次播完停半秒再重播；循环播两轮再重播（确保看到完整节奏）
+	_yu_lan_ti_shi.text = "%s · %s · 自动循环预览" % [qian_zhui, "循环" if xun_huan else "单次"]
 	var deng := shi * 2.0 + 0.2 if xun_huan else shi + 0.5
 	var shu := get_tree()
 	if shu == null:

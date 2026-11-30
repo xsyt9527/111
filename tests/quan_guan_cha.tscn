@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/quan_guan_cha.gd" id="1_qgc"]
+
+[node name="QuanGuanCha" type="Node2D"]
+script = ExtResource("1_qgc")

@@ -63,11 +63,14 @@ func _ce_shu_ju() -> void:
 		if neng.shi_zhu_dong():
 			assert_true(neng.tu_biao != null, "%s 主动图标已接入" % String(id))
 		else:
-			assert_true(neng.tu_biao == null, "%s 被动图标待补（留空）" % String(id))
+			assert_true(neng.tu_biao != null, "%s 被动图标已接入" % String(id))
 		assert_true(neng.suoshu_xing_tai == qi_wang["xing_tai"], "%s 绑定形态正确" % String(id))
 		assert_eq(neng.lei_xing, int(qi_wang["lei"]), "%s 主动/被动类型正确" % String(id))
-		assert_eq(neng.zui_da_dang, 1, "%s 单档/单层" % String(id))
-		assert_true(neng.dang_biao.is_empty(), "%s 档位表留空" % String(id))
+		# 批次 4：阶梯质变/帮吃技天生多档带 dang_biao，单档断言放行
+		var duo_dang: bool = ZhangBen.ZHI_BIAN_FAN_WEI.has(id) or ZhangBen.BANG_CHI_12.has(id)
+		assert_true(neng.zui_da_dang >= 1 and (neng.zui_da_dang == 1 or duo_dang),
+				"%s 单档/单层（阶梯质变/帮吃技放行多档）" % String(id))
+		assert_true(neng.dang_biao.is_empty() or duo_dang, "%s 档位表留空（放行同上）" % String(id))
 		assert_zhi(neng.leng_que, float(qi_wang["leng"]), "%s 冷却数值正确" % String(id))
 		assert_zhi(neng.shu_zhi, float(qi_wang["shu"]), "%s 主数值正确" % String(id))
 		if neng.shi_zhu_dong():
@@ -193,13 +196,39 @@ func _ce_gui_huo() -> void:
 				var ju_1 := huo.global_position.distance_to(jin.global_position)
 				assert_true(ju_1 < ju_0, "鬼火每帧向目标推进")
 			for i in range(8):
-				if not yu.has_meta(META_GUI_HUO):
+				if jin.you_zhuang_tai(&"mei_huo"):
 					break
 				ZHUAN_SHU_KU.geng_xin(yu, 0.05)
 	assert_true(jin.you_zhuang_tai(&"mei_huo"), "鬼火命中最近目标魅惑")
 	assert_zhi(jin.zhuang_tai_sheng_yu(&"mei_huo"), 3.0, "魅惑持续 3s")
 	assert_true(not yuan.you_zhuang_tai(&"mei_huo"), "非最近目标不被魅惑")
-	assert_true(not yu.has_meta(META_GUI_HUO), "命中后鬼火状态清理")
+	# 2026-11-28 帮吃：命中后鬼火不散，进入引路段（meta 带剩余秒），魅惑到点才清
+	var yin_zhuang = yu.get_meta(META_GUI_HUO, null)
+	assert_true(yin_zhuang is Dictionary and yin_zhuang.has(&"sheng_yu"), "命中后进入鬼火引路段")
+	ZHUAN_SHU_KU.geng_xin(yu, 3.2)
+	assert_true(not yu.has_meta(META_GUI_HUO), "魅惑到点：鬼火引路段清理")
+	# 2026-11-30 崩溃回归：魅惑鱼被吞（节点真释放）后引路段会读到 freed 引用——
+	# 修前 191/192 行 `as Node2D` 每帧抛「Trying to cast a freed object」（练习场 14:12/14:13 两场日志确凿），
+	# 修后先 is_instance_valid 再转换：不报错、meta 安静清理
+	var beng := _zao_yu(3.0, yu.position + Vector2(150, 0))
+	# 夹具坑：测试场景无相机（框=原点 0,0~1280,720），玩家和测试鱼全在出屏区，
+	# yu_npc 出屏回收每帧检查（不在 ai 分支内）——await 一帧真实物理就会把非 boss 夹具鱼回收掉。
+	# yuan/jin 后面 boss 用例还要用，设 boss 免回收；beng 是本用例目标，主动 queue_free 不受影响
+	yuan.shi_boss = true
+	jin.shi_boss = true
+	jin.position = yu.position + Vector2(600, 0)  # 施放前挪远：鬼火锁最近目标，不能让 jin(120px 遗留位) 抢了 beng(150px)
+	yu.zhu_dong_leng_que.clear()
+	assert_true(yu.shi_fang_zhu_dong(neng), "崩溃回归：重新施放鬼火引路")
+	for i in range(10):
+		ZHUAN_SHU_KU.geng_xin(yu, 0.05)
+		var hui_zhuang = yu.get_meta(META_GUI_HUO, null)
+		if hui_zhuang is Dictionary and hui_zhuang.has(&"sheng_yu"):
+			break
+	assert_true(yu.has_meta(META_GUI_HUO), "崩溃回归：命中后进入引路段")
+	beng.queue_free()
+	await get_tree().process_frame  # 等目标鱼真释放：meta 里只剩 freed 引用（= 实机「鱼被吞进嘴」现场）
+	ZHUAN_SHU_KU.geng_xin(yu, 0.05)
+	assert_true(not yu.has_meta(META_GUI_HUO), "崩溃回归：目标鱼被吞后引路段安静清理（不再刷 freed 报错）")
 	# boss 免疫魅惑（仍会飞过去命中，但状态挂不上）
 	jin.position = yu.position + Vector2(600, 0)
 	yuan.position = yu.position + Vector2(100, 0)
@@ -241,15 +270,21 @@ func _ce_xing_chen() -> void:
 	var ti_0 := yu.tixing
 	yu.shou_dao_yao_ji(10.0, npc, "shen")
 	assert_zhi(yu.tixing, ti_0, "隐身期间受击不掉体型")
-	# 攻击破隐：返回 false（不吃事件），同时星座余晖给 1s
+	# 批次 4 定时隐身：咬小鱼不破隐（隐身照旧、余晖不给、倍率不消耗）
 	yu._ni_liu_sheng_yu = 0.0
 	yu.wudi = false
 	var chi := ZHUAN_SHU_KU.shi_jian(yu, &"yao_zhong", {"mu": npc, "bu": "shen", "shang_hai": 1.0})
 	assert_true(not chi, "咬中事件不被吃掉")
-	assert_true(not yu.has_meta(META_YIN_SHEN), "攻击破隐清理状态")
-	assert_zhi(yu._ni_liu_sheng_yu, 1.0, "攻击破隐后星座余晖 1s")
+	assert_true(yu.has_meta(META_YIN_SHEN), "咬小鱼不破隐")
+	assert_zhi(yu._ni_liu_sheng_yu, 0.0, "咬小鱼不给星座余晖")
+	# 咬比自己大的鱼：破隐 + 星座余晖 1s
+	var da := _zao_yu(99.0, yu.position + Vector2(300, 0))
+	var chi2 := ZHUAN_SHU_KU.shi_jian(yu, &"yao_zhong", {"mu": da, "bu": "shen", "shang_hai": 1.0})
+	assert_true(not chi2, "咬大鱼事件不被吃掉")
+	assert_true(not yu.has_meta(META_YIN_SHEN), "咬大鱼破隐清理状态")
+	assert_zhi(yu._ni_liu_sheng_yu, 1.0, "咬大鱼破隐后星座余晖 1s")
 	assert_zhi(ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}), 1.0, "破隐后感知倍率恢复")
-	# 受击破隐：同样返回 false，只给无敌
+	# 受击不再破隐（批次 4）：隐身照旧，也不给余晖
 	yu.zhu_dong_leng_que.clear()
 	yu._ni_liu_sheng_yu = 0.0
 	assert_true(yu.shi_fang_zhu_dong(neng), "再次施放星辰隐形")
@@ -257,8 +292,8 @@ func _ce_xing_chen() -> void:
 	var bei_chi := ZHUAN_SHU_KU.shi_jian(yu, &"bei_yao",
 			{"lai_yuan": npc, "shang_hai": 10.0, "bu": "shen"})
 	assert_true(not bei_chi, "受击事件不被吃掉（只给无敌不整口免伤）")
-	assert_true(not yu.has_meta(META_YIN_SHEN), "受击破隐清理状态")
-	assert_zhi(yu._ni_liu_sheng_yu, 1.0, "受击破隐后星座余晖 1s")
+	assert_true(yu.has_meta(META_YIN_SHEN), "受击不破隐")
+	assert_zhi(yu._ni_liu_sheng_yu, 0.0, "受击不给星座余晖")
 	# 自然到期：手动推进 4.1s，结束也触发星座余晖
 	yu.zhu_dong_leng_que.clear()
 	yu._ni_liu_sheng_yu = 0.0
@@ -271,7 +306,8 @@ func _ce_xing_chen() -> void:
 
 
 func _ce_xing_zuo_bei_dong() -> void:
-	# 星座余晖直连被动钩子：只给 1s、返回 false，不整口免伤
+	# 批次 4 定时隐身：受击不再破隐——bei_yao 钩子是纯透传（不吞事件、不清隐身、不给无敌），
+	# 星座余晖只跟「咬大鱼破隐 / 隐身自然到期」走（_ce_xing_chen 已覆盖）
 	await _qing_npc()
 	var arr := _zhun_bei(FORM_XING, &"xing_chen_yin_xing", &"xing_zuo_yu_hui")
 	var bei: NengLi = arr[1]
@@ -282,9 +318,9 @@ func _ce_xing_zuo_bei_dong() -> void:
 	yu._ni_liu_sheng_yu = 0.0
 	var fan := YE_DENG_MO.shi_jian(yu, bei, &"bei_yao",
 			{"lai_yuan": npc, "shang_hai": 10.0, "bu": "shen"})
-	assert_true(not fan, "星座余晖被动返回 false")
-	assert_true(not yu.has_meta(META_YIN_SHEN), "星座余晖被动清隐身状态")
-	assert_zhi(yu._ni_liu_sheng_yu, 1.0, "星座余晖被动给 1s 无敌")
+	assert_true(not fan, "星座余晖被动返回 false（不吞事件）")
+	assert_true(yu.has_meta(META_YIN_SHEN), "受击不再清隐身状态")
+	assert_zhi(yu._ni_liu_sheng_yu, 0.0, "受击不再给无敌（余晖只跟咬大鱼破隐/到期走）")
 
 
 func _ce_lin_guang() -> void:

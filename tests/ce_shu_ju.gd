@@ -205,13 +205,23 @@ func _initialize() -> void:
 			&"ying_ju_cheng_long", &"ju_qun", &"zu_zhou_bao_zi", &"xing_chuan_bo_san",
 			&"deng_li_zi_qi_she", &"ji_guang_gui_ji"]
 	assert_eq(zhuan_shu_id.size(), 54, "专属能力 id 清单应补全 54 条")
+	# 帮吃成长 + 阶梯质变（2026-11-29）：帮吃 12 条中的 10 条专属技 + 阶梯质变范围技 9 条
+	# （电网/深渊漩涡/鲲吞/千眼/裂缝/强酸/磷光/孢子/石化）共 19 条专属技可升 3 档，其余仍单档
+	var bang_chi_10 := {&"ci_chang_hu_bi": true, &"kong_que_huan_ying": true, &"lei_bao_zhao_huan": true,
+		&"tai_sui_ge_rou": true, &"ji_guan_fan_jia": true, &"deng_li_zi_qi_she": true,
+		&"lei_yan_suo_ding": true, &"jin_shen_ji_ma": true, &"she_fa_pen_du": true,
+		&"xing_chuan_bo_san": true, &"jiu_tou_dian_wang": true, &"shen_yuan_xuan_wo": true,
+		&"kun_tun_tian_di": true, &"qian_yan_qi_she": true, &"kong_jian_lie_feng": true,
+		&"qiang_suan_pen_tu": true, &"lin_guang_bao_shan": true, &"zu_zhou_bao_zi": true,
+		&"shi_hua_zhi_tong": true}
 	for id in zhuan_shu_id:
 		var zhuan := NengLiKu.zhao(id)
 		assert_eq(1 if zhuan != null else 0, 1, "专属能力必须注册: " + String(id))
 		if zhuan != null:
 			assert_eq(1 if zhuan.shi_zhuan_shu() else 0, 1, "专属能力必须带归属形态: " + String(id))
 			assert_eq(1 if zhuan.suoshu_xing_tai != &"" else 0, 1, "专属归属不能为空: " + String(id))
-			assert_eq(zhuan.zui_da_dang, 1, "专属技单档不可升级: " + String(id))
+			var qi_wang := 3 if bang_chi_10.has(id) else 1
+			assert_eq(zhuan.zui_da_dang, qi_wang, "专属技档位（帮吃 10 条可升 3 档，其余单档）: " + String(id))
 	assert_eq(quan_bu.size(), 31, "专属技不参与三选一（候选池不因专属 54 条而变大）")
 	# 满档排除：放电麻痹 1 档即满——装上就从候选池消失
 	var fang_dian := _zhao_neng(&"fang_dian_ma_bi")
@@ -616,7 +626,8 @@ func _initialize() -> void:
 		yin_yong.append(String(TeXiaoKu.BEI_DONG_KU[id]["key"]))
 	var que_shi: Array[String] = []
 	for key in yin_yong:
-		if not zi_yuan.has(key):
+		# 新库兜底：补充批后 bd_ 同名键等由 VfxManager 程序特效库提供，不再要求旧资源表必有
+		if not zi_yuan.has(key) and not VfxManager.ALL_IDS.has(key):
 			que_shi.append(key)
 	assert_eq(que_shi.size(), 0, "注册表引用的 v2 键都应有资源，缺: %s" % ", ".join(que_shi))
 
@@ -641,7 +652,8 @@ func _initialize() -> void:
 	var yu_lan_que: Array[String] = []
 	for bian in yu_lan_biao:
 		var jian := String(yu_lan_biao[bian])
-		if not zi_yuan.has(jian):
+		# 新库兜底：图鉴键允许由 VfxManager 程序特效库提供（xin_ku_id 同名直查口径）
+		if not zi_yuan.has(jian) and not VfxManager.ALL_IDS.has(jian):
 			yu_lan_que.append(jian)
 	assert_eq(yu_lan_que.size(), 0, "图鉴被动预览的所有键都应有资源，缺: %s" % ", ".join(yu_lan_que))
 

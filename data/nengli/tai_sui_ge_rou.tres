@@ -6,22 +6,39 @@
 [resource]
 script = ExtResource("1_neng_li")
 bian_hao = &"tai_sui_ge_rou"
-ming_zi = "太岁割肉"
+ming_zi = "岁星绽爆"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "割下 1 级体型化作大块诱饵肉，引鱼来抢；自己吃回按 2 块体型结算。"
+miao_shu = "割1级体型掷出岁星肉灵引鱼来抢，1.5s后原地爆裂：圈内鱼吃2×割肉量、毒晕0.8s、拉向嘴尖，炸2块碎肉回本。吞鱼12条升1档：爆圈3→3.5→4身位、割肉1→1.5→2级、毒晕0.8→1.2s。"
 lai_yuan = "太岁肉灵芝兽"
 suoshu_xing_tai = &"tai_sui_rou_ling_zhi_shou"
 lei_xing = 0
 leng_que = 15.0
 chi_xu = 0.0
-ban_jing = 240.0
+ban_jing = 3.0
 shu_zhi = 1.0
 npc_shu_zhi = 0.0
-fu_shu_zhi = 6.0
+fu_shu_zhi = 0.8
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"zhao_huan"])
-ban_jing_shen_wei = false
+ban_jing_shen_wei = true
+dang_biao = {
+1: {
+&"ban_jing": 3.0,
+&"shu_zhi": 1.0,
+&"fu_shu_zhi": 0.8
+},
+2: {
+&"ban_jing": 3.5,
+&"shu_zhi": 1.5,
+&"fu_shu_zhi": 1.0
+},
+3: {
+&"ban_jing": 4.0,
+&"shu_zhi": 2.0,
+&"fu_shu_zhi": 1.2
+}
+}

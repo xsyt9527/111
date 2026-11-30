@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"she_fa_pen_du"
 ming_zi = "蛇发喷毒"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "受击时自动向攻击者喷毒，毒晕30%/次；内部CD2s。"
+miao_shu = "受击时自动向攻击者喷毒，毒晕30%/次；内部CD2s。攻击者是鱼时反咬一口：掉一块肉（3s内免门槛整吞）并直扣0.5级。吞鱼12条升1档：反咬直扣0.5→0.75→1.0级。"
 lai_yuan = "蓑鲉"
 suoshu_xing_tai = &"mei_du_sha_du_guan"
 lei_xing = 1
@@ -20,8 +20,19 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 2.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"du_xi"])
 ban_jing_shen_wei = false
+dang_biao = {
+1: {
+&"fan_yao_shang": 0.5
+},
+2: {
+&"fan_yao_shang": 0.75
+},
+3: {
+&"fan_yao_shang": 1.0
+}
+}

@@ -87,6 +87,7 @@ func _kai_shi() -> void:
 			ka_pian[i].visible = true
 			var jin_hua := dang_qian_san_zhang[i]
 			tu[i].texture = jin_hua.tie_tu
+			_bu_rig(i, jin_hua.bian_hao)
 			fen_zhi_biao[i].text = jin_hua.fen_zhi_ming()
 			fen_zhi_biao[i].add_theme_color_override("font_color", _fen_zhi_se(jin_hua))
 			ming_cheng[i].text = jin_hua.ming_zi
@@ -132,3 +133,24 @@ func _on_yan_chu_jie_shu() -> void:
 func _fen_zhi_se(jin_hua: JinHua) -> Color:
 	# 分支配色：统一取 JinHua 资源方法（弹窗/图鉴/演出共用一份，避免三处各写一套）
 	return jin_hua.fen_zhi_se()
+
+
+func _bu_rig(i: int, bian_hao: StringName) -> void:
+	# 卡面动态预览：有骨骼 rig 的形态，用 you_yong 循环动画替换静态贴图
+	var kuang: TextureRect = tu[i]
+	var jiu: Node = kuang.get_node_or_null("YuRig")
+	if jiu != null:
+		jiu.queue_free()
+	var kuan: float = kuang.custom_minimum_size.x
+	if kuan <= 1.0:
+		kuan = 240.0  # 场景没给固定尺寸时的兜底宽
+	var biao: Node2D = YuRigYingLing.jian_ui(bian_hao, kuan)
+	if biao == null:
+		return  # 没有 rig：保留静态贴图兜底
+	biao.name = "YuRig"
+	kuang.texture = null
+	kuang.add_child(biao)
+	await get_tree().process_frame
+	if biao == null or not is_instance_valid(biao) or biao.is_queued_for_deletion():
+		return  # 等布局的这一帧里弹窗被关：rig 已随树释放，不再补位
+	biao.position = kuang.size * 0.5  # 等布局定下来再居中（暂停中 process_frame 照常发）

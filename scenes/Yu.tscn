@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://jfusrqxlruww" path="res://scripts/yu.gd" id="1_yu"]
 [ext_resource type="SpriteFrames" path="res://data/donghua/ao_tu_wo_niu_yu_6zhen.tres" id="2_donghua"]
+[ext_resource type="Script" path="res://scripts/yu_rig_ying_ling.gd" id="3_rig"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_yuan"]
 radius = 55.0
@@ -21,6 +22,9 @@ script = ExtResource("1_yu")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1941861653]
 sprite_frames = ExtResource("2_donghua")
 autoplay = "you"
+
+[node name="YuRig" type="Node2D" parent="."]
+script = ExtResource("3_rig")
 
 [node name="ZuiQu" type="Area2D" parent="."]
 collision_mask = 2

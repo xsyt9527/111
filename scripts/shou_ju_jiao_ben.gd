@@ -58,8 +58,9 @@ func _process(_delta: float) -> void:
 		_sheng_jiao_xue(DA_YU, maxf(3.0, yu.tixing * 1.2), 110.0, Vector2(-420, 60), true)
 		_xian_shi("大鱼的尾巴露出来了——咬它三口，体型掉下来就能吞")
 	if _dao(t, 480.0, "jing_bao"):
+		# 2026-11-29 三次遭遇重做：船不再按时间降临，警报改成「体型门槛」预告
 		YinXiang.fang(&"jing_bao")
-		_xian_shi("低频警报：机械船正在接近")
+		_xian_shi("低频警报：你长得越大，人类的猎杀舰队越近")
 
 
 func _on_sheng_ji(_xin_deng_ji: int) -> void:
@@ -98,11 +99,11 @@ func _sheng_jiao_xue(zhong: YuZhong, ti_xing: float, su_du: float,
 
 
 func _biao_ji_yi_zhi_xing() -> void:
-	# 第一局脚本跑过就不再重跑（跨启动失效）；同局人类战按 C 表 8:30 入场
+	# 第一局脚本跑过就不再重跑（跨启动失效）
+	# 2026-11-29 三次遭遇重做：船按体型门槛降临，不再有「ren_lei_yan_chi 推迟 8:30 入场」
 	if not _wu_shi_zhi_xing:
 		_wu_shi_zhi_xing = true
 		CunDang.biao_ji_shou_ju_jiao_ben()
-		ZhangBen.ren_lei_yan_chi = 30.0
 
 
 func _xian_shi(wen: String) -> void:

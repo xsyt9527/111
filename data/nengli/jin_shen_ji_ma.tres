@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"jin_shen_ji_ma"
 ming_zi = "近身即麻"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "1.5身位内NPC每秒+15%毒晕，你主动咬击+10%。"
+miao_shu = "1.5身位内NPC每秒+15%毒晕，你主动咬击+10%；贴身的鱼每秒被麻软掉一块肉（3s内免门槛整吞）并被拖向嘴边。吞鱼12条升1档：麻圈1.5→1.875→2.25身位。"
 lai_yuan = "蓑鲉"
 suoshu_xing_tai = &"jiu_wei_du_yu_yao"
 lei_xing = 1
@@ -20,8 +20,16 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 10.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"du_xi"])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 1.875
+},
+3: {
+&"ban_jing": 2.25
+}
+}

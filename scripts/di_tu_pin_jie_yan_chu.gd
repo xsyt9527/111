@@ -19,7 +19,6 @@ const YAN_CHU_SHI_CHANG := 7.3  # 完整演出秒数（测试与文案引用）
 const DI_TU_TIE_TU := preload("res://assets/sucai/shenhai_beijing/beijing_3x3.webp")
 const CHUAN_TIE_TU := preload("res://assets/sucai/ji_qi_chuan/ji_qi_chuan.png")
 const CHUAN_4ZHEN := preload("res://data/donghua/ji_qi_chuan_4zhen.tres")  # 4 帧动态船体
-const TE_XIAO := preload("res://scripts/te_xiao.gd")  # 落点气泡复用既有特效
 const REN_LEI_LUO_DIAN := Vector2(2064.0, 290.0)  # 4× 船体中心：船底到 906，压住地图上半
 const ZHEN_DONG_FU := [
 	Vector2(16.0, -9.0), Vector2(-14.0, 11.0), Vector2(12.0, 7.0),
@@ -523,7 +522,8 @@ func _ting_zhu() -> void:
 			shan.tween_property(deng, "self_modulate:a", 1.0, 0.12)
 			shan.tween_property(deng, "self_modulate:a", 0.15, 0.18)
 
-	TE_XIAO.you_er_qi_pao(self, Vector2(REN_LEI_LUO_DIAN.x, 900.0), 2.2)
+	# A6 清仓（2026-11-27）：落点气泡走 v2 金色气泡，不再直调旧 4 帧特效
+	TeXiaoKu.bo_ming(&"jn_you_er", self, Vector2(REN_LEI_LUO_DIAN.x, 900.0), 70.0 * 2.2)
 
 
 func _shou_wei() -> void:

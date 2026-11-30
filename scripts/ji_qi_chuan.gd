@@ -1,15 +1,17 @@
 extends Node2D
 class_name JiQiChuan
-# 人类机器船（TASK-017 终局）：8 分钟（或鲸鲨提前开战）后降临，玩家咬弱点把它打沉
+# 人类机器船（2026-11-29 三次独立遭遇）：体型等级门槛降临（鱼叉船/渔网机械船/导弹战舰），
+# 玩家咬弱点把它打沉；每艘船一套招式 + 专属主题色特效（颜色/粒子/特效衔接）
 # 它和鱼群不是一家：不继承 YuNpc，只实现玩家咬击要用的最小契约
 # （tixing / si_le / qu_dian / shou_dao_yao_ji），让 Yu 的自动咬击原样锁定它
 #
 # 2026-11-03 扩展：整船视觉/判定 ×3，攻击范围 ×2。
 # 2026-11-12 TASK-022：整船视觉/受击判定在 ×3 基础上再 ×0.8（倍率 3.0→2.4），攻击范围保持不变。
-# 2026-11-05 改版：只保留素材包里的四招（探照灯扫描/船锚横扫/深水炸弹/鱼叉齐射），
-# 取消血量/时间阶段解锁——开局即四招轮换，出招规则见 _ke_xuan_zhao() 的硬约束。
+# 2026-11-29 三次遭遇：chuan_xing 决定招式组合/血量/主题色——
+#   0 鱼叉船（探照灯+鱼叉齐射）、1 渔网机械船（船锚+渔网）、2 导弹战舰（深水炸弹+导弹）
+# 出招规则见 _ke_xuan_zhao() 的硬约束。
 
-signal bei_ji_bai  # 船被打沉：Main 据此判胜
+signal bei_ji_bai  # 船被打沉：Main 据此发沉船奖励/开下一艘/判结局
 
 # 初始血量唯一入口（11-23 A13）：固定 400，与玩家体型彻底脱钩。
 # 玩家对船的伤害仍随体型增长（另一半激励），两者互不干扰。
@@ -71,15 +73,50 @@ const WAN_JIA_TI_XING_SHANG_HAI_BI := 0.04  # TASK-019 船招伤害附加：玩�
 # —— 开局先打鲸鲨 ——
 const XIAN_DA_JING_SHA_SHI_CHANG := 9.0  # 降临后 8~10 秒内优先攻击鲸鲨
 
+# —— 渔网（渔网机械船专属）——
+const WANG_BAN_JING := 220.0     # 网罩判定半径
+const WANG_YU_JING := 0.7       # 预警圈时长（玩家有时间冲出去）
+const WANG_YU_CE := 0.35         # 落网点预判提前量（秒）
+const WANG_SHANG_HAI := 0.6
+const WANG_KONG_ZHI := 2.0       # 网住后的强制失控秒数（ZhangBen.qiang_zhi_kong_zhi）
+const WANG_LENG_QUE := 7.0
+# —— 追踪导弹（导弹战舰专属）——
+const DAO_DAN_SHU := 3            # 一次齐射枚数
+const DAO_DAN_JIAN_GE := 0.3      # 逐枚发射间隔
+const DAO_DAN_SU_DU := 460.0
+const DAO_DAN_ZHUAN_XIANG := 2.6  # 每秒转向弧度：能追，但甩得开
+const DAO_DAN_SHOU_MING := 5.0    # 飞行寿命（秒）
+const DAO_DAN_BAN_JING := 26.0    # 弹体命中半径
+const DAO_DAN_BAO_BAN_JING := 120.0  # 爆炸AoE半径
+const DAO_DAN_SHANG_HAI := 1.0
+const DAO_DAN_LENG_QUE := 6.0
+
+# —— 三艘船档案（2026-11-29 三次独立遭遇）——
+const CHUAN_XING_MING: Array[String] = ["鱼叉船", "渔网机械船", "导弹战舰"]
+const CHUAN_XING_XUE: Array[float] = [400.0, 550.0, 700.0]  # 与 SHU_ZHI.CHUAN_XUE_GU_DING 同源起点
+const CHUAN_XING_YAN_SE: Array[Color] = [
+	Color(0.55, 0.90, 1.00),  # 鱼叉船：钢青
+	Color(1.00, 0.72, 0.35),  # 渔网机械船：琥珀
+	Color(1.00, 0.45, 0.40),  # 导弹战舰：猩红
+]
+
 const ZHAO_ZHA_DAN := &"zha_dan"
 const ZHAO_CHUAN_MAO := &"chuan_mao"
 const ZHAO_TAN_ZHAO := &"tan_zhao"
 const ZHAO_YU_CHA := &"yu_cha"
+const ZHAO_YU_WANG := &"yu_wang"
+const ZHAO_DAO_DAN := &"dao_dan"
 const ZHAO_QUAN_BU: Array[StringName] = [
-	ZHAO_TAN_ZHAO, ZHAO_CHUAN_MAO, ZHAO_ZHA_DAN, ZHAO_YU_CHA,
+	ZHAO_TAN_ZHAO, ZHAO_CHUAN_MAO, ZHAO_ZHA_DAN, ZHAO_YU_CHA, ZHAO_YU_WANG, ZHAO_DAO_DAN,
+]
+# 每艘船的招式组合（三次遭遇递进：招式不重叠，主题色区分）
+const CHUAN_XING_ZHAO: Array = [
+	[ZHAO_TAN_ZHAO, ZHAO_YU_CHA],
+	[ZHAO_CHUAN_MAO, ZHAO_YU_WANG],
+	[ZHAO_ZHA_DAN, ZHAO_DAO_DAN],
 ]
 const SHANG_HAI_ZHAO: Array[StringName] = [
-	ZHAO_ZHA_DAN, ZHAO_CHUAN_MAO, ZHAO_YU_CHA,
+	ZHAO_ZHA_DAN, ZHAO_CHUAN_MAO, ZHAO_YU_CHA, ZHAO_YU_WANG, ZHAO_DAO_DAN,
 ]
 const KONG_ZHI_ZHAO: Array[StringName] = [ZHAO_TAN_ZHAO]
 const ZHAO_LENG_QUE := {
@@ -87,10 +124,13 @@ const ZHAO_LENG_QUE := {
 	ZHAO_CHUAN_MAO: MAO_LENG_QUE,
 	ZHAO_TAN_ZHAO: TAN_ZHAO_LENG_QUE,
 	ZHAO_YU_CHA: YU_CHA_LENG_QUE,
+	ZHAO_YU_WANG: WANG_LENG_QUE,
+	ZHAO_DAO_DAN: DAO_DAN_LENG_QUE,
 }
 
 var zui_da_xue := ZUI_DA_XUE  # 上限也做成变量：Main 的血条直接读，不必知道常量
 var xue := ZUI_DA_XUE
+var chuan_xing := 0  # 船型 0 鱼叉船 / 1 渔网机械船 / 2 导弹战舰：Main 生成时注入，默认鱼叉船
 var tixing := 99.0  # 鸭子类型契约：体型 99 → 玩家永远吞不掉，只能一口口咬
 var si_le := false  # 鸭子类型契约：死亡后玩家不再锁定
 var wan_jia: Yu = null  # 玩家引用：由 Main 生成时注入（不靠组名，测试也好塞假人）
@@ -147,6 +187,36 @@ var _tan_zhao_sheng_yu := 0.0
 # 鱼叉
 var _yu_chas: Array[Dictionary] = []
 var _zhao_ci := 0  # 整船动画代次：旧协程回来不覆盖新招式
+# 渔网
+var _wang_dian := Vector2.ZERO
+var _wang_jin_xing := false
+var _wang_sheng_yu := 0.0
+var _wang_can_liu := 0.0  # 收网后网衣残留绘制时间
+# 导弹
+var _dao_dans: Array[Dictionary] = []
+var _dao_dan_ci := 0  # 本轮已发射枚数（协程失效用）
+
+
+static func chuan_xing_xue(xing: int) -> float:
+	# 每艘船的固定血量（2026-11-29 三次遭遇）：与玩家体型脱钩，递进压迫
+	return CHUAN_XING_XUE[clampi(xing, 0, CHUAN_XING_XUE.size() - 1)]
+
+
+func chuan_ming() -> String:
+	return CHUAN_XING_MING[clampi(chuan_xing, 0, CHUAN_XING_MING.size() - 1)]
+
+
+func ti_se() -> Color:
+	# 船型主题色：预警圈/特效染色/船体光环统一读它，三艘船一眼可辨
+	return CHUAN_XING_YAN_SE[clampi(chuan_xing, 0, CHUAN_XING_YAN_SE.size() - 1)]
+
+
+func _chao_zu() -> Array[StringName]:
+	# 本艘船的招式组合：候选池只从自己的两招里挑
+	var zu: Array[StringName] = []
+	for id in CHUAN_XING_ZHAO[clampi(chuan_xing, 0, CHUAN_XING_ZHAO.size() - 1)]:
+		zu.append(id)
+	return zu
 
 
 func _ready() -> void:
@@ -155,11 +225,20 @@ func _ready() -> void:
 	_chuan_ti.play(&"dong")  # 4 帧潜艇推进动画（场景 autoplay 也开了，这里显式写清意图）
 	_zhao_ti.scale = Vector2.ONE * ZHAO_TI_BEI_LV
 	_zhao_ti.visible = false
+	# 三次遭遇：血量按船型档案走（鱼叉船 400 与旧单船终局同值，测试断言不变）
+	zui_da_xue = chuan_xing_xue(chuan_xing)
+	xue = zui_da_xue
+	# 主题色轻微染船体（乘法调制，保持原贴图可读）；预警圈/特效用同一份 ti_se()
+	_chuan_ti.modulate = Color.WHITE.lerp(ti_se(), 0.35)
 	_gong_ji_dingshi = $GongJiDingshi
 	_gong_ji_dingshi.timeout.connect(_on_gong_ji_timeout)
 	_gong_ji_dingshi.start(GONG_JI_JIAN_GE)  # 降临后 1 秒首次出招
 	_ying_yong_fang_da()
-	_xian_da_jing_sha = XIAN_DA_JING_SHA_SHI_CHANG if _jing_sha_huo() else 0.0
+	# 鲸鲨窗口只给带「炸弹/鱼叉」的船（能远程点名鲸鲨）；渔网/导弹组合同样成立，
+	# 没这两招的船照旧开窗会在候选过滤里空转 9 秒——干脆不开
+	var zu := _chao_zu()
+	_xian_da_jing_sha = XIAN_DA_JING_SHA_SHI_CHANG if _jing_sha_huo() \
+			and (zu.has(ZHAO_ZHA_DAN) or zu.has(ZHAO_YU_CHA)) else 0.0
 	# 技能/被动兼容：单独成组，绝不加入 "yu_npc"（避免 NPC 吞噬/刷怪/同类逻辑把船当鱼）
 	add_to_group(&"ji_qi_chuan")
 
@@ -190,7 +269,12 @@ func _process(delta: float) -> void:
 	_geng_xin_chuan_mao(delta)
 	_geng_xin_tan_zhao(delta)
 	_geng_xin_yu_chas(delta)
+	_geng_xin_yu_wang(delta)
+	_geng_xin_dao_dans(delta)
 	_geng_xin_zhuang_tai(delta)  # 技能状态/酸蚀 DoT：死亡后也收尾，但不重复扣血
+	if _wang_can_liu > 0.0:
+		_wang_can_liu = maxf(0.0, _wang_can_liu - delta)
+		queue_redraw()
 	if si_le or wan_jia == null or not is_instance_valid(wan_jia):
 		return
 	if _xian_da_jing_sha > 0.0:
@@ -289,8 +373,8 @@ func jia_dian_ma(liang: float) -> void:
 		return
 	dian_ma = minf(100.0, dian_ma + liang)
 	if dian_ma >= 100.0:
-		# v2 电麻光环：满条瞬间头顶一电黄爆闪，和 YuNpc 同款；不显形也不影响判定
-		TeXiaoKu.gua_zhuang_tai(&"dian_ma", self, 1.2, {"chi_xu": YUN_XUAN_SHI_CHANG})
+		# 满条被控制：头顶电麻状态图标（替代旧光环爆闪）；不显形也不影响判定
+		_bo_kong_zhi_tu_biao(&"dian_ma")
 		_chu_fa_yun_xuan()
 
 
@@ -300,8 +384,8 @@ func jia_du_yun(liang: float) -> void:
 		return
 	du_yun = minf(100.0, du_yun + liang)
 	if du_yun >= 100.0:
-		# v2 毒晕光环：满条瞬间头顶一绿毒爆闪，和 YuNpc 同款
-		TeXiaoKu.gua_zhuang_tai(&"du_yun", self, 1.2, {"chi_xu": YUN_XUAN_SHI_CHANG})
+		# 满条被控制：头顶毒晕状态图标
+		_bo_kong_zhi_tu_biao(&"du_yun")
 		_chu_fa_yun_xuan()
 
 
@@ -320,6 +404,16 @@ func _suan_kong_zhi_shi_chang(shi_chang: float) -> float:
 	if _kong_zhi_kang_xing_sheng_yu > 0.0:
 		shi *= KONG_ZHI_KANG_XING_XI_SHU
 	return maxf(0.0, shi)
+
+
+func _bo_kong_zhi_tu_biao(ming: StringName) -> void:
+	# 被控制（电麻/毒晕）状态图标：船头顶一枚，寿命=失控时长；替代旧的光环爆闪
+	var zi := ZhuangTaiTuBiao.new()
+	zi.texture = load("res://assets/sucai/zhuang_tai/%s.png" % String(ming))
+	zi.mu_biao = self
+	zi.gao_pian = chuan_ti_ban_jing() * 0.62 + 40.0
+	zi.sheng_yu = YUN_XUAN_SHI_CHANG
+	get_parent().add_child(zi)
 
 
 func ding_zhu(shi_chang: float) -> void:
@@ -508,10 +602,13 @@ func _chen_mo() -> void:
 	_zhao_ti.visible = false
 	_chuan_ti.visible = true  # 死在整船动画中：把普通船体放回来，沉没动画才看得见
 	_zhao_ci += 1  # 让未完成的整船动画协程失效
+	_dao_dan_ci += 1  # 让未完成的导弹齐射协程失效
 	_zha_dan_jin_xing = false
 	_mao_jin_xing = false
 	_tan_zhao_jin_xing = false
+	_wang_jin_xing = false
 	_yu_chas.clear()
+	_dao_dans.clear()
 	_zheng_zai_chu_zhao = false
 	# 技能兼容状态收尾：死亡后不再吃控/DoT，等级牌也隐藏
 	_zhuang_tai_sheng_yu.clear()
@@ -563,6 +660,10 @@ func _on_gong_ji_timeout() -> void:
 			_kai_shi_tan_zhao()
 		ZHAO_YU_CHA:
 			_kai_shi_yu_cha()
+		ZHAO_YU_WANG:
+			_kai_shi_yu_wang()
+		ZHAO_DAO_DAN:
+			_kai_shi_dao_dan()
 	_gong_ji_lun += 1
 	_gong_ji_dingshi.start(GONG_JI_JIAN_GE)
 
@@ -622,7 +723,7 @@ func _hou_xuan(fang_yi_ci := false, fang_ci_shu := false, zhi_kong_zhi := false)
 	var biao: Array[StringName] = []
 	var mu := _mu_biao()
 	var da_jing_sha := mu != null and mu == jing_sha
-	for id in ZHAO_QUAN_BU:
+	for id in _chao_zu():  # 三次遭遇：候选只从本艘船自己的招式组合里挑
 		if zhi_kong_zhi and not KONG_ZHI_ZHAO.has(id):
 			continue
 		if float(_leng_que.get(id, 0.0)) > 0.0:
@@ -712,6 +813,7 @@ func _kai_shi_shen_zha_dan() -> void:
 	_zha_dan_jin_xing = true
 	_zha_dan_sheng_yu = ZHA_DAN_YU_JING
 	_zha_dan_bao_sheng_yu = 0.0
+	_bo_qian_yao()
 	_bo_zhao(&"shen_zha_dan", 1.0)
 	queue_redraw()
 
@@ -734,7 +836,9 @@ func _jie_suan_zha_dan() -> void:
 	_zha_dan_bao_sheng_yu = 0.35
 	queue_redraw()
 	# v2 深水炸弹爆炸：直径 = 爆炸判定圈（240×2），位置锁落点、不随玩家体型
-	TeXiaoKu.bo_ming(&"chuan_zha_dan", get_parent(), _zha_dan_dian, ZHA_DAN_BAN_JING * 2.0)
+	# 特效衔接：主爆 → 二层主题色冲击环（fb_bao_lie），一层套一层
+	_ran_te_jie(&"chuan_zha_dan", _zha_dan_dian, ZHA_DAN_BAN_JING * 2.0)
+	_ran_te_jie(&"fb_bao_lie", _zha_dan_dian, ZHA_DAN_BAN_JING * 1.7)
 	if wan_jia != null and wan_jia.global_position.distance_to(_zha_dan_dian) <= ZHA_DAN_BAN_JING:
 		# G 玩家侧：磁场护壁 → 深水炸弹偏转失效；金属斥力 → 船伤 -30%
 		if not wan_jia.zhuan_shu_pi_bi_dan_dao(_zha_dan_dian):
@@ -763,6 +867,7 @@ func _kai_shi_chuan_mao() -> void:
 	_mao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.DOWN
 	_mao_jin_xing = true
 	_mao_sheng_yu = MAO_SAO_SHI_CHANG
+	_bo_qian_yao()
 	_bo_zhao(&"chuan_mao", 0.9)
 	queue_redraw()
 
@@ -781,7 +886,7 @@ func _jie_suan_chuan_mao() -> void:
 	queue_redraw()
 	# v2 船锚横扫：铁灰锚影落在扇形中段，宽度按外径（判定最远处）；朝向随挥扫方向
 	var mao_wei := global_position + _mao_fang * (MAO_NEI_BAN_JING + MAO_WAI_BAN_JING) * 0.5
-	var mao_fx := TeXiaoKu.bo_ming(&"chuan_chuan_mao", get_parent(), mao_wei, MAO_WAI_BAN_JING * 2.0)
+	var mao_fx := _ran_te_jie(&"chuan_chuan_mao", mao_wei, MAO_WAI_BAN_JING * 2.0)
 	if mao_fx != null:
 		mao_fx.rotation = _mao_fang.angle()
 	if wan_jia == null or si_le:
@@ -795,6 +900,8 @@ func _jie_suan_chuan_mao() -> void:
 	var shang := (MAO_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
 			* wan_jia.zhuan_shu_chuan_shang_hai_bei()
 	wan_jia.shou_dao_yao_ji(shang, self)
+	# 命中衔接：玩家位置补一枚主题色受击特效
+	_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
 	wan_jia.tui_kai(cha, MAO_TUI_KAI, MAO_TUI_KAI_SHI_CHANG)
 	_mao_ming_zhong = true
 
@@ -811,14 +918,16 @@ func _kai_shi_tan_zhao() -> void:
 	_tan_zhao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.DOWN
 	_tan_zhao_jin_xing = true
 	_tan_zhao_sheng_yu = TAN_ZHAO_SHI_CHANG
+	_bo_qian_yao()
 	_bo_zhao(&"tan_zhao", 0.9)
 	queue_redraw()
 	# v2 探照灯：纯白光锥从船体压向玩家方向；god-rays 的 pivot 在底部，故旋转 +90° 对齐扫描角
-	# 光锥本身是循环贴图，按扫描时长（含残留）定时淡出
+	# 光锥本身是循环贴图，按扫描时长（含残留）定时淡出；主题色轻染区分船型
 	var tan_fx := TeXiaoKu.bo_ming(&"chuan_tan_zhao", get_parent(), global_position,
 			TAN_ZHAO_CHANG * 0.8, {"chi_xu": TAN_ZHAO_SHI_CHANG + TAN_ZHAO_CAN_LIU})
 	if tan_fx != null:
 		tan_fx.rotation = _tan_zhao_fang.angle() + PI * 0.5
+		tan_fx.modulate = Color.WHITE.lerp(ti_se(), 0.3)
 
 
 func _geng_xin_tan_zhao(delta: float) -> void:
@@ -847,6 +956,7 @@ func _kai_shi_yu_cha() -> void:
 	if mu == null:
 		return
 	_zheng_zai_chu_zhao = true
+	_bo_qian_yao()
 	_bo_zhao(&"yu_cha", 0.7)
 	for i in range(YU_CHA_SHU):
 		if si_le:
@@ -866,10 +976,12 @@ func _fa_yi_fa(mu: Node2D) -> void:
 		mu_dian += Vector2.RIGHT.rotated(you.dang_qian_jiao) * you.dang_qian_su_du * YU_CHA_ZHUAN_BEI
 	var ji_xian := (mu_dian - global_position).angle()
 	# v2 鱼叉齐射：每轮一支钢灰箭影从船体射出，朝向预判角；尺寸固定（弹道本体）
-	var cha_fx := TeXiaoKu.bo_ming(&"chuan_yu_cha", get_parent(),
+	# 特效衔接：主题色染箭影 + 弹口补一枚同色小火花
+	var cha_fx := _ran_te_jie(&"chuan_yu_cha",
 			global_position + Vector2.RIGHT.rotated(ji_xian) * 120.0, 220.0)
 	if cha_fx != null:
 		cha_fx.rotation = ji_xian
+	_ran_te_jie(&"fb_fan_shang", global_position + Vector2.RIGHT.rotated(ji_xian) * 130.0, 80.0)
 	for pian in [-YU_CHA_PIAN_JIAO, 0.0, YU_CHA_PIAN_JIAO]:
 		_yu_chas.append({
 			"pos": global_position,
@@ -909,9 +1021,171 @@ func _geng_xin_yu_chas(delta: float) -> void:
 	queue_redraw()
 
 
+# —— 主题色特效（2026-11-29 三次遭遇：颜色/粒子/特效衔接）——
+
+func _ran_te_jie(key: StringName, wei: Vector2, kuan: float, can_shu: Dictionary = {}) -> Node2D:
+	# 主题色染色特效：程序特效节点吃 modulate，乘法调色与帧动画不打架
+	# 特效衔接的「第二层」都走它——主特效之后叠一层同色粒子/连锁纹
+	var jie: Node2D = TeXiaoKu.bo_ming(key, get_parent(), wei, kuan, can_shu)
+	if jie != null:
+		jie.modulate = ti_se()
+	return jie
+
+
+func _bo_qian_yao() -> void:
+	# 出招前摇：船体沿主题色过曝脉冲 0.22 秒——特效接特效的「起手」，
+	# 玩家看到船变色就知道下一招来了（三艘船颜色各不相同）
+	if _shan_guang_tween != null and _shan_guang_tween.is_valid():
+		_shan_guang_tween.kill()
+	var se := ti_se()
+	modulate = Color(1.0 + se.r * 1.8, 1.0 + se.g * 1.8, 1.0 + se.b * 1.8, 1.0)
+	_shan_guang_tween = create_tween()
+	_shan_guang_tween.tween_property(self, "modulate", Color.WHITE, 0.22)
+
+
+# —— 渔网（渔网机械船专属）——
+
+func _kai_shi_yu_wang() -> void:
+	var mu := _mu_biao()
+	if mu == null:
+		return
+	_zheng_zai_chu_zhao = true
+	var dian := mu.global_position
+	if mu is Yu:
+		# 预判落网：按目标当前速度外推 WANG_YU_CE 秒
+		var you: Yu = mu
+		dian += Vector2.RIGHT.rotated(you.dang_qian_jiao) * you.dang_qian_su_du * WANG_YU_CE
+	_wang_dian = dian
+	_wang_jin_xing = true
+	_wang_sheng_yu = WANG_YU_JING
+	_bo_qian_yao()
+	_bo_zhao(&"chuan_mao", 0.9)  # 复用船锚整船动画：撒网与挥锚同为「抡出去」的动作
+	queue_redraw()
+
+
+func _geng_xin_yu_wang(delta: float) -> void:
+	if not _wang_jin_xing:
+		return
+	_wang_sheng_yu -= delta
+	queue_redraw()
+	if _wang_sheng_yu <= 0.0:
+		_jie_suan_yu_wang()
+
+
+func _jie_suan_yu_wang() -> void:
+	# 收网：圈内玩家被罩住 → 伤害 + 强制失控 WANG_KONG_ZHI 秒；圈外无事
+	# 磁场护壁契约：网心落进磁场圈同样偏转失效（与深水炸弹同口径）
+	_wang_jin_xing = false
+	_wang_can_liu = 0.55
+	queue_redraw()
+	# 特效衔接：网心连锁脉冲（主判定圈 → 二级连锁纹）
+	_ran_te_jie(&"fb_lian_suo", _wang_dian, WANG_BAN_JING * 1.6)
+	if wan_jia != null and is_instance_valid(wan_jia) \
+			and wan_jia.global_position.distance_to(_wang_dian) <= WANG_BAN_JING:
+		if not wan_jia.zhuan_shu_pi_bi_dan_dao(_wang_dian):
+			var shang := (WANG_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
+					* wan_jia.zhuan_shu_chuan_shang_hai_bei()
+			wan_jia.shou_dao_yao_ji(shang, self)
+			ZhangBen.qiang_zhi_kong_zhi(WANG_KONG_ZHI)
+			# 命中反馈：玩家位置补一枚主题色受击特效（衔接第 3 层）
+			_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
+
+
+# —— 追踪导弹（导弹战舰专属）——
+
+func _kai_shi_dao_dan() -> void:
+	var mu := _mu_biao()
+	if mu == null:
+		return
+	_zheng_zai_chu_zhao = true
+	_bo_qian_yao()
+	_bo_zhao(&"shen_zha_dan", 1.0)  # 复用深弹整船动画：发射架后坐
+	_dao_dan_ci += 1
+	var ci := _dao_dan_ci
+	for i in range(DAO_DAN_SHU):
+		if si_le or ci != _dao_dan_ci:
+			return
+		if i > 0:
+			await get_tree().create_timer(DAO_DAN_JIAN_GE).timeout
+			if si_le or ci != _dao_dan_ci:
+				return
+		_fa_yi_mei_dao_dan()
+
+
+func _fa_yi_mei_dao_dan() -> void:
+	# 从船腹朝玩家方向发射一枚；转向受限的追踪在 _geng_xin_dao_dans 里逐帧算
+	var qi_dian := global_position + Vector2(0, 60.0)
+	var fang := Vector2.RIGHT
+	if wan_jia != null and is_instance_valid(wan_jia):
+		fang = (wan_jia.global_position - qi_dian).normalized()
+	_dao_dans.append({
+		"pos": qi_dian,
+		"fang": fang,
+		"sheng": DAO_DAN_SHOU_MING,
+	})
+	# 发射衔接：弹口一枚主题色小火花
+	_ran_te_jie(&"fb_fan_shang", qi_dian, 90.0)
+	queue_redraw()
+
+
+func _geng_xin_dao_dans(delta: float) -> void:
+	if _dao_dans.is_empty():
+		return
+	var huo_zhe: Array[Dictionary] = []
+	for dan in _dao_dans:
+		var pos: Vector2 = dan["pos"]
+		var fang: Vector2 = dan["fang"]
+		dan["sheng"] = float(dan["sheng"]) - delta
+		if float(dan["sheng"]) <= 0.0:
+			continue
+		# 追踪：朝玩家有限转向（每秒 DAO_DAN_ZHUAN_XIANG 弧度，甩得开）
+		if wan_jia != null and is_instance_valid(wan_jia):
+			var xiang := (wan_jia.global_position - pos).angle()
+			var cha := wrapf(xiang - fang.angle(), -PI, PI)
+			fang = fang.rotated(clampf(cha, -DAO_DAN_ZHUAN_XIANG * delta,
+					DAO_DAN_ZHUAN_XIANG * delta))
+		pos += fang * DAO_DAN_SU_DU * delta
+		dan["pos"] = pos
+		dan["fang"] = fang
+		# G 磁场护壁：飞进磁场圈的导弹当场偏转失效（主题色小火花收尾）
+		if wan_jia != null and is_instance_valid(wan_jia) and wan_jia.zhuan_shu_pi_bi_dan_dao(pos):
+			_ran_te_jie(&"fb_fan_shang", pos, 70.0)
+			continue
+		# 命中玩家：爆炸 AoE 结算
+		if wan_jia != null and is_instance_valid(wan_jia) \
+				and pos.distance_to(wan_jia.global_position) <= DAO_DAN_BAN_JING:
+			_bao_zha_dao_dan(pos)
+			continue
+		# 鲸鲨兜底：撞到鲸鲨也炸（伤害照旧走 jing_sha 契约）
+		if _jing_sha_huo() and pos.distance_to(jing_sha.global_position) <= DAO_DAN_BAN_JING * 2.0:
+			jing_sha.shou_dao_yao_ji(DAO_DAN_SHANG_HAI, self)
+			_bao_zha_dao_dan(pos, false)
+			continue
+		huo_zhe.append(dan)
+	_dao_dans = huo_zhe
+	queue_redraw()
+
+
+func _bao_zha_dao_dan(pos: Vector2, ji_wan_jia := true) -> void:
+	# 导弹爆炸：弹点 AoE；特效衔接 = 弹体爆炸 → 二层冲击环
+	_ran_te_jie(&"chuan_zha_dan", pos, DAO_DAN_BAO_BAN_JING * 2.0)
+	_ran_te_jie(&"fb_bao_lie", pos, DAO_DAN_BAO_BAN_JING * 1.6)
+	if ji_wan_jia and wan_jia != null and is_instance_valid(wan_jia) \
+			and pos.distance_to(wan_jia.global_position) <= DAO_DAN_BAO_BAN_JING:
+		if not wan_jia.zhuan_shu_pi_bi_dan_dao(pos):
+			var shang := (DAO_DAN_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
+					* wan_jia.zhuan_shu_chuan_shang_hai_bei()
+			wan_jia.shou_dao_yao_ji(shang, self)
+
+
 # —— 绘制（预警/范围提示） ——
 
 func _draw() -> void:
+	var se := ti_se()  # 船型主题色：光环/渔网/导弹统一取色
+	# 船型主题光环：脉冲呼吸，三艘船一眼可辨（纯表现，无判定）
+	var mai := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
+	draw_arc(Vector2.ZERO, chuan_ti_ban_jing() + 22.0, 0.0, TAU, 48,
+			Color(se.r, se.g, se.b, 0.16 + 0.12 * mai), 5.0)
 	# 技能标记：声呐/猎手直觉/共生海葵选中船时，画一圈黄环（纯表现）
 	if _gao_liang_sheng_yu > 0.0:
 		draw_arc(Vector2.ZERO, chuan_ti_ban_jing() + 16.0, 0.0, TAU, 64, Color(1.0, 0.86, 0.3, 0.45), 4.0)
@@ -944,6 +1218,26 @@ func _draw() -> void:
 		var pos: Vector2 = cha["pos"]
 		var fang: Vector2 = cha["fang"]
 		draw_line(to_local(pos), to_local(pos - fang * 38.0), Color(0.9, 0.85, 0.6, 1.0), 6.0)
+	# 渔网：预警圈从透明涨到实，收网后网衣残留 0.55 秒
+	if _wang_jin_xing or _wang_can_liu > 0.0:
+		var wang_dian := to_local(_wang_dian)
+		var jin_du := (1.0 - _wang_sheng_yu / WANG_YU_JING) if _wang_jin_xing else 1.0
+		draw_circle(wang_dian, WANG_BAN_JING, Color(se.r, se.g, se.b, 0.06 + 0.10 * jin_du))
+		draw_arc(wang_dian, WANG_BAN_JING, 0.0, TAU, 64,
+				Color(se.r, se.g, se.b, 0.35 + 0.4 * jin_du), 4.0)
+		var wang_se := Color(se.r, se.g, se.b, 0.5 if _wang_can_liu > 0.0 else 0.3)
+		for jiao in [0.0, PI * 0.5]:
+			draw_line(wang_dian + Vector2.RIGHT.rotated(jiao) * WANG_BAN_JING,
+					wang_dian - Vector2.RIGHT.rotated(jiao) * WANG_BAN_JING, wang_se, 2.0)
+		draw_arc(wang_dian, WANG_BAN_JING * 0.5, 0.0, TAU, 32, wang_se, 2.0)
+	# 导弹：主题色拖尾 + 亮弹头
+	for dan in _dao_dans:
+		var dan_pos: Vector2 = dan["pos"]
+		var dan_fang: Vector2 = dan["fang"]
+		draw_line(to_local(dan_pos - dan_fang * 60.0), to_local(dan_pos),
+				Color(se.r, se.g, se.b, 0.55), 5.0)
+		draw_circle(to_local(dan_pos), DAO_DAN_BAN_JING * 0.4, Color(se.r, se.g, se.b, 0.9))
+		draw_circle(to_local(dan_pos), DAO_DAN_BAN_JING * 0.18, Color(1.0, 1.0, 0.9, 1.0))
 
 
 func _hua_shan_xing(nei: float, wai: float, jiao_du: float, yan_se: Color) -> void:

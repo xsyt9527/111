@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"you_ling_qi_she"
 ming_zi = "幽灵齐射"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "前方60°扇形落3发幻影炮弹（间隔0.4s）：每发半径1.5身位，掉肉0.6级+击退1身位。"
+miao_shu = "拖动瞄准：落点3身位散布圈内齐射3发幻影炮弹（间隔0.4s）：每发半径1.5身位，掉肉0.6级+击退1身位。"
 lai_yuan = "旗鱼"
 suoshu_xing_tai = &"you_ling_hai_dao_fan"
 lei_xing = 0
@@ -25,3 +25,10 @@ nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dan_dao", &"zhao_huan"])
 ban_jing_shen_wei = true
+ke_xuan_wei = true
+dang_biao = {
+1: {
+&"she_cheng": 6.0,
+&"luo_ban": 3.0
+}
+}

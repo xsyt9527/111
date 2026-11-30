@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c0waihai01"]
+
+[ext_resource type="Script" path="res://tests/ce_wai_hai.gd" id="1"]
+
+[node name="CeWaiHai" type="Node2D"]
+script = ExtResource("1")

@@ -11,6 +11,98 @@ const SHI_YONG_V2 := true  # 总开关：false = 全部回退旧 4 帧 / 待用�
 const ZU_V2 := &"te_xiao_v2"
 # 跟随特效脚本：bo_ming 传 {"gen_sui": 节点} 时挂上，特效每帧贴着该节点走（罩身光环/目标标记）
 const GEN_SUI_JIAO_BEN := preload("res://scripts/te_xiao_gen_sui.gd")
+# 新库跟随容器脚本：PixelVfxNode 不能换脚本，用这层壳节点等价跟随
+const GEN_SUI_XIN_JIAO_BEN := preload("res://scripts/te_xiao_gen_sui_xin.gd")
+
+# ---- TASK-032 新程序特效库（res://vfx/all_119，纯代码 119 条 = 111 + 被动补全 8）----
+const SHI_YONG_XIN_KU := true  # 新库开关：true = 命中映射的键优先播 VfxManager 程序特效
+const XIN_KU_JI_ZHUN := 150.0  # 新库 effect_scale=1.0 的基准屏幕宽(px)：目标宽 ÷ 基准 = 节点缩放
+# 填充模式（2026-11-28 范围型技能实机反馈）：体型变大不再把单条特效整体拉大（像素被拉糊、
+# 范围感反而变弱），改封顶单份尺寸、用多份原始大小的小特效把范围填满。
+# can_shu["tian"] = &"xian"（沿线）/ &"quan"（沿圈）/ &"san"（圈内撒）时开启；
+# 可选 "tian_kuan" = 要填的范围总宽（默认 kuan_px）、"tian_jiao" = 线方向（xian 用）。
+const TIAN_FENG_DING_BEI := 1.5  # 单份可见宽封顶 = XIN_KU_JI_ZHUN × 此倍数（≈225px）
+const TIAN_ZUI_DUO := 10         # 最多份数（含第 0 份）
+const TIAN_JIAN_GE := 0.04       # 逐份错开出现的间隔（秒）
+# v2 键 → 新库 id 改名对照；bd_ 前缀被动与新库 id 同名（去前缀直查，见 xin_ku_id）
+# 补充批后：船招 chuan_* / 反馈 fb_* / 全屏 sys_* / 状态 zt_* 也已入库且同名（xin_ku_id 末尾直查）
+const XIN_KU_YU_LAN := {
+	# 通用主动（6 条旧别名 + 8 条 P1 改名）
+	&"jn_yu_lei": &"yu_lei_chong_ci",
+	&"jn_xue_xing": &"xue_xing_kuang_re",
+	&"jn_kuang_bao": &"kuang_bao_si_yao",
+	&"jn_qian_fu": &"qian_fu_tu_xi",
+	&"you_ling": &"you_ling_qi_she",
+	&"kong_jian": &"kong_jian_lie_feng",
+	&"jn_chang_mao": &"chang_mao_chuan_ci",
+	&"jn_fang_dian": &"fang_dian_ma_bi",
+	&"jn_ji_su": &"ji_su_tu_jin",
+	&"jn_ni_liu": &"ni_liu_shan_bi",
+	&"jn_ruo_dian": &"ruo_dian_dong_cha",
+	&"jn_xuan_wo": &"xuan_wo",
+	&"jn_ying_ke": &"ying_ke_hu_ti",
+	&"jn_you_er": &"you_er_qi_pao",
+	# 进化专属主动（P1 30 条）
+	&"tai_sui_poof": &"tai_sui_ge_rou",
+	&"qiang_suan": &"qiang_suan_pen_tu",
+	&"chao_ya": &"chao_ya_shui_dao",
+	&"lei_bao_yun": &"lei_bao_zhao_huan",
+	&"jiu_tou": &"jiu_tou_dian_wang",
+	&"ci_chang": &"ci_chang_hu_bi",
+	&"huan_feng": &"huan_feng",
+	&"po_kong": &"po_kong_fu_chong",
+	&"luo_xuan": &"luo_xuan_zuan_tu",
+	&"ju_du": &"ju_du_tu_ci",
+	&"kong_que": &"kong_que_huan_ying",
+	&"shi_hua_tong": &"shi_hua_zhi_tong",
+	&"ji_guan": &"ji_guan_fan_jia",
+	&"liu_xing": &"liu_xing_yue",
+	&"shen_ju": &"shen_ju_chong_feng",
+	&"qian_yan": &"qian_yan_qi_she",
+	&"gui_huo": &"gui_huo_yin_lu",
+	&"xing_chen": &"xing_chen_yin_xing",
+	&"lin_guang": &"lin_guang_bao_shan",
+	&"kun_tun": &"kun_tun_tian_di",
+	&"shen_yuan": &"shen_yuan_xuan_wo",
+	&"tun_xing": &"tun_xing",
+	&"ying_ju": &"ying_ju_cheng_long",
+	&"zu_zhou": &"zu_zhou_bao_zi",
+	&"deng_li_zi": &"deng_li_zi_qi_she",
+	# 被动沿用旧键但新库 id 不同名（2 条）
+	&"lei_yan": &"lei_yan_suo_ding",
+	&"ji_guang": &"ji_guang_gui_ji",
+	# Gemini 第二批（2026-11-27）：旧 v2 图集键改走新程序特效；进化爆发走 T2
+	&"jn_kuang_bao_zhua": &"kuang_bao_zhao_ying",
+	&"lei_bao_lei": &"lei_bao_luo_lei",
+	&"jn_dian_gan": &"dian_gan_ming_zhong",
+	&"jn_du_puddle": &"du_tan",
+	&"jin_hua_bao_fa": &"jin_hua_liang_xiang",
+	# 帮吃批 P3（2026-11-28）：技能整吞爆发 / 撕肉块（新库 id 同名）
+	&"tun_shi_bao_fa": &"tun_shi_bao_fa",
+	&"si_lie_rou_kuai": &"si_lie_rou_kuai",
+}
+const SHI_TING_HUI_ZHE_SE := preload("res://vfx/all_119/shaders/shi_ting_hui.gdshader")  # T1 时停灰（读屏幕像素去色）
+
+
+static func xin_ku_id(key: StringName) -> String:
+	# v2 键 → 新程序特效库 id：bd_ 去前缀查注册表，其余查改名表；两边都查不到返回空串（走旧资源）
+	# 被动补全批（119 版）：注册 id 带 bd_ 前缀（如 bd_bei_ci_zhi_jue），裸键/带前缀键都能解析
+	if not SHI_YONG_XIN_KU:
+		return ""
+	var ks := String(key)
+	if ks.begins_with("bd_"):
+		var bei_id := ks.substr(3)
+		if VfxManager.ALL_IDS.has(bei_id):
+			return bei_id
+		return "bd_" + bei_id if VfxManager.ALL_IDS.has("bd_" + bei_id) else ""
+	var xin_id := String(XIN_KU_YU_LAN.get(key, ""))
+	if xin_id != "" and VfxManager.ALL_IDS.has(xin_id):
+		return xin_id
+	# 补充批（111 条版）：chuan_* / fb_* / sys_* / zt_* 等与旧键同名，直接查注册表
+	if VfxManager.ALL_IDS.has(key):
+		return ks
+	# 被动补全批：被动裸键 → bd_ 前缀 id
+	return "bd_" + ks if VfxManager.ALL_IDS.has("bd_" + ks) else ""
 
 # 通用战斗反馈：声音语义 → {key=v2 资源键, kuan=尺码口径: shi_zhe 施放者体长 / mu_biao 目标体长 / gu_ding 固定像素, bei=系数, y=?}
 const FAN_KUI := {
@@ -117,11 +209,20 @@ const BEI_DONG_KU := {
 	&"shen_shang_xian": {"key": &"bd_shen_shang_xian", "bei": 1.3, "chi_xu": 1.5},
 	&"tan_shi_hui_fu": {"key": &"bd_tan_shi_hui_fu", "bei": 0.9},
 	&"yin_ni_qi_xi": {"key": &"bd_yin_ni_qi_xi", "bei": 1.1, "chi_xu": 2.8},
+	# —— 被动补全批（all_119 §被动补全 8 条）——
+	&"bei_ci_zhi_jue": {"key": &"bd_bei_ci_zhi_jue", "bei": 1.0},
+	&"fu_rou_you_er": {"key": &"bd_fu_rou_you_er", "bei": 1.0},
+	&"lie_shou_zhi_jue": {"key": &"bd_lie_shou_zhi_jue", "bei": 1.0},
+	&"ruan_lin": {"key": &"bd_ruan_lin", "bei": 1.0},
+	&"shi_fu_zhe": {"key": &"bd_shi_fu_zhe", "bei": 0.9},
+	&"da_wei_wang": {"key": &"bd_da_wei_wang", "bei": 1.0},
+	&"ling_min_wei_qi": {"key": &"bd_ling_min_wei_qi", "bei": 1.0, "chi_xu": 2.8},
+	&"ji_e_nai_shou": {"key": &"bd_ji_e_nai_shou", "bei": 1.05, "chi_xu": 4.4},
 	# —— 只借已有键的被动（无专属新写资源；登记口径与图鉴一致）——
-	&"dian_gan_shou_qi": {"key": &"jn_dian_gan", "bei": 1.1},
-	&"xiu_lin": {"key": &"jn_dian_gan", "bei": 0.9},
-	&"bao_shi_lian_suo": {"key": &"fb_lian_suo", "bei": 1.0},
-	&"si_lie_chi": {"key": &"fb_chi_rou", "bei": 0.9},
+	&"dian_gan_shou_qi": {"key": &"dian_gan_shou_qi", "bei": 1.1},
+	&"xiu_lin": {"key": &"xiu_lin", "bei": 0.9},
+	&"bao_shi_lian_suo": {"key": &"bao_shi_lian_suo", "bei": 1.0},
+	&"si_lie_chi": {"key": &"si_lie_chi", "bei": 0.9},
 	# —— 进化被动（凹凸蜗牛鱼）——
 	&"ning_jiao_tan_fu": {"key": &"bd_ning_jiao_tan_fu", "bei": 1.1},
 	&"ji_yin_she_lu": {"key": &"bd_ji_yin_she_lu", "bei": 1.3},
@@ -162,7 +263,7 @@ const BEI_DONG_KU := {
 
 
 static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
-		can_shu: Dictionary = {}) -> AnimatedSprite2D:
+		can_shu: Dictionary = {}) -> Node2D:
 	# 被动专属触发特效（TASK-032）：按被动 id 查表，贴身尺寸 = 持有者体长 × bei
 	# chi_you = 被动持有者（玩家/鱼）；mu = 表现落点（默认持有者身上，毒棘等传攻击者）
 	# 尺寸/位置都取 mu 的体长与位置；can_shu 直通 bo_ming（gen_sui / chi_xu / fan / tint）
@@ -180,6 +281,8 @@ static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
 	var cs: Dictionary = {"chi_xu": float(pei.get("chi_xu", 0.0))}
 	for jian in can_shu:
 		cs[jian] = can_shu[jian]
+	if cs.has("da_ji"):
+		cs["da_ji_yuan"] = &"bei_dong"  # 批次 3（2026-11-30）：被动触发的打击感按「被动」归类闪白内置 CD
 	return bo_ming(pei["key"], luo.get_parent() if luo.get_parent() != null else chi_you.get_parent(),
 			(luo.global_position if luo is Node2D else chi_you.global_position), kuan, cs)
 
@@ -244,13 +347,106 @@ static func ban_jing_kuan(node: Node, neng, dang: int, xi_shu := 2.0) -> float:
 	return maxf(float(node.call(&"ji_neng_ban_jing", neng, dang)) * xi_shu, 1.0)
 
 
+static func can_ying(gen: Node, mu: Node2D, se := Color(1.0, 0.75, 0.95, 0.5), miao := 0.35,
+		dong: AnimatedSprite2D = null) -> void:
+	# 残影（批次 4，2026-11-30）：抓序列帧当前帧贴图生成一张渐隐快照——孔雀幻影拖尾/流星跃星尘共用。
+	# dong 缺省拿 mu 自己当序列帧源；流星跃要传鱼的 AnimatedSprite2D（鱼本体是 CharacterBody2D，且悬空抬的是显示层）。
+	# 目标不是序列帧（或帧图取不到）就静默跳过：纯表现，不能影响判定
+	if gen == null or mu == null or not is_instance_valid(mu) or not gen.is_inside_tree():
+		return
+	var yuan := dong if dong != null else (mu as AnimatedSprite2D)
+	if yuan == null or not is_instance_valid(yuan) or yuan.sprite_frames == null:
+		return
+	var tu := yuan.sprite_frames.get_frame_texture(yuan.animation, yuan.frame)
+	if tu == null:
+		return
+	var kuai := Sprite2D.new()
+	kuai.texture = tu
+	kuai.flip_h = yuan.flip_h
+	kuai.scale = mu.scale
+	kuai.modulate = se
+	kuai.z_index = 4
+	gen.add_child(kuai)
+	kuai.global_position = yuan.global_position
+	var twn := kuai.create_tween()
+	twn.tween_property(kuai, "modulate:a", 0.0, miao)
+	twn.tween_callback(kuai.queue_free)
+
+
 static func bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
-		can_shu: Dictionary = {}) -> AnimatedSprite2D:
-	# 世界坐标播一套 v2 特效：kuan_px = 屏幕目标宽（像素），按可见内容宽换算节点缩放
+		can_shu: Dictionary = {}) -> Node2D:
+	# 世界坐标播一套特效：kuan_px = 屏幕目标宽（像素）
+	# TASK-032 起：命中新库映射 → 播 PixelVfxNode 程序特效；未命中 → 旧 v2 烘焙资源（按可见内容宽换算缩放）
 	if not SHI_YONG_V2:
 		return null
 	if gen == null or not is_instance_valid(gen) or not gen.is_inside_tree():
 		return null
+	# 填充模式（2026-11-28）：单条不拉大，封顶单份尺寸、多份小特效填满范围
+	if can_shu.has(&"tian"):
+		return _tian_chong_bo_ming(key, gen, wei, kuan_px, can_shu)
+	if SHI_YONG_XIN_KU:
+		var xin_id := xin_ku_id(key)
+		if xin_id != "":
+			que_bao_hui_guang()
+			# da_ji（2026-11-28）：1 = 暴击 / 2 = 大招 → 顿帧 + 1 帧反色闪 + 沿 da_ji_fang 的阻尼微震；da_ji_fang 缺省取特效朝向
+			var da_ji_fang := Vector2.RIGHT
+			if can_shu.has("da_ji_fang"):
+				da_ji_fang = can_shu["da_ji_fang"]
+			elif can_shu.has("jiao"):
+				da_ji_fang = Vector2.RIGHT.rotated(float(can_shu["jiao"]))
+			var xin := VfxManager.play_vfx(gen, xin_id, Vector2.ZERO, 0.0, 1.0, 2.0,
+					int(can_shu.get("da_ji", 0)), da_ji_fang,
+					StringName(String(can_shu.get("da_ji_yuan", &"ji_neng"))))  # 闪白内置 CD 来源：默认按技能算（批次 3，2026-11-30）
+			if xin != null:
+				# 缩放归一：调用方 kuan_px 是硬口径（特效宽=判定直径/体长×系数），
+				# 覆盖掉库内每条 setup 自带的设计系数，保证可见宽精确等于目标宽；
+				# fan = 朝左镜像（与旧路径 _jian_chi 帧翻转同义），方向性特效必须跟手
+				var xin_suo := maxf(kuan_px, 1.0) / XIN_KU_JI_ZHUN
+				xin.effect_scale = xin_suo
+				if can_shu.has("jiao"):
+					# 全向旋转（批次 B1，2026-11-27）：整条特效按 jiao（弧度）旋转，画面朝向 = 技能朝向。
+					# 库内程序特效都是「朝右画」的，所以 jiao = dang_qian_jiao 即可全向。
+					# 传了 jiao 就不再做水平镜像（旋转已接管左右），x 缩放保持正值避免二次翻转。
+					xin.scale = Vector2(xin_suo, xin_suo)
+					xin.rotation = float(can_shu["jiao"])
+				else:
+					xin.scale = Vector2(-xin_suo if bool(can_shu.get("fan", false)) else xin_suo,
+							xin_suo)
+				xin.add_to_group(&"xiang_su_te_xiao")
+				xin.add_to_group(ZU_V2)
+				xin.z_index = 5
+				xin.set_meta(&"texiao_key", key)
+				xin.global_position = wei
+				# S 级大招加料（2026-11-28）：表内大招多放一圈像素级水下折射波 + 余韵微粒 + 染色光斑
+				VfxManager.da_zhao_jia_liao(gen, xin.vfx_id, wei, kuan_px)
+				# gen_sui 用无类型中转：目标可能已释放（延迟播放时鱼已死），直接取强类型会报错
+				var xin_gen_sui_v: Variant = can_shu.get("gen_sui")
+				if is_instance_valid(xin_gen_sui_v) and xin_gen_sui_v is Node2D:
+					var xin_gen_sui: Node2D = xin_gen_sui_v as Node2D
+					# 跟随：套一层跟随容器贴着目标走（新库节点不能换脚本，用父子挂载等价实现）
+					var gen_sui_xin := GEN_SUI_XIN_JIAO_BEN.new() as Node2D
+					gen_sui_xin.mu_biao = xin_gen_sui
+					gen_sui_xin.pian_yi = wei - xin_gen_sui.global_position
+					gen.add_child(gen_sui_xin)
+					gen_sui_xin.global_position = wei
+					gen.remove_child(xin)
+					gen_sui_xin.add_child(xin)
+					xin.position = Vector2.ZERO
+				# xun_huan（2026-11-27）：把「播一遍就完」的短片改成循环，给窗口型技能用。
+				# 以前 kun_tun/lei_bao_yun 这类单次片传了 chi_xu 也没用——片长到了节点就自毁，
+				# 技能窗口还没结束画面已经空了（实机反馈：技能持续时间不够特效）
+				if bool(can_shu.get("xun_huan", false)):
+					xin.loop = true
+				var xin_chi := float(can_shu.get("chi_xu", 0.0))
+				if xin_chi <= 0.0 and xin.loop:
+					# 循环特效没收到时长：先借旧资源表的 chi_xu 兜底（老调用点语义），
+					# 仍为 0 就用库内 duration×2 强制自毁——循环特效绝不允许泄漏常驻
+					xin_chi = float(zi_yuan(key).get("chi_xu", 0.0))
+					if xin_chi <= 0.0:
+						xin_chi = xin.duration * 2.0
+				if xin_chi > 0.0:
+					_ding_shi_ting(xin, xin_chi)
+				return xin
 	var zi := zi_yuan(key)
 	if zi.is_empty():
 		return null
@@ -276,8 +472,100 @@ static func bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
 	return fx
 
 
+static func _tian_chong_bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
+		can_shu: Dictionary) -> Node2D:
+	# 填充模式：单份可见宽封顶 XIN_KU_JI_ZHUN × TIAN_FENG_DING_BEI，超出的范围用
+	# TIAN_ZUI_DUO 份原始大小的小特效沿线/圈/撒填满，逐份错开 TIAN_JIAN_GE 秒出现。
+	# 第 0 份当场播并作为返回值（调用方的 null 判断/旋转照旧），其余份用计时器延迟播。
+	# chi_xu / xun_huan / gen_sui / jiao 等参数每份直通：圈的各份各自 gen_sui 会保留
+	# 自己的圈上偏移（跟着玩家转），线/撒的份到点各自自毁，不泄漏。
+	var dan_kuan := minf(maxf(kuan_px, 1.0), XIN_KU_JI_ZHUN * TIAN_FENG_DING_BEI)
+	var fan_wei := maxf(float(can_shu.get(&"tian_kuan", kuan_px)), dan_kuan)
+	# 范围没超过单份封顶 → 一条就够，走回普通路径（小体型完全不变）
+	if fan_wei <= dan_kuan and maxf(kuan_px, 1.0) <= dan_kuan:
+		var pu_tong: Dictionary = {}
+		for jian in can_shu:
+			if jian != &"tian" and jian != &"tian_kuan" and jian != &"tian_jiao":
+				pu_tong[jian] = can_shu[jian]
+		return bo_ming(key, gen, wei, kuan_px, pu_tong)
+	var cs: Dictionary = {}
+	for jian in can_shu:
+		# tian 三键是填充调度用的，不能带给各份（否则递归）；da_ji 撕成 N 份顿帧会叠 N 次，剥掉（da_ji_yuan 同理）
+		if jian != &"tian" and jian != &"tian_kuan" and jian != &"tian_jiao" and jian != &"da_ji" \
+				and jian != &"da_ji_yuan":
+			cs[jian] = can_shu[jian]
+	var xing: StringName = can_shu.get(&"tian", &"san")
+	var wei_lie: Array[Vector2] = []
+	if xing == &"xian":
+		# 线：从 wei 起沿 tian_jiao 方向，步距 = 单份宽 × 0.9（微重叠看着连续）
+		var jiao := float(can_shu.get(&"tian_jiao", can_shu.get(&"jiao", 0.0)))
+		var fang := Vector2(cos(jiao), sin(jiao))
+		cs[&"jiao"] = jiao
+		var bu := dan_kuan * 0.9
+		for i in clampi(int(ceil(fan_wei / bu)), 1, TIAN_ZUI_DUO):
+			wei_lie.append(wei + fang * (bu * i))
+	elif xing == &"quan":
+		# 圈：fan_wei 当直径，各份均匀撒在圈周上（起角随机，看着不机械）
+		# 批次 6（2026-11-30 用户反馈）：份中心内收半份宽——份的外缘贴齐判定圈，
+		# 磁场护壁这类「圈周填充」特效不再比技能范围大一圈
+		var ban := maxf(fan_wei * 0.5 - dan_kuan * 0.5, dan_kuan * 0.5)
+		var shu := clampi(int(ceil(TAU * ban / (dan_kuan * 0.8))), 3, TIAN_ZUI_DUO)
+		var qi_jiao := randf() * TAU
+		for i in shu:
+			var a := qi_jiao + TAU * i / shu
+			wei_lie.append(wei + Vector2(cos(a), sin(a)) * ban)
+	else:
+		# 撒：第 0 份在中心，其余在 0.85 半径内伪随机撒（√r 保证面积均匀）
+		var ban := fan_wei * 0.5
+		var shu := clampi(int(ceil(fan_wei / dan_kuan)) + 2, 3, TIAN_ZUI_DUO)
+		wei_lie.append(wei)
+		for i in shu - 1:
+			var r := ban * 0.85 * sqrt(randf())
+			var a := randf() * TAU
+			wei_lie.append(wei + Vector2(cos(a), sin(a)) * r)
+	var di_yi: Node2D = null
+	for i in wei_lie.size():
+		var er_wei: Vector2 = wei_lie[i]
+		if i == 0:
+			di_yi = bo_ming(key, gen, er_wei, dan_kuan, cs)
+		else:
+			# 延迟份：lambda 按值捕获，节点离场后不再补播
+			var wan_gen := gen
+			var wan_cs := cs
+			var wan_wei := er_wei
+			gen.get_tree().create_timer(TIAN_JIAN_GE * i).timeout.connect(func () -> void:
+				if wan_gen != null and is_instance_valid(wan_gen) and wan_gen.is_inside_tree():
+					bo_ming(key, wan_gen, wan_wei, dan_kuan, wan_cs))
+	return di_yi
+
+
+static func que_bao_hui_guang() -> void:
+	# 像素 Bloom（2026-11-28）：当前场景懒建一个 WorldEnvironment，开轻度 HDR 辉光（需要工程设置 viewport/hdr_2d）。
+	# 只吃 2 档辉光（3 = 近处小光晕、5 = 远处淡光晕），阈值 1.0：画面里只有超过 1.0 的 HDR 白芯会发烫，
+	# 其余 ≤1 的颜色原样不动——边缘仍是硬边像素，不是整体糊一层光。
+	var chang_jing := _chang_jing()
+	if chang_jing == null or chang_jing.get_node_or_null(^"VfxHuiGuang") != null:
+		return
+	var huan := Environment.new()
+	huan.glow_enabled = true
+	huan.glow_intensity = 0.7
+	huan.glow_strength = 1.0
+	huan.glow_bloom = 0.0
+	huan.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	huan.glow_hdr_threshold = 1.0
+	huan.glow_hdr_scale = 2.0
+	for i in 7:
+		huan.set_glow_level(i, 0.0)
+	huan.set_glow_level(3, 1.0)
+	huan.set_glow_level(5, 0.35)
+	var jie := WorldEnvironment.new()
+	jie.name = "VfxHuiGuang"
+	jie.environment = huan
+	chang_jing.add_child(jie)
+
+
 static func bo_fan_kui(ming: StringName, gen: Node, wei: Vector2, mu: Node = null,
-		bei := 1.0, can_shu: Dictionary = {}) -> AnimatedSprite2D:
+		bei := 1.0, can_shu: Dictionary = {}) -> Node2D:
 	# 通用战斗反馈：按语义查表，尺寸随施放者/目标体长
 	var pei: Dictionary = FAN_KUI.get(ming, {})
 	if pei.is_empty():
@@ -300,7 +588,7 @@ static func bo_fan_kui(ming: StringName, gen: Node, wei: Vector2, mu: Node = nul
 	return bo_ming(pei["key"], gen, dian, kuan, can_shu)
 
 
-static func bo_jie_mian(ming: StringName, can_shu: Dictionary = {}) -> AnimatedSprite2D:
+static func bo_jie_mian(ming: StringName, can_shu: Dictionary = {}) -> Node2D:
 	# 屏幕坐标播界面/全屏特效：懒建 TeXiaoUI（CanvasLayer layer 50，低于弹窗 100）
 	# 不挂相机：换场景跟着 current_scene 走；全屏技宽度固定为视口尺寸，不随体型
 	if not SHI_YONG_V2:
@@ -308,6 +596,41 @@ static func bo_jie_mian(ming: StringName, can_shu: Dictionary = {}) -> AnimatedS
 	var pei: Dictionary = JIE_MIAN_KU.get(ming, {})
 	if pei.is_empty():
 		return null
+	# 111 条版：fb_san_xuan / fb_jing_sha / sys_* 等界面条目已入新库，优先走程序特效
+	var xin_key: StringName = pei["key"]
+	if SHI_YONG_XIN_KU and VfxManager.ALL_IDS.has(String(xin_key)):
+		var chang_x := _chang_jing(bool(can_shu.get("chang_zhu", false)))
+		if chang_x == null:
+			return null
+		var ceng_x := _jie_mian_ceng(chang_x)
+		if ceng_x == null:
+			return null
+		var shi_x := chang_x.get_viewport().get_visible_rect().size
+		var mo_x := float(pei.get("kuan_px", maxf(shi_x.x, shi_x.y) * float(pei.get("kuan", 1.0))))
+		var kuan_x := float(can_shu.get("kuan", mo_x))
+		var wei_x := Vector2(shi_x.x * 0.5, shi_x.y * float(pei.get("wei_y", 0.5)))
+		if can_shu.has("wei"):
+			wei_x = can_shu["wei"]
+		var xin_j := VfxManager.play_vfx(ceng_x, String(xin_key), Vector2.ZERO, 0.0, 1.0)
+		if xin_j != null:
+			var suo_j := maxf(kuan_x, 1.0) / XIN_KU_JI_ZHUN
+			xin_j.effect_scale = suo_j
+			xin_j.scale = Vector2.ONE * suo_j
+			xin_j.position = wei_x
+			if can_shu.has("tint"):
+				xin_j.modulate = can_shu["tint"]
+			xin_j.set_meta(&"texiao_key", xin_key)
+			xin_j.add_to_group(&"xiang_su_te_xiao")
+			xin_j.add_to_group(ZU_V2)
+			var chi_j := float(can_shu.get("chi_xu", 0.0))
+			if chi_j <= 0.0 and xin_j.loop:
+				# 循环全屏没收到时长：借旧资源表 chi_xu 兜底，再不行按库内 duration×2 强制自毁
+				chi_j = float(zi_yuan(xin_key).get("chi_xu", 0.0))
+				if chi_j <= 0.0:
+					chi_j = xin_j.duration * 2.0
+			if chi_j > 0.0:
+				_ding_shi_ting(xin_j, chi_j)
+			return xin_j
 	var zi := zi_yuan(pei["key"])
 	if zi.is_empty():
 		return null
@@ -387,7 +710,7 @@ static func shi_kou_chi_cun() -> Vector2:
 
 
 static func gua_zhuang_tai(ming: StringName, mu: Node, bei := 1.2,
-		can_shu: Dictionary = {}) -> AnimatedSprite2D:
+		can_shu: Dictionary = {}) -> Node2D:
 	# 状态光环：挂目标头顶（局部坐标，跟鱼走），宽度随目标体长；同名先清旧的
 	if not SHI_YONG_V2 or mu == null or not is_instance_valid(mu) or not mu.is_inside_tree():
 		return null
@@ -395,6 +718,24 @@ static func gua_zhuang_tai(ming: StringName, mu: Node, bei := 1.2,
 	if String(key) == "":
 		return null
 	xia_zhuang_tai(ming, mu)
+	# 111 条版：zt_* 状态光环已入新库（循环条目），生命周期由状态系统 + chi_xu 保险丝双保险
+	if SHI_YONG_XIN_KU and VfxManager.ALL_IDS.has(String(key)):
+		var xin := VfxManager.play_vfx(mu, String(key), Vector2.ZERO, 0.0, 1.0)
+		if xin != null:
+			var kuan_xin := ti_kuan(mu) * maxf(bei, 0.1)
+			var suo_xin := maxf(kuan_xin, 1.0) / XIN_KU_JI_ZHUN
+			xin.effect_scale = suo_xin
+			xin.scale = Vector2.ONE * suo_xin
+			xin.z_index = int(can_shu.get("z", 6))
+			xin.set_meta(&"texiao_key", key)
+			xin.set_meta(&"texiao_zt", ming)
+			xin.add_to_group(&"xiang_su_te_xiao")
+			xin.add_to_group(ZU_V2)
+			xin.position = Vector2(0.0, -ti_gao(mu) * 0.75)
+			var xin_chi := float(can_shu.get("chi_xu", 0.0))
+			if xin_chi > 0.0:
+				_ding_shi_ting(xin, xin_chi)  # 与状态时长同步自毁（状态漏清也不泄漏）
+			return xin
 	var zi := zi_yuan(key)
 	if zi.is_empty():
 		return null
@@ -415,13 +756,69 @@ static func gua_zhuang_tai(ming: StringName, mu: Node, bei := 1.2,
 
 
 static func xia_zhuang_tai(ming: StringName, mu: Node) -> void:
-	# 状态结束：把同名光环淡出释放（状态系统在计时结束时调）
+	# 状态结束：把同名光环淡出释放（状态系统在计时结束时调）；兼容新旧两种特效节点
 	if mu == null or not is_instance_valid(mu):
 		return
 	for zi in mu.get_children():
-		if zi is AnimatedSprite2D and zi.has_meta(&"texiao_zt") \
+		if zi is Node2D and zi.has_meta(&"texiao_zt") \
 				and String(zi.get_meta(&"texiao_zt")) == String(ming):
-			shan_chu(zi)
+			if zi.has_method(&"stop_vfx"):
+				zi.stop_vfx()  # 新库循环光环：平滑淡出后自毁
+			else:
+				shan_chu(zi)
+
+
+static func qing_shen_shang(mu: Node) -> int:
+	# 清掉「挂在 mu 身上」的全部特效（#12 夜叉帆残留 / #4 孔雀幻影残光，2026-11-27）：
+	# 跟随容器 mu_biao==mu 的、跟随容器里的特效、mu 的直接子特效都算。
+	# 状态光环（texiao_zt）归状态系统管，不在这里清——那是失控/中毒的可见反馈，不是技能残留。
+	# 返回清掉的条数（测试用）。长循环特效靠 chi_xu 到点自毁，但换形态要立刻断，不等它自然播完。
+	if mu == null or not is_instance_valid(mu):
+		return 0
+	var shu := get_tree_of(mu)
+	if shu == null:
+		return 0
+	var qing := 0
+	for jie in shu.get_nodes_in_group(ZU_V2):
+		if jie == null or not is_instance_valid(jie) or jie.is_queued_for_deletion():
+			continue
+		if jie.has_meta(&"texiao_zt"):
+			continue
+		var yao_qing := false
+		if mu.is_ancestor_of(jie):
+			yao_qing = true
+		elif _gen_sui_mu(jie) == mu:
+			yao_qing = true
+		elif jie.get_parent() != null and _gen_sui_mu(jie.get_parent()) == mu:
+			yao_qing = true
+		if yao_qing:
+			_ting_diao(jie)
+			qing += 1
+	return qing
+
+
+static func _gen_sui_mu(jie: Node) -> Node:
+	# 跟随容器的跟随目标（两种壳都认）；不是跟随容器返回 null
+	if jie == null:
+		return null
+	if jie is TeXiaoGenSuiXin or jie is TeXiaoGenSui:
+		var mu = jie.get(&"mu_biao")
+		return mu if mu != null and is_instance_valid(mu) else null
+	return null
+
+
+static func _ting_diao(jie: Node) -> void:
+	# 能平滑停的走 stop_vfx（循环特效渐隐），其余直接释放
+	if jie.has_method(&"stop_vfx"):
+		jie.stop_vfx()
+	else:
+		jie.queue_free()
+
+
+static func get_tree_of(jie: Node) -> SceneTree:
+	if jie != null and is_instance_valid(jie) and jie.is_inside_tree():
+		return jie.get_tree()
+	return null
 
 
 static func qing_zhuang_tai(mu: Node) -> void:
@@ -429,8 +826,11 @@ static func qing_zhuang_tai(mu: Node) -> void:
 	if mu == null or not is_instance_valid(mu):
 		return
 	for zi in mu.get_children():
-		if zi is AnimatedSprite2D and zi.has_meta(&"texiao_zt"):
-			shan_chu(zi)
+		if zi is Node2D and zi.has_meta(&"texiao_zt"):
+			if zi.has_method(&"stop_vfx"):
+				zi.stop_vfx()
+			else:
+				shan_chu(zi)
 
 
 static func shan_chu(fx: Node) -> void:
@@ -460,13 +860,29 @@ static func _bu_chong(fx: AnimatedSprite2D, jie: Dictionary, can_shu: Dictionary
 	# 播放与寿命：一次性播完自毁；循环/长特效按 chi_xu 秒淡出（0 且循环 = 调用方负责释放，如状态光环）
 	fx.play(&"bao")
 	if not bool(jie.get("xun_huan", false)):
+		# 捕获走 WeakRef：节点被外部提前释放时 lambda 报 capture freed 会污染门禁输出
+		var ruan: WeakRef = weakref(fx)
 		fx.animation_finished.connect(func() -> void:
-			if is_instance_valid(fx):
-				fx.queue_free())
+			var zhu = ruan.get_ref()
+			if zhu != null and is_instance_valid(zhu):
+				zhu.queue_free())
 	var chi = can_shu.get("chi_xu", jie.get("lifetime", 0.0))
 	var shi_chang := float(chi) if chi != null else 0.0
 	if shi_chang > 0.0:
 		_ding_shi_xiao_hui(fx, shi_chang)
+
+
+static func _ding_shi_ting(fx: Node, shi_chang: float) -> void:
+	# 新库循环特效定时收尾：到点调 stop_vfx()（渐隐由库内 stop_fade 自己走完）
+	var shu := fx.get_tree()
+	if shu == null:
+		return
+	var ruan: WeakRef = weakref(fx)
+	var ding := shu.create_timer(shi_chang)
+	ding.timeout.connect(func() -> void:
+		var zhu = ruan.get_ref()
+		if zhu != null and is_instance_valid(zhu) and not zhu.is_queued_for_deletion():
+			zhu.stop_vfx())
 
 
 static func _ding_shi_xiao_hui(fx: AnimatedSprite2D, shi_chang: float) -> void:
@@ -519,3 +935,53 @@ static func _jie_mian_ceng(chang_jing: Node) -> CanvasLayer:
 		ceng.process_mode = Node.PROCESS_MODE_ALWAYS
 		chang_jing.add_child(ceng)
 	return ceng
+
+
+static func shi_ting_hui_ju() -> ColorRect:
+	# 时停灰屏（Gemini T1，2026-11-27）：懒建一张盖全屏的 ColorRect，shader 读屏幕像素去色。
+	# 层级：CanvasLayer 1 与 HUD 同层，但插在场景最前 → 先于 HUD 绘制：只灰世界、不灰 HUD。
+	# process_mode=Always：专属技时停会 paused 整棵树，灰屏的补间照跑
+	var chang_jing := _chang_jing()
+	if chang_jing == null:
+		return null
+	var ceng := chang_jing.get_node_or_null(^"ShiTingHuiCeng") as CanvasLayer
+	if ceng == null:
+		ceng = CanvasLayer.new()
+		ceng.name = "ShiTingHuiCeng"
+		ceng.layer = 1
+		ceng.process_mode = Node.PROCESS_MODE_ALWAYS
+		var ju := ColorRect.new()
+		ju.name = "Hui"
+		ju.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ju.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cai := ShaderMaterial.new()
+		cai.shader = SHI_TING_HUI_ZHE_SE
+		ju.material = cai
+		ju.visible = false
+		ceng.add_child(ju)
+		chang_jing.add_child(ceng)
+		chang_jing.move_child(ceng, 0)
+	return ceng.get_node(^"Hui") as ColorRect
+
+
+static func shi_ting_hui_she(ju: ColorRect, qu_se: float, ban_jing: float, qiang_du: float,
+		zhong_xin: Vector2, bao_liu_px: float) -> void:
+	# 写 T1 的六个参数：去色强度 / 涟漪半径 / 扭曲强度 / 涟漪中心(屏幕 UV) / 中心保留原色的半径(px)
+	# bao_liu_px > 0：涟漪中心这块圆不褪色——时停里主角（聚能发白/金边）保持金白，世界变灰
+	ju.visible = qu_se > 0.001  # 去色归零就整张藏掉（涟漪强度此时也已是 0）
+	ju.material.set_shader_parameter(&"desat_amount", qu_se)
+	ju.material.set_shader_parameter(&"ripple_radius", ban_jing)
+	ju.material.set_shader_parameter(&"ripple_strength", qiang_du)
+	ju.material.set_shader_parameter(&"ripple_center", zhong_xin)
+	ju.material.set_shader_parameter(&"keep_px", bao_liu_px)
+
+
+static func shi_ting_hui_ju_biao(jie: Node, shi_jie_wei: Vector2) -> Vector2:
+	# 世界坐标 → 屏幕归一化坐标（T1 的 ripple_center 用）
+	var shi_chuang := jie.get_viewport()
+	return (shi_chuang.get_canvas_transform() * shi_jie_wei) / shi_chuang.get_visible_rect().size
+
+
+static func shi_ting_hui_bian_huan_bei(jie: Node) -> float:
+	# 世界像素 → 屏幕像素的换算倍率（相机 zoom × 拉伸）：T1 的 keep_px 按屏幕像素算
+	return ((jie.get_viewport().get_canvas_transform().x) as Vector2).length()

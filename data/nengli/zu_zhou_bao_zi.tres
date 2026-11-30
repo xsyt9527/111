@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"zu_zhou_bao_zi"
 ming_zi = "诅咒孢子"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "命中最近的非首领敌人并附着孢子6s，每秒吸取其0.15级体型转给自身；目标死亡立即结束。"
+miao_shu = "命中最近的非首领敌人并附着孢子6s，每秒吸取其0.15级体型转给自身；目标死亡立即结束。吞鱼12条升1档：吸取0.15→0.25→0.35级/s、吸血同涨；3档时长6→8s、吸死爆出的孢子云×1.5大。"
 lai_yuan = "钻光鱼"
 suoshu_xing_tai = &"zu_zhou_xing_chen_chong"
 lei_xing = 0
@@ -20,7 +20,19 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.15
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 1.0
 mei_ju_ci_shu = 0
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"shu_zhi": 0.25,
+&"fu_shu_zhi": 0.25
+},
+3: {
+&"shu_zhi": 0.35,
+&"fu_shu_zhi": 0.35,
+&"chi_xu": 8.0,
+&"yun_ban_bei": 1.5
+}
+}

@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"shen_yuan_xuan_wo"
 ming_zi = "深渊漩涡"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "5秒漩涡：8身位内所有鱼每秒被拉向你1身位；反方向满速可维持距离（首领只拉不吞）。"
+miao_shu = "5秒漩涡：8身位内的鱼每秒被拉向你1身位，每秒还从每条鱼身上撕下一块肉一并卷来，连鱼带肉往嘴里灌（首领只拉不吞）。吞鱼12条升1档：半径8→9→10身位、拉力1→1.5→2身位/s、撕肉0.5→0.75→1级。"
 lai_yuan = "鲸鲨"
 suoshu_xing_tai = &"yuan_chu_li_wei_tan"
 lei_xing = 0
@@ -20,8 +20,20 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([])
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 9.0,
+&"shu_zhi": 1.5,
+&"si_rou_shang": 0.75
+},
+3: {
+&"ban_jing": 10.0,
+&"shu_zhi": 2.0,
+&"si_rou_shang": 1.0
+}
+}

@@ -228,59 +228,91 @@ func _initialize() -> void:
 	assert_float(zb11.MEI_CI_SHANG_HAI, 1.0, "TASK-019：普通接触伤害 1.0 保持不变")
 	zb11.free()
 
-	# ---- 用例 12：局内时钟与阶段切换（480 秒人类战）----
+	# ---- 用例 12：局内时钟（2026-11-29 三次遭遇重做：不再定时开战/超时判负）----
 	var zb12: Node = load("res://scripts/zhang_ben.gd").new()
 	jie_duan_ci = 0
 	zb12.jie_duan_gai_bian.connect(_shu_jie_duan)
-	assert_float(zb12.sheng_yu_shi_jian(), 600.0, "开局剩余 600 秒")
 	zb12.zou_ju_shi_jian(479.9)
-	assert_eq(zb12.jie_duan, 0, "479.9 秒仍在正常生态期")
+	assert_eq(zb12.jie_duan, 0, "479.9 秒仍在正常生态期：人类战与时间无关")
 	assert_float(zb12.ju_nei_shi_jian, 479.9, "时钟按 delta 累加")
 	zb12.zou_ju_shi_jian(0.2)
-	assert_eq(zb12.jie_duan, 1, "跨过 480 秒进入人类战")
-	assert_eq(jie_duan_ci, 1, "阶段切换广播一次")
-	assert_float(zb12.sheng_yu_shi_jian(), 119.9, "剩余时间同步减少")
-	zb12.zou_ju_shi_jian(1.0)
-	assert_eq(jie_duan_ci, 1, "同一阶段不重复广播")
+	assert_eq(zb12.jie_duan, 0, "跨过 480 秒不再进入人类战（体型门槛驱动）")
+	assert_eq(jie_duan_ci, 0, "时间流逝不广播阶段切换")
+	zb12.zou_ju_shi_jian(700.0)
+	assert_eq(zb12.jie_ju, 0, "超长时间也不再判负（SHI_BAI 已废弃）")
+	assert_eq(1 if zb12.sheng_cun_zhong else 0, 1, "没死就一直活着")
+	assert_float(zb12.ju_nei_shi_jian, 1180.1, "时钟只管计时：1180.1 秒照常累加")
 	zb12.free()
 
-	# ---- 用例 13：10 分钟强制判负，结局只写一次 ----
+	# ---- 用例 13：三次遭遇门槛与沉船（2026-11-29 重做）----
 	var zb13: Node = load("res://scripts/zhang_ben.gd").new()
 	jie_suan_ci = 0
+	jie_duan_ci = 0
 	zb13.ju_jie_shu.connect(_shu_jie_suan)
-	zb13.zou_ju_shi_jian(599.9)
-	assert_eq(zb13.jie_ju, 0, "599.9 秒仍未定胜负")
-	assert_eq(jie_suan_ci, 0, "未到 600 秒不结算")
-	zb13.zou_ju_shi_jian(0.2)
-	assert_eq(zb13.jie_ju, 2, "到 600 秒判负（SHI_BAI）")
+	zb13.jie_duan_gai_bian.connect(_shu_jie_duan)
+	zb13.deng_ji = 4
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.4 不够第一艘门槛")
+	zb13.deng_ji = 5
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.5 达第一艘门槛（鱼叉船）")
+	zb13.kai_shi_ren_lei_zhan()
+	assert_eq(zb13.jie_duan, 1, "开战：阶段切人类战")
+	assert_eq(jie_duan_ci, 1, "阶段切换广播一次")
+	zb13.kai_shi_ren_lei_zhan()
+	assert_eq(jie_duan_ci, 1, "同一阶段不重复广播")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "人类战中门槛检测关门")
+	# 第一艘沉：+3 级奖励走正常升级通道（回满血 + 广播 sheng_ji）
+	var sheng_ji_qian: int = zb13.deng_ji
+	zb13.chen_chuan(true)
+	assert_eq(zb13.yi_chen_chuan, 1, "沉船数记 1")
+	assert_eq(zb13.deng_ji, sheng_ji_qian + 3, "沉船奖励：直升 3 级")
+	assert_float(zb13.dang_qian_ti_xing, zb13.ti_xing_shang_xian(), "奖励后当前体型回满")
+	assert_eq(zb13.jie_duan, 0, "前两艘沉后回正常生态（下一艘等门槛）")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.5+3=8 < 10：奖励不误触发第二艘")
+	zb13.deng_ji = 10
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.10 达第二艘门槛（渔网机械船）")
+	# 第二、三艘沉：第三艘判胜利，奖励延后（jiang_li=false）
+	zb13.kai_shi_ren_lei_zhan()
+	zb13.chen_chuan(true)
+	assert_eq(zb13.yi_chen_chuan, 2, "沉船数记 2")
+	zb13.kai_shi_ren_lei_zhan()
+	var sheng_ji_san: int = zb13.deng_ji
+	zb13.chen_chuan(false)
+	assert_eq(zb13.yi_chen_chuan, 3, "沉船数记 3")
+	assert_eq(zb13.jie_ju, 1, "第三艘沉 = 胜利（SHENG_LI）")
 	assert_eq(jie_suan_ci, 1, "结算广播一次")
-	assert_eq(1 if not zb13.sheng_cun_zhong else 0, 1, "结算后停表")
-	zb13.zou_ju_shi_jian(10.0)
-	zb13.ding_jie_suan(1)  # 想在失败后再写胜利：不许
-	assert_eq(jie_suan_ci, 1, "结局只写一次：超时后不再被改写")
-	assert_eq(zb13.jie_ju, 2, "失败仍是失败")
+	assert_eq(zb13.deng_ji, sheng_ji_san, "第三艘奖励延后：结局画面关闭时再补")
+	assert_eq(1 if not zb13.sheng_cun_zhong else 0, 1, "胜利后先停表")
+	zb13.chen_chuan_jiang_li()
+	assert_eq(zb13.deng_ji, sheng_ji_san + 3, "补发奖励：直升 3 级")
+	zb13.ji_xu_you()
+	assert_eq(1 if zb13.sheng_cun_zhong else 0, 1, "继续游：时钟与饥饿照常走")
+	assert_eq(zb13.jie_duan, 0, "继续游：回正常生态")
+	zb13.zou_ju_shi_jian(5.0)
+	assert_float(zb13.ju_nei_shi_jian, 5.0, "胜利后继续游时钟照走")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "三艘全沉后不再有新遭遇")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "等级再高也不复活船")
+	zb13.ding_jie_suan(1)
+	assert_eq(jie_suan_ci, 1, "结局只写一次：胜利后不再被改写")
+	zb13.chong_zhi()
+	assert_eq(zb13.yi_chen_chuan, 0, "重开沉船数归零")
+	assert_eq(zb13.jie_ju, 0, "重开清空结局")
 	zb13.free()
 
-	# ---- 用例 14：鲸鲨提前开战（8 分钟前 + Lv.5）----
+	# ---- 用例 14：遭遇门槛表（三艘船递进）----
 	var zb14: Node = load("res://scripts/zhang_ben.gd").new()
-	jie_duan_ci = 0
-	zb14.jie_duan_gai_bian.connect(_shu_jie_duan)
-	zb14.ju_nei_shi_jian = 300.0
-	zb14.deng_ji = 4
-	assert_eq(int(zb14.ti_qian_kai_zhan()), 0, "Lv.4 不够格：船不提前来")
-	assert_eq(zb14.jie_duan, 0, "没开战，阶段不变")
-	zb14.deng_ji = 5
-	assert_eq(int(zb14.ti_qian_kai_zhan()), 1, "Lv.5 + 8 分钟内：提前开战")
-	assert_eq(zb14.jie_duan, 1, "阶段切到人类战")
-	assert_eq(jie_duan_ci, 1, "提前开战只广播一次")
-	assert_eq(int(zb14.ti_qian_kai_zhan()), 0, "已经开战，不能再触发")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN.size(), 3, "三次独立遭遇：恰好三艘船")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[0], 5, "第一艘（鱼叉船）门槛 Lv.5")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[1], 10, "第二艘（渔网机械船）门槛 Lv.10")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[2], 15, "第三艘（导弹战舰）门槛 Lv.15")
+	zb14.deng_ji = 9
+	zb14.yi_chen_chuan = 1
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "Lv.9 不够第二艘门槛")
+	zb14.deng_ji = 10
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 1, "Lv.10 达第二艘门槛")
+	zb14.deng_ji = 20
+	zb14.yi_chen_chuan = 3
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "三艘全沉：等级再高也无船")
 	zb14.free()
-
-	var zb14b: Node = load("res://scripts/zhang_ben.gd").new()
-	zb14b.deng_ji = 9
-	zb14b.ju_nei_shi_jian = 500.0
-	assert_eq(int(zb14b.ti_qian_kai_zhan()), 0, "过了 8 分钟：船本来就要来了，不算提前")
-	zb14b.free()
 
 	# ---- 用例 15：死亡写结局；重开全面复位 ----
 	var zb15: Node = load("res://scripts/zhang_ben.gd").new()

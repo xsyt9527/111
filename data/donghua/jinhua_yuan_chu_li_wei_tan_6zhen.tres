@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c7w1n87m8vbn0"]
 
-[ext_resource type="Texture2D" path="res://assets/sucai/jinhua/yuan_chu_li_wei_tan_6zhen.png" id="1_tiao"]
+[ext_resource type="Texture2D" uid="uid://tm1jf0ke05fx" path="res://assets/sucai/jinhua/yuan_chu_li_wei_tan_6zhen.png" id="1_tiao"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_tiao")

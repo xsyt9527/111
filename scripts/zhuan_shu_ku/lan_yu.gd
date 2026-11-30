@@ -3,6 +3,7 @@ extends RefCounted
 # 契约见 docs/专属技模块_开发契约.md：框架按技能 id 分派，本文件只由该鱼种实现者维护
 
 const TE_XIAO := preload("res://scripts/te_xiao.gd")
+const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # 批次 3（2026-11-30）：读 JI_NENG_FAN_WEI_BEI 全技能范围乘数
 
 const ZHU_DONG_IDS: Array[StringName] = [
 	&"ying_ju_cheng_long",
@@ -21,6 +22,7 @@ const YING_JU_HUAN_RAO_SHEN_WEI := 2.0    # 环绕半径 2 身位
 const YING_JU_XUAN_ZHUAN_SU_DU := 1.1     # 环绕角速度（弧度/秒，纯表现）
 const YING_JU_ZI_HUI_KUAN_XIAN := 0.2     # 分身兜底计时器比技能持续多留的宽限（秒）
 const SHE_XIAN_BAN_KUAN_SHEN_WEI := 0.5   # 等离子射线半宽 0.5 身位（总宽 1 身位）
+const DENG_LI_ZI_LA_SHEN_WEI := 2.0     # 等离子齐射（帮吃 2026-11-28）：命中的可吞鱼朝嘴尖拖近的身位数
 const SHE_XIAN_SHAN_GUANG_MIAO := 0.25    # 射线闪光存留（秒）
 const GUI_JI_BAN_KUAN_BEI := 0.5          # 极光路径半宽 = 数据里的总宽 ×0.5
 const GUI_JI_TU_ZI_HUI_KUAN_XIAN := 0.2   # 极光路径视觉兜底计时器宽限（秒）
@@ -32,6 +34,7 @@ const MK_YING_JU_SHENG_YU := &"zs_lan_yu_ying_ju_sheng_yu"
 const MK_YING_JU_SHI_JIAN := &"zs_lan_yu_ying_ju_shi_jian"
 const MK_YING_JU_JI_SHI := &"zs_lan_yu_ying_ju_ji_shi"
 const MK_YING_JU_FEN_SHEN := &"zs_lan_yu_ying_ju_fen_shen"
+const MK_YING_JU_ZHU := &"zs_lan_yu_ying_ju_zhu"  # 主体画面节点（新库特效，可为 null）
 
 const MK_BAO_ZI_MU_ID := &"zs_lan_yu_bao_zi_mu_id"
 const MK_BAO_ZI_MU_WEI := &"zs_lan_yu_bao_zi_mu_wei"
@@ -184,12 +187,16 @@ static func _zui_jin_npc_wei(yu, wei: Vector2, ban_jing: float, yi_yao: Dictiona
 static func _shi_fang_ying_ju(yu, neng: NengLi, dang: int) -> void:
 	# 召唤 5 个光点分身：挂在场景层（yu.get_parent()），每个都是一个 Sprite2D
 	_qing_fen_shen(yu)
-	# v2 萤聚成龙起手：成群青白光点从玩家身上散开；尺寸随体长；缺资源静默（旧光点本体照常）
-	TeXiaoKu.bo_ming(&"ying_ju", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": 0.6})
+	# 主体画面（2026-11-27 实机反馈：用了新特效，旧画法还在）：新库「萤聚成龙」整段本来就是 6 秒，
+	# 以前只截 0.6 秒起手，剩下 5 秒多全靠分身残影（玩家自己的游泳帧染色）撑画面。
+	# 现在让新库特效跟着玩家撑满整个技能时长；分身只留作看不见的逻辑点（照样环绕、找目标、啃咬）。
+	# 缺新库资源才回落旧残影。
+	var zhu := TeXiaoKu.bo_ming(&"ying_ju", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": maxf(0.1, neng.dang_zhi(&"chi_xu", dang)), "gen_sui": yu, "xun_huan": true})
+	yu.set_meta(MK_YING_JU_ZHU, zhu)
 	var chi := maxf(0.1, neng.dang_zhi(&"chi_xu", dang))
 	var huan := YING_JU_HUAN_RAO_SHEN_WEI * _shen_wei(yu)
-	var tu := _fen_shen_tu(yu)
+	var tu := _fen_shen_tu(yu) if zhu == null else null  # 有新库主体特效时分身不贴图（只当逻辑点）
 	var lie: Array = []
 	for i in YING_JU_FEN_SHEN_SHU:
 		var sp := Sprite2D.new()
@@ -278,6 +285,10 @@ static func _qing_fen_shen(yu) -> void:
 	for node in lie:
 		if is_instance_valid(node):
 			node.queue_free()
+	var zhu = yu.get_meta(MK_YING_JU_ZHU) if yu.has_meta(MK_YING_JU_ZHU) else null
+	if zhu != null and is_instance_valid(zhu):
+		zhu.queue_free()  # 提前收场（重放/换形态）时把主体特效一并带走
+	yu.set_meta(MK_YING_JU_ZHU, null)
 	yu.set_meta(MK_YING_JU_FEN_SHEN, [])
 	yu.set_meta(MK_YING_JU_SHENG_YU, 0.0)
 	yu.set_meta(MK_YING_JU_JI_SHI, 0.0)
@@ -335,10 +346,12 @@ static func _geng_xin_bao_zi(yu, neng: NengLi, delta: float) -> void:
 		return
 	mu_wei = mu.global_position
 	yu.set_meta(MK_BAO_ZI_MU_WEI, mu_wei)
-	var ji_ge := maxf(0.05, neng.dang_zhi(&"nei_bu_leng_que", 1))
+	# 阶梯质变（2026-11-29）：吸取/吸血按当前档（原硬编码档 1）
+	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(&"zu_zhou_bao_zi"), 1)
+	var ji_ge := maxf(0.05, neng.dang_zhi(&"nei_bu_leng_que", dang))
 	var ji := float(yu.get_meta(MK_BAO_ZI_JI_SHI, ji_ge)) - delta
-	var shang := neng.dang_zhi(&"shu_zhi", 1)
-	var hui := neng.dang_zhi(&"fu_shu_zhi", 1)
+	var shang := neng.dang_zhi(&"shu_zhi", dang)
+	var hui := neng.dang_zhi(&"fu_shu_zhi", dang)
 	while ji <= 0.0:
 		ji += ji_ge
 		if not is_instance_valid(mu) or bool(mu.get("si_le")):
@@ -381,11 +394,21 @@ static func _bao_zi_si_wang(yu, wei: Vector2) -> void:
 		return
 	var chi := maxf(0.1, bei.dang_zhi(&"chi_xu", 1))
 	var jian := maxf(0.05, bei.dang_zhi(&"nei_bu_leng_que", 1))
-	var ban := maxf(0.0, bei.dang_zhi(&"ban_jing", 1)) * _shen_wei(yu)
+	# 帮吃成长（2026-11-29）：孢子云半径按当前层读（1.5→1.875→2.25 身位）
+	# 阶梯质变（2026-11-29 档3）：诅咒孢子满档时吸死爆出的云 ×1.5 大
+	var yun_bei := 1.0
+	var bao_neng := ZhangBen.zhao_zhu_dong(&"zu_zhou_bao_zi")
+	if bao_neng != null:
+		yun_bei = maxf(1.0, bao_neng.dang_zhi(&"yun_ban_bei",
+				maxi(ZhangBen.dang_qian_zhu_dong_dang(&"zu_zhou_bao_zi"), 1)))
+	var ban := maxf(0.0, bei.dang_zhi(&"ban_jing", maxi(ZhangBen.dang_qian_bei_dong_ceng(&"xing_chuan_bo_san"), 1))) \
+			* yun_bei * _shen_wei(yu)
 	var yun_lie: Array = yu.get_meta(MK_YUN_LIE, [])
-	# v2 星传播散（被动专属，TASK-032）：紫星孢子云在死亡点铺开（ban 直径、chi 秒淡出）；缺资源回退旧毒雾帧
+	# v2 星传播散（被动专属，TASK-032）：范围填充（2026-11-28）——孢子云不再随半径拉成一张大饼，
+	# 改在云圈内撒多份原始大小的小孢子团（chi 秒淡出），云越大份数越多，单份封顶 225px；缺资源回退旧毒雾帧
 	var sp: Node2D = TeXiaoKu.bo_ming(TeXiaoKu.bei_dong_key(&"xing_chuan_bo_san"),
-			yu.get_parent(), wei, ban * 2.0, {"chi_xu": chi})
+			yu.get_parent(), wei, ban * 2.0, {"chi_xu": chi,
+				"tian": &"san", "tian_kuan": ban * 2.0})
 	if sp == null:
 		var tu := TE_XIAO.DU_TE_XIAO.get_frame_texture(&"bao", 0)
 		sp = Sprite2D.new()
@@ -415,11 +438,16 @@ static func _bao_zi_si_wang(yu, wei: Vector2) -> void:
 
 static func _shi_fang_deng_li_zi(yu, neng: NengLi, dang: int) -> bool:
 	# 沿朝向贯穿射线：先扫全场，没有命中就返回 false（空放不扣冷却）
-	var qi: Vector2 = yu.global_position
-	var fang: Vector2 = yu._chao_xiang_fang()
-	var chang: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 1.5)
+	var fang: Vector2 = yu._miao_zhun_fang(yu._chao_xiang_fang())  # 脱手释放：方向 = 鱼 → 落点（E1）
+	# 批次 3（2026-11-30）：射程乘全技能范围乘数（与 yu.miao_zhun_she_cheng 同口径）
+	var chang: float = yu.fan_wei_xiu_zheng(
+			neng.dang_zhi(&"ban_jing", dang) * SHU_ZHI.JI_NENG_FAN_WEI_BEI * _shen_wei(yu), 1.5)
+	# 脱手落点（批次 E1，2026-11-27）：普通释放从鱼身起；脱手释放从落点往回半个射程起，射线正压在落点上
+	var qi: Vector2 = yu._miao_zhun_qi_dian(fang, chang)
 	var ban_kuan := SHE_XIAN_BAN_KUAN_SHEN_WEI * _shen_wei(yu)
 	var shang := neng.dang_zhi(&"shu_zhi", dang)
+	# 阶梯质变（2026-11-29 档2 起）：命中溅射电麻 25→40
+	var jian_she := neng.dang_zhi(&"jian_she_dian", dang)
 	var mu_lie := _she_xian_ming_zhong(yu, qi, fang, chang, ban_kuan)
 	if mu_lie.is_empty():
 		return false
@@ -430,10 +458,18 @@ static func _shi_fang_deng_li_zi(yu, neng: NengLi, dang: int) -> bool:
 		# 无视减伤/反甲直扣；首领减半（机械船由自己的入口换 HP）
 		if mu.has_method("shou_zhi_jie_shang"):
 			mu.call("shou_zhi_jie_shang", shang * (0.5 if bool(mu.get("shi_boss")) else 1.0))
+		# 阶梯质变（2026-11-29 档2 起）：被射线烫到的鱼额外吃溅射电麻
+		if jian_she > 0.0 and mu.has_method("jia_dian_ma"):
+			mu.call("jia_dian_ma", jian_she)
+		# 帮吃（2026-11-28）：被射线烫到的普通鱼掉一块肉（3 秒免门槛整吞），吞得下的再朝嘴尖拖近 2 身位
+		if yu._bang_chi_si_rou(mu) and yu._tun_de_xia(mu):
+			yu._la_xiang_zui(mu, yu.zui_jian_dian(), DENG_LI_ZI_LA_SHEN_WEI * _shen_wei(yu))
 	_she_xian_biao_yan(yu, qi, fang, chang, ban_kuan)
-	# v2 等离子齐射起手：沿朝向的青蓝电光；尺寸随体长，按射线方向旋转；缺资源静默（射线本体照常）
-	var fx := TeXiaoKu.bo_ming(&"deng_li_zi", yu.get_parent(), qi + fang * (chang * 0.25),
-			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": 0.5})
+	# v2 等离子齐射（2026-11-28 范围填充）：起手电光不再随体长拉大，改从嘴尖起沿射线
+	# 铺一串原始大小的小电光（单份宽 = 体长×1.6 封顶 225px），射线越长份数越多（封 10 份）
+	var fx := TeXiaoKu.bo_ming(&"deng_li_zi", yu.get_parent(), qi,
+			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": 0.5,
+				"tian": &"xian", "tian_kuan": chang, "tian_jiao": fang.angle()})
 	if fx != null:
 		fx.rotation = fang.angle()
 	_ji_lu_gui_ji(yu, qi, fang, chang, ban_kuan)
@@ -468,7 +504,7 @@ static func _geng_xin_deng_li_zi(yu, _neng: NengLi, delta: float) -> void:
 
 static func _she_xian_biao_yan(yu, qi: Vector2, fang: Vector2, chang: float, ban_kuan: float) -> void:
 	# 瞬发射线的亮光：Sprite2D 沿射线拉伸，0.25 秒淡出后自毁
-	var sp := _zuo_she_xian_tu(yu, qi, fang, chang, ban_kuan, &"LanYuSheXianShan", 0.9)
+	var sp := _zuo_she_xian_tu(yu, qi, fang, chang, ban_kuan, &"LanYuSheXianShan", 0.9, ban_kuan * 0.25)
 	if sp == null:
 		return
 	var tw := sp.create_tween()
@@ -511,26 +547,42 @@ static func _ji_lu_gui_ji(yu, qi: Vector2, fang: Vector2, chang: float, she_xian
 
 
 static func _zuo_she_xian_tu(yu, qi: Vector2, fang: Vector2, chang: float, ban_kuan: float,
-		ming: StringName, tou_ming: float) -> Sprite2D:
-	# 用现有电脉冲帧当光束贴图：横向拉长成射线，纵向压到半宽两倍
-	var tu := TE_XIAO.DIAN_MAI_TE_XIAO.get_frame_texture(&"bao", 0)
-	if tu == null or yu.get_parent() == null:
+		ming: StringName, tou_ming: float, dou_dong: float = 0.0) -> Node2D:
+	# 等离子光束程序生成（#15b，2026-11-27）：原先拿旧「电脉冲」一帧横向拉成光束，
+	# 一拉伸就是糊成一片的旧图。现在用 Line2D 折线现画：外层青色光带 + 内层白芯，
+	# 宽度跟判定半宽走（看到多宽就打多宽），dou_dong 控制折点横向抖动（闪光带电感、轨迹平滑）。
+	if yu.get_parent() == null:
 		return null
-	var sp := Sprite2D.new()
-	sp.name = ming
-	sp.texture = tu
-	sp.global_position = qi + fang * (chang * 0.5)
-	sp.rotation = fang.angle()
-	sp.scale = Vector2(
-			maxf(1.0, chang) / float(maxi(tu.get_width(), 1)),
-			maxf(1.0, ban_kuan * 2.0) / float(maxi(tu.get_height(), 1)))
-	sp.modulate = Color(0.5, 1.0, 1.0, tou_ming)
-	sp.z_index = 6
+	var rong := Node2D.new()
+	rong.name = ming
+	rong.global_position = qi
+	rong.rotation = fang.angle()
+	rong.modulate = Color(1.0, 1.0, 1.0, tou_ming)
+	rong.z_index = 6
 	var cai := CanvasItemMaterial.new()
 	cai.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	sp.material = cai
-	yu.get_parent().add_child(sp)
-	return sp
+	# 固定种子：同一次射击的两层线共用同一组折点，光带和白芯才对得齐
+	var sui := RandomNumberGenerator.new()
+	sui.seed = 20261127
+	var dian: PackedVector2Array = PackedVector2Array()
+	var duan := maxi(2, int(chang / 40.0))
+	for i in duan + 1:
+		var pian: float = 0.0
+		if i > 0 and i < duan and dou_dong > 0.0:
+			pian = sui.randf_range(-dou_dong, dou_dong)
+		dian.append(Vector2(chang * float(i) / float(duan), pian))
+	for hou in [[ban_kuan * 2.0, Color(0.35, 0.95, 1.0, 0.40)], [ban_kuan * 0.6, Color(0.90, 1.0, 1.0, 1.0)]]:
+		var xian := Line2D.new()
+		xian.points = dian
+		xian.width = hou[0]
+		xian.default_color = hou[1]
+		xian.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		xian.end_cap_mode = Line2D.LINE_CAP_ROUND
+		xian.joint_mode = Line2D.LINE_JOINT_ROUND
+		xian.material = cai
+		rong.add_child(xian)
+	yu.get_parent().add_child(rong)
+	return rong
 
 
 static func _geng_xin_gui_ji(yu, neng: NengLi, delta: float) -> void:
@@ -586,7 +638,8 @@ static func _geng_xin_yun(yu, neng: NengLi, delta: float) -> void:
 	var yun_lie: Array = yu.get_meta(MK_YUN_LIE, [])
 	if yun_lie.is_empty():
 		return
-	var ban := neng.dang_zhi(&"ban_jing", 1) * _shen_wei(yu)
+	# 帮吃成长（2026-11-29）：云半径与生成侧同源，都按当前层读
+	var ban := neng.dang_zhi(&"ban_jing", maxi(ZhangBen.dang_qian_bei_dong_ceng(&"xing_chuan_bo_san"), 1)) * _shen_wei(yu)
 	var du := neng.dang_zhi(&"shu_zhi", 1)
 	var ji_ge := maxf(0.05, neng.dang_zhi(&"nei_bu_leng_que", 1))
 	var xin_lie: Array = []
@@ -616,3 +669,10 @@ static func _yun_du(yu, wei: Vector2, ban: float, du: float) -> void:
 	for npc in _di_ren(yu):
 		if wei.distance_to(npc.global_position) <= ban and npc.has_method("jia_du_yun"):
 			npc.call("jia_du_yun", du)
+	# 帮吃（2026-11-28）：孢子云每跳从云里的普通鱼身上撕一块肉（3 秒免门槛整吞），
+	# 吞得下的再朝嘴尖拖近 1 身位——云不再是「等它吸到 0.5 才触发」的纯伤害圈
+	for npc in _di_ren(yu):
+		if wei.distance_to(npc.global_position) > ban:
+			continue
+		if yu._bang_chi_si_rou(npc) and yu._tun_de_xia(npc):
+			yu._la_xiang_zui(npc, yu.zui_jian_dian(), _shen_wei(yu))

@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"dian_gan_shou_qi"
 ming_zi = "电感受器"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "感知水中的杀气，被盯上时头顶亮起叹号；叠层预警停留更久。"
+miao_shu = "感知水中的杀气，被盯上时头顶亮起叹号；磁吸圈半径叠层+15%/30%/50%，鱼更容易被吸进嘴。"
 lai_yuan = "通用能力池"
 lei_xing = 1
 leng_que = 0.0
@@ -20,3 +20,14 @@ fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.25
 zui_da_dang = 3
+dang_biao = {
+1: {
+&"chi_qu_zeng": 15.0
+},
+2: {
+&"chi_qu_zeng": 30.0
+},
+3: {
+&"chi_qu_zeng": 50.0
+}
+}

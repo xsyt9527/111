@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"xing_chuan_bo_san"
 ming_zi = "星传播散"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "被诅咒孢子吸死的敌人原地留下孢子云4s，半径1.5身位内每秒+20%毒晕条。"
+miao_shu = "被诅咒孢子吸死的敌人原地留下孢子云4s，半径1.5身位内每秒+20%毒晕条；云里的鱼每跳掉一块肉（3s内免门槛整吞）并被拖向你。吞鱼12条升1档：云半径1.5→1.875→2.25身位。"
 lai_yuan = "钻光鱼"
 suoshu_xing_tai = &"zu_zhou_xing_chen_chong"
 lei_xing = 1
@@ -20,7 +20,15 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 0.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.5
 mei_ju_ci_shu = 0
 ban_jing_shen_wei = true
+dang_biao = {
+2: {
+&"ban_jing": 1.875
+},
+3: {
+&"ban_jing": 2.25
+}
+}

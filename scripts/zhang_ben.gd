@@ -13,12 +13,34 @@ signal ju_jie_shu(jie_guo: int)                      # 一局结束（胜/负）
 signal jin_hua_wan_cheng(jin_hua: JinHua)            # 进化完成：玩家鱼换外观/调数值、升级三选一接着弹
 signal jin_hua_zan_huan_wan                           # 玩家点了「稍后再选」：升级三选一立刻补弹当级欠账
 signal jin_hua_yan_chu_jie_shu(jin_hua: JinHua)       # 进化演出结束：升级三选一这时才补弹
+signal bang_chi_cheng_zhang(neng_li: NengLi, xin_dang: int)  # 帮吃成长到档（2026-11-29）：Main 弹横幅提示
 
-# 终局时间轴（策划案第九章）：一局 10 分钟，第 8 分钟人类机器船降临，8~10 分钟人类战
-const JU_SHI_CHANG := 600.0          # 一局总时长（秒）
-const REN_LEI_ZHAN_QI_DIAN := 480.0  # 机器船降临时刻（第 8 分钟）
-const TIQIAN_DENG_JI := 5            # 提前开战门槛：8 分钟内体型达标并击败鲸鲨 → 船提前来
+# 机械船三次独立遭遇（2026-11-29）：取代旧「8 分钟定时人类战 + 10 分钟超时判负」
+# 体型等级门槛递进触发三艘船；每沉一艘直升 CHEN_CHUAN_JIANG_LI_DENG_JI 级；
+# 第三艘沉没 = 胜利结局画面 → 关闭后世界解锁继续自由游（世界不锁死）
+const CHUAN_DENG_JI_MEN_JIAN: Array[int] = [5, 10, 15]  # 三艘船的等级门槛（递进）
+const CHEN_CHUAN_JIANG_LI_DENG_JI := 3  # 每沉一艘直升的等级数（走正常升级通道）
 const BOOS_BAI_TI_XING := 2.0        # 鲸鲨被咬到体型 ≤2 即判定击败（它不吃致命区，只看血量）
+
+# 帮吃成长（2026-11-29）：11-28 帮吃第二批 12 条技能按吞食量自动升档——
+# 装备后每吞 BANG_CHI_TIAO_JIAN 条整鱼 +1 档（3 档封顶），与三选一点卡共享档位上限（先到先得）；
+# 专属 10 条永不进三选一（NengLiChou.ke_xuan_chi 排除专属技），吞食是唯一通道；
+# 电感受器/饥饿耐受是通用池，双通道并存、同一份档位。到档发 bang_chi_cheng_zhang 弹提示
+const BANG_CHI_TIAO_JIAN := 12  # 每升 1 档需要的吞食整鱼数（装备后开始数）
+const BANG_CHI_12: Array[StringName] = [
+	&"ci_chang_hu_bi", &"kong_que_huan_ying", &"lei_bao_zhao_huan",
+	&"tai_sui_ge_rou", &"ji_guan_fan_jia", &"deng_li_zi_qi_she",
+	&"lei_yan_suo_ding", &"jin_shen_ji_ma", &"she_fa_pen_du",
+	&"xing_chuan_bo_san", &"dian_gan_shou_qi", &"ji_e_nai_shou",
+]
+# 阶梯质变·范围技名单（2026-11-29 爽感批次 1）：9 条单档专属范围技开放 3 档，
+# 升档通道同样只有吞食（专属技永不进三选一）；每档不只涨数值还加质变效果，
+# 质变键都写在各自 .tres 的 dang_biao 里（tuo_xiang/si_lie_la/ci_bao_dian 等）
+const ZHI_BIAN_FAN_WEI: Array[StringName] = [
+	&"jiu_tou_dian_wang", &"shen_yuan_xuan_wo", &"kun_tun_tian_di",
+	&"qian_yan_qi_she", &"kong_jian_lie_feng", &"qiang_suan_pen_tu",
+	&"lin_guang_bao_shan", &"zu_zhou_bao_zi", &"shi_hua_zhi_tong",
+]
 
 enum JieDuan { ZHENG_CHANG, REN_LEI_ZHAN, JIE_SHU }  # 阶段：正常生态 / 人类战 / 已结束
 enum JieJu { WEI_DING, SHENG_LI, SHI_BAI, SI_WANG }  # 结局：未定 / 胜利 / 超时失败 / 死亡
@@ -27,7 +49,7 @@ var ju_nei_shi_jian := 0.0  # 局内时钟（秒）：只统计活着且未结�
 # 濒死逃逸爆发（缺口 11）：当前体型 ≤ 上限 15% 时一次性保底，账本管状态，Yu 管表现
 var bin_si_yi_chu_fa := false  # 每局已用标记：chong_zhi 才复位，中途回血也不再给第二次
 var bin_si_sheng_yu := 0.0  # 剩余秒数（秒）；>0 即爆发窗口生效中
-var ren_lei_yan_chi := 0.0  # C 首局节奏脚本：人类战整体推迟（秒）；0 = 标准 8:00 降临
+var yi_chen_chuan := 0  # 已击沉机械船数 0~3：遭遇门槛/结局判定都读它
 var jie_duan := JieDuan.ZHENG_CHANG  # 当前阶段
 var jie_ju := JieJu.WEI_DING          # 本局结局：只写一次，结算页读它选文案
 
@@ -59,6 +81,7 @@ var zhu_dong_zu: Array[NengLi] = []  # 已装备主动组（多槽共存）：�
 var zhu_dong_dang: Dictionary = {}  # 主动档位：bian_hao(StringName) -> int（装备=1，上限 neng.zui_da_dang）
 var bei_dong_ceng: Dictionary = {}  # 被动能力层数：bian_hao(StringName) -> int（上限 neng.zui_da_dang）
 var yi_xuan_neng_li: Array[NengLi] = []  # 本局获得历史：结算页查名字
+var bang_chi_tun: Dictionary = {}  # 帮吃成长计数：bian_hao -> 装备后吞食整鱼数（升档归零重攒；chong_zhi 清空）
 var dang_qian_xing_tai: XingTai = null  # 本局形态引用；只在开局装配时写入
 var xing_tai_yi_ying_yong := false  # 幂等保护：同一局不重复装初始能力/改等级
 var chi_yu_ji_lu: Dictionary = {}  # 本局食谱：bian_hao(StringName) -> 吃掉并消化的条数
@@ -74,12 +97,14 @@ var _du_kang_ceng := 0  # 连吃毒鱼累计层数：决定下一条的倍率
 var _du_kang_shi_jian := 0.0  # 距上次吃毒鱼的秒数：连吃窗口 8 秒
 var _du_kang_tui_ji := 0.0  # 停吃后的退层计时：每 2 秒退一层
 var yun_xuan_ji_shi := 0.0  # 失控剩余时间（秒）：>0 时玩家不能游、不能咬、不能吃
+var kong_zhi_lei_xing: StringName = &""  # 本次失控的成因：dian_ma=电麻 / du_yun=毒晕（状态图标用）
 var dang_qian_jin_hua: JinHua = null  # 本局已选进化形态；null = 还没进化（每局一次）
 var jin_hua_ti_xing_bei := 1.0        # 进化倍率：体型上限也跟着 ×1.5，未进化时恒为 1.0
 var jin_hua_dan_chuang_zai_chang := false  # 进化弹窗在 _ready/_exit_tree 登记：没有弹窗的场景（测试）不拖住升级三选一
 var jin_hua_zan_huan := false  # 进化「稍后再选」：暂缓期间升级三选一不再让位（策划案 v0.18 8.6）
 var jin_hua_yan_chu_zhong := false  # 进化演出中：玩家免伤，升级三选一等演出结束再弹
-var jin_hua_yan_chu_shi_chang := 1.7  # 进化演出时长（秒）：策划案 1.5~2 秒，实机可调
+var jin_hua_yan_chu_shi_chang := 5.0  # 进化演出时长（秒）：时停灰 + 聚能 3 秒 + 白闪亮相 + 落定（2026-11-27 由 3.4 放宽到 5），免伤覆盖全程
+var jin_hua_dong_jie := false  # 进化演出中世界冻结（2026-11-27）：野鱼 / 刷鱼 / 局内计时与饥饿全停，玩家照常游动且免伤
 # ---- 本局战绩（B2 死亡/胜利结算：战斗账本直接读，chong_zhi 必须同步复位）----
 var ben_ju_tun_chi_shu := 0  # 吞噬数：吞掉的 NPC 鱼条数
 var ben_ju_ji_sha_shu := 0  # 击杀数：吞鱼 + 打沉机器船（结算公式按击杀计分）
@@ -109,6 +134,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Autoload 自己走时钟：局内时间 + 饥饿下降 + 控制条消退，伤害仍统一走 shou_shang
+	if jin_hua_dong_jie:
+		return  # 进化时停（2026-11-27）：计时全停，演出结束（jie_shu_jin_hua_yan_chu）才恢复
 	zou_ju_shi_jian(delta)
 	xia_jiang_ji_e(delta)
 	_geng_xin_du_kang(delta)  # 毒鱼连吃耐受窗口：独立于失控判断（失控中也要退层）
@@ -238,7 +265,8 @@ func chi_wu_hui_ti_xing(wu_ti_xing: float) -> float:
 func chi_yu_hui_ti_xing(_dui_fang_ti_xing: float) -> float:
 	# A7：吞一条鱼回复 = 自身体型上限 ×4%，再走 ÷1.5 恢复系数（贪食满层 ÷1.3）
 	# 旧实现按「被吃鱼的体型 ÷1.5」算，与 A7 的 +4% 口径不同，2026-11-08 起切换
-	return _hui_ti_xi_shu(ti_xing_shang_xian() * SHU_ZHI.TUN_YU_HUI_TI_XING_BI)
+	# 饥饿耐受（帮吃 2026-11-28）：吞整鱼的回复额外 +10%/层（与饥饿减速同一笔数值，和贪食叠乘）
+	return _hui_ti_xi_shu(ti_xing_shang_xian() * SHU_ZHI.TUN_YU_HUI_TI_XING_BI) * (1.0 + bei_dong_zhi(&"ji_e_nai_shou"))
 
 
 func _hui_ti_xi_shu(ji_chu: float) -> float:
@@ -262,6 +290,34 @@ func ji_tun_chi(yu_zhong_bian_hao: StringName = &"", yu_zhong_ming := "") -> voi
 	if yu_zhong_bian_hao != &"" and not ben_ju_tun_chi_yu_zhong.has(yu_zhong_bian_hao):
 		ben_ju_tun_chi_yu_zhong.append(yu_zhong_bian_hao)
 		ben_ju_tun_chi_yu_zhong_ming.append(yu_zhong_ming if yu_zhong_ming != "" else String(yu_zhong_bian_hao))
+	_bang_chi_tun_tui_jin()
+
+
+func _bang_chi_tun_tui_jin() -> void:
+	# 帮吃成长推进（2026-11-29）：装备中的帮吃 12 条 + 阶梯质变范围技，每吞一条 +1 计数；
+	# 满档就不再计数
+	# 没初始化计数的（未装备、纯逻辑测试）直接跳过——读档恢复由 zai_ru_zhong_tu 补初始化
+	for bian_hao in BANG_CHI_12 + ZHI_BIAN_FAN_WEI:
+		if not bang_chi_tun.has(bian_hao):
+			continue
+		var neng: NengLi = zhao_zhu_dong(bian_hao)
+		if neng == null:
+			neng = zhao_bei_dong(bian_hao)
+		if neng == null:
+			continue
+		var dang := dang_qian_zhu_dong_dang(bian_hao) if neng.shi_zhu_dong() else dang_qian_bei_dong_ceng(bian_hao)
+		if dang <= 0 or dang >= neng.zui_da_dang:
+			continue  # 档位读不到（形态不匹配）或已满档：不计数
+		bang_chi_tun[bian_hao] = int(bang_chi_tun[bian_hao]) + 1
+		if int(bang_chi_tun[bian_hao]) < BANG_CHI_TIAO_JIAN:
+			continue
+		bang_chi_tun[bian_hao] = 0  # 升档归零：下一档从头攒
+		if neng.shi_zhu_dong():
+			zhu_dong_dang[bian_hao] = dang + 1
+		else:
+			bei_dong_ceng[bian_hao] = dang + 1
+		neng_li_zhuang_bei.emit(neng, dang + 1)  # 技能按钮/效果刷新走老信号（与三选一升档同一口径）
+		bang_chi_cheng_zhang.emit(neng, dang + 1)  # 横幅提示走新信号（Main 监听）
 
 
 func ji_ji_sha() -> void:
@@ -342,6 +398,7 @@ func jia_dian_ma(liang: float) -> void:
 		return  # 死了 / 已经失控：不再叠条
 	dian_ma = minf(KONG_ZHI_SHANG_XIAN, dian_ma + liang)
 	if dian_ma >= KONG_ZHI_SHANG_XIAN:
+		kong_zhi_lei_xing = &"dian_ma"
 		_chu_fa_yun_xuan(&"dian_xi")  # F7 电麻失控：电击颗粒音
 
 
@@ -356,6 +413,7 @@ func jia_du_yun(liang: float) -> void:
 		return
 	du_yun = minf(KONG_ZHI_SHANG_XIAN, du_yun + liang)
 	if du_yun >= KONG_ZHI_SHANG_XIAN:
+		kong_zhi_lei_xing = &"du_yun"
 		_chu_fa_yun_xuan(&"du_xi")  # F8 毒晕失控：气泡破裂音
 
 
@@ -425,54 +483,70 @@ func qiang_zhi_kong_zhi(shi_chang: float) -> void:
 
 
 func zou_ju_shi_jian(delta: float) -> void:
-	# 局内时钟唯一入口：活着且未结算才走表
-	# 先记时间再判阶段：跨过 480 秒立刻开人类战，到 600 秒自动判负
-	if not sheng_cun_zhong or jie_ju != JieJu.WEI_DING:
+	# 局内时钟唯一入口：活着才走表（2026-11-29 三次遭遇重做：不再定时开战/超时判负，
+	# 胜利结局后 ji_xu_you 会把 sheng_cun_zhong 置回 true，时钟照常继续走）
+	if not sheng_cun_zhong or jie_ju == JieJu.SI_WANG:
 		return
 	ju_nei_shi_jian += delta
 	# 濒死爆发倒计时走同一只局内时钟：暂停/结算自动停表，不需要额外计时器
 	if bin_si_sheng_yu > 0.0:
 		bin_si_sheng_yu = maxf(0.0, bin_si_sheng_yu - delta)
-	if jie_duan == JieDuan.ZHENG_CHANG and ju_nei_shi_jian >= REN_LEI_ZHAN_QI_DIAN + ren_lei_yan_chi:
-		kai_shi_ren_lei_zhan()
-	if ju_nei_shi_jian >= JU_SHI_CHANG:
-		ding_jie_suan(JieJu.SHI_BAI)
+
+
+func chuan_zao_yu_ke_qi() -> bool:
+	# 体型门槛检测：等级达到下一艘船的门槛且当前不在战斗/结局 → Main 可据此开遭遇
+	# 沉船奖励 +3 级不会误触发：Lv.5+3=8 < 10，Lv.10+3=13 < 15，第三艘后无门槛
+	if yi_chen_chuan >= CHUAN_DENG_JI_MEN_JIAN.size():
+		return false
+	if deng_ji < CHUAN_DENG_JI_MEN_JIAN[yi_chen_chuan]:
+		return false
+	return jie_duan == JieDuan.ZHENG_CHANG and jie_ju == JieJu.WEI_DING
 
 
 func kai_shi_ren_lei_zhan() -> void:
-	# 进入人类战：重复调用只生效一次（时间到 + 鲸鲨提前开战 两条路共用）
+	# 进入人类战（遭遇降临）：重复调用只生效一次
 	if jie_duan != JieDuan.ZHENG_CHANG or jie_ju != JieJu.WEI_DING:
 		return
 	jie_duan = JieDuan.REN_LEI_ZHAN
 	jie_duan_gai_bian.emit(jie_duan)
 
 
-func ti_qian_kai_zhan() -> bool:
-	# 提前开战奖励：8 分钟前击败鲸鲨且体型达标 → 机器船当场降临
-	# 返回 false 的三种原因由调用方（Main）给提示，账本不改阶段
-	if jie_duan != JieDuan.ZHENG_CHANG or jie_ju != JieJu.WEI_DING:
-		return false
-	if ju_nei_shi_jian >= REN_LEI_ZHAN_QI_DIAN:
-		return false
-	if deng_ji < TIQIAN_DENG_JI:
-		return false
-	kai_shi_ren_lei_zhan()
-	return true
+func chen_chuan(jiang_li := true) -> void:
+	# 沉船唯一入口：记沉船数 → 直升 3 级（正常升级通道，弹三选一+回满血）
+	# 第三艘（导弹战舰）：奖励延后到结局画面关闭时再给（jiang_li=false），
+	# 避免升级三选一弹窗和胜利结局画面叠在一起抢画面
+	yi_chen_chuan += 1
+	if jiang_li:
+		chen_chuan_jiang_li()
+	if yi_chen_chuan >= CHUAN_DENG_JI_MEN_JIAN.size():
+		ding_jie_suan(JieJu.SHENG_LI)
+	elif jie_duan == JieDuan.REN_LEI_ZHAN:
+		jie_duan = JieDuan.ZHENG_CHANG
+		jie_duan_gai_bian.emit(jie_duan)
+
+
+func chen_chuan_jiang_li() -> void:
+	# 沉船奖励：直升 CHEN_CHUAN_JIANG_LI_DENG_JI 级（每级走 jia_jing_yan 正常通道）
+	for i in CHEN_CHUAN_JIANG_LI_DENG_JI:
+		jing_yan = 0
+		jia_jing_yan(dangqian_yuzhi())
+
+
+func ji_xu_you() -> void:
+	# 结局画面关闭：世界解锁继续自由游（饥饿/时钟照常走，不再有新船降临）
+	jie_duan = JieDuan.ZHENG_CHANG
+	sheng_cun_zhong = true
 
 
 func ding_jie_suan(jie_guo: int) -> void:
 	# 一局结束唯一入口：结局只写一次，之后时钟/饥饿全部停表
+	# （胜利后 ji_xu_you 会重新开表；失败/死亡不再回头）
 	if jie_ju != JieJu.WEI_DING:
 		return
 	jie_ju = jie_guo
 	jie_duan = JieDuan.JIE_SHU
 	sheng_cun_zhong = false
 	ju_jie_shu.emit(jie_ju)
-
-
-func sheng_yu_shi_jian() -> float:
-	# 剩余时间（秒）：HUD 与测试都读它，负数夹到 0
-	return maxf(0.0, JU_SHI_CHANG - ju_nei_shi_jian)
 
 
 static func ge_shi_shi_jian(miao: float) -> String:
@@ -506,15 +580,17 @@ func chong_zhi() -> void:
 	ju_nei_shi_jian = 0.0  # 局内时钟归零
 	bin_si_yi_chu_fa = false  # 濒死保底每局一次：新局重新可用
 	bin_si_sheng_yu = 0.0  # 上局残留的爆发窗口一并清掉
-	ren_lei_yan_chi = 0.0  # C 首局脚本的推迟不跨局
 	jie_duan = JieDuan.ZHENG_CHANG  # 阶段回到正常生态
 	jie_ju = JieJu.WEI_DING  # 结局清空：上一局的胜负不能带进新局
+	yi_chen_chuan = 0
+	bang_chi_tun.clear()  # 帮吃成长计数（2026-11-29）：重开从零重攒  # 沉船数回零：新的一局三艘船重新来过
 	dang_qian_xing_tai = null  # 形态属于“上一局开局”，纯复位必须清掉
 	xing_tai_yi_ying_yong = false
 	dang_qian_jin_hua = null  # 进化是每局一次：重开回到基础形态
 	jin_hua_ti_xing_bei = 1.0
 	jin_hua_zan_huan = false  # 暂缓状态不跨局
 	jin_hua_yan_chu_zhong = false  # 演出标志不跨局（防止免伤残留）
+	jin_hua_dong_jie = false  # 时停冻结不跨局（2026-11-27）
 	# 本局战绩：重开一局从零开始（B1 结算公式读这些字段）
 	ben_ju_tun_chi_shu = 0
 	ben_ju_ji_sha_shu = 0
@@ -596,10 +672,12 @@ func zan_huan_jin_hua() -> bool:
 func kai_shi_jin_hua_yan_chu() -> void:
 	# 进化演出开始：玩家免伤，升级三选一先欠账不出（演出结束由弹窗发结束信号）
 	jin_hua_yan_chu_zhong = true
+	jin_hua_dong_jie = true  # 世界时停（2026-11-27）：野鱼/刷鱼/计时停到演出结束
 
 
 func jie_shu_jin_hua_yan_chu(jin_hua: JinHua = null) -> void:
 	# 进化演出结束：清免伤标志并广播，升级三选一这时才补弹
+	jin_hua_dong_jie = false  # 先解冻：下面提前 return 的分支（本就没在演出）也要保证世界在走
 	if not jin_hua_yan_chu_zhong:
 		return
 	jin_hua_yan_chu_zhong = false
@@ -703,6 +781,11 @@ func zai_ru_zhong_tu(shu_ju: Dictionary, xing_tai: XingTai) -> bool:
 		if bei_dong_neng != null and not neng_li_ke_yong(bei_dong_neng):
 			continue
 		bei_dong_ceng[StringName(jian)] = maxi(1, int(ceng_cun[jian]))
+	# 帮吃成长 + 阶梯质变（2026-11-29）：读档恢复装备的成长技补初始化计数（从 0 重新攒）
+	for bian_hao in BANG_CHI_12 + ZHI_BIAN_FAN_WEI:
+		if zhuang_lei(bian_hao) or bei_dong_ceng.has(bian_hao):
+			if not bang_chi_tun.has(bian_hao):
+				bang_chi_tun[bian_hao] = 0
 	# 食谱恢复：最常吃（id + 次数）从计数表重新推导，不单独存——推导比存两份更不会不一致
 	var shi_pu_cun: Dictionary = shu_ju.get("chi_yu_ji_lu", {})
 	var zui_duo_ci := 0
@@ -749,6 +832,10 @@ func xuan_neng_li(neng: NengLi) -> void:
 		bei_dong_ceng[neng.bian_hao] = ceng + 1
 		neng_li_zhuang_bei.emit(neng, ceng + 1)
 	yi_xuan_neng_li.append(neng)
+	# 帮吃成长 + 阶梯质变（2026-11-29）：首次装备初始化计数（幂等：重复选卡不重置已攒进度）
+	if (BANG_CHI_12.has(neng.bian_hao) or ZHI_BIAN_FAN_WEI.has(neng.bian_hao)) \
+			and not bang_chi_tun.has(neng.bian_hao):
+		bang_chi_tun[neng.bian_hao] = 0
 
 
 func zhuang_lei(bian_hao: StringName) -> bool:

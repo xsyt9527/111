@@ -8,7 +8,7 @@ script = ExtResource("1_neng_li")
 bian_hao = &"qian_yan_qi_she"
 ming_zi = "千眼齐射"
 tu_biao = ExtResource("2_tu_biao")
-miao_shu = "复眼电击最近的3个不同目标：每个掉肉0.3级并增加40%电麻。"
+miao_shu = "拖动瞄准：朝落点方向70°扇形齐射电束，劈中束轴旁目标：掉肉0.3级+40%电麻。吞鱼12条升1档：半径8→10→12身位、掉肉0.3→0.45→0.6级、电麻40→60%、3档电束3→8道。"
 lai_yuan = "大眼金枪鱼"
 suoshu_xing_tai = &"qian_yan_lei_po_yu"
 lei_xing = 0
@@ -20,8 +20,26 @@ npc_shu_zhi = 0.0
 fu_shu_zhi = 40.0
 npc_jian_ge = 0.0
 ceng_jia = 0.0
-zui_da_dang = 1
+zui_da_dang = 3
 nei_bu_leng_que = 0.0
 mei_ju_ci_shu = 0
 lei_bie = Array[StringName]([&"dian_xi"])
 ban_jing_shen_wei = true
+ke_xuan_wei = true
+dang_biao = {
+1: {
+&"ban_jiao": 35.0
+},
+2: {
+&"ban_jing": 10.0,
+&"shu_zhi": 0.45,
+&"ban_jiao": 35.0
+},
+3: {
+&"ban_jing": 12.0,
+&"shu_zhi": 0.6,
+&"fu_shu_zhi": 60.0,
+&"mu_shu": 8.0,
+&"ban_jiao": 35.0
+}
+}

@@ -121,6 +121,9 @@ func _hu_wang_ge() -> void:
 
 func _hu_dang_qian_fang_jian(zhu_jie_mian: Node) -> void:
 	var fang_jian := _qu_dang_qian_fang_jian(zhu_jie_mian)
+	# 无限世界（2026-11-29）：玩家游出祖海（-1）就不画高亮——地图只画祖海九宫
+	if fang_jian < 0:
+		return
 	var hang := int(float(fang_jian) / float(GE_SHU))  # 行优先：0..2
 	var lie := fang_jian % GE_SHU                        # 列优先：0..2
 	var kuai := Vector2(
@@ -138,7 +141,7 @@ func _qu_dang_qian_fang_jian(zhu_jie_mian: Node) -> int:
 	var zhi = zhu_jie_mian.get("dang_qian_fang_jian")  # 只读 Main 的公开变量
 	if zhi == null:
 		return MO_REN_FANG_JIAN
-	return clampi(int(zhi), 0, GE_SHU * GE_SHU - 1)
+	return clampi(int(zhi), -1, GE_SHU * GE_SHU - 1)  # -1 = 外海：无限世界不画高亮
 
 
 func _dao_di_tu(shijie: Vector2) -> Vector2:
@@ -279,8 +282,9 @@ func _hu_wan_jia() -> void:
 		var jie_dian := wan_jia as Node2D
 		if jie_dian == null:
 			continue
-		if not _zai_shi_jie_nei(jie_dian.global_position):
-			continue
-		var dian := _dao_di_tu(jie_dian.global_position)
+		# 无限世界（2026-11-29）：玩家游出祖海也不断线——把点钉在地图边缘，
+		# 你永远知道自己在核心海域的哪个方向多远（地图只画祖海九宫）
+		var wei: Vector2 = jie_dian.global_position.clamp(Vector2.ZERO, SHI_JIE_CHI_CUN)
+		var dian := _dao_di_tu(wei)
 		draw_circle(dian, 4.8, _yan_se_biao_ji(YAN_SE_BAI_BIAN))  # 白色描边：深色底上更醒目
 		draw_circle(dian, 3.2, _yan_se_biao_ji(YAN_SE_WAN_JIA))
