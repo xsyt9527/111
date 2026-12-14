@@ -1,0 +1,136 @@
+{
+ "frames": [
+  {
+   "filename": "jn_da_zhao_chong_ji_bo 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 960,
+    "h": 128
+   },
+   "duration": 71
+  },
+  {
+   "filename": "jn_da_zhao_chong_ji_bo 1",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 960,
+    "h": 128
+   },
+   "duration": 71
+  },
+  {
+   "filename": "jn_da_zhao_chong_ji_bo 2",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 960,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 960,
+    "h": 128
+   },
+   "duration": 71
+  },
+  {
+   "filename": "jn_da_zhao_chong_ji_bo 3",
+   "frame": {
+    "x": 960,
+    "y": 128,
+    "w": 960,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 960,
+    "h": 128
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "texiao_jn_da_zhao_chong_ji_bo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1920,
+   "h": 256
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bao",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pici71/jn_da_zhao_chong_ji_bo",
+   "name": "jn_da_zhao_chong_ji_bo",
+   "fps": 14,
+   "loop": false,
+   "frames": 4,
+   "frameSize": [
+    960,
+    128
+   ],
+   "pivot": [
+    480.0,
+    64.5
+   ],
+   "columns": 2,
+   "visible": [
+    960,
+    127
+   ],
+   "fit": "native",
+   "lifetime": 0.0,
+   "blend": "add",
+   "zIndex": 5,
+   "anchorMode": "center"
+  }
+ }
+}
