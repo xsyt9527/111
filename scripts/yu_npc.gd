@@ -182,6 +182,22 @@ func _exit_tree() -> void:
 	_yu_qun_ban_ben += 1  # 有鱼离树：缓存作废（含 queue_free 与场景切换）
 
 
+# ---- 状态管家（批次 82 第二刀分权）：六状态层/酸蚀/直伤实现在 yu_npc_zhuang_tai_ku.gd ----
+# RefCounted 成员声明即 new；反向引用由 _init 或门面 _jie 幂等注入（set_script 夹具安全）
+var zhuang_tai_ku := YuNpcZhuangTaiKu.new()
+
+
+func _init() -> void:
+	zhuang_tai_ku.npc = self
+
+
+func _jie(bu_jian: RefCounted) -> RefCounted:
+	# 惰性注入：set_script 装配的测试夹具不跑 _init，门面调用先补齐反向引用（幂等）
+	if bu_jian.get("npc") == null:
+		bu_jian.set("npc", self)
+	return bu_jian
+
+
 func _ready() -> void:
 	# 体型直接取鱼种等级：同种鱼不再随机大小，玩家一眼能判断吃不吃得下
 	tixing = float(yu_zhong.dengji) if yu_zhong != null else 1.0
@@ -800,27 +816,11 @@ func ding_zhu(shi_chang: float) -> void:
 # ---- 进化专属：六状态层 + 酸蚀 + 无视防御直伤（2026-11-06）----
 
 func jia_zhuang_tai(ming: StringName, shi_chang: float, mu_dian := Vector2.ZERO) -> bool:
-	# 六状态统一入口：直接生效 X 秒、不进控制条、受击不打断
-	# boss（敌方鲸鲨/机器船）免疫全部六种；玩家鲸鲨是本类之外的玩家节点，不免疫
-	if si_le or not is_inside_tree():
-		return false
-	if shi_boss:
-		return false
-	if shi_chang <= 0.0 or not ZHUANG_TAI_MING.has(ming):
-		return false
-	_zhuang_tai_sheng_yu[ming] = maxf(float(_zhuang_tai_sheng_yu.get(ming, 0.0)), shi_chang)
-	if ming == &"mei_huo":
-		_mei_huo_dian = mu_dian
-	if ming == &"zhi_mang":
-		_mu_biao = null  # 致盲瞬间丢失目标：要重新感知才能再锁定
-	# v2 状态光环：挂头顶、随目标体型；寿命取施加时长（循环资源默认寿命会提前淡出）
-	TeXiaoKu.gua_zhuang_tai(ming, self, 1.2, {"chi_xu": shi_chang})
-	return true
+	return _jie(zhuang_tai_ku).jia_zhuang_tai(ming, shi_chang, mu_dian)
 
 
 func you_zhuang_tai(ming: StringName) -> bool:
-	# 是否处于某状态：索敌/行动/测试统一读它
-	return float(_zhuang_tai_sheng_yu.get(ming, 0.0)) > 0.0
+	return _jie(zhuang_tai_ku).you_zhuang_tai(ming)
 
 
 func she_you_jun(miao: float) -> void:
@@ -866,23 +866,12 @@ func _zhao_you_jun_mu_biao():
 
 
 func zhuang_tai_sheng_yu(ming: StringName) -> float:
-	# 状态剩余秒数：0 = 不在该状态
-	return float(_zhuang_tai_sheng_yu.get(ming, 0.0))
+	# 状态剩余秒数：0 = 不在该状态（批次 82：实现走 zhuang_tai_ku，门面保签名）
+	return _jie(zhuang_tai_ku).zhuang_tai_sheng_yu(ming)
 
 
 func _zou_zhuang_tai(delta: float) -> void:
-	# 六状态倒数：归零即移除；同类再施加取更长的那个，不叠成两条
-	if _zhuang_tai_sheng_yu.is_empty():
-		return
-	var guo_qi: Array[StringName] = []
-	for ming in _zhuang_tai_sheng_yu:
-		var sheng := maxf(0.0, float(_zhuang_tai_sheng_yu[ming]) - delta)
-		_zhuang_tai_sheng_yu[ming] = sheng
-		if sheng <= 0.0:
-			guo_qi.append(ming)
-	for ming in guo_qi:
-		_zhuang_tai_sheng_yu.erase(ming)
-		TeXiaoKu.xia_zhuang_tai(ming, self)  # 状态结束：头顶光环跟着撤（不留在鱼头上）
+	_jie(zhuang_tai_ku)._zou_zhuang_tai(delta)
 
 
 func _zhao_zui_jin_ren():
@@ -905,55 +894,20 @@ func _zhao_zui_jin_ren():
 
 
 func jia_qiang_suan(shi_chang: float, mei_miao: float, bei_yao := true) -> bool:
-	# 酸蚀（强酸喷吐）：持续 X 秒，每秒掉 mei_miao 级体型；期间被咬掉肉 ×2
-	# 不走六状态：它可以作用在 boss 身上（boss 只免疫六种即时控制）
-	# bei_yao=false：共生海葵的毒雾只掉肉+毒晕，不触发「被咬 ×2」的强酸配套弱点
-	if si_le or not is_inside_tree():
-		return false
-	if shi_chang <= 0.0 or mei_miao <= 0.0:
-		return false
-	_qiang_suan_sheng_yu = maxf(_qiang_suan_sheng_yu, shi_chang)
-	_qiang_suan_mei_miao = maxf(_qiang_suan_mei_miao, mei_miao)
-	_qiang_suan_bei_yao = _qiang_suan_bei_yao or bei_yao
-	return true
+	return _jie(zhuang_tai_ku).jia_qiang_suan(shi_chang, mei_miao, bei_yao)
 
 
 func qiang_suan_sheng_yu() -> float:
-	# 酸蚀剩余读数：测试与表现层用
-	return _qiang_suan_sheng_yu
+	# 酸蚀剩余读数：测试与表现层用（批次 82：实现走 zhuang_tai_ku）
+	return _jie(zhuang_tai_ku).qiang_suan_sheng_yu()
 
 
 func _zou_qiang_suan(delta: float) -> void:
-	# 酸蚀节拍：满 1 秒掉一次肉（掉出的肉块玩家/NPC 都能捡）
-	if _qiang_suan_sheng_yu <= 0.0:
-		return
-	_qiang_suan_ji_shi += delta
-	while _qiang_suan_ji_shi >= 1.0 and _qiang_suan_sheng_yu > 0.0:
-		_qiang_suan_ji_shi -= 1.0
-		_qiang_suan_sheng_yu = maxf(0.0, _qiang_suan_sheng_yu - 1.0)
-		var diao := minf(_qiang_suan_mei_miao, tixing - ZUI_XIAO_TI_XING)
-		if diao > 0.0:
-			tixing -= diao
-			_ying_she_ti_xing()
-			diao_rou(1, diao)  # 掉肉走现有流程：肉块会掉出来（批次 12：连咬零特效，白闪已删）
-	if _qiang_suan_sheng_yu <= 0.0:
-		_qiang_suan_mei_miao = 0.0
-		_qiang_suan_ji_shi = 0.0
-		_qiang_suan_bei_yao = false
+	_jie(zhuang_tai_ku)._zou_qiang_suan(delta)
 
 
 func shou_zhi_jie_shang(liang: float) -> void:
-	# 无视防御直伤（超压水刀/空间裂缝/等离子齐射）：直扣当前体型，
-	# 不经过 shou_dao_yao_ji——跳过减伤/反甲/反毒/记仇，只保留首领败退判定
-	if si_le or not is_inside_tree() or liang <= 0.0:
-		return
-	_jie_chu_yin_shen_npc()
-	tixing = maxf(ZUI_XIAO_TI_XING, tixing - liang)
-	_ying_she_ti_xing()  # 批次 12：连咬零特效，直伤白闪已删
-	if shi_boss and tixing <= _boos_bai_ti_xian():
-		_bei_ji_bai()
-	else:
-		_jian_cha_yu_wang_bai_tui(null)  # TASK-026：直伤也可能把鱼王打到残血
+	_jie(zhuang_tai_ku).shou_zhi_jie_shang(liang)
 
 
 func shi_fang_gao_liang(shi_chang: float) -> void:
