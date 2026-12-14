@@ -482,9 +482,10 @@ func _pao() -> void:
 	# ---------- I 源码接线钉死 ----------
 	print("[I] 源码接线钉死")
 	var yu_wen := FileAccess.get_file_as_string("res://scripts/yu.gd")
-	_dui(yu_wen.contains("func ying_yong_pi_fu") and yu_wen.contains("self_modulate")
-			and yu_wen.contains("pi_fu_dang_qian_se"),
-			"I1：yu.gd 皮肤渲染口：ying_yong_pi_fu + self_modulate + 进局取色")
+	var pi_fu_wen := FileAccess.get_file_as_string("res://scripts/yu_pi_fu_ku.gd")
+	_dui(yu_wen.contains("func ying_yong_pi_fu") and yu_wen.contains("pi_fu_dang_qian_se")
+			and pi_fu_wen.contains("self_modulate"),
+			"I1：皮肤渲染口（批次85 实现搬 yu_pi_fu_ku.gd）：ying_yong_pi_fu + self_modulate + 进局取色")
 	var zhang_wen := FileAccess.get_file_as_string("res://scripts/zhang_ben.gd")
 	_dui(zhang_wen.contains("_du_shang_dian_deng_ji(&\"dai_ji\")")
 			and zhang_wen.contains("tiao_ceng_jia_ceng")
