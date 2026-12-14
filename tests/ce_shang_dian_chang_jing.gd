@@ -245,7 +245,7 @@ func _du_ce_shi() -> void:
 
 	print("=== F 源码接线钉死 ===")
 	var wen_xiao := {
-		"res://scripts/yu.gd": ["chi_yu_diao_luo", "ZhenZhu"],
+		"res://scripts/yu_yao_ji_ku.gd": ["chi_yu_diao_luo", "ZhenZhu"],  # 批次85 分权：吃鱼珍珠掉落接线在 yu_yao_ji_ku（yu 留门面）
 		"res://scripts/shi_jian_bao_xiang.gd": ["BAO_XIANG_DI_DIAO", "bi_diao"],
 		"res://scripts/sui_ji_shi_jian.gd": ["LIE_SHA_DI_DIAO", "bi_diao"],
 		"res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd": ["JING_SHA_DI_DIAO", "bi_diao"],  # 批次80 分权：鲸鲨掉落接线在编排层（main 留门面）

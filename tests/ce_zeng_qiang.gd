@@ -66,7 +66,7 @@ func _ready() -> void:
 
 	# ---- 用例 4：接线钉死（源码里必须有 zq_* 调用，防悄悄拔掉）----
 	var jie_xian := {
-		"res://scripts/yu.gd": [&"zq_tai_sui_bao", &"zq_feng_juan_er",
+		"res://scripts/yu_zhuan_shu_ku.gd": [&"zq_tai_sui_bao", &"zq_feng_juan_er",
 			&"zq_shi_hua_bo", &"zq_qiang_suan_pao"],
 		"res://scripts/zhuan_shu_ku/zong_yu.gd": [&"zq_liu_xing_wei", &"zq_qian_yan_sao"],
 		"res://scripts/zhuan_shu_ku/fen_yu.gd": [&"zq_tun_xing_yun"],

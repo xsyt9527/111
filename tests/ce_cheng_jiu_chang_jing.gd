@@ -338,7 +338,7 @@ func _jia_yu_qun() -> Node2D:
 
 func _ce_yuan_ma_jie_xian() -> void:
 	var yaodian := {
-		"res://scripts/yu.gd": ["ji_yu_zhong_tun_shi"],
+		"res://scripts/yu_yao_ji_ku.gd": ["ji_yu_zhong_tun_shi"],  # 批次85 分权：吃鱼图鉴钩子在 _chi_diao（yu 留门面）
 		"res://scripts/lian_ji.gd": ["jian_cha_lian_ji_cheng_jiu"],
 		"res://scripts/zhen_zhu_kuang.gd": ["ji_lei_ji_kai_kuang", "HAI_QU_KUANG_JIA"],
 		"res://scripts/qu_yu_wu_guan.gd": ["hai_qu_pian = pian"],
