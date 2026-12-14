@@ -74,9 +74,23 @@ var _an_chi_jie_suan_ji_shi := 0.0  # 暗池统计结算累计（每 30 秒推�
 # 无限世界状态（2026-11-29）：默认关闭，九房记录制门禁行为不变；Main 注入玩家后开启
 var _wu_xian := false  # 无限世界模式开关
 var _wu_xian_wan_jia: Node2D = null  # 跟随的玩家（贴脸保护/窗口中心都按它算）
-var _wai_kuai_zu := {}  # 外海块记录：Vector2i → 记录数组（祖海仍用 _fang_jian_yu_qun）
 var _dang_qian_kuai := Vector2i(1, 1)  # 玩家所在块（祖海中心开局）
 var _chuang_kou_ji_shi := 0.0  # 窗口管理累计（秒）
+
+# ---- 外海块管家（批次 82 第三刀分权）：分块生命周期/记录⇄实体/虚拟互吃在 yu_qun_wai_hai_ku.gd ----
+# RefCounted 成员声明即 new；反向引用由 _init 或门面 _jie 幂等注入（set_script 夹具安全）
+var wai_hai := YuQunWaiHaiKu.new()
+
+
+func _init() -> void:
+	wai_hai.qun = self
+
+
+func _jie(bu_jian: RefCounted) -> RefCounted:
+	# 惰性注入：set_script 装配的测试夹具不跑 _init，门面调用先补齐反向引用（幂等）
+	if bu_jian.get("qun") == null:
+		bu_jian.set("qun", self)
+	return bu_jian
 
 @onready var dingshi: Timer = $Dingshi  # 定时器子节点（one_shot：每刷一条重新排程）
 
@@ -1248,13 +1262,13 @@ func _dang_qian_kuai_ring() -> int:
 
 
 func wai_kuai_ji_lu(key: Vector2i) -> Array:
-	# 测试只读接口：某个外海块的记录数组
-	return _wai_kuai_zu.get(key, [])
+	# 测试只读接口：某个外海块的记录数组（批次 82：记录字典在 wai_hai 管家）
+	return _jie(wai_hai).wai_kuai_ji_lu(key)
 
 
 func wai_kuai_shu() -> int:
 	# 测试只读接口：当前保留的外海块数
-	return _wai_kuai_zu.size()
+	return _jie(wai_hai).wai_kuai_shu()
 
 
 func _zou_wu_xian(delta: float, shang_yi_dang: int) -> void:
@@ -1295,13 +1309,12 @@ func _guan_li_chuang_kou() -> void:
 	for dy in range(-WAI_KUAI_CHUANG_JIAN_BAN_JING, WAI_KUAI_CHUANG_JIAN_BAN_JING + 1):
 		for dx in range(-WAI_KUAI_CHUANG_JIAN_BAN_JING, WAI_KUAI_CHUANG_JIAN_BAN_JING + 1):
 			var key := _dang_qian_kuai + Vector2i(dx, dy)
-			if _shi_he_xin(key) or _wai_kuai_zu.has(key):
+			if _shi_he_xin(key) or _jie(wai_hai).wai_kuai_you(key):
 				continue
 			_chu_jian_wai_kuai(key)
 	# 2) 弃块：超出保留半径的外海块整块丢弃（重访时按新随机重新生成；祖海九宫永不丢）
-	for key in _wai_kuai_zu.keys():
-		if maxi(absi(key.x - _dang_qian_kuai.x), absi(key.y - _dang_qian_kuai.y)) > WAI_KUAI_BAO_LIU_BAN_JING:
-			_wai_kuai_zu.erase(key)
+	#    批次 82：外海块字典在 wai_hai 管家，弃块走管家方法
+	_jie(wai_hai).di_kuai_zou_yuan(_dang_qian_kuai)
 	# 3) 实体进出：加载圈紧贴视野外沿、回收圈更远一圈（迟滞带防抖）；记录在哪块归哪块管
 	var jia_zai_qu := shi_jiao.grow(WU_XIAN_JIA_ZAI_BIAN_JU)
 	var hui_shou_qu := shi_jiao.grow(WU_XIAN_HUI_SHOU_BIAN_JU)
@@ -1323,229 +1336,55 @@ func _guan_li_chuang_kou() -> void:
 
 
 func _quan_kuai_ming_dan() -> Array[Vector2i]:
-	# 全部在册块号：祖海九宫 + 外海字典
-	var men: Array[Vector2i] = []
-	for pian in range(JIU_FANG_SHU):
-		men.append(Vector2i(pian % 3, pian / 3))
-	men.append_array(_wai_kuai_zu.keys())
-	return men
+	return _jie(wai_hai)._quan_kuai_ming_dan()
 
 
 func _kuai_ji_lu_qu(key: Vector2i) -> Array:
-	# 块号 → 记录数组（只读语义：外海块不存在时返回临时空数组，别往里 append）
-	if _shi_he_xin(key):
-		return _fang_jian_yu_qun[key.y * 3 + key.x]
-	return _wai_kuai_zu.get(key, [])
+	return _jie(wai_hai)._kuai_ji_lu_qu(key)
 
 
 func _bao_zheng_kuai(key: Vector2i) -> Array:
-	# 块号 → 记录数组（可写语义：外海块不存在就先按环数生成）
-	if _shi_he_xin(key):
-		return _fang_jian_yu_qun[key.y * 3 + key.x]
-	if not _wai_kuai_zu.has(key):
-		_chu_jian_wai_kuai(key)
-	return _wai_kuai_zu[key]
+	return _jie(wai_hai)._bao_zheng_kuai(key)
 
 
 func _fu_gai_kuai(qu: Rect2) -> Array[Vector2i]:
-	# 与矩形相交的全部块号
-	var qi := kuai_hao(qu.position)
-	var mo := kuai_hao(qu.end)
-	var men: Array[Vector2i] = []
-	for y in range(qi.y, mo.y + 1):
-		for x in range(qi.x, mo.x + 1):
-			men.append(Vector2i(x, y))
-	return men
+	return _jie(wai_hai)._fu_gai_kuai(qu)
 
 
 func _chu_jian_wai_kuai(key: Vector2i) -> void:
-	# 外海块成色：按环数定等级区间，越远越大越凶；只建记录，实体等窗口加载
-	var fan := wai_hai_deng_ji_fan_wei(kuai_ring(key))
-	var ji_lu: Array = []
-	var qu := kuai_rect(key)
-	for i in range(WAI_KUAI_MEI_KUAI_TIAO):
-		var zhong := _chou_wai_hai_zhong(fan.y)
-		if zhong == null:
-			break
-		var deng := randi_range(maxi(fan.x, int(zhong.dengji)), fan.y)
-		var rec := _xin_ji_lu(zhong, _sui_ji_fang_nei_dian(qu),
-				1.0 if randf() < 0.5 else -1.0,
-				randf_range(zhong.sudu_fanwei.x, zhong.sudu_fanwei.y))
-		rec["ti"] = float(deng)
-		rec["nei_deng"] = deng
-		ji_lu.append(rec)
-	_wai_kuai_zu[key] = ji_lu
+	# 外海块成色（批次 82：建块逻辑在 wai_hai 管家，越远越大越凶）
+	_jie(wai_hai).chu_jian_wai_kuai(key)
 
 
 func _chou_wai_hai_zhong(zui_gao: int) -> YuZhong:
-	# 外海鱼种：从上限往下 4 级里抽，等级越高权重越大（远处是猛兽的领地）
-	# 批次 41：区域专属鱼是祖海九宫的土著，外海一律不出现
-	var ke_xuan: Array[YuZhong] = []
-	var zong := 0.0
-	for z in yu_zhong_zu:
-		if z == null or z.dengji > zui_gao or z.dengji < maxi(1, zui_gao - 4):
-			continue
-		if z.qu_yu >= 0:
-			continue
-		ke_xuan.append(z)
-		zong += pow(float(z.dengji), 1.5)
-	if ke_xuan.is_empty() or zong <= 0.0:
-		return null
-	var dian := randf() * zong
-	for z in ke_xuan:
-		dian -= pow(float(z.dengji), 1.5)
-		if dian <= 0.0:
-			return z
-	return ke_xuan.back()
+	return _jie(wai_hai)._chou_wai_hai_zhong(zui_gao)
 
 
 func _shi_ti_hua(rec: Dictionary) -> void:
-	# 记录 → 实体：按记录恢复鱼种/速度/朝向/体型/隐藏成长；贴脸记录沿远离方向推开
-	var zhong = rec.get("zhong")
-	if zhong == null:
-		return
-	var xin_yu: YuNpc = YU_NPC_CHANGJING.instantiate()
-	xin_yu.yu_zhong = zhong
-	xin_yu.sudu = float(rec.get("su", 100.0))
-	xin_yu.fangxiang = float(rec.get("fang", -1.0))
-	var luo_dian := _tui_kai_wan_jia(rec.get("wei", fang_jian_qu.get_center()))
-	xin_yu.position = luo_dian
-	xin_yu.zai_ru_ti_xing(float(rec.get("ti", 1.0)),
-			int(rec.get("nei_deng", 1)), int(rec.get("nei_jing_yan", 0)),
-			float(rec.get("ying_yang", -1.0)), bool(rec.get("man_yang", false)))
-	xin_yu.you_yu_qun_guan_li = true
-	add_child(xin_yu)
-	rec["node"] = xin_yu
-	rec["wei"] = luo_dian
+	_jie(wai_hai)._shi_ti_hua(rec)
 
 
 func _tui_kai_wan_jia(luo: Vector2) -> Vector2:
-	# 贴脸保护（无房间可夹版）：离玩家不足 240px 的落点沿远离方向推到 240px
-	if not is_instance_valid(_wu_xian_wan_jia):
-		return luo
-	var tui := luo - _wu_xian_wan_jia.global_position
-	if tui.length() >= JIA_ZAI_AN_QUAN_JIAN_JU:
-		return luo
-	if tui.length_squared() < 0.001:
-		tui = Vector2.RIGHT
-	return _wu_xian_wan_jia.global_position + tui.normalized() * JIA_ZAI_AN_QUAN_JIAN_JU
+	return _jie(wai_hai).tui_kai_wan_jia(luo)
 
 
 func _xie_hui_shi_ti(rec: Dictionary) -> void:
-	# 实体 → 记录：回写全部状态字段并释放节点（记录保留，窗口再回来时恢复）
-	var yu = rec.get("node")
-	if typeof(yu) == TYPE_NIL:
-		return
-	if not is_instance_valid(yu):
-		rec["node"] = null
-		return
-	if yu.si_le:
-		return  # 死鱼交给同步清理
-	rec["wei"] = yu.position
-	rec["ti"] = yu.tixing
-	rec["nei_deng"] = yu.deng_ji_nei
-	rec["nei_jing_yan"] = yu.jing_yan_nei
-	rec["ying_yang"] = yu.ying_yang_zhi
-	rec["man_yang"] = yu.man_yang_pin
-	rec["su"] = yu.sudu
-	rec["fang"] = yu.fangxiang
-	rec["node"] = null
-	if yu.get_parent() == self:
-		remove_child(yu)
-	yu.queue_free()
+	_jie(wai_hai)._xie_hui_shi_ti(rec)
 
 
 func _tong_bu_shi_ti() -> void:
-	# 每帧同步：视野附近各块的有实体记录回写状态、清死鱼；跨块迁移的记录归入新块
-	if not is_instance_valid(_wu_xian_wan_jia):
-		return
-	var fang_wei := _shi_jiao_fan_wei().grow(WU_XIAN_HUI_SHOU_BIAN_JU + 400.0)
-	for key in _fu_gai_kuai(fang_wei):
-		var ji_lu: Array = _kuai_ji_lu_qu(key)
-		for i in range(ji_lu.size() - 1, -1, -1):
-			var rec: Dictionary = ji_lu[i]
-			var yu = rec.get("node")
-			if typeof(yu) == TYPE_NIL:
-				continue
-			if not is_instance_valid(yu) or yu.si_le:
-				ji_lu.remove_at(i)
-				continue
-			rec["wei"] = yu.position
-			rec["ti"] = yu.tixing
-			rec["nei_deng"] = yu.deng_ji_nei
-			rec["nei_jing_yan"] = yu.jing_yan_nei
-			rec["ying_yang"] = yu.ying_yang_zhi
-			rec["man_yang"] = yu.man_yang_pin
-			rec["su"] = yu.sudu
-			rec["fang"] = yu.fangxiang
-			_jia_zhu_dao_kuai(yu, key)  # 家块外扩 60px 缓冲带：越界夹回并翻转
-			var xin_kuai := kuai_hao(yu.position)
-			if xin_kuai != key:
-				ji_lu.remove_at(i)
-				_bao_zheng_kuai(xin_kuai).append(rec)
+	# 每帧同步（批次 82：记录⇄实体回写在 wai_hai 管家）
+	_jie(wai_hai).tong_bu_shi_ti()
 
 
 func _jia_zhu_dao_kuai(yu: YuNpc, key: Vector2i) -> void:
-	# 无限世界版边界夹取：托管鱼留在自己家块外扩 60px 的缓冲带内（与祖海房间规则同款）
-	var bian := kuai_rect(key).grow(FANG_JIAN_WAI_BIAN_JU)
-	var wei: Vector2 = yu.position
-	if wei.x < bian.position.x:
-		wei.x = bian.position.x
-		yu.fangxiang = 1.0
-	elif wei.x > bian.end.x:
-		wei.x = bian.end.x
-		yu.fangxiang = -1.0
-	if wei.y < bian.position.y:
-		wei.y = bian.position.y
-	elif wei.y > bian.end.y:
-		wei.y = bian.end.y
-	if wei != yu.position:
-		yu.position = wei
+	_jie(wai_hai)._jia_zhu_dao_kuai(yu, key)
 
 
 func _xu_ni_hu_chi_wai_kuai() -> void:
-	# 外海块虚拟互吃：与 A14 实体互吃同口径（140px / 1.1 倍 / 35%），按块内记录结算
-	if _wai_kuai_zu.is_empty():
-		return
-	for key in _wai_kuai_zu.keys():
-		var ji_lu: Array = _wai_kuai_zu[key]
-		var i := 0
-		while i < ji_lu.size():
-			var chi: Dictionary = ji_lu[i]
-			var chi_huo = chi.get("node")
-			if typeof(chi_huo) != TYPE_NIL and is_instance_valid(chi_huo) and not chi_huo.si_le:
-				i += 1
-				continue
-			var zui_xiao_idx := -1
-			var zui_ti := INF
-			for j in range(ji_lu.size()):
-				if j == i:
-					continue
-				var mu: Dictionary = ji_lu[j]
-				var mu_huo = mu.get("node")
-				if typeof(mu_huo) != TYPE_NIL and is_instance_valid(mu_huo) and not mu_huo.si_le:
-					continue
-				if float(chi.get("ti", 1.0)) < float(mu.get("ti", 1.0)) * SHU_ZHI.TUN_CHI_BEI_LV:
-					continue
-				var ju: float = (mu.get("wei", Vector2.ZERO) as Vector2).distance_to(
-						chi.get("wei", Vector2.ZERO))
-				if ju > SHU_ZHI.NPC_HU_CHI_BAN_JING:
-					continue
-				if float(mu.get("ti", 1.0)) < zui_ti - 0.0001:
-					zui_ti = float(mu.get("ti", 1.0))
-					zui_xiao_idx = j
-			if zui_xiao_idx >= 0 and randf() < SHU_ZHI.NPC_HU_CHI_GAI_LV:
-				_xu_ni_chi_diao(chi, ji_lu[zui_xiao_idx], -1)
-				ji_lu.remove_at(zui_xiao_idx)
-				if zui_xiao_idx < i:
-					i -= 1
-			i += 1
+	# 外海块虚拟互吃（批次 82：结算在 wai_hai 管家，掉肉委托回 qun）
+	_jie(wai_hai).xu_ni_hu_chi_wai_kuai()
 
 
 func _zhao_shi_ti_ji_lu(yu: Node) -> Dictionary:
-	# 全表找某实体的记录（即时回写用）：按块扫，找不到返回空字典
-	for key in _quan_kuai_ming_dan():
-		for rec in _kuai_ji_lu_qu(key):
-			if rec.get("node") == yu:
-				return rec
-	return {}
+	return _jie(wai_hai).zhao_shi_ti_ji_lu(yu)
