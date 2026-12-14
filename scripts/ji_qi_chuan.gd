@@ -350,10 +350,13 @@ func _chao_zu() -> Array[StringName]:
 # ---- 状态管家（批次 82 分权）：技能兼容管线实现在 ji_qi_chuan_zhuang_tai_ku.gd ----
 # RefCounted 成员声明即 new；反向引用由 _init 或门面 _jie 幂等注入（set_script 夹具安全）
 var zhuang_tai := JiQiChuanZhuangTaiKu.new()
+# 招式库（批次 82 武器库第一刀）：深水炸弹/船锚/探照灯三族施放/更新/结算，弹道状态留船体
+var zhao_shi := JiQiChuanZhaoShiKu.new()
 
 
 func _init() -> void:
 	zhuang_tai.chuan = self
+	zhao_shi.chuan = self
 
 
 func _jie(bu_jian: RefCounted) -> RefCounted:
@@ -851,173 +854,43 @@ func _zhan_yong(shi_chang: float) -> void:
 		_zheng_zai_chu_zhao = false
 
 
-# —— 深水炸弹 ——
+# —— 深水炸弹/船锚/探照灯（批次 82 武器库第一刀）：施放/更新/结算在 zhao_shi 招式库，
+#    弹道状态（_zha_dan_*/_mao_*/_tan_zhao_*）与 _draw 绘制留在船体 ——
 
 func _kai_shi_shen_zha_dan() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	_zha_dan_dian = mu.global_position
-	_zha_dan_jin_xing = true
-	_zha_dan_sheng_yu = ZHA_DAN_YU_JING
-	_zha_dan_bao_sheng_yu = 0.0
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(1.0)
-	queue_redraw()
+	_jie(zhao_shi).kai_shi_shen_zha_dan()
 
 
 func _geng_xin_zha_dan(delta: float) -> void:
-	if _zha_dan_bao_sheng_yu > 0.0:
-		_zha_dan_bao_sheng_yu = maxf(0.0, _zha_dan_bao_sheng_yu - delta)
-		queue_redraw()
-	if not _zha_dan_jin_xing:
-		return
-	_zha_dan_sheng_yu -= delta
-	queue_redraw()
-	if _zha_dan_sheng_yu <= 0.0:
-		_jie_suan_zha_dan()
+	_jie(zhao_shi)._geng_xin_zha_dan(delta)
 
 
 func _jie_suan_zha_dan() -> void:
-	# 爆炸：对范围内玩家与 NPC 结算；鲸鲨吃 0.8 倍，其余 1.0
-	_zha_dan_jin_xing = false
-	_zha_dan_bao_sheng_yu = 0.35
-	queue_redraw()
-	# v2 深水炸弹爆炸：直径 = 爆炸判定圈（240×2），位置锁落点、不随玩家体型
-	# 特效衔接：主爆 → 二层主题色冲击环（fb_bao_lie），一层套一层
-	_ran_te_jie(&"chuan_zha_dan", _zha_dan_dian, ZHA_DAN_BAN_JING * 2.0)
-	_ran_te_jie(&"fb_bao_lie", _zha_dan_dian, ZHA_DAN_BAN_JING * 1.7)
-	if wan_jia != null and wan_jia.global_position.distance_to(_zha_dan_dian) <= ZHA_DAN_BAN_JING:
-		# G 玩家侧：磁场护壁 → 深水炸弹偏转失效；金属斥力 → 船伤 -30%
-		if not wan_jia.zhuan_shu_pi_bi_dan_dao(_zha_dan_dian):
-			# 磁场只罩半径内：炸弹落点在圈外照样炸（不再全屏免弹道）
-			var shang := (ZHA_DAN_SHANG_HAI \
-					+ wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == self or not is_instance_valid(npc) or bool(npc.get("si_le")):
-			continue
-		if npc.global_position.distance_to(_zha_dan_dian) > ZHA_DAN_BAN_JING:
-			continue
-		# 批次18：对鲸鲨的直伤维持原样（NPC 侧不吃成长倍率）；×1.5/时间成长只作用于对玩家的六处结算
-		# 批次25（需求6）：非首领 NPC 改走「对玩家同款公式」——体型项用该 NPC 当前 tixing
-		if bool(npc.get("shi_boss")):
-			npc.shou_dao_yao_ji(ZHA_DAN_SHANG_HAI * ZHA_DAN_JING_SHA_BEI_LV, self)
-		else:
-			npc.shou_dao_yao_ji((ZHA_DAN_SHANG_HAI \
-					+ npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) * _shang_hai_bei(), self)
+	_jie(zhao_shi)._jie_suan_zha_dan()
 
-
-# —— 船锚横扫 ——
 
 func _kai_shi_chuan_mao() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	var cha: Vector2 = mu.global_position - global_position
-	_mao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.DOWN
-	_mao_jin_xing = true
-	_mao_sheng_yu = MAO_SAO_SHI_CHANG
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(0.9)
-	queue_redraw()
+	_jie(zhao_shi).kai_shi_chuan_mao()
 
 
 func _geng_xin_chuan_mao(delta: float) -> void:
-	if not _mao_jin_xing:
-		return
-	_mao_sheng_yu -= delta
-	if _mao_sheng_yu <= 0.0:
-		_jie_suan_chuan_mao()
+	_jie(zhao_shi)._geng_xin_chuan_mao(delta)
 
 
 func _jie_suan_chuan_mao() -> void:
-	# 扇形判定：内径内/外径外都不吃；命中后击退，并给下一拍炸弹上规则
-	_mao_jin_xing = false
-	queue_redraw()
-	# v2 船锚横扫：铁灰锚影落在扇形中段，宽度按外径（判定最远处）；朝向随挥扫方向
-	var mao_wei := global_position + _mao_fang * (MAO_NEI_BAN_JING + MAO_WAI_BAN_JING) * 0.5
-	var mao_fx := _ran_te_jie(&"chuan_chuan_mao", mao_wei, MAO_WAI_BAN_JING * 2.0)
-	if mao_fx != null:
-		mao_fx.rotation = _mao_fang.angle()
-	if wan_jia == null or si_le:
-		return
-	var cha: Vector2 = wan_jia.global_position - global_position
-	var ju_li := cha.length()
-	if ju_li < MAO_NEI_BAN_JING or ju_li > MAO_WAI_BAN_JING:
-		return
-	if absf(rad_to_deg(wrapf(cha.angle() - _mao_fang.angle(), -PI, PI))) > MAO_JIAO_DU * 0.5:
-		return
-	var shang := (MAO_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-			* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-	wan_jia.shou_dao_yao_ji(shang, self)
-	# 命中衔接：玩家位置补一枚主题色受击特效
-	_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
-	wan_jia.tui_kai(cha, MAO_TUI_KAI, MAO_TUI_KAI_SHI_CHANG)
-	_mao_ming_zhong = true
-	# 批次25（需求6）：船锚横扫命中判定加入 NPC 组——扇形内的 NPC（非首领）同样受击，
-	# 伤害走「对玩家同款公式」，体型项用该 NPC 当前 tixing（鲸鲨不在此口径内，走既有通道）
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-			continue
-		var cha_n: Vector2 = npc.global_position - global_position
-		var ju_li_n := cha_n.length()
-		if ju_li_n < MAO_NEI_BAN_JING or ju_li_n > MAO_WAI_BAN_JING:
-			continue
-		if absf(rad_to_deg(wrapf(cha_n.angle() - _mao_fang.angle(), -PI, PI))) > MAO_JIAO_DU * 0.5:
-			continue
-		npc.shou_dao_yao_ji((MAO_SHANG_HAI + npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-				* _shang_hai_bei(), self)
+	_jie(zhao_shi)._jie_suan_chuan_mao()
 
-
-# —— 探照灯扫描 ——
 
 func _kai_shi_tan_zhao() -> void:
-	# 无伤害，只减速：指向玩家此刻的位置，扫 0.6 秒 + 0.4 秒残留
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	var cha: Vector2 = mu.global_position - global_position
-	_tan_zhao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.DOWN
-	_tan_zhao_jin_xing = true
-	_tan_zhao_sheng_yu = TAN_ZHAO_SHI_CHANG
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(0.9)
-	queue_redraw()
-	# 批次 18 探照灯贴图：锥尖朝左、pivot 左中、横向直排 → 旋转 = 扫描角本身（不再 +90°）；
-	# 光锥是循环贴图，按扫描时长（含残留）定时淡出；30% 轻染保留图内钢青高光
-	var tan_fx := TeXiaoKu.bo_ming(&"chuan_tan_zhao", get_parent(), global_position,
-			TAN_ZHAO_CHANG * 0.8, {"chi_xu": TAN_ZHAO_SHI_CHANG + TAN_ZHAO_CAN_LIU,
-			&"mian_cd": true})
-	if tan_fx != null:
-		tan_fx.rotation = _tan_zhao_fang.angle()
-		tan_fx.modulate = Color.WHITE.lerp(ti_se(), 0.3)
+	_jie(zhao_shi).kai_shi_tan_zhao()
 
 
 func _geng_xin_tan_zhao(delta: float) -> void:
-	if not _tan_zhao_jin_xing:
-		return
-	_tan_zhao_sheng_yu = maxf(0.0, _tan_zhao_sheng_yu - delta)
-	if wan_jia != null and _zai_tan_zhao_nei(wan_jia.global_position):
-		wan_jia.jia_wai_bu_jian_su(TAN_ZHAO_JIAN_SU_BEI, TAN_ZHAO_CAN_LIU)
-	queue_redraw()
-	if _tan_zhao_sheng_yu <= 0.0:
-		_tan_zhao_jin_xing = false
-		queue_redraw()
+	_jie(zhao_shi)._geng_xin_tan_zhao(delta)
 
 
 func _zai_tan_zhao_nei(dian: Vector2) -> bool:
-	var cha := dian - global_position
-	if cha.length() > TAN_ZHAO_CHANG:
-		return false
-	return absf(rad_to_deg(wrapf(cha.angle() - _tan_zhao_fang.angle(), -PI, PI))) <= TAN_ZHAO_BAN_JIAO
+	return _jie(zhao_shi)._zai_tan_zhao_nei(dian)
 
 
 # —— 鱼叉齐射 ——
