@@ -1740,407 +1740,86 @@ func zhuan_shu_chuan_shang_hai_bei() -> float:
 	return 1.0 - clampf(jian / 100.0, 0.0, 0.9)
 
 
+# —— 螺旋钻突/扇形查找/剧毒突刺/空间裂缝（批次 84 第三刀）：实现在 yu_zhuan_shu_ku.gd，
+#    钻突冲刺状态（_zuan_tu_*）与瞄准几何留鱼体 ——
+
 func _shi_fang_zuan_tu(neng: NengLi, dang: int) -> void:
-	# 螺旋钻突：锁方向直线冲刺 0.5 秒（约 5 身位），穿透路径目标，最多串 4 条
-	_zuan_tu_fang = _chao_xiang_fang()
-	_zuan_tu_sheng_yu = maxf(0.1, _zhuan_shu_zhi(neng, &"chi_xu", dang))
-	_zuan_tu_ming_zhong.clear()
-	_zuan_tu_shu = 0
-	_zuan_tu_shang_hai = _zhuan_shu_zhi(neng, &"shu_zhi", dang)
-	_zuan_tu_ji_tui = SHU_ZHI.ZUAN_TU_JI_TUI * _shen_wei()
-	_zuan_tu_zui_duo = maxi(1, int(round(_zhuan_shu_zhi(neng, &"fu_shu_zhi", dang))))
-	var ju_li := _zhuan_shu_zhi(neng, &"ban_jing", dang) * _shen_wei()
-	_zuan_tu_su_du = ju_li / maxf(0.01, _zuan_tu_sheng_yu)  # 距离/持续：0.5 秒内走满 5 身位
-	dang_qian_jiao = _zuan_tu_fang.angle()
-	if absf(_zuan_tu_fang.x) > 0.05:
-		$AnimatedSprite2D.flip_h = _zuan_tu_fang.x < 0.0
-	# v2 螺旋钻突：钻头水花随冲刺朝向，尺寸随体长；批次 11：旧像素水花回退退役
-	TeXiaoKu.bo_ming(&"jn_luo_xuan_zuan_tu", get_parent(), global_position, ti_chang() * 1.5,
-			{"fan": _zuan_tu_fang.x < 0.0})
+	_jie(zhuan_shu)._shi_fang_zuan_tu(neng, dang)
 
 
 func _zuan_tu(delta: float) -> void:
-	# 钻突分支：按「5 身位 / 0.5 秒」的定速直线位移；每个目标只结算一次，跳过嘴圈吞/自动咬
-	position += _zuan_tu_fang * _zuan_tu_su_du * delta
-	_xian_zhi_zai_di_tu_nei()
-	bai_shi_jian += delta
-	$AnimatedSprite2D.rotation = sin(bai_shi_jian * 24.0) * 0.12
-	_zuan_tu_sheng_yu = maxf(0.0, _zuan_tu_sheng_yu - delta)
-	if _zuan_tu_sheng_yu <= 0.0:
-		$AnimatedSprite2D.rotation = 0.0
-		return
-	if _zuan_tu_shu >= _zuan_tu_zui_duo:
-		return
-	var ban := 0.9 * _shen_wei()
-	for mu in di_ren_lie():
-		var jian := mu.get_instance_id()
-		if _zuan_tu_ming_zhong.has(jian):
-			continue
-		if global_position.distance_to(mu.global_position) > ban:
-			continue
-		_zuan_tu_ming_zhong[jian] = true
-		_zuan_tu_shu += 1
-		var bei := 1.0
-		if _zuan_tu_shu >= 3:
-			bei = 1.0 - SHU_ZHI.ZUAN_TU_DI_SAN_JIAN  # 第 3 条起每条 -20%
-		_zhuan_shu_shang_npc(mu, _zuan_tu_shang_hai * bei)
-		var cha := mu.global_position - global_position
-		if cha.length_squared() < 0.001:
-			cha = _zuan_tu_fang
-		if mu.has_method("tui_kai"):
-			mu.call("tui_kai", cha.normalized(), _zuan_tu_ji_tui)  # 船：no-op
-		# 命中火花（批次 11：旧像素水花回退退役；走统一内置 CD，0.5 秒窗内多目标命中只冒一次）
-		TeXiaoKu.bo_ming(&"jn_luo_xuan_zuan_tu", get_parent(), mu.global_position,
-				TeXiaoKu.ti_kuan(mu) * 0.9)
-		if _zuan_tu_shu >= _zuan_tu_zui_duo:
-			return
+	_jie(zhuan_shu)._zuan_tu(delta)
 
 
 func _zhao_zhui_jin_fan_wei(fang: Vector2, ju_li: float, ban_jiao: float) -> Node2D:
-	# 前方扇形里最近的敌人：石化之瞳空放判定共用（机械船同样可被瞄准）
-	var zui: Node2D = null
-	var zui_ju := INF
-	for mu in di_ren_lie():
-		var cha := mu.global_position - global_position
-		if cha.length() > ju_li:
-			continue
-		if absf(wrapf(cha.angle() - fang.angle(), -PI, PI)) > ban_jiao:
-			continue
-		var ju := cha.length_squared()
-		if ju < zui_ju:
-			zui_ju = ju
-			zui = mu
-	return zui
+	return _jie(zhuan_shu)._zhao_zhui_jin_fan_wei(fang, ju_li, ban_jiao)
 
 
 func _zhao_zhui_quan_fan_wei(fang: Vector2, ju_li: float, ban_jiao: float) -> Array:
-	# 批次 8（2026-12-01）：前方扇形里「全部」敌人（按距离升序）——单体技改群体用；机械船同样可被瞄准
-	var lie := []
-	for mu in di_ren_lie():
-		var cha := mu.global_position - global_position
-		if cha.length() > ju_li:
-			continue
-		if absf(wrapf(cha.angle() - fang.angle(), -PI, PI)) > ban_jiao:
-			continue
-		lie.append([cha.length_squared(), mu])
-	lie.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
-	var jie := []
-	for xiang in lie:
-		jie.append(xiang[1])
-	return jie
+	return _jie(zhuan_shu)._zhao_zhui_quan_fan_wei(fang, ju_li, ban_jiao)
 
 
 func _shi_fang_ju_du(neng: NengLi, dang: int) -> bool:
-	# 剧毒突刺：锥形内「全部」目标，各吃一份双倍咬伤 + 注入 60% 毒晕条
-	# 批次 3（2026-11-30）：空放也出手——以前没目标就 return false，按键半天没反应、连冷却都不进；
-	# 现在朝朝向把毒牙刺出去（无伤害），照常翻朝向、进冷却、播起手音
-	# 批次 8（2026-12-01）群体：原来只挑锥形里最近 1 个——现在锥形内所有敌人全部结算
-	var fang := _chao_xiang_fang()
-	var ju := SHU_ZHI.JU_DU_TU_CI_JU_LI * _shen_wei()
-	var lie := _zhao_zhui_quan_fan_wei(fang, ju, deg_to_rad(SHU_ZHI.JU_DU_TU_CI_BAN_JIAO))
-	dang_qian_jiao = fang.angle()
-	if absf(fang.x) > 0.05:
-		$AnimatedSprite2D.flip_h = fang.x < 0.0
-	if lie.is_empty():
-		# 空放：只演不伤。毒牙从嘴尖朝朝向刺出，宽按玩家体长（同有目标时的玩家兜底口径）
-		# 批次 4 特效叠加：主毒牙 + 内芯亮束 + 嘴尖毒爆点，三层一次到位
-		TeXiaoKu.bo_ming(&"jn_ju_du_tu_ci", get_parent(), zui_jian_dian(),
-				ti_chang() * 0.8, {"jiao": fang.angle()})
-		TeXiaoKu.bo_ming(&"jn_ju_du_tu_ci", get_parent(), zui_jian_dian(),
-				ti_chang() * 0.45, {"jiao": fang.angle(), "tint": Color(1.0, 1.0, 0.4)})
-		TeXiaoKu.bo_ming_yuan_su(&"jn_du_puddle", get_parent(), zui_jian_dian(), ti_chang() * 0.5, {"chi_xu": 0.5})
-		return true
-	var shou_mu: Node2D = lie[0]  # 主毒牙锚点取最近目标（列表按距离升序）
-	# 机械船 tixing=99 会爆表：走船的参照体型（玩家当前体型），再由 _zhuan_shu_shang_npc 换 HP
-	for mu in lie:
-		var shang := ZhanDou.yao_ji_shang_hai(tixing, _ji_neng_dui_bi_ti(mu), zui_ba) * SHU_ZHI.JU_DU_TU_CI_BEI_LV
-		_zhuan_shu_shang_npc(mu, shang, 0.0, _zhuan_shu_zhi(neng, &"shu_zhi", dang), true, neng.bian_hao)  # 批次31：传 bian_hao 走伤害类 ×1.1 乘算
-	# v2 剧毒突刺：毒牙从玩家嘴尖朝目标刺出，尺寸吃玩家体长（目标更大时才跟目标）；批次 11：旧像素毒雾回退退役
-	# 2026-11-28 按用户口径改：以前按目标体长缩放、挂在目标身上——目标小的时候整条特效才几十像素，
-	# 压在玩家嘴边看不见；现在和其余射击类技能同一口径：起点 zui_jian_dian()、按 jiao 朝目标、层级盖在鱼上面
-	TeXiaoKu.bo_ming(&"jn_ju_du_tu_ci", get_parent(), zui_jian_dian(),
-			maxf(ti_chang() * 0.8, TeXiaoKu.ti_kuan(shou_mu) * 1.2), {"jiao": fang.angle()})
-	# 批次 4 特效叠加（大招加料）：每个目标处毒爆 + 毒沼残留——主毒牙之上再压；打击顿帧结算一次
-	# （批次 11：同一大招的组成层，带 mian_cd 跳过统一 CD，不然 1.5s 内全被主毒牙拦掉）
-	for mu in lie:
-		TeXiaoKu.bo_ming(&"jn_ju_du_tu_ci", get_parent(), mu.global_position,
-				TeXiaoKu.ti_kuan(mu) * 0.9, {"jiao": fang.angle(), "tint": Color(0.7, 1.0, 0.4), &"mian_cd": true})
-		TeXiaoKu.bo_ming_yuan_su(&"jn_du_puddle", get_parent(), mu.global_position,
-				maxf(ti_chang() * 0.8, TeXiaoKu.ti_kuan(mu) * 1.2), {"chi_xu": 0.8, &"mian_cd": true})
-	VfxImpact.da_ji(self, 1, fang, &"ji_neng")
-	return true
+	return _jie(zhuan_shu)._shi_fang_ju_du(neng, dang)
 
 
 func _shi_fang_kong_jian(neng: NengLi, dang: int) -> void:
-	# 空间裂缝：8 身位长、1 身位宽的真空刃，无视防御直扣 15% 当前体型（首领减半）
-	var fang := _miao_zhun_fang(_chao_xiang_fang())
-	var ju_li := minf(_zhuan_shu_zhi(neng, &"ban_jing", dang) * SHU_ZHI.JI_NENG_FAN_WEI_BEI * _shen_wei(),
-			ti_chang() * WEI_YI_SHANG_BEI)  # 批次 5：位移/射程上限体长×3（与 miao_zhun_she_cheng 同口径）
-	var qi := _miao_zhun_qi_dian(fang, ju_li)  # 脱手落点（E1）：普通释放 = 鱼身；脱手释放 = 落点往回半个射程，刀身正压在落点上
-	var kuan := SHU_ZHI.KONG_JIAN_KUAN * _shen_wei()
-	var bai_fen := _zhuan_shu_zhi(neng, &"shu_zhi", dang)
-	if SHU_ZHI.SHANG_HAI_LEI.has(neng.bian_hao):
-		bai_fen *= _shang_hai_qiang_bei(neng.bian_hao)  # 批次31：伤害类升级——每级 ×1.1（乘算）
-	var ce := Vector2(-fang.y, fang.x)
-	for mu in di_ren_lie():
-		var cha := mu.global_position - qi
-		var qian := cha.dot(fang)
-		if qian < 0.0 or qian > ju_li:
-			continue
-		if absf(cha.dot(ce)) > kuan * 0.5:
-			continue
-		# 普通鱼直扣体型；机械船按 max(xue)×百分比×0.5（都是无视防御通道）
-		zhan_dou_bai_fen_shang(mu, bai_fen)
-		# 阶梯质变（2026-11-29 档3）：普通鱼被裂隙扯向你 3 身位，并撕下一块肉
-		if mu is YuNpc:
-			var si_la := _zhuan_shu_zhi(neng, &"si_lie_la", dang)
-			if si_la > 0.0 and mu.get("si_le") != true:
-				mu.global_position = mu.global_position.move_toward(global_position, si_la * _shen_wei())
-				_bang_chi_si_rou(mu)
-	# v2 空间裂缝：紫黑裂隙沿射线撕开，长度 = 技能射程；批次 11：旧像素水花回退退役
-	# jiao（2026-11-27，同 #18）：按 fang 旋转，不再只用 fan 左右翻
-	TeXiaoKu.bo_ming(&"jn_kong_jian_lie_feng", get_parent(), qi + fang * ju_li * 0.5,
-			ju_li, {"jiao": fang.angle()})
+	_jie(zhuan_shu)._shi_fang_kong_jian(neng, dang)
 
+
+# —— 唤风族/幽灵齐射/破空俯冲（批次 84 第三刀续）：实现在 yu_zhuan_shu_ku.gd，
+#    洋流/齐射弹表/俯冲窗口状态（_huan_feng_*/_you_ling_dan/_fu_chong_*）留鱼体 ——
+# 唤风帮吃常量随簇搬走，这里再导出（ce_chi_huo_da_zhao 直读 yu.HUAN_FENG_LA_SHEN_WEI，零适配）
+const HUAN_FENG_LA_JU_SHEN_WEI := YuZhuanShuKu.HUAN_FENG_LA_JU_SHEN_WEI
+const HUAN_FENG_LA_ZUI_XIAO_DIAN := YuZhuanShuKu.HUAN_FENG_LA_ZUI_XIAO_DIAN
+const HUAN_FENG_LA_SHEN_WEI := YuZhuanShuKu.HUAN_FENG_LA_SHEN_WEI
 
 func _shi_fang_huan_feng(neng: NengLi, dang: int) -> void:
-	# 唤风：5 秒洋流顺着施放朝向；同向玩家 +30%，逆向 NPC -25%
-	_huan_feng_sheng_yu = _zhuan_shu_zhi(neng, &"chi_xu", dang)
-	_huan_feng_fang = _chao_xiang_fang()
-	_huan_feng_bei = 1.0 + _zhuan_shu_zhi(neng, &"shu_zhi", dang) / 100.0
-	_huan_feng_ni_bei = 1.0 - _zhuan_shu_zhi(neng, &"fu_shu_zhi", dang) / 100.0
-	_huan_feng_er_yan = false  # 二段风涡重新计时：首口卷到才放
-	_huan_feng_er_ji = 0.0
-	# v2 唤风：顺流风带绕在玩家周围，持续到窗口结束；批次 11：旧像素涡纹回退退役
-	TeXiaoKu.bo_ming(&"jn_huan_feng", get_parent(), global_position,
-			ti_chang() * 2.6, {"chi_xu": _huan_feng_sheng_yu,
-			"fan": _huan_feng_fang.x < 0.0})  # 批次27：本体层换序列帧贴图；二级风涡 blasts 走旧键程序特效保留
-
-
-const HUAN_FENG_LA_JU_SHEN_WEI := 6.0  # 唤风帮吃：前方多少身位内的鱼/肉会被卷（行为常量）
-const HUAN_FENG_LA_ZUI_XIAO_DIAN := 0.5  # 唤风帮吃：半角 60°（cos60° = 0.5）
-const HUAN_FENG_LA_SHEN_WEI := 5.0  # 唤风帮吃：每秒卷多少身位
+	_jie(zhuan_shu)._shi_fang_huan_feng(neng, dang)
 
 
 func _geng_xin_huan_feng_la(delta: float) -> void:
-	# 帮吃（2026-11-28）：洋流前方 6 身位、半角 60° 的锥形里，吞得下的鱼和场上的肉块
-	# 以 5 身位/秒卷向玩家——进嘴圈照常走 _chi_zui_bian（门槛不变，首领/鱼王不卷）
-	var su := HUAN_FENG_LA_SHEN_WEI * _shen_wei() * maxf(0.0, delta)
-	var ban := HUAN_FENG_LA_JU_SHEN_WEI * _shen_wei()
-	var fang := _huan_feng_fang.normalized()
-	# 落点 = 嘴尖（2026-11-28）：进化形态的嘴不在身体中心，卷到中心的鱼卡在身体里进不了嘴圈。
-	# 锥形（够不够近、在不在前方）仍按身体中心量，只有「卷去哪」改成嘴尖；基础形态嘴 = 中心 = 旧行为
-	var xin := zui_jian_dian()
-	var la_le := false
-	for mu in di_ren_lie():
-		if not _ke_ji_neng_tun(mu) or not _tun_de_xia(mu):
-			continue
-		var cha: Vector2 = mu.global_position - global_position
-		if cha.length() <= 0.001 or cha.length() > ban or cha.normalized().dot(fang) < HUAN_FENG_LA_ZUI_XIAO_DIAN:
-			continue
-		if _la_xiang_zui(mu, xin, su):
-			la_le = true
-	for rou in get_tree().get_nodes_in_group(&"rou_kuai"):
-		var cha: Vector2 = rou.global_position - global_position
-		if cha.length() <= 0.001 or cha.length() > ban or cha.normalized().dot(fang) < HUAN_FENG_LA_ZUI_XIAO_DIAN:
-			continue
-		if _la_xiang_zui(rou, xin, su):
-			la_le = true
-	if la_le:
-		_huan_feng_er_duan(xin, fang, delta)
+	_jie(zhuan_shu)._geng_xin_huan_feng_la(delta)
 
 
 func _huan_feng_er_duan(xin: Vector2, fang: Vector2, delta: float) -> void:
-	# 唤风二段（批次 4）：洋流真卷到东西了才放——首次卷到补一口大风涡，
-	# 之后每 0.5 秒在嘴尖续一小口，特效跟着「效果触发」走，不再只有一个挂身光圈
-	if not _huan_feng_er_yan:
-		_huan_feng_er_yan = true
-		TeXiaoKu.bo_ming_yuan_su(&"huan_feng", get_parent(), xin, ti_chang() * 2.0, {"jiao": fang.angle()})
-		TeXiaoZengQiang.bo(&"zq_feng_juan_er", get_parent(), xin, ti_chang() * 2.0,
-				{"jiao": fang.angle(), "chi_xu": 0.6})  # 位图增强层：大风涡（程序特效打底）
-		return
-	_huan_feng_er_ji -= delta
-	if _huan_feng_er_ji <= 0.0:
-		_huan_feng_er_ji = 0.5
-		TeXiaoKu.bo_ming_yuan_su(&"huan_feng", get_parent(), xin, ti_chang() * 1.0, {"jiao": fang.angle()})
-		TeXiaoZengQiang.bo(&"zq_feng_juan_er", get_parent(), xin, ti_chang() * 1.0,
-				{"jiao": fang.angle(), "chi_xu": 0.5})  # 位图增强层：续小风涡（程序特效打底）
+	_jie(zhuan_shu)._huan_feng_er_duan(xin, fang, delta)
 
 
 func _la_xiang_zui(mu: Node2D, xin: Vector2, bu: float) -> bool:
-	# 把鱼/肉朝嘴尖推最多 bu 像素；已在嘴尖上就不动（不越过、不来回抖）。返回是否真推动了
-	var cha: Vector2 = xin - mu.global_position
-	if cha.length() > 0.001:
-		mu.global_position += cha.normalized() * minf(bu, cha.length())
-		return true
-	return false
+	return _jie(zhuan_shu)._la_xiang_zui(mu, xin, bu)
 
 
 func _xi_yin_bang_chi(ban_jing: float, shen_wei_su: float, delta: float, yuan: Vector2 = Vector2.INF) -> void:
-	# 帮吃通用（2026-11-28）：以 yuan（默认玩家中心）为圆心，ban_jing 内「吞得下的鱼」和场上的肉块
-	# 一律以 shen_wei_su 身位/秒拖向嘴尖；首领/吞不下的鱼不受影响。太岁诱饵肉自己由回收段单独拖，这里跳过。
-	if ban_jing <= 0.0:
-		return
-	var bu := shen_wei_su * _shen_wei() * maxf(0.0, delta)
-	var xin := zui_jian_dian()
-	var zhong := global_position if yuan == Vector2.INF else yuan
-	for mu in di_ren_lie():
-		if _ke_ji_neng_tun(mu) and _tun_de_xia(mu) and zhong.distance_to(mu.global_position) <= ban_jing:
-			_la_xiang_zui(mu, xin, bu)
-	if is_inside_tree():
-		for rou in get_tree().get_nodes_in_group(&"rou_kuai"):
-			if rou is Node2D and rou != _tai_sui_rou and zhong.distance_to(rou.global_position) <= ban_jing:
-				_la_xiang_zui(rou, xin, bu)
+	_jie(zhuan_shu)._xi_yin_bang_chi(ban_jing, shen_wei_su, delta, yuan)
 
 
 func _bang_chi_si_rou(mu: Node2D, zhi_kou := BANG_CHI_SI_ROU_SHANG) -> bool:
-	# 帮吃通用：从普通鱼（非首领）身上撕下一块肉；被撕软的鱼 3 秒内进嘴免门槛整吞
-	# zhi_kou 是这一口的直扣量：默认 0.5，雷眼锁定/棘冠反甲帮吃成长后按档位传更大的值（2026-11-29）
-	if not _ke_ji_neng_tun(mu):
-		return false
-	# 撕肉这一口直扣（无视减伤/反甲，不走 shou_dao_yao_ji：不算玩家的「咬击」，不触发记仇连击）
-	mu.shou_zhi_jie_shang(zhi_kou)
-	if not is_instance_valid(mu) or mu.get("si_le"):
-		return false
-	mu.diao_rou(1, 0.5)
-	jia_ji_neng_tun_mian_jian(mu, JI_NENG_TUN_MIAN_MIAO)
-	if get_parent() != null:
-		TeXiaoKu.bo_ming(&"si_lie_rou_kuai", get_parent(), mu.global_position, TeXiaoKu.ti_kuan(mu) * 0.6)
-	return true
+	return _jie(zhuan_shu)._bang_chi_si_rou(mu, zhi_kou)
 
 
 func zhuan_shu_feng_xi_shu(npc: Node2D, fang := Vector2.ZERO) -> float:
-	# 唤风对外契约：NPC 游速倍率——顺着洋流 ×1.3，逆着 ×0.75，横向不判
-	# 传真实移动方向（点积），不传就退回旧 fangxiang 标量，兼容测试/旧调用
-	if _huan_feng_sheng_yu <= 0.0:
-		return 1.0
-	if fang == Vector2.ZERO:
-		var npc_fang = npc.get("fangxiang")
-		if npc_fang == null:
-			return 1.0
-		fang = Vector2(float(npc_fang), 0.0)
-	if fang.length_squared() < 0.000001:
-		return 1.0
-	var dian := fang.normalized().dot(_huan_feng_fang.normalized())
-	if dian >= 0.25:
-		return _huan_feng_bei
-	if dian <= -0.25:
-		return _huan_feng_ni_bei
-	return 1.0
+	return _jie(zhuan_shu).zhuan_shu_feng_xi_shu(npc, fang)
 
 
 func _shi_fang_you_ling(neng: NengLi, dang: int) -> void:
-	# 幽灵齐射（批次 4 拖动版）：拖动瞄准落点，落点散布圈（luo_ban 身位）内齐射 N 发
-	# 幻影炮弹（葵花散布、间隔 0.4 秒依次炸开），每发 1.5 身位、掉肉 0.6 级
-	_you_ling_dan.clear()
-	var fang := _miao_zhun_fang(_chao_xiang_fang())
-	var ban := minf(_zhuan_shu_zhi(neng, &"ban_jing", dang) * _shen_wei(),
-			ti_chang() * FAN_WEI_SHANG_BEI)  # 批次 5：弹着爆圈属范围圈，上限体长×1.5
-	var shang := _zhuan_shu_zhi(neng, &"shu_zhi", dang)
-	if SHU_ZHI.SHANG_HAI_LEI.has(neng.bian_hao):
-		shang *= _shang_hai_qiang_bei(neng.bian_hao)  # 批次31：伤害类升级——每级 ×1.1（乘算，入弹表后各发同享）
-	var luo_ban := minf(maxf(0.5, _zhuan_shu_zhi(neng, &"luo_ban", dang)) \
-			* SHU_ZHI.JI_NENG_FAN_WEI_BEI * _shen_wei(),
-			ti_chang() * FAN_WEI_SHANG_BEI)  # 批次 5：散布圈上限体长×1.5（范围圈类）
-	var luo_dian := _miao_zhun_luo_dian if _miao_zhun_luo_dian.x != INF \
-			else global_position + fang * minf(4.0 * _shen_wei(),
-					ti_chang() * WEI_YI_SHANG_BEI)  # 无表现层直放：前方 4 身位，位移类上限体长×3
-	dang_qian_jiao = (luo_dian - global_position).angle()
-	if absf(fang.x) > 0.05:
-		$AnimatedSprite2D.flip_h = fang.x < 0.0
-	# 起点走嘴尖（#5 幽灵齐射，批次 B2，2026-11-27）：长吻形态从鱼身中心出招是「隔空发射」。
-	# 必须先翻身再取嘴尖：嘴位偏移随 flip_h 取反，掉头放时先取会取到翻身前那一侧的嘴
-	var qi := zui_jian_dian()
-	var shu := SHU_ZHI.YOU_LING_QI_SHE_SHU
-	for i in shu:
-		# 葵花散布（确定性）：散点均匀铺满落点圈，测试可复现、观感比随机撒更像「齐射覆盖」
-		var pian := TAU * (float(i) + 0.5) / float(shu) + 0.7
-		var ban_c := luo_ban * sqrt((float(i) + 0.5) / float(shu))
-		var dian := luo_dian + Vector2.RIGHT.rotated(pian) * ban_c
-		_you_ling_dan.append({
-			"dian": dian,
-			"jiao": (dian - qi).angle(),  # 每发各自的弹道角：落点特效按它旋转，不再恒朝右
-			"sheng_yu": SHU_ZHI.YOU_LING_QI_SHE_JIAN_GE * float(i + 1),
-			"ban_jing": ban,
-			"shang": shang,
-		})
+	_jie(zhuan_shu)._shi_fang_you_ling(neng, dang)
 
 
 func _geng_xin_you_ling(delta: float) -> void:
-	if _you_ling_dan.is_empty():
-		return
-	var sheng: Array[Dictionary] = []
-	for dan in _you_ling_dan:
-		dan["sheng_yu"] = float(dan["sheng_yu"]) - delta
-		if float(dan["sheng_yu"]) <= 0.0:
-			_bao_you_ling_dan(dan)
-		else:
-			sheng.append(dan)
-	_you_ling_dan = sheng
+	_jie(zhuan_shu)._geng_xin_you_ling(delta)
 
 
 func _bao_you_ling_dan(dan: Dictionary) -> void:
-	var dian: Vector2 = dan["dian"]
-	var ban := float(dan["ban_jing"])
-	var shang := float(dan["shang"])
-	var ji_tui := SHU_ZHI.YOU_LING_QI_SHE_JI_TUI * _shen_wei()
-	# v2 幽灵齐射：幽蓝炮弹在落点炸开，尺寸随玩家体长；批次 11：旧像素涡纹回退退役；
-	# 落点爆带 mian_cd——一轮齐射多弹连爆是弹幕机制表现（拦了就只剩第一发冒爆点）
-	# jiao = 该发弹道角（#5 全向，2026-11-27）：落点特效的朝向跟施放方向一致
-	TeXiaoKu.bo_ming(&"jn_you_ling_qi_she", get_parent(), dian, ti_chang() * 1.2,
-			{"jiao": float(dan.get("jiao", 0.0)), &"mian_cd": true})
-	for mu in di_ren_lie():
-		if dian.distance_to(mu.global_position) > ban:
-			continue
-		_zhuan_shu_shang_npc(mu, shang)
-		var cha := mu.global_position - dian
-		if cha.length_squared() < 0.001:
-			cha = Vector2.RIGHT.rotated(randf() * TAU)
-		if mu.has_method("tui_kai"):
-			mu.call("tui_kai", cha.normalized(), ji_tui)  # 船：no-op
+	_jie(zhuan_shu)._bao_you_ling_dan(dan)
 
 
 func _shi_fang_fu_chong(neng: NengLi, dang: int) -> void:
-	# 破空俯冲：跃出水面 2 秒（离场无敌 + 仍可移动，落点自然就是可控的）；滑翔翼再延 0.5 秒
-	_fu_chong_sheng_yu = _zhuan_shu_zhi(neng, &"chi_xu", dang)
-	_fu_chong_li_chang = true  # 跃出水面：这期间只可调落点，不能咬/吃/放别的主动
-	_fu_chong_ban_jing = _zhuan_shu_zhi(neng, &"ban_jing", dang) * _shen_wei()
-	_fu_chong_shang_hai = _zhuan_shu_zhi(neng, &"shu_zhi", dang)
-	# 真位移（批次 C，#11，2026-11-27）：以前只播特效，鱼原地漂 2 秒，冲击波炸在脚下。
-	# 现在沿释放方向匀速俯冲一段（滑翔翼延长的 0.5 秒照常多滑半段），摇杆仍可微调落点
-	var fu_fang := _chao_xiang_fang()
-	_fu_chong_fang = fu_fang
-	_fu_chong_su_du = _fu_chong_ban_jing * PO_KONG_CHONG_JU_BEI / maxf(0.05, _fu_chong_sheng_yu)
-	var yi := ZhangBen.zhao_bei_dong(&"hua_xiang_yi")
-	# 2026-11-28 修：层数为 0（存档恢复丢弃）不算装备，滑翔延长和气流环都不出
-	if yi != null and ZhangBen.dang_qian_bei_dong_ceng(&"hua_xiang_yi") > 0:
-		_fu_chong_sheng_yu += yi.dang_zhi(&"shu_zhi", 1)
-		# 滑翔翼（被动）：延长的滑翔窗口里青绿气流环贴身（TASK-032）
-		TeXiaoKu.bo_bei_dong(&"hua_xiang_yi", self, null, {"gen_sui": self})
-	dang_qian_jiao = fu_fang.angle()
-	if absf(fu_fang.x) > 0.05:
-		$AnimatedSprite2D.flip_h = fu_fang.x < 0.0
-	jin_ru_wudi(_fu_chong_sheng_yu)
-	# v2 破空俯冲：跃出水面时幽紫冲击，尺寸随体长；jiao = 俯冲方向；批次 11：旧像素气泡回退退役
-	TeXiaoKu.bo_ming(&"jn_po_kong_fu_chong", get_parent(), global_position, ti_chang() * 1.5,
-			{"jiao": fu_fang.angle()})
+	_jie(zhuan_shu)._shi_fang_fu_chong(neng, dang)
 
 
 func _luo_di_fu_chong() -> void:
-	# 落点轰炸：2.5 身位内掉肉 1 级 + 硬直 0.5 秒（boss 免疫硬直，伤害照吃）
-	_fu_chong_li_chang = false  # 落地回到正常态：嘴圈/咬/吃恢复
-	var ban := _fu_chong_ban_jing
-	var shang := _fu_chong_shang_hai
-	# v2 破空俯冲落点：落地冲击波盖住判定圈；批次 11：旧像素涡纹回退退役（起手/落点间隔 >2s，不受 1.5s CD 影响）
-	TeXiaoKu.bo_ming(&"jn_po_kong_fu_chong", get_parent(), global_position, ban * 2.0)
-	for mu in di_ren_lie():
-		if global_position.distance_to(mu.global_position) > ban:
-			continue
-		_zhuan_shu_shang_npc(mu, shang)
-		if mu.has_method("ding_zhu"):
-			mu.call("ding_zhu", SHU_ZHI.PO_KONG_FU_CHONG_DING_ZHU)  # 船：限时硬控
-	_fu_chong_ban_jing = 0.0
-	_fu_chong_shang_hai = 0.0
+	_jie(zhuan_shu)._luo_di_fu_chong()
 
 
 func _shi_fang_kong_que(neng: NengLi, dang: int) -> void:
