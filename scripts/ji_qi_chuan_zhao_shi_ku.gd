@@ -455,3 +455,258 @@ func _bao_zha_dao_dan(pos: Vector2, ji_wan_jia := true) -> void:
 			var shang: float = (chuan.DAO_DAN_SHANG_HAI + chuan.wan_jia.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) \
 					* chuan._shang_hai_bei() * chuan.wan_jia.zhuan_shu_chuan_shang_hai_bei()
 			chuan.wan_jia.shou_dao_yao_ji(shang, chuan)
+
+
+# ---- 舰载机编队俯冲（航母专属，批次 83 武器库第三刀分权）----
+
+func _kai_shi_ji_zai_ji() -> void:
+	var mu: Node2D = chuan._mu_biao()
+	if mu == null:
+		return
+	chuan._zheng_zai_chu_zhao = true
+	# 走廊：穿过目标当前位置，方向取「目标 − 船」——机群从船侧翼斜插过来
+	var cha: Vector2 = mu.global_position - chuan.global_position
+	chuan._ji_ji_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.RIGHT
+	chuan._ji_ji_qi_dian = mu.global_position - chuan._ji_ji_fang * chuan.JI_JI_CHANG * 0.5
+	chuan._ji_ji_jin_xing = true
+	chuan._ji_ji_sheng_yu = chuan.JI_JI_YU_JING
+	chuan._bo_qian_yao()
+	chuan._bo_zhao_te_xiao()
+	chuan._zhan_yong(1.9)
+	chuan._ji_ji_ci += 1
+	var ci: int = chuan._ji_ji_ci
+	chuan.queue_redraw()
+	await chuan.get_tree().create_timer(chuan.JI_JI_YU_JING).timeout
+	if chuan.si_le or ci != chuan._ji_ji_ci:
+		return
+	for i in range(chuan.JI_JI_SHU):
+		if chuan.si_le or ci != chuan._ji_ji_ci:
+			return
+		if i > 0:
+			await chuan.get_tree().create_timer(chuan.JI_JI_JIAN_GE).timeout
+			if chuan.si_le or ci != chuan._ji_ji_ci:
+				return
+		_ji_ji_yi_jia_ci(i)
+	chuan._ji_ji_jin_xing = false
+	chuan.queue_redraw()
+
+
+func _ji_ji_yi_jia_ci(ci: int) -> void:
+	# 一架次：机影沿走廊掠过（v2 舰载机节点摆在走廊中段、转角对准俯冲方向），
+	# 编队横向错位让三机有纵深；机过即结算走廊内玩家一次（三架次最多三口）
+	var pian: float = (float(ci) - float(chuan.JI_JI_SHU - 1) * 0.5) * 46.0
+	var zhong_dian: Vector2 = chuan._ji_ji_qi_dian + chuan._ji_ji_fang * chuan.JI_JI_CHANG * 0.5 \
+			+ chuan._ji_ji_fang.orthogonal() * pian
+	var ji_fx: Node2D = chuan._ran_te_jie(&"chuan_ji_zai_ji", zhong_dian, 320.0)
+	if ji_fx != null:
+		# 批次 18 贴图素材沿 -45° 对角穿越（机影从左下入、右上出），
+		# 节点旋转 = 走廊角 + 45° 才能让机影航迹对准俯冲方向
+		ji_fx.rotation = chuan._ji_ji_fang.angle() + PI * 0.25
+	chuan._ran_te_jie(&"fb_fan_shang", zhong_dian - chuan._ji_ji_fang * 160.0, 90.0)
+	var wan_jia: Node2D = chuan.wan_jia
+	if wan_jia != null and is_instance_valid(wan_jia):
+		var dian := wan_jia.global_position
+		if _dian_zai_zou_lang(dian) and not wan_jia.zhuan_shu_pi_bi_dan_dao(dian):
+			var shang: float = (chuan.JI_JI_SHANG_HAI + wan_jia.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) \
+					* chuan._shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
+			wan_jia.shou_dao_yao_ji(shang, chuan)
+			chuan._ran_te_jie(&"fb_shou_ji", dian, 160.0)
+	# 批次25（需求6）：舰载机走廊命中判定加入 NPC 组（非首领）——走廊内 NPC 同样受击，
+	# 伤害走「对玩家同款公式」，体型项用该 NPC 当前 tixing
+	for npc in chuan.get_tree().get_nodes_in_group("yu_npc"):
+		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
+			continue
+		if _dian_zai_zou_lang(npc.global_position):
+			npc.shou_dao_yao_ji((chuan.JI_JI_SHANG_HAI + npc.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) \
+					* chuan._shang_hai_bei(), chuan)
+
+
+func _dian_zai_zou_lang(dian: Vector2) -> bool:
+	# 走廊判定：沿线投影落在走廊内 + 垂距不超过半宽
+	var cha: Vector2 = dian - chuan._ji_ji_qi_dian
+	var t: float = cha.dot(chuan._ji_ji_fang)
+	if t < 0.0 or t > chuan.JI_JI_CHANG:
+		return false
+	return absf(cha.cross(chuan._ji_ji_fang)) <= chuan.JI_JI_BAN_KUAN
+
+
+func _geng_xin_ji_zai_ji(delta: float) -> void:
+	# 只喂预警倒计时（走廊渐亮）；架次起飞与伤害都在协程里走
+	if chuan._ji_ji_jin_xing and chuan._ji_ji_sheng_yu > 0.0:
+		chuan._ji_ji_sheng_yu = maxf(0.0, chuan._ji_ji_sheng_yu - delta)
+		chuan.queue_redraw()
+
+
+# ---- 反潜声呐爆波（航母专属·控制，批次 83 第三刀分权）----
+
+func _kai_shi_sheng_na() -> void:
+	chuan._zheng_zai_chu_zhao = true
+	chuan._sheng_na_jin_xing = true
+	chuan._sheng_na_ban_jing = chuan.SHENG_NA_QI_BAN
+	chuan._sheng_na_ming_zhong = false
+	chuan._bo_qian_yao()
+	chuan._bo_zhao_te_xiao()
+	chuan._zhan_yong(1.2)
+	# v2 声呐起手：船心三圈声呐脉冲；外扩波环本体由 _draw 画（判定与视觉同源）
+	chuan._ran_te_jie(&"chuan_sheng_na", chuan.global_position, 260.0)
+	chuan.queue_redraw()
+
+
+func _geng_xin_sheng_na(delta: float) -> void:
+	if not chuan._sheng_na_jin_xing:
+		return
+	chuan._sheng_na_ban_jing += chuan.SHENG_NA_SU_DU * delta
+	chuan.queue_redraw()
+	# 波前扫过玩家：减速残留 + 沿径向推开（无伤害控制招，受击保护专用）
+	# 磁场护壁契约：圈内免推免减速（与深水炸弹/渔网同口径）
+	if not chuan._sheng_na_ming_zhong and chuan.wan_jia != null and is_instance_valid(chuan.wan_jia):
+		var cha: Vector2 = chuan.wan_jia.global_position - chuan.global_position
+		if absf(cha.length() - chuan._sheng_na_ban_jing) <= chuan.SHENG_NA_DAI:
+			chuan._sheng_na_ming_zhong = true
+			if not chuan.wan_jia.zhuan_shu_pi_bi_dan_dao(chuan.wan_jia.global_position):
+				chuan.wan_jia.jia_wai_bu_jian_su(chuan.SHENG_NA_JIAN_SU_BEI, chuan.SHENG_NA_CAN_LIU)
+				chuan.wan_jia.tui_kai(cha, chuan.SHENG_NA_TUI, 0.3)
+				chuan._ran_te_jie(&"fb_shou_ji", chuan.wan_jia.global_position, 160.0)
+	if chuan._sheng_na_ban_jing >= chuan.SHENG_NA_ZUI_DA:
+		chuan._sheng_na_jin_xing = false
+		chuan.queue_redraw()
+
+
+# ---- 电磁脉冲（第五艘·猎杀舰专属·伤害+冷却压制，批次 83 第三刀分权）----
+
+func _kai_shi_dian_mai() -> void:
+	var mu: Node2D = chuan._mu_biao()
+	if mu == null:
+		return
+	chuan._zheng_zai_chu_zhao = true
+	chuan._dian_mai_jin_xing = true
+	chuan._dian_mai_dian = mu.global_position  # 预警圈锁定目标当前位置（渔网同款：玩家有时间游出去）
+	chuan._dian_mai_sheng_yu = chuan.DIAN_MAI_YU_JING
+	chuan._bo_qian_yao()
+	chuan._bo_zhao_te_xiao()
+	chuan._zhan_yong(chuan.DIAN_MAI_YU_JING + 0.4)
+	chuan._dian_mai_ci += 1
+	var ci: int = chuan._dian_mai_ci
+	chuan.queue_redraw()
+	await chuan.get_tree().create_timer(chuan.DIAN_MAI_YU_JING).timeout
+	if chuan.si_le or ci != chuan._dian_mai_ci:
+		return
+	_jie_suan_dian_mai()
+	chuan._dian_mai_jin_xing = false
+	chuan.queue_redraw()
+
+
+func _jie_suan_dian_mai() -> void:
+	# 闪爆：圈内玩家吃范围伤害 + 主动技能冷却 ×2 冻结窗口（最小口径：半速倒数 3 秒）；
+	# NPC 同口径吃伤害（NPC 没有冷却表可冻，批次 25 同款只结算）
+	chuan._dian_mai_bao_sheng_yu = 0.35
+	# 批次 32：电磁脉冲主体层换 v2 贴图（环状 EMP 波一次性播完，直径 = 判定圈）；
+	# CHUAN_KU 豁免分支不染色不削弱（图内自带深渊金）；fb_* 命中增强层 ×0.6 照旧，
+	# _draw 的预警圈/闪爆金环余辉保留（判定可读层不动）
+	chuan._ran_te_jie(&"chuan_dian_mai_chong_ji", chuan._dian_mai_dian, chuan.DIAN_MAI_BAN_JING * 2.0)
+	chuan._ran_te_jie(&"fb_bao_lie", chuan._dian_mai_dian, chuan.DIAN_MAI_BAN_JING * 0.9)
+	if chuan.wan_jia != null and is_instance_valid(chuan.wan_jia) \
+			and chuan._dian_mai_dian.distance_to(chuan.wan_jia.global_position) <= chuan.DIAN_MAI_BAN_JING \
+			and not chuan.wan_jia.zhuan_shu_pi_bi_dan_dao(chuan._dian_mai_dian):
+		var shang: float = (chuan.DIAN_MAI_SHANG_HAI + chuan.wan_jia.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) \
+				* chuan._shang_hai_bei() * chuan.wan_jia.zhuan_shu_chuan_shang_hai_bei()
+		chuan.wan_jia.shou_dao_yao_ji(shang, chuan)
+		chuan.wan_jia.jia_dian_mai_chong_ji(chuan.DIAN_MAI_DONG_JIE)
+		chuan._ran_te_jie(&"fb_shou_ji", chuan.wan_jia.global_position, 160.0)
+	for npc in chuan.get_tree().get_nodes_in_group("yu_npc"):
+		if npc == chuan or not is_instance_valid(npc) or bool(npc.get("si_le")):
+			continue
+		if npc.global_position.distance_to(chuan._dian_mai_dian) > chuan.DIAN_MAI_BAN_JING:
+			continue
+		if bool(npc.get("shi_boss")):
+			npc.shou_dao_yao_ji(chuan.DIAN_MAI_SHANG_HAI, chuan)
+		else:
+			npc.shou_dao_yao_ji((chuan.DIAN_MAI_SHANG_HAI \
+					+ npc.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) * chuan._shang_hai_bei(), chuan)
+
+
+func _geng_xin_dian_mai(delta: float) -> void:
+	# 预警圈渐亮 + 闪爆余辉（判定与视觉同源）
+	if chuan._dian_mai_jin_xing and chuan._dian_mai_sheng_yu > 0.0:
+		chuan._dian_mai_sheng_yu = maxf(0.0, chuan._dian_mai_sheng_yu - delta)
+		chuan.queue_redraw()
+	if chuan._dian_mai_bao_sheng_yu > 0.0:
+		chuan._dian_mai_bao_sheng_yu = maxf(0.0, chuan._dian_mai_bao_sheng_yu - delta)
+		chuan.queue_redraw()
+
+
+# ---- 轨道打击（第五艘·猎杀舰专属·横贯走廊激光扫射，批次 83 第三刀分权）----
+
+func _kai_shi_gui_dao() -> void:
+	var mu: Node2D = chuan._mu_biao()
+	if mu == null:
+		return
+	chuan._zheng_zai_chu_zhao = true
+	# 走廊：穿过目标当前位置，方向取「目标 − 船」（舰载机同源口径，激光从船侧轨道炮扫出）
+	var cha: Vector2 = mu.global_position - chuan.global_position
+	chuan._gui_dao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.RIGHT
+	chuan._gui_dao_qi_dian = mu.global_position - chuan._gui_dao_fang * chuan.GUI_DAO_CHANG * 0.5
+	chuan._gui_dao_jin_xing = true
+	chuan._gui_dao_sheng_yu = chuan.GUI_DAO_YU_JING
+	chuan._gui_dao_sao_sheng_yu = 0.0
+	chuan._bo_qian_yao()
+	chuan._bo_zhao_te_xiao()
+	chuan._zhan_yong(chuan.GUI_DAO_YU_JING + chuan.GUI_DAO_SAO_SHI_CHANG + 0.4)
+	chuan._gui_dao_ci += 1
+	var ci: int = chuan._gui_dao_ci
+	chuan.queue_redraw()
+	await chuan.get_tree().create_timer(chuan.GUI_DAO_YU_JING).timeout
+	if chuan.si_le or ci != chuan._gui_dao_ci:
+		return
+	_jie_suan_gui_dao()  # 两段式：预警红线 0.8 秒 → 光柱起扫瞬间结算（船锚同口径）
+	chuan._gui_dao_sao_sheng_yu = chuan.GUI_DAO_SAO_SHI_CHANG
+	await chuan.get_tree().create_timer(chuan.GUI_DAO_SAO_SHI_CHANG).timeout
+	if chuan.si_le or ci != chuan._gui_dao_ci:
+		return
+	chuan._gui_dao_jin_xing = false
+	chuan._gui_dao_sao_sheng_yu = 0.0
+	chuan.queue_redraw()
+
+
+func _jie_suan_gui_dao() -> void:
+	# 光柱扫过：走廊内玩家/NPC 各结算一次（伤害在起扫瞬间定死，扫过 0.6 秒纯演出）
+	chuan._ran_te_jie(&"dian_gan_ming_zhong", chuan.global_position, 200.0)  # 轨道炮起爆电光（×0.6 增强层）
+	# 批次 32：光柱主体层换 v2 贴图（10 帧 @15fps ≈0.67s ≈ 扫过窗口，一次性自然收尾）——
+	# 播在走廊中点、按走廊方向旋转对齐（图内光柱水平朝右画，引擎侧 jiao 全向旋转），
+	# 可见宽 = 走廊全长（贴图豁免船色染色，图内自带深渊金）；_draw 预警红线/金柱渐隐保留
+	var zhong_dian: Vector2 = chuan._gui_dao_qi_dian + chuan._gui_dao_fang * chuan.GUI_DAO_CHANG * 0.5
+	chuan._ran_te_jie(&"chuan_gui_dao_da_ji", zhong_dian, chuan.GUI_DAO_CHANG,
+			{"jiao": chuan._gui_dao_fang.angle()})
+	var wan_jia: Node2D = chuan.wan_jia
+	if wan_jia != null and is_instance_valid(wan_jia):
+		var dian := wan_jia.global_position
+		if _dian_zai_gui_dao(dian) and not wan_jia.zhuan_shu_pi_bi_dan_dao(dian):
+			var shang: float = (chuan.GUI_DAO_SHANG_HAI + wan_jia.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) \
+					* chuan._shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
+			wan_jia.shou_dao_yao_ji(shang, chuan)
+			chuan._ran_te_jie(&"fb_shou_ji", dian, 160.0)
+	for npc in chuan.get_tree().get_nodes_in_group("yu_npc"):
+		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
+			continue
+		if _dian_zai_gui_dao(npc.global_position):
+			npc.shou_dao_yao_ji((chuan.GUI_DAO_SHANG_HAI \
+					+ npc.tixing * chuan.WAN_JIA_TI_XING_SHANG_HAI_BI) * chuan._shang_hai_bei(), chuan)
+
+
+func _dian_zai_gui_dao(dian: Vector2) -> bool:
+	# 走廊判定：沿线投影落在走廊内 + 垂距不超过半宽（_dian_zai_zou_lang 同款）
+	var cha: Vector2 = dian - chuan._gui_dao_qi_dian
+	var t: float = cha.dot(chuan._gui_dao_fang)
+	if t < 0.0 or t > chuan.GUI_DAO_CHANG:
+		return false
+	return absf(cha.cross(chuan._gui_dao_fang)) <= chuan.GUI_DAO_BAN_KUAN
+
+
+func _geng_xin_gui_dao(delta: float) -> void:
+	# 只喂两段演出时钟：预警红线渐亮 / 光柱扫过渐隐
+	if chuan._gui_dao_jin_xing and chuan._gui_dao_sheng_yu > 0.0:
+		chuan._gui_dao_sheng_yu = maxf(0.0, chuan._gui_dao_sheng_yu - delta)
+	if chuan._gui_dao_sao_sheng_yu > 0.0:
+		chuan._gui_dao_sao_sheng_yu = maxf(0.0, chuan._gui_dao_sao_sheng_yu - delta)
+	if chuan._gui_dao_jin_xing:
+		chuan.queue_redraw()

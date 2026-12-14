@@ -979,257 +979,65 @@ func _bao_zha_dao_dan(pos: Vector2, ji_wan_jia := true) -> void:
 	_jie(zhao_shi)._bao_zha_dao_dan(pos, ji_wan_jia)
 
 
-# —— 舰载机编队俯冲（航母专属，批次 16）——
+# —— 舰载机编队俯冲（批次 83 武器库第三刀）：施放/架次/走廊判定/更新在 zhao_shi 招式库，
+#    走廊状态 _ji_ji_* 留船体（_draw 绘制 + 测试直调架次） ——
 
 func _kai_shi_ji_zai_ji() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	# 走廊：穿过目标当前位置，方向取「目标 − 船」——机群从船侧翼斜插过来
-	var cha: Vector2 = mu.global_position - global_position
-	_ji_ji_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.RIGHT
-	_ji_ji_qi_dian = mu.global_position - _ji_ji_fang * JI_JI_CHANG * 0.5
-	_ji_ji_jin_xing = true
-	_ji_ji_sheng_yu = JI_JI_YU_JING
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(1.9)
-	_ji_ji_ci += 1
-	var ci := _ji_ji_ci
-	queue_redraw()
-	await get_tree().create_timer(JI_JI_YU_JING).timeout
-	if si_le or ci != _ji_ji_ci:
-		return
-	for i in range(JI_JI_SHU):
-		if si_le or ci != _ji_ji_ci:
-			return
-		if i > 0:
-			await get_tree().create_timer(JI_JI_JIAN_GE).timeout
-			if si_le or ci != _ji_ji_ci:
-				return
-		_ji_ji_yi_jia_ci(i)
-	_ji_ji_jin_xing = false
-	queue_redraw()
+	_jie(zhao_shi)._kai_shi_ji_zai_ji()
 
 
 func _ji_ji_yi_jia_ci(ci: int) -> void:
-	# 一架次：机影沿走廊掠过（v2 舰载机节点摆在走廊中段、转角对准俯冲方向），
-	# 编队横向错位让三机有纵深；机过即结算走廊内玩家一次（三架次最多三口）
-	var pian := (float(ci) - float(JI_JI_SHU - 1) * 0.5) * 46.0
-	var zhong_dian := _ji_ji_qi_dian + _ji_ji_fang * JI_JI_CHANG * 0.5 \
-			+ _ji_ji_fang.orthogonal() * pian
-	var ji_fx := _ran_te_jie(&"chuan_ji_zai_ji", zhong_dian, 320.0)
-	if ji_fx != null:
-		# 批次 18 贴图素材沿 -45° 对角穿越（机影从左下入、右上出），
-		# 节点旋转 = 走廊角 + 45° 才能让机影航迹对准俯冲方向
-		ji_fx.rotation = _ji_ji_fang.angle() + PI * 0.25
-	_ran_te_jie(&"fb_fan_shang", zhong_dian - _ji_ji_fang * 160.0, 90.0)
-	if wan_jia != null and is_instance_valid(wan_jia):
-		var dian := wan_jia.global_position
-		if _dian_zai_zou_lang(dian) and not wan_jia.zhuan_shu_pi_bi_dan_dao(dian):
-			var shang := (JI_JI_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
-			_ran_te_jie(&"fb_shou_ji", dian, 160.0)
-	# 批次25（需求6）：舰载机走廊命中判定加入 NPC 组（非首领）——走廊内 NPC 同样受击，
-	# 伤害走「对玩家同款公式」，体型项用该 NPC 当前 tixing
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-			continue
-		if _dian_zai_zou_lang(npc.global_position):
-			npc.shou_dao_yao_ji((JI_JI_SHANG_HAI + npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei(), self)
+	_jie(zhao_shi)._ji_ji_yi_jia_ci(ci)
 
 
 func _dian_zai_zou_lang(dian: Vector2) -> bool:
-	# 走廊判定：沿线投影落在走廊内 + 垂距不超过半宽
-	var cha := dian - _ji_ji_qi_dian
-	var t := cha.dot(_ji_ji_fang)
-	if t < 0.0 or t > JI_JI_CHANG:
-		return false
-	return absf(cha.cross(_ji_ji_fang)) <= JI_JI_BAN_KUAN
+	return _jie(zhao_shi)._dian_zai_zou_lang(dian)
 
 
 func _geng_xin_ji_zai_ji(delta: float) -> void:
-	# 只喂预警倒计时（走廊渐亮）；架次起飞与伤害都在协程里走
-	if _ji_ji_jin_xing and _ji_ji_sheng_yu > 0.0:
-		_ji_ji_sheng_yu = maxf(0.0, _ji_ji_sheng_yu - delta)
-		queue_redraw()
+	_jie(zhao_shi)._geng_xin_ji_zai_ji(delta)
 
 
-# —— 反潜声呐爆波（航母专属·控制，批次 16）——
+# —— 反潜声呐爆波（批次 83 第三刀）：施放/更新在 zhao_shi 招式库，波环状态 _sheng_na_* 留船体 ——
 
 func _kai_shi_sheng_na() -> void:
-	_zheng_zai_chu_zhao = true
-	_sheng_na_jin_xing = true
-	_sheng_na_ban_jing = SHENG_NA_QI_BAN
-	_sheng_na_ming_zhong = false
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(1.2)
-	# v2 声呐起手：船心三圈声呐脉冲；外扩波环本体由 _draw 画（判定与视觉同源）
-	_ran_te_jie(&"chuan_sheng_na", global_position, 260.0)
-	queue_redraw()
+	_jie(zhao_shi)._kai_shi_sheng_na()
 
 
 func _geng_xin_sheng_na(delta: float) -> void:
-	if not _sheng_na_jin_xing:
-		return
-	_sheng_na_ban_jing += SHENG_NA_SU_DU * delta
-	queue_redraw()
-	# 波前扫过玩家：减速残留 + 沿径向推开（无伤害控制招，受击保护专用）
-	# 磁场护壁契约：圈内免推免减速（与深水炸弹/渔网同口径）
-	if not _sheng_na_ming_zhong and wan_jia != null and is_instance_valid(wan_jia):
-		var cha: Vector2 = wan_jia.global_position - global_position
-		if absf(cha.length() - _sheng_na_ban_jing) <= SHENG_NA_DAI:
-			_sheng_na_ming_zhong = true
-			if not wan_jia.zhuan_shu_pi_bi_dan_dao(wan_jia.global_position):
-				wan_jia.jia_wai_bu_jian_su(SHENG_NA_JIAN_SU_BEI, SHENG_NA_CAN_LIU)
-				wan_jia.tui_kai(cha, SHENG_NA_TUI, 0.3)
-				_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
-	if _sheng_na_ban_jing >= SHENG_NA_ZUI_DA:
-		_sheng_na_jin_xing = false
-		queue_redraw()
+	_jie(zhao_shi)._geng_xin_sheng_na(delta)
 
 
-# —— 电磁脉冲（第五艘·猎杀舰专属·伤害+冷却压制，批次 30）——
+# —— 电磁脉冲（批次 83 第三刀）：施放/结算/更新在 zhao_shi 招式库，脉冲状态 _dian_mai_* 留船体 ——
 
 func _kai_shi_dian_mai() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	_dian_mai_jin_xing = true
-	_dian_mai_dian = mu.global_position  # 预警圈锁定目标当前位置（渔网同款：玩家有时间游出去）
-	_dian_mai_sheng_yu = DIAN_MAI_YU_JING
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(DIAN_MAI_YU_JING + 0.4)
-	_dian_mai_ci += 1
-	var ci := _dian_mai_ci
-	queue_redraw()
-	await get_tree().create_timer(DIAN_MAI_YU_JING).timeout
-	if si_le or ci != _dian_mai_ci:
-		return
-	_jie_suan_dian_mai()
-	_dian_mai_jin_xing = false
-	queue_redraw()
+	_jie(zhao_shi)._kai_shi_dian_mai()
 
 
 func _jie_suan_dian_mai() -> void:
-	# 闪爆：圈内玩家吃范围伤害 + 主动技能冷却 ×2 冻结窗口（最小口径：半速倒数 3 秒）；
-	# NPC 同口径吃伤害（NPC 没有冷却表可冻，批次 25 同款只结算）
-	_dian_mai_bao_sheng_yu = 0.35
-	# 批次 32：电磁脉冲主体层换 v2 贴图（环状 EMP 波一次性播完，直径 = 判定圈）；
-	# CHUAN_KU 豁免分支不染色不削弱（图内自带深渊金）；fb_* 命中增强层 ×0.6 照旧，
-	# _draw 的预警圈/闪爆金环余辉保留（判定可读层不动）
-	_ran_te_jie(&"chuan_dian_mai_chong_ji", _dian_mai_dian, DIAN_MAI_BAN_JING * 2.0)
-	_ran_te_jie(&"fb_bao_lie", _dian_mai_dian, DIAN_MAI_BAN_JING * 0.9)
-	if wan_jia != null and is_instance_valid(wan_jia) \
-			and _dian_mai_dian.distance_to(wan_jia.global_position) <= DIAN_MAI_BAN_JING \
-			and not wan_jia.zhuan_shu_pi_bi_dan_dao(_dian_mai_dian):
-		var shang := (DIAN_MAI_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-				* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-		wan_jia.shou_dao_yao_ji(shang, self)
-		wan_jia.jia_dian_mai_chong_ji(DIAN_MAI_DONG_JIE)
-		_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == self or not is_instance_valid(npc) or bool(npc.get("si_le")):
-			continue
-		if npc.global_position.distance_to(_dian_mai_dian) > DIAN_MAI_BAN_JING:
-			continue
-		if bool(npc.get("shi_boss")):
-			npc.shou_dao_yao_ji(DIAN_MAI_SHANG_HAI, self)
-		else:
-			npc.shou_dao_yao_ji((DIAN_MAI_SHANG_HAI \
-					+ npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) * _shang_hai_bei(), self)
+	_jie(zhao_shi)._jie_suan_dian_mai()
 
 
 func _geng_xin_dian_mai(delta: float) -> void:
-	# 预警圈渐亮 + 闪爆余辉（判定与视觉同源）
-	if _dian_mai_jin_xing and _dian_mai_sheng_yu > 0.0:
-		_dian_mai_sheng_yu = maxf(0.0, _dian_mai_sheng_yu - delta)
-		queue_redraw()
-	if _dian_mai_bao_sheng_yu > 0.0:
-		_dian_mai_bao_sheng_yu = maxf(0.0, _dian_mai_bao_sheng_yu - delta)
-		queue_redraw()
+	_jie(zhao_shi)._geng_xin_dian_mai(delta)
 
 
-# —— 轨道打击（第五艘·猎杀舰专属·横贯走廊激光扫射，批次 30）——
+# —— 轨道打击（批次 83 第三刀）：施放/结算/走廊判定/更新在 zhao_shi 招式库，激光状态 _gui_dao_* 留船体 ——
 
 func _kai_shi_gui_dao() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	# 走廊：穿过目标当前位置，方向取「目标 − 船」（舰载机同源口径，激光从船侧轨道炮扫出）
-	var cha: Vector2 = mu.global_position - global_position
-	_gui_dao_fang = cha.normalized() if cha.length_squared() > 0.001 else Vector2.RIGHT
-	_gui_dao_qi_dian = mu.global_position - _gui_dao_fang * GUI_DAO_CHANG * 0.5
-	_gui_dao_jin_xing = true
-	_gui_dao_sheng_yu = GUI_DAO_YU_JING
-	_gui_dao_sao_sheng_yu = 0.0
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(GUI_DAO_YU_JING + GUI_DAO_SAO_SHI_CHANG + 0.4)
-	_gui_dao_ci += 1
-	var ci := _gui_dao_ci
-	queue_redraw()
-	await get_tree().create_timer(GUI_DAO_YU_JING).timeout
-	if si_le or ci != _gui_dao_ci:
-		return
-	_jie_suan_gui_dao()  # 两段式：预警红线 0.8 秒 → 光柱起扫瞬间结算（船锚同口径）
-	_gui_dao_sao_sheng_yu = GUI_DAO_SAO_SHI_CHANG
-	await get_tree().create_timer(GUI_DAO_SAO_SHI_CHANG).timeout
-	if si_le or ci != _gui_dao_ci:
-		return
-	_gui_dao_jin_xing = false
-	_gui_dao_sao_sheng_yu = 0.0
-	queue_redraw()
+	_jie(zhao_shi)._kai_shi_gui_dao()
 
 
 func _jie_suan_gui_dao() -> void:
-	# 光柱扫过：走廊内玩家/NPC 各结算一次（伤害在起扫瞬间定死，扫过 0.6 秒纯演出）
-	_ran_te_jie(&"dian_gan_ming_zhong", global_position, 200.0)  # 轨道炮起爆电光（×0.6 增强层）
-	# 批次 32：光柱主体层换 v2 贴图（10 帧 @15fps ≈0.67s ≈ 扫过窗口，一次性自然收尾）——
-	# 播在走廊中点、按走廊方向旋转对齐（图内光柱水平朝右画，引擎侧 jiao 全向旋转），
-	# 可见宽 = 走廊全长（贴图豁免船色染色，图内自带深渊金）；_draw 预警红线/金柱渐隐保留
-	var zhong_dian := _gui_dao_qi_dian + _gui_dao_fang * GUI_DAO_CHANG * 0.5
-	_ran_te_jie(&"chuan_gui_dao_da_ji", zhong_dian, GUI_DAO_CHANG,
-			{"jiao": _gui_dao_fang.angle()})
-	if wan_jia != null and is_instance_valid(wan_jia):
-		var dian := wan_jia.global_position
-		if _dian_zai_gui_dao(dian) and not wan_jia.zhuan_shu_pi_bi_dan_dao(dian):
-			var shang := (GUI_DAO_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
-			_ran_te_jie(&"fb_shou_ji", dian, 160.0)
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-			continue
-		if _dian_zai_gui_dao(npc.global_position):
-			npc.shou_dao_yao_ji((GUI_DAO_SHANG_HAI \
-					+ npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) * _shang_hai_bei(), self)
+	_jie(zhao_shi)._jie_suan_gui_dao()
 
 
 func _dian_zai_gui_dao(dian: Vector2) -> bool:
-	# 走廊判定：沿线投影落在走廊内 + 垂距不超过半宽（_dian_zai_zou_lang 同款）
-	var cha := dian - _gui_dao_qi_dian
-	var t := cha.dot(_gui_dao_fang)
-	if t < 0.0 or t > GUI_DAO_CHANG:
-		return false
-	return absf(cha.cross(_gui_dao_fang)) <= GUI_DAO_BAN_KUAN
+	return _jie(zhao_shi)._dian_zai_gui_dao(dian)
 
 
 func _geng_xin_gui_dao(delta: float) -> void:
-	# 只喂两段演出时钟：预警红线渐亮 / 光柱扫过渐隐
-	if _gui_dao_jin_xing and _gui_dao_sheng_yu > 0.0:
-		_gui_dao_sheng_yu = maxf(0.0, _gui_dao_sheng_yu - delta)
-	if _gui_dao_sao_sheng_yu > 0.0:
-		_gui_dao_sao_sheng_yu = maxf(0.0, _gui_dao_sao_sheng_yu - delta)
-	if _gui_dao_jin_xing:
-		queue_redraw()
+	_jie(zhao_shi)._geng_xin_gui_dao(delta)
 
 
 # —— 绘制（预警/范围提示） ——
