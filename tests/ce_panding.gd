@@ -2118,9 +2118,10 @@ func _ready() -> void:
 	assert_eq(1 if yuan_npc.count("_shan_hong()") == 2
 			and not yuan_npc.contains('TeXiaoKu.bo_fan_kui(&"shou_ji"') else 0, 1,
 			"yu_npc：连咬零特效——_shan_hong 全文只剩函数定义+控制技免疫反馈调用各 1（受击/腐蚀/直伤三处已删），shou_ji 红闪反馈整删（批次 12）")
-	assert_eq(1 if yuan_yu.count("VfxImpact.da_ji(self, 1, wei - global_position, &\"chi\")") == 1
-			and not yuan_yu.contains("mu_biao.global_position - global_position, &\"chi\"") else 0, 1,
-			"yu：连咬零特效——自动咬 da_ji 打击感已删，da_ji chi 只剩手动命中一处（批次 12）")
+	var yuan_yao := FileAccess.get_file_as_string("res://scripts/yu_yao_ji_ku.gd")
+	assert_eq(1 if yuan_yao.count("VfxImpact.da_ji(yu, 1, wei - yu.global_position, &\"chi\")") == 1
+			and not yuan_yao.contains("mu_biao.global_position - global_position, &\"chi\"") else 0, 1,
+			"yu：连咬零特效——自动咬 da_ji 打击感已删，da_ji chi 只剩手动命中一处（批次 12，批次85 实现搬 yu_yao_ji_ku.gd）")
 	lian_ba.queue_free()
 	yu._ruo_dian_sheng_yu = 0.0
 	yu._ruo_dian_mu_biao = null
