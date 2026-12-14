@@ -441,7 +441,9 @@ func _pao() -> void:
 	_dui(zhang_wen.contains("if wu_jin_zhong and jie_ju == JieJu.SHENG_LI"), "I9：无尽死亡改写真正结局")
 	_dui(zhang_wen.contains("func sheng_li_bu_jiang_li"), "I10：胜利补发奖励只发一次")
 	var yu_wen := FileAccess.get_file_as_string("res://scripts/yu.gd")
-	_dui(yu_wen.contains("if ZhangBen.wu_jin_zhong:"), "I11：玩家死亡有无尽分支（不切结算页）")
+	# 批次 81 分权：死亡切页管线在承伤库 yu_cheng_shang_ku.gd（yu 留门面）
+	var cs_wen := FileAccess.get_file_as_string("res://scripts/yu_cheng_shang_ku.gd")
+	_dui(cs_wen.contains("if ZhangBen.wu_jin_zhong:"), "I11：玩家死亡有无尽分支（不切结算页）——批次81 实现在 yu_cheng_shang_ku.gd")
 	var zei_wen := FileAccess.get_file_as_string("res://scripts/wu_zei_zao_yu.gd")
 	_dui(zei_wen.contains("not ZhangBen.wu_jin_zhong"), "I12：乌贼调度门有无尽豁免")
 	var cun_wen := FileAccess.get_file_as_string("res://scripts/cun_dang.gd")

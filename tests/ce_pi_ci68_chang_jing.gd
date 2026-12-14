@@ -218,8 +218,10 @@ func _pao() -> void:
 			and yuan_zb.contains("func _xiong_shou_xian_shi_ming"),
 			"E2：死亡瞬间定格凶手显示名（鱼种 ming_zi → 兜底「深海」）")
 	var yuan_yu := FileAccess.get_file_as_string("res://scripts/yu.gd")
-	_dui(yuan_yu.contains("ZhangBen.shou_shang(shang_hai, lai_yuan)"),
-			"E3：玩家受伤唯一入口把来源传给账本（咬伤/碰撞路径全通）")
+	# 批次 81 分权：受伤唯一入口在承伤库 yu_cheng_shang_ku.gd（来源传参原样保留）
+	var yuan_cs := FileAccess.get_file_as_string("res://scripts/yu_cheng_shang_ku.gd")
+	_dui(yuan_cs.contains("ZhangBen.shou_shang(shang_hai, lai_yuan)"),
+			"E3：玩家受伤唯一入口把来源传给账本（咬伤/碰撞路径全通）——批次81 实现在 yu_cheng_shang_ku.gd")
 	var yuan_js := FileAccess.get_file_as_string("res://scripts/jie_suan.gd")
 	_dui(yuan_js.contains("被【%s】吞掉了——下一局再咬回来")
 			and yuan_js.contains("没记录到击杀者——下一局再咬回来"),

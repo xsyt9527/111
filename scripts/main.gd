@@ -11,7 +11,6 @@ extends Node2D
 #   ZaoYuBianPai（鲸鲨/船/无尽/结局编排）
 # 「信号向上、调用向下」：账本广播状态，Main 接线，管家只做被点名的活。
 
-const HUAN_FANG_WU_DI_SHI_JIAN := 0.9  # （换房免伤旧口径，xu_yao_huan_fang_wu_di 纯函数仍读它）
 const SHOU_JU_JIAO_BEN := preload("res://scripts/shou_ju_jiao_ben.gd")  # C 首局 10 分钟节奏脚本
 
 # ---- 演出时间线常量：实现在 YanChuGuan，这里再导出保持 get_script_constant_map 口径（ce_ba_28 用例6）----
@@ -66,9 +65,6 @@ var _da_wang_wu_zei: YuNpc = null  # 批次 37：当前大王乌贼（乌贼战�
 # 批次 48：无尽 boss 层遭遇的 boss（WuJinChao 进 boss 层时注入、击杀/脱战收口清空；
 # 互斥标志供乌贼/利维坦/随机事件调度器挂起普通判定，血条复用现成 boss 血条）
 var _wu_jin_boss_ceng: YuNpc = null
-var tou_ding_xue_tiao: Node2D = null  # 玩家头顶体型血条（HUD 管家创建，门面透传）
-var dang_qian_fang_jian := 4  # 当前房间镜像（0..8）；出祖海后为 -1
-var dang_qian_kuai := Vector2i(1, 1)  # 当前块（无限世界，2026-11-29）：四向无界；祖海内与房间号一一对应
 
 # 大招慢放标志转发器：vfx_impact 的「慢放期间只闪不顿」让位逻辑按 mu.get("_man_fang_zhong") 读
 # Main（回归坑④钉死口径），分权后状态在演出管家——属性转发保持读数口不变
@@ -120,8 +116,6 @@ func _ready() -> void:
 		jiao_ben.kai_shi(self)
 	_jie(zao_yu).sheng_cheng_jing_sha()
 	# 无限世界（2026-11-29）：无换房、无黑场、无房间夹取；相机不设 limit，四向外海无限延伸
-	dang_qian_kuai = HaiTu.kuai_hao(yu.global_position)
-	dang_qian_fang_jian = HaiTu.qu_yu_pian(yu.global_position)
 	_jie(xiang_ji).jie_chu_limit()
 	camera.global_position = yu.global_position
 	camera.reset_smoothing()
@@ -392,12 +386,6 @@ func ren_lei_qu_zhuang(wan_jia_wei: Vector2, chuan_wei: Vector2, wan_jia_ti_xing
 		shi_kou_chi_cun: Vector2, di_tu_qu: Rect2 = HaiTu.QUAN_TU_LIMIT) -> Dictionary:
 	# 人类战取景纯函数（无头测试直调；几何实现在 HaiTu）
 	return HaiTu.ren_lei_qu_zhuang(wan_jia_wei, chuan_wei, wan_jia_ti_xing_bei, shi_kou_chi_cun, di_tu_qu)
-
-
-func xu_yao_huan_fang_wu_di(dang_qian_wu_di: bool, sheng_yu: float) -> bool:
-	# 换房免伤不截短更长保护：无敌剩余 ≥0.9 秒就原样保留，否则（含无无敌）重开 0.9 秒
-	# （换房黑场已随无限世界上线退役，此纯函数保留给门禁回归）
-	return not dang_qian_wu_di or sheng_yu < HUAN_FANG_WU_DI_SHI_JIAN
 
 
 # ================= 门面：遭遇编排（实现：ZaoYuBianPai） =================

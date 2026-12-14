@@ -94,7 +94,7 @@ func _ready() -> void:
 	# 九宫格不是九张图：同一张 4128×2304 背景切 9 个 1376×768 逻辑房间，行优先 0..8。
 	# 这里只锁坐标契约，换房协程/淡入淡出靠 F5；不把 Main 拉进测试树，避免启动整局。
 	var fang_zhu: Node2D = load("res://scripts/main.gd").new()
-	assert_eq(fang_zhu.dang_qian_fang_jian, 4, "开局默认房间 4（正中）")
+	# 批次 80 死代码清理：dang_qian_fang_jian 镜像（只写不读）已删，房间契约只锁纯函数
 	assert_eq(1 if fang_zhu.fang_jian_qu(4) == Rect2(1376, 768, 1376, 768) else 0, 1, "正中房间矩形")
 	assert_eq(1 if fang_zhu.fang_jian_qu(8) == Rect2(2752, 1536, 1376, 768) else 0, 1, "东南 Boss 房矩形")
 	assert_eq(1 if fang_zhu.fang_jian_qu(-3) == Rect2(0, 0, 1376, 768) else 0, 1, "越界房间号夹到 0")
@@ -112,7 +112,7 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(fang_zhu.fang_jian_qu(8).position.x, 2752.0), 1, "Boss 房左边界 2752")
 	assert_eq(_xiang_deng(fang_zhu.fang_jian_qu(8).end.y, 2304.0), 1, "Boss 房下边界 2304")
 	# 换房硬参数已随无限世界上线退役（无换房/无黑场/无房间夹取）；
-	# 换房免伤纯函数 xu_yao_huan_fang_wu_di 保留回归（用例 0b3）。
+	# 换房免伤纯函数 xu_yao_huan_fang_wu_di 随批次 80 死代码清理一并删除（用例 0b3 撤销）。
 	# 无限世界（2026-11-29）：探索不设 limit；_jie_chu_limit 写入 ±10^7，_suo_zhan_qu 战区取景
 	var jia_xiang_ji := Camera2D.new()
 	fang_zhu.camera = jia_xiang_ji
@@ -152,12 +152,6 @@ func _ready() -> void:
 		neng_mu.list_dir_end()
 	assert_eq(jin_hua_bei_dong_shu, 27, "进化专属被动共 27 个，全部已接入图标")
 	var xtu_zhu: Node2D = load("res://scripts/main.gd").new()
-	assert_eq(1 if xtu_zhu.xu_yao_huan_fang_wu_di(false, 0.0) else 0, 1,
-			"换房免伤：当前无无敌时开启 0.9 秒保护")
-	assert_eq(1 if xtu_zhu.xu_yao_huan_fang_wu_di(true, 0.3) else 0, 1,
-			"换房免伤：无敌只剩 0.3 秒时补到 0.9 秒")
-	assert_eq(1 if xtu_zhu.xu_yao_huan_fang_wu_di(true, 2.0) else 0, 0,
-			"换房免伤：已有 2.0 秒无敌不被截短")
 	# 批次 77 决战取景纯函数：zoom 只由玩家体型决定（1/体型倍率，与探索同源），
 	# 与船的位置/体型无关；中心仍取玩家与船的中点并按可见矩形夹在地图内（不露灰区）
 	var shi_kou := Vector2(1280.0, 720.0)

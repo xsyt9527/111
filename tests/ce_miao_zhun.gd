@@ -231,7 +231,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	_dui(not get_tree().paused, "夹具：开场演出结束后世界在跑")
 	var shi_kou: Vector2 = zhu.camera.get_viewport().get_visible_rect().size
-	var fang_jian: Rect2 = zhu.fang_jian_qu(zhu.dang_qian_fang_jian)
+	var fang_jian: Rect2 = zhu.fang_jian_qu(4)  # 批次 80：dang_qian_fang_jian 镜像已删，夹具锁正中房
 	_dui(fang_jian.has_point(yu.global_position), "夹具：玩家在当前房间里 %s（房间 %s，视口 %s）" % [
 			yu.global_position, fang_jian, shi_kou])
 
