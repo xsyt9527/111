@@ -344,7 +344,9 @@ func _ce_yuan_ma_jie_xian() -> void:
 		"res://scripts/qu_yu_wu_guan.gd": ["hai_qu_pian = pian"],
 		"res://scripts/yu_qun.gd": ["_qu_yu_shua_yu_bei(z, mu_pian)"],
 		"res://scripts/main.gd": ["cheng_jiu_da_cheng.connect", "hai_qu_ji_qi_da_cheng.connect",
-				"成就达成：%s +%d珍珠", "图鉴集齐：%s海区 矿产量+%d"],
+				"tu_jian_shou_lu_jiang_li.connect"],
+		# 批次 80 分权：横幅文案实现在 HUD 管家（接线留 main）
+		"res://scripts/zhu_chang_ku/hud_guan.gd": ["成就达成：%s +%d珍珠", "图鉴集齐：%s海区 矿产量+%d"],
 		"res://scripts/cun_dang.gd": ["\"yi_ling_cheng_jiu\"", "\"yi_ling_hai_qu\"",
 				"\"lei_ji_tun_chi_shu\"", "\"lei_ji_kai_kuang_shu\""],
 	}

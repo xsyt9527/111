@@ -248,7 +248,7 @@ func _du_ce_shi() -> void:
 		"res://scripts/yu.gd": ["chi_yu_diao_luo", "ZhenZhu"],
 		"res://scripts/shi_jian_bao_xiang.gd": ["BAO_XIANG_DI_DIAO", "bi_diao"],
 		"res://scripts/sui_ji_shi_jian.gd": ["LIE_SHA_DI_DIAO", "bi_diao"],
-		"res://scripts/main.gd": ["JING_SHA_DI_DIAO", "bi_diao"],
+		"res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd": ["JING_SHA_DI_DIAO", "bi_diao"],  # 批次80 分权：鲸鲨掉落接线在编排层（main 留门面）
 		"res://scripts/wu_zei_zao_yu.gd": ["WU_ZEI_DI_DIAO", "bi_diao"],
 		"res://scripts/da_wang_wu_zei.gd": ["wu_zei_yao_diao", "shou_dao_yao_ji"],
 		"res://scripts/zhang_ben.gd": ["zhen_zhu_jing_yan_bei", "xue_liang", "SHANG_DIAN.jia_cheng_zhi"],

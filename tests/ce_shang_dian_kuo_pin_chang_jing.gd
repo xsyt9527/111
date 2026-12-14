@@ -1,4 +1,4 @@
-﻿extends Node2D
+extends Node2D
 # 批次 45（2026-12-05）珍珠商店扩品测试（场景模式：皮肤调色 / 开局倾向 / 进化倾向 / 无尽跳层）
 #   A 扩品商品表：SHANG_PIN 19 件（批次 55 再扩 7）；四类新品定义齐全；价格递增/封顶与批次 39 同口径
 #   B 皮肤解锁与切换：买断扣珍珠→自动穿上；未拥有/重复买断/珍珠不足拒绝；存档跨局保持；清进度回默认
@@ -505,9 +505,10 @@ func _pao() -> void:
 	_dui(shang_wen.contains("func _on_pi_fu_shi_yong_dian")
 			and shang_wen.contains("购买皮肤（%d 珍珠）"),
 			"I6：shang_dian.gd：皮肤卡购买/使用按钮与横幅反馈")
-	var main_wen := FileAccess.get_file_as_string("res://scripts/main.gd")
+	# 批次 80 分权：无尽造船挪进编排层 zao_yu_bian_pai.gd
+	var main_wen := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd")
 	_dui(main_wen.contains("ji_qi_chuan.wu_jin_ceng = ceng"),
-			"I7：main.gd：无尽造船按层号注入难度（跳层起步层自然同步）")
+			"I7：main.gd：无尽造船按层号注入难度（跳层起步层自然同步）——批次80 实现在 zao_yu_bian_pai.gd")
 	_fu_wei()
 
 	# ---------- J 批次 55 扩品二：七件新品生效口径（矿感应/护盾/复活/双倍卡/连击钟/磁石/任务加急） ----------

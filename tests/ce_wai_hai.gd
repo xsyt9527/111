@@ -49,6 +49,9 @@ func _pao() -> void:
 	var yuan_yu := FileAccess.get_file_as_string("res://scripts/yu.gd")
 	var yuan_npc := FileAccess.get_file_as_string("res://scripts/yu_npc.gd")
 	var yuan_main := FileAccess.get_file_as_string("res://scripts/main.gd")
+	# 批次 80 分权：海洋布景/演出镜头实现在 zhu_chang_ku/ 两个管家里
+	var yuan_hy := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/hai_yang_bu_jing.gd")
+	var yuan_yc := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/yan_chu_guan.gd")
 	var yuan_zong := FileAccess.get_file_as_string("res://scripts/zhuan_shu_ku/zong_yu.gd")
 	var yuan_lan := FileAccess.get_file_as_string("res://scripts/zhuan_shu_ku/lan_yu.gd")
 	var yuan_shu := FileAccess.get_file_as_string("res://scripts/shu_zhi.gd")
@@ -97,15 +100,15 @@ func _pao() -> void:
 	await get_tree().process_frame
 	_dui(yuan_wai.contains("z_index = -15"), "vfx_wai_hai：源码钉 z=-15")
 	_dui(not yuan_wai.contains("randi()") and not yuan_wai.contains("randf()"), "vfx_wai_hai：零全局随机")
-	_dui(yuan_main.contains("VfxWaiHai.new()") and yuan_main.contains("WaiHaiZhuangShi"), "main：无限海挂载外海装饰层")
+	_dui(yuan_hy.contains("VfxWaiHai.new()") and yuan_hy.contains("WaiHaiZhuangShi"), "main：无限海挂载外海装饰层——批次80 实现在 hai_yang_bu_jing.gd")
 
 	# ---- B17：批次 17 背景改单张无缝平铺无限延伸 ----
-	_dui(yuan_main.contains('load("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png")'),
-			"main：背景换单张 2048 无缝海图（祖海 3×3 整图与视差包退役）")
-	_dui(yuan_main.contains("CanvasItem.TEXTURE_REPEAT_ENABLED")
-			and yuan_main.contains("region_enabled = true")
-			and yuan_main.contains("region_rect = Rect2(0, 0, WU_XIAN_DI_PAN_BAN_JING * 2.0, WU_XIAN_DI_PAN_BAN_JING * 2.0)"),
-			"main：Haodi 用 region+repeat 铺满 ±10 万 px（与底色盘同界）")
+	_dui(yuan_hy.contains('load("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png")'),
+			"main：背景换单张 2048 无缝海图（祖海 3×3 整图与视差包退役）——批次80 实现在 hai_yang_bu_jing.gd")
+	_dui(yuan_hy.contains("CanvasItem.TEXTURE_REPEAT_ENABLED")
+			and yuan_hy.contains("region_enabled = true")
+			and yuan_hy.contains("region_rect = Rect2(0, 0, WU_XIAN_DI_PAN_BAN_JING * 2.0, WU_XIAN_DI_PAN_BAN_JING * 2.0)"),
+			"main：Haodi 用 region+repeat 铺满 ±10 万 px（与底色盘同界）——批次80 实现在 hai_yang_bu_jing.gd")
 	_dui(not yuan_main.contains("Parallax2D.new()") and not yuan_main.contains("assets/bizhi"),
 			"main：四层视差与旧贴图引用删干净（不透明海图下纯烧 overdraw）")
 	_dui(ResourceLoader.exists("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png"),
@@ -189,10 +192,10 @@ func _pao() -> void:
 			"te_xiao_ku：圈周填充份中心内收半份宽，特效外缘贴齐技能判定圈（磁场不再大一圈）")
 
 	# ---- G：大招镜头 1.2 倍 ----
-	_dui(yuan_main.contains("const DA_ZHAO_SHI_YE_BEI := 1.2") and yuan_main.contains("zhi_jing * DA_ZHAO_SHI_YE_BEI"),
-			"main：大招/专属技镜头取景 = 技能圆直径 ×1.2（原 2 倍太远）")
-	_dui(yuan_main.contains("VfxImpact.da_ji(self, 2, Vector2.RIGHT.rotated(yu.dang_qian_jiao), &\"ji_neng\")"),
-			"main：大招闪白按「技能」归类内置 CD")
+	_dui(yuan_yc.contains("const DA_ZHAO_SHI_YE_BEI := 1.2") and yuan_yc.contains("zhi_jing * DA_ZHAO_SHI_YE_BEI"),
+			"main：大招/专属技镜头取景 = 技能圆直径 ×1.2（原 2 倍太远）——批次80 实现在 yan_chu_guan.gd")
+	_dui(yuan_yc.contains("VfxImpact.da_ji(zhu_chang, 2, Vector2.RIGHT.rotated(yu.dang_qian_jiao), &\"ji_neng\")"),
+			"main：大招闪白按「技能」归类内置 CD——批次80 实现在 yan_chu_guan.gd（节点参数改走 zhu_chang）")
 
 	# ---- 收卷 ----
 	print("Results: %d passed, %d failed" % [passed, failed])

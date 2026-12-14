@@ -2066,12 +2066,14 @@ func _ready() -> void:
 			and yuan_tk.contains('&"zhi_ming_shu": {"key": &"fb_zhi_ming_shu", "kuan": "mu_biao", "bei": 0.75, "y": -0.55}') else 0, 1,
 			"te_xiao_ku：命中/暴击反馈爆点缩身（0.75→0.5/0.55，CRIT 数字 0.85→0.75 保可读）")
 	# ② 视野跟体型：批次 68 改体型口径（等级口径退役）——1 档 1.0× → 顶格 100 → 2.5×（×1.5），3.0 封顶；探索链 zoom lerp 平滑保留
+	# 批次 80 分权：口径常量与探索链实现在相机管家 xiang_ji_guan.gd，main 只留门面
 	var yuan_main := FileAccess.get_file_as_string("res://scripts/main.gd")
-	assert_eq(1 if yuan_main.contains("const SHI_JIAO_TI_XING_DING_GE := 100.0")
-			and yuan_main.contains("const SHI_JIAO_TI_XING_XI_SHU := 1.5")
-			and yuan_main.contains("const SHI_JIAO_FENG_DING := 3.0")
-			and yuan_main.contains("camera.zoom = camera.zoom.lerp(Vector2.ONE / _shi_jiao_bei(), 0.08)") else 0, 1,
-			"main：视野改体型口径（批次 68：×1.5 系数/封顶 3.0）+ 探索链 zoom lerp 平滑（船战退出不瞬跳）")
+	var yuan_xj := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/xiang_ji_guan.gd")
+	assert_eq(1 if yuan_xj.contains("const SHI_JIAO_TI_XING_DING_GE := 100.0")
+			and yuan_xj.contains("const SHI_JIAO_TI_XING_XI_SHU := 1.5")
+			and yuan_xj.contains("const SHI_JIAO_FENG_DING := 3.0")
+			and yuan_xj.contains("camera.zoom = camera.zoom.lerp(Vector2.ONE / shi_jiao_bei(), 0.08)") else 0, 1,
+			"main：视野改体型口径（批次 68：×1.5 系数/封顶 3.0）+ 探索链 zoom lerp 平滑（船战退出不瞬跳）——批次80 实现在 xiang_ji_guan.gd")
 	# ③ 批次 17：背景换单张无缝平铺，四层视差包整个退役（不透明海图(-10)下纯烧 overdraw）
 	assert_eq(1 if not yuan_main.contains("repeat_times") and not yuan_main.contains("Parallax2D") else 0, 1,
 			"main：批次 17 视差层退役（repeat_times / Parallax2D 零残留）")

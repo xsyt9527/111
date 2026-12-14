@@ -376,8 +376,10 @@ func _pao() -> void:
 	_dui(FileAccess.get_file_as_string("res://scripts/sui_ji_shi_jian.gd").contains("_wu_jin_boss_ceng"),
 			"I10：随机事件互斥接线钉死")
 	var main_wen := FileAccess.get_file_as_string("res://scripts/main.gd")
-	_dui(main_wen.contains("var _wu_jin_boss_ceng"), "I11：Main boss 层收口字段钉死")
-	_dui(main_wen.contains("you_boss_ceng"), "I12：boss 血条复用接线钉死")
+	_dui(main_wen.contains("var _wu_jin_boss_ceng"), "I11：Main boss 层收口字段钉死（批次80 仍是 Main 状态板字段）")
+	# 批次 80 分权：boss 血条复用接线（you_boss_ceng）挪进 HUD 管家 hud_guan.gd
+	var hud_wen := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/hud_guan.gd")
+	_dui(hud_wen.contains("you_boss_ceng"), "I12：boss 血条复用接线钉死——批次80 实现在 hud_guan.gd")
 
 	# —— 还原：存档路径 + 临时档删除（下一轮门禁从头记）——
 	ZhangBen.chong_zhi()

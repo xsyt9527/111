@@ -151,9 +151,10 @@ func _pao() -> void:
 	wan._xian_zhi_zai_di_tu_nei()
 	_dui(wan.position.y < 2304.0 + 20000.0,
 			"B4：下游越界 21000 → 夹到 2304+20000 内边距（不出活动矩形）")
-	var yuan_main := FileAccess.get_file_as_string("res://scripts/main.gd")
-	_dui(yuan_main.contains("camera.limit_left = -10000000"),
-			"B5：探索相机四向 limit 解除（玩家游多远镜头跟多远，不锁九宫）")
+	# 批次 80 分权：相机 limit 解除实现在 xiang_ji_guan.gd
+	var yuan_xj := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/xiang_ji_guan.gd")
+	_dui(yuan_xj.contains("camera.limit_left = -10000000"),
+			"B5：探索相机四向 limit 解除（玩家游多远镜头跟多远，不锁九宫）——批次80 实现在 xiang_ji_guan.gd")
 	wan.free()
 	await get_tree().process_frame
 
@@ -227,10 +228,10 @@ func _pao() -> void:
 	_dui(yuan_npc.contains("const BA_TI_JIAN_SHANG := 1.0")
 			and yuan_npc.contains("霸体 · 狂暴"),
 			"E5：霸体无减伤 ×1.0（批次 68 用户口径「不要保护 boss」）+ HUD 文案改「霸体 · 狂暴」")
-	_dui(yuan_main.contains("const SHI_JIAO_TI_XING_XI_SHU := 1.5")
-			and yuan_main.contains("const SHI_JIAO_FENG_DING := 3.0")
-			and not yuan_main.contains("SHI_JIAO_MEI_JI"),
-			"E6：视野体型口径常量就位（×1.5 / 封顶 3.0，旧等级口径零残留）")
+	_dui(yuan_xj.contains("const SHI_JIAO_TI_XING_XI_SHU := 1.5")
+			and yuan_xj.contains("const SHI_JIAO_FENG_DING := 3.0")
+			and not yuan_xj.contains("SHI_JIAO_MEI_JI"),
+			"E6：视野体型口径常量就位（×1.5 / 封顶 3.0，旧等级口径零残留）——批次80 实现在 xiang_ji_guan.gd")
 	var yuan_qun := FileAccess.get_file_as_string("res://scripts/yu_qun.gd")
 	_dui(yuan_qun.contains("const KAI_JU_WAN_JIA_TI_XING := 2.0")
 			and yuan_qun.contains("kai_ju_shang_xian_ya_zhi(shang_xian, ZhangBen.deng_ji, ZhangBen.ju_nei_shi_jian)"),

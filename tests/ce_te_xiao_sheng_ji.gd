@@ -241,7 +241,7 @@ func _ready() -> void:
 
 	# ---------------------------------------------------------------- 用例 4：打击感中枢
 	print("用例 4：顿帧 / 1 帧反色闪 / 定向微震 / 暴击与大招接线")
-	zhu._zhen_sheng_yu = 0.0
+	zhu.xiang_ji._zhen_sheng_yu = 0.0
 	var ju := VfxImpact.fan_se_shan(get_tree(), 0.3)
 	if ju != null:
 		ju.hide()
@@ -254,7 +254,7 @@ func _ready() -> void:
 	var cai: ShaderMaterial = shan.material if shan != null else null
 	_dui(cai != null and cai.shader == VfxImpact.FAN_SE_ZHE_SE and is_equal_approx(float(cai.get_shader_parameter(&"qiang_du")), 0.42),
 			"反色闪读屏幕像素，强度 0.42（1 档）")
-	_dui(zhu._fang_zhen_sheng_yu > 0.0 and zhu._fang_zhen_fang == Vector2.RIGHT and is_equal_approx(zhu._fang_zhen_fu_du, 3.0),
+	_dui(zhu.xiang_ji._fang_zhen_sheng_yu > 0.0 and zhu.xiang_ji._fang_zhen_fang == Vector2.RIGHT and is_equal_approx(zhu.xiang_ji._fang_zhen_fu_du, 3.0),
 			"Main 接到沿受击方向的微震（幅度 3）")
 	_dui((shan.get_parent() as CanvasLayer).layer == 1 and (shan.get_parent() as CanvasLayer).process_mode == Node.PROCESS_MODE_ALWAYS,
 			"反色闪在 CanvasLayer 1（只反世界不反 HUD）、树暂停时也照常撤")
@@ -300,14 +300,14 @@ func _ready() -> void:
 	await _deng_liu_su_hui()
 	var fan_vfx := VfxManager.play_vfx(zhu, "fb_ming_zhong", wei, 0.0, 1.0, 2.0, 1, Vector2.LEFT)
 	_dui(fan_vfx != null and is_equal_approx(Engine.time_scale, VfxImpact.DUN_ZHEN_LIU_SU)
-			and zhu._fang_zhen_fang == Vector2.LEFT, "play_vfx 带 impact_tier=1：顿帧 + 方向跟参数走")
+			and zhu.xiang_ji._fang_zhen_fang == Vector2.LEFT, "play_vfx 带 impact_tier=1：顿帧 + 方向跟参数走")
 	await _deng_liu_su_hui()
 	TeXiaoKu.bo_ming(&"jn_qian_fu", zhu, wei, 150.0, {"da_ji": 2})
 	_dui(VfxImpact.dun_zhen_sheng_yu == 4, "bo_ming 传 da_ji=2：按大招档顿 4 帧")
 	await _deng_liu_su_hui()
-	while zhu._fang_zhen_sheng_yu > 0.0:
+	while zhu.xiang_ji._fang_zhen_sheng_yu > 0.0:
 		await get_tree().process_frame  # 等上一发打击的残余微震彻底归零：混轴会误伤「只沿受击方向」断言
-	zhu._zhen_sheng_yu = 0.0
+	zhu.xiang_ji._zhen_sheng_yu = 0.0
 	zhu.fang_xiang_zhen_ping(6.0, 0.2, Vector2.UP)
 	var zao_da := 0.0  # 前 50 毫秒的最大偏移（该最大）
 	var wan_da := 0.0  # 120 毫秒后的最大偏移（阻尼后该明显更小）
@@ -316,14 +316,14 @@ func _ready() -> void:
 	var yang_ci := 0
 	var qi_shi := Time.get_ticks_msec()
 	var tiao_guo_shou_zhen := true  # 第一笔采样是上一帧留下的偏移，不算
-	while zhu._fang_zhen_sheng_yu > 0.0 and Time.get_ticks_msec() - qi_shi < 600:
+	while zhu.xiang_ji._fang_zhen_sheng_yu > 0.0 and Time.get_ticks_msec() - qi_shi < 600:
 		var pian: Vector2 = zhu.camera.offset
 		if tiao_guo_shou_zhen:
 			tiao_guo_shou_zhen = false
 			await get_tree().process_frame
 			continue
-		if pian.length() > 0.01 and absf(pian.x) > 0.01 and is_zero_approx(zhu._zhen_sheng_yu) \
-				and zhu._fang_zhen_fang == Vector2.UP:
+		if pian.length() > 0.01 and absf(pian.x) > 0.01 and is_zero_approx(zhu.xiang_ji._zhen_sheng_yu) \
+				and zhu.xiang_ji._fang_zhen_fang == Vector2.UP:
 			# 只在「方向槽确为本用例的 UP」时才判混轴：窗口里玩家自动咬到游近的鱼会触发
 			# 环境定向微震（咬击方向基本水平 → 纯 x 采样），那是另一击的「沿受击方向」，
 			# 不是本断言守的「定向微震写偏轴」回归（2026-11-30 加固）
@@ -338,7 +338,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	_dui(dou_zai_zhou_shang and zao_da > 0.0, "镜头只沿受击方向（上）来回摆，起手最大偏移 %.2f；采样 %s" % [zao_da, yang_ben])
 	_dui(zao_da > wan_da * 1.5, "阻尼微震：前 50 毫秒 %.2f 远大于 120 毫秒后 %.2f" % [zao_da, wan_da])
-	_dui(zhu._fang_zhen_sheng_yu == 0.0, "微震到时结束")
+	_dui(zhu.xiang_ji._fang_zhen_sheng_yu == 0.0, "微震到时结束")
 	var ba := _zao_ba(20.0, yu.global_position + Vector2(70.0, 0.0))
 	while bool(zhu.get("_man_fang_zhong")):
 		await get_tree().process_frame  # 等大招慢放坡道走完：坡道期间只闪不顿，撞上必拍红（2026-11-30 加固）
@@ -348,8 +348,8 @@ func _ready() -> void:
 	yu._bo_shou_dong_ming_zhong(ba, "zhi_ming")
 	_dui(is_equal_approx(Engine.time_scale, VfxImpact.DUN_ZHEN_LIU_SU) and VfxImpact.fan_se_zhong(get_tree()),
 			"咬中致命区（暴击）：自动进 1 档打击感")
-	_dui(zhu._fang_zhen_fang.distance_to((ba.qu_dian("zhi_ming") - yu.global_position).normalized()) < 0.001,
-			"微震方向 = 玩家指向命中点（致命区）（%s）" % zhu._fang_zhen_fang)
+	_dui(zhu.xiang_ji._fang_zhen_fang.distance_to((ba.qu_dian("zhi_ming") - yu.global_position).normalized()) < 0.001,
+			"微震方向 = 玩家指向命中点（致命区）（%s）" % zhu.xiang_ji._fang_zhen_fang)
 	await _deng_liu_su_hui()
 	await _zhen(2)
 	yu._bo_shou_dong_ming_zhong(ba, "zui")
@@ -358,7 +358,7 @@ func _ready() -> void:
 	VfxImpact._shan_nei_zhi.clear()  # 批次 3：304 行 bo_ming da_ji=2 登记过 ji_neng 闪白时间戳，300ms 内会节流——清掉再单测大招解冻
 	zhu._da_zhao_da_ji(lei)
 	_dui(VfxImpact.dun_zhen_sheng_yu == 4 and VfxImpact.fan_se_zhong(get_tree())
-			and zhu._fang_zhen_fang.distance_to(Vector2.RIGHT.rotated(yu.dang_qian_jiao)) < 0.001,
+			and zhu.xiang_ji._fang_zhen_fang.distance_to(Vector2.RIGHT.rotated(yu.dang_qian_jiao)) < 0.001,
 			"大招解冻：2 档 + 沿玩家朝向微震")
 	await _deng_liu_su_hui()
 	await _zhen(2)

@@ -425,13 +425,16 @@ func _pao() -> void:
 	await get_tree().process_frame
 
 	# ================= I：源码钉死 =================
+	# 批次 80 分权：main 留门面（_on_jie_ju_jin_wu_jin/_sheng_cheng_wu_jin_chuan/jie_shu_wu_jin），
+	# 结局接线/沉船收口/入口横幅实现在编排层 zao_yu_bian_pai.gd
 	var main_wen := FileAccess.get_file_as_string("res://scripts/main.gd")
-	_dui(main_wen.contains("func _on_jie_ju_jin_wu_jin"), "I1：Main 有进入无尽收口")
-	_dui(main_wen.contains("jin_ru_wu_jin.connect"), "I2：结局画面第二出口已接线")
-	_dui(main_wen.contains("func _sheng_cheng_wu_jin_chuan"), "I3：Main 有无尽造船口")
-	_dui(main_wen.contains("func jie_shu_wu_jin"), "I4：Main 有「结束无尽」收口")
-	_dui(main_wen.contains("if ZhangBen.wu_jin_zhong and _wu_jin_chao != null"), "I5：沉船收口无尽分支不走结局链")
-	_dui(main_wen.contains("WuJinChao.WEN_KAI_QI"), "I6：入口横幅「无尽海域开启」接线")
+	var bian_wen := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd")
+	_dui(main_wen.contains("func _on_jie_ju_jin_wu_jin"), "I1：Main 有进入无尽收口（批次80 门面）")
+	_dui(bian_wen.contains("jin_ru_wu_jin.connect"), "I2：结局画面第二出口已接线——批次80 实现在 zao_yu_bian_pai.gd")
+	_dui(main_wen.contains("func _sheng_cheng_wu_jin_chuan"), "I3：Main 有无尽造船口（批次80 门面）")
+	_dui(main_wen.contains("func jie_shu_wu_jin"), "I4：Main 有「结束无尽」收口（批次80 门面）")
+	_dui(bian_wen.contains("if ZhangBen.wu_jin_zhong and zhu_chang._wu_jin_chao != null"), "I5：沉船收口无尽分支不走结局链——批次80 实现在 zao_yu_bian_pai.gd")
+	_dui(bian_wen.contains("WuJinChao.WEN_KAI_QI"), "I6：入口横幅「无尽海域开启」接线——批次80 实现在 zao_yu_bian_pai.gd")
 	var zhang_wen := FileAccess.get_file_as_string("res://scripts/zhang_ben.gd")
 	_dui(zhang_wen.contains("func kai_shi_wu_jin"), "I7：账本有无尽入口")
 	_dui(zhang_wen.contains("func wu_jin_wei_ji_bei"), "I8：微量成长公式独立成口")

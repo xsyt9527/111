@@ -304,9 +304,11 @@ func _du_ce_shi() -> void:
 	var wen_zei := FileAccess.get_file_as_string("res://scripts/wu_zei_zao_yu.gd")
 	_du(wen_zei.contains("ji_sha_zei()"), "大王乌贼击杀 → 任务板钩子")
 	var wen_main := FileAccess.get_file_as_string("res://scripts/main.gd")
-	_du(wen_main.contains("ji_sha_jing_sha()") and wen_main.contains("ji_chen_chuan()")
+	# 批次 80 分权：鲸鲨/沉船任务板钩子挪进编排层 zao_yu_bian_pai.gd（main 留门面）
+	var wen_bian := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd")
+	_du(wen_bian.contains("ji_sha_jing_sha()") and wen_bian.contains("ji_chen_chuan()")
 			and wen_main.contains("_on_ren_wu_wan_cheng") and wen_main.contains("res://scenes/Main.tscn"),
-			"main：鲸鲨/沉船钩子 + 真局启用口径 + 完成横幅")
+			"main：鲸鲨/沉船钩子（批次80 在 zao_yu_bian_pai.gd）+ 真局启用口径 + 完成横幅")
 	var wen_zhen := FileAccess.get_file_as_string("res://scripts/zhen_zhu.gd")
 	_du(wen_zhen.contains("zhen_zhu_ru_zhang.emit"), "ZhenZhu.jia_shu 入账广播（任务板珍珠事件源）")
 	var wen_zhang := FileAccess.get_file_as_string("res://scripts/zhang_ben.gd")

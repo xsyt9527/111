@@ -193,4 +193,5 @@ func _du_ce_shi() -> void:
 	_du(TaoZhuang.xi_of_ming("不存在的套装") == &"", "未知套装名反查返回空（横幅不配图）")
 	_du(TaoZhuang.tu_biao_lu(&"") == "", "空系图标路径返回空串")
 	_du_yuan("main.gd", "_xian_shi_xiao_xi(wen_ben: String, tu: Texture2D", "main.gd：横幅支持可选配图（批次59）")
-	_du_yuan("main.gd", "TaoZhuang.xi_of_ming", "main.gd：套装激活横幅按名反查系配图标")
+	# 批次 80 分权：套装横幅配图实现挪进 HUD 管家（main 留横幅门面）
+	_du_yuan("zhu_chang_ku/hud_guan.gd", "TaoZhuang.xi_of_ming", "main.gd：套装激活横幅按名反查系配图标——批次80 实现在 hud_guan.gd")

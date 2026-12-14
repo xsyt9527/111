@@ -57,13 +57,13 @@ func _deng_jie_dong(zui_duo := 900) -> float:
 
 func _jie_dong_ji_quan_su(ming: String) -> void:
 	# 解冻这一刻：打击感中枢给大招 4 帧顿帧（2026-11-28），顿完必须立刻全速，且始终不进大招慢放
-	_dui(not zhu._man_fang_zhong and (Engine.time_scale == 1.0 or VfxImpact.dun_zhen_sheng_yu > 0),
+	_dui(not zhu.yan_chu._man_fang_zhong and (Engine.time_scale == 1.0 or VfxImpact.dun_zhen_sheng_yu > 0),
 			"%s：解冻不进大招慢放（只吃大招顿帧）" % ming)
 	for i in 30:
 		if VfxImpact.dun_zhen_sheng_yu <= 0:
 			break
 		await get_tree().process_frame
-	_dui(Engine.time_scale == 1.0 and not zhu._man_fang_zhong, "%s：顿帧走完即全速" % ming)
+	_dui(Engine.time_scale == 1.0 and not zhu.yan_chu._man_fang_zhong, "%s：顿帧走完即全速" % ming)
 
 
 func _deng_hui_tui() -> void:
@@ -79,7 +79,7 @@ func _deng_jing_tou_hui_ji(zui_duo := 400) -> void:
 	# 等镜头回到基准、演出镜头补间结束（上一发的停留 + 滑回走完）
 	var ji: Vector2 = Vector2.ONE / zhu._shi_jiao_bei()
 	for i in zui_duo:
-		if zhu.camera.zoom.distance_to(ji) < 1e-4 and (zhu._yan_chu_jing_tou_tui == null or not zhu._yan_chu_jing_tou_tui.is_valid()):
+		if zhu.camera.zoom.distance_to(ji) < 1e-4 and (zhu.yan_chu._yan_chu_jing_tou_tui == null or not zhu.yan_chu._yan_chu_jing_tou_tui.is_valid()):
 			break
 		await get_tree().process_frame
 
@@ -87,7 +87,7 @@ func _deng_jing_tou_hui_ji(zui_duo := 400) -> void:
 func _deng_te_xiao_san_le(zui_duo := 1200) -> void:
 	for i in zui_duo:
 		if get_tree().get_nodes_in_group(&"te_xiao_v2").is_empty() \
-				and (zhu._yan_chu_jing_tou_tui == null or not zhu._yan_chu_jing_tou_tui.is_valid()):
+				and (zhu.yan_chu._yan_chu_jing_tou_tui == null or not zhu.yan_chu._yan_chu_jing_tou_tui.is_valid()):
 			break
 		await get_tree().process_frame
 
@@ -274,7 +274,7 @@ func _ready() -> void:
 	_dui(yu.leng_que_sheng(neng.bian_hao) <= 0.0, "进瞄准不进冷却")
 	var hui := TeXiaoKu.shi_ting_hui_ju()
 	_dui(hui != null and hui.visible, "瞄准沿用专属技时停灰")
-	qi = zhu._miao_zhun_qi
+	qi = zhu.yan_chu._miao_zhun_qi
 	_dui(qi != null and qi.visible, "落点指示器已显示")
 	# 初始落点落在朝向前方半个射程处（无限世界后不再按房间夹：飞出祖海也是海）
 	var qi_shi := yu_wei + Vector2.RIGHT.rotated(yu.dang_qian_jiao) * (yu.miao_zhun_she_cheng(neng, 1) * 0.5)
@@ -445,7 +445,7 @@ func _ready() -> void:
 	_dui(not qi.visible, "取消后指示器收起")
 	await _deng_hui_tui()
 	_dui(not hui.visible, "取消后灰屏退净")
-	_dui(absf(zhu.camera.zoom.x - 1.0 / zhu._shi_jiao_bei()) < 0.01 or zhu._yan_chu_jing_tou_tui != null,
+	_dui(absf(zhu.camera.zoom.x - 1.0 / zhu._shi_jiao_bei()) < 0.01 or zhu.yan_chu._yan_chu_jing_tou_tui != null,
 			"取消后镜头往基准滑回")
 	var p0 := yu.global_position
 	await _zhen(20)
@@ -459,7 +459,7 @@ func _ready() -> void:
 	await _zhen(2)
 	yu = chang._yu
 	_dui(yu.shi_fang_zhu_dong(ling) and yu.zai_miao_zhun(), "等离子齐射按下也进瞄准态")
-	qi = zhu._miao_zhun_qi
+	qi = zhu.yan_chu._miao_zhun_qi
 	_qing_ba()  # 全场清干净：落点射线上一个目标都没有
 	_dui(yu.di_ren_lie().is_empty(), "夹具：场上没有别的目标")
 	var kong_wei := yu.global_position + Vector2(0.0, 200.0)
@@ -473,7 +473,7 @@ func _ready() -> void:
 	_dui(yu.leng_que_sheng(ling.bian_hao) <= 0.0 and _zhao_fx(&"jn_deng_li_zi_qi_she") == null, "空放：不放、不进冷却")
 	_dui(not get_tree().paused and not qi.visible, "空放后世界恢复、指示器收起")
 	_dui(not yu.shi_fang_zhu_dong(ling) or yu.zai_miao_zhun(), "夹具：再按重新进瞄准")
-	qi = zhu._miao_zhun_qi
+	qi = zhu.yan_chu._miao_zhun_qi
 	var ba2 := _zao_ba(30.0, kong_wei)
 	var t1: float = ba2.tixing
 	qi.luo_dian = kong_wei
@@ -586,7 +586,7 @@ func _ready() -> void:
 	var jie_dong := Time.get_ticks_msec()
 	var hui2 := TeXiaoKu.shi_ting_hui_ju()
 	_dui(not get_tree().paused, "镜头落定停顿结束：解冻")
-	_dui(zhu._man_fang_zhong and Engine.time_scale > 0.0 and Engine.time_scale < 0.1,
+	_dui(zhu.yan_chu._man_fang_zhong and Engine.time_scale > 0.0 and Engine.time_scale < 0.1,
 			"解冻瞬间：时间流速从最低点起步（%.3f）" % Engine.time_scale)
 	_dui(hui2 != null and hui2.visible and absf(float(hui2.material.get_shader_parameter(&"desat_amount")) - zhu.SHI_TING_HUI_QU_SE) < 0.05,
 			"解冻瞬间：灰屏还整张亮着（不瞬间消失，跟着时间一起退）")
@@ -618,7 +618,7 @@ func _ready() -> void:
 	var wan_bu := await _cai_bu(tan, 250)
 	await _deng_hao(80)  # 流速恰在解冻 1 秒那一帧回正：多等几帧再读，避开边界
 	var t3 := float(Time.get_ticks_msec() - jie_dong) / 1000.0
-	_dui(t3 >= 1.0 and absf(Engine.time_scale - 1.0) < 1e-6 and not zhu._man_fang_zhong,
+	_dui(t3 >= 1.0 and absf(Engine.time_scale - 1.0) < 1e-6 and not zhu.yan_chu._man_fang_zhong,
 			"解冻 1 秒（实测 %.2f 秒）：时间流速回到 1.0（%.9f）" % [t3, Engine.time_scale])
 	_dui(hui2 == null or not hui2.visible, "流速回正的同时灰屏退净")
 	_dui(not is_instance_valid(ti_shen), "流速回正的同时替身散去")
@@ -648,11 +648,11 @@ func _ready() -> void:
 	yu.zhu_dong_leng_que.clear()
 	_dui(yu.shi_fang_zhu_dong(lei), "清冷却后再放一次雷暴召唤")
 	await _deng_jie_dong()
-	_dui(zhu._man_fang_zhong and Engine.time_scale < 1.0, "夹具：再次进入慢放恢复")
+	_dui(zhu.yan_chu._man_fang_zhong and Engine.time_scale < 1.0, "夹具：再次进入慢放恢复")
 	await _deng_hao(250)
 	_dui(Engine.time_scale > 0.5 and Engine.time_scale < 0.99, "0.25 秒：0.4 秒的恢复已走大半（流速 %.3f）" % Engine.time_scale)
 	await _deng_hao(400)
-	_dui(Engine.time_scale == 1.0 and not zhu._man_fang_zhong, "0.65 秒：0.4 秒恢复走完、流速回 1.0")
+	_dui(Engine.time_scale == 1.0 and not zhu.yan_chu._man_fang_zhong, "0.65 秒：0.4 秒恢复走完、流速回 1.0")
 	var hui3 := TeXiaoKu.shi_ting_hui_ju()
 	_dui(hui3 == null or not hui3.visible, "灰屏跟着退净")
 	lei.yan_chu_shi_chang = 1.0
@@ -725,7 +725,7 @@ func _ready() -> void:
 	_dui(not get_tree().paused and yong4 >= 1400.0 and yong4 <= 3000.0, "定格 + 落定停顿后解冻（实测 %.0fms）" % yong4)
 	_dui(fx3 != null and absf(fx3.frame + fx3.frame_progress - jin0) < 0.01,
 			"解冻那一刻：特效进度还停在出手瞬间（%.4f，整段定格没偷跑）" % ((fx3.frame + fx3.frame_progress) if fx3 != null else -1.0))
-	_dui(Engine.time_scale < 0.1 and zhu._man_fang_zhong, "解冻后时间从慢放起步（流速 %.3f）" % Engine.time_scale)
+	_dui(Engine.time_scale < 0.1 and zhu.yan_chu._man_fang_zhong, "解冻后时间从慢放起步（流速 %.3f）" % Engine.time_scale)
 	await _deng_hao(600)
 	var fx4 := _zhao_zhu_ya()
 	var zhen_shu: int = (fx4.sprite_frames.get_frame_count(&"bao") if fx4 != null else 1)

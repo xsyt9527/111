@@ -107,15 +107,16 @@ func _pao() -> void:
 	await get_tree().process_frame
 
 	# ---- E：源码回归断言 ----
-	var yuan_main := FileAccess.get_file_as_string("res://scripts/main.gd")
+	# 批次 80 分权：慢放坡道/时间线常量/三拍演出实现在演出管家 yan_chu_guan.gd（main 留门面与常量再导出）
+	var yuan_main := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/yan_chu_guan.gd")
 	var yuan_impact := FileAccess.get_file_as_string("res://vfx/all_119/vfx_impact.gd")
 	_dui(yuan_impact.contains("_man_fang_zhong"), "vfx_impact：大招慢放期间只闪不顿的让位逻辑仍在（回归坑④）")
-	_dui(yuan_main.contains("Time.get_ticks_msec()"), "main：慢放坡道仍是墙钟累计（回归坑②）")
-	_dui(yuan_main.contains("_man_fang_yi_yong += float(xian_zai - _man_fang_shang_bi)"), "main：坡道墙钟累计式未被改动")
+	_dui(yuan_main.contains("Time.get_ticks_msec()"), "main：慢放坡道仍是墙钟累计（回归坑②）——批次80 实现在 yan_chu_guan.gd")
+	_dui(yuan_main.contains("_man_fang_yi_yong += float(xian_zai - _man_fang_shang_bi)"), "main：坡道墙钟累计式未被改动——批次80 实现在 yan_chu_guan.gd")
 	_dui(yuan_main.contains("const ZHUAN_SHU_JING_TOU_HUA_DONG := 1.2") and yuan_main.contains("const ZHUAN_SHU_LUO_DING_TING_DUN := 0.3"),
-			"main：定格/停顿时间线常量未动（ce_miao_zhun 钉死区）")
-	_dui(yuan_main.contains("func _da_zhao_yan_chu_qi_dong"), "main：三拍演出入口函数就位")
-	_dui(yuan_main.contains("_da_zhao_yan_chu_qi_dong(neng)  # 批次 2 三拍演出"), "main：进定格时起播蓄力拍（paused 之后、镜头补间之前）")
+			"main：定格/停顿时间线常量未动（ce_miao_zhun 钉死区）——批次80 实现在 yan_chu_guan.gd")
+	_dui(yuan_main.contains("func _da_zhao_yan_chu_qi_dong"), "main：三拍演出入口函数就位——批次80 实现在 yan_chu_guan.gd")
+	_dui(yuan_main.contains("_da_zhao_yan_chu_qi_dong(neng)  # 批次 2 三拍演出"), "main：进定格时起播蓄力拍（paused 之后、镜头补间之前）——批次80 实现在 yan_chu_guan.gd")
 	var wei_gp := yuan_vfx.find("jie_dian.global_position = dian")
 	var wei_add := yuan_vfx.find("shu.add_child(jie_dian)")
 	_dui(wei_add >= 0 and wei_gp > wei_add, "vfx_yan_chu：先 add_child 再设 global_position（不在树里设不生效）")

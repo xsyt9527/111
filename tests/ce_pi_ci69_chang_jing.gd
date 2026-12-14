@@ -121,7 +121,8 @@ func _chang_jing_A() -> void:
 	# A7：调度方接线钉死——在场通知不在树上就断（源码检查）
 	# 批次 72：放行调用统一带第三参（实体引用供追踪箭头），钉死串改为前缀匹配（去尾括号）
 	var jie_xian := {
-		"res://scripts/main.gd": [
+		# 批次 80 分权：鲸鲨/沉船的 zai_chang_bian 接线在编排层 zao_yu_bian_pai.gd（main 留门面）
+		"res://scripts/zhu_chang_ku/zao_yu_bian_pai.gd": [
 			'zai_chang_bian(&"jing_sha", true', 'zai_chang_bian(&"jing_sha", false)',
 			'zai_chang_bian(&"xie_chuan", true', 'zai_chang_bian(&"xie_chuan", false)',
 		],
