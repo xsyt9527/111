@@ -296,9 +296,9 @@ func _du_ce_shi() -> void:
 	_du(not RenWuBan.visible, "演出切换：任务板随 HUD 藏")
 	RenWuBan.she_ke_jian(true)
 	_du(RenWuBan.visible, "演出结束：任务板回显")
-	var wen_yu := FileAccess.get_file_as_string("res://scripts/yu.gd")
+	var wen_yu := FileAccess.get_file_as_string("res://scripts/yu_yao_ji_ku.gd")
 	_du(wen_yu.contains("lian_guan.ji_yi_kou()") and wen_yu.contains("ren_wu_guan.ji_chi_yu()"),
-			"yu._chi_diao：连击计数 + 任务板吃鱼钩子（事件驱动）")
+			"yu._chi_diao：连击计数 + 任务板吃鱼钩子（事件驱动）——批次85 实现搬 yu_yao_ji_ku.gd")
 	var wen_bao := FileAccess.get_file_as_string("res://scripts/shi_jian_bao_xiang.gd")
 	_du(wen_bao.contains("ji_kai_xiang()"), "宝箱开箱 → 任务板钩子")
 	var wen_zei := FileAccess.get_file_as_string("res://scripts/wu_zei_zao_yu.gd")

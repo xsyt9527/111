@@ -445,11 +445,12 @@ func _pao() -> void:
 	var zhu_wen := _du_wen_jian("res://scripts/main.gd")
 	var chuang_wen := _du_wen_jian("res://scripts/neng_li_dan_chuang.gd")
 	var dan_chuang_yang: Node = DAN_CHUANG.new()  # 不进树：只验脚本方法存在
+	var yao_wen := _du_wen_jian("res://scripts/yu_yao_ji_ku.gd")
 	_dui(yu_wen.contains("ZhangBen.jia_jing_yan(shi_jian_jing_yan(int(dang_qian[\"fen\"]),")
 			and yu_wen.contains("float(dang_qian.get(\"kai_ju_bei\", 0.0))")
-			and yu_wen.contains("ZhangBen.jia_jing_yan(shi_jian_jing_yan(")
-			and yu_wen.contains("ZhangBen.jia_jing_yan(shi_jian_jing_yan(zheng))"),
-			"E1：yu.gd 消化/吃食/咬伤三条经验入口全走事件倍率出口（批次 72 消化线带吞下锁存倍率）")
+			and yao_wen.contains("ZhangBen.jia_jing_yan(shi_jian_jing_yan(")
+			and yao_wen.contains("ZhangBen.jia_jing_yan(shi_jian_jing_yan(zheng))"),
+			"E1：消化/吃食/咬伤三条经验入口全走事件倍率出口（批次 72 消化线带吞下锁存倍率；批次85 吃食/咬伤实现搬 yu_yao_ji_ku.gd）")
 	_dui(yu_wen.contains("mu_biao_su_du *= shi_jian_su_du_bei")
 			and yu_wen.contains("var shi_jian_su_du_bei := 1.0")
 			and yu_wen.contains("var shi_jian_jing_yan_bei := 1.0"),

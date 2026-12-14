@@ -1687,27 +1687,7 @@ func _zhao_bei_dong(bian_hao: StringName) -> NengLi:
 
 
 func _chi_rou() -> void:
-	# 吃可食物：鱼肉与海草/珊瑚同一入口（策划案 8.1「任何鱼可进食」+ 第十章可食用植物）
-	for qu in rou_qu.get_overlapping_areas():
-		var wu := qu as KeChiWu
-		if wu != null and wu.ke_chi:
-			# 食腐者：吃鱼肉块经验加成 50/100/150%；先记账再退场：bei_chi 之后节点可能已释放
-			ZhangBen.jia_jing_yan(shi_jian_jing_yan(
-					int(round(float(wu.jing_yan) * (1.0 + ZhangBen.bei_dong_zhi(&"shi_fu_zhe"))))))
-			# 食腐者（被动补全批）：吃到肉的经验粒流卷入口中
-			if ZhangBen.bei_dong_zhi(&"shi_fu_zhe") > 0.0 and wu.ti_xing_liang > 0.0:
-				TeXiaoKu.bo_bei_dong(&"shi_fu_zhe", self)
-			# 体型恢复只认“肉”：鱼肉按自身携带的体型 ÷1.5 回血；植物 ti_xing_liang=0，只给经验
-			if wu.ti_xing_liang > 0.0:
-				# 太岁割肉（帮吃 2026-11-28）：诱饵肉自带「回本线」，至少长回割掉的量
-				ZhangBen.hui_ti_xing(_xue_xing_hui(maxf(ZhangBen.chi_wu_hui_ti_xing(wu.chi_shi_ti_xing()), wu.bao_di_hui_ti_xing)))
-				# 贪食回复（被动）：吃肉回体型时治疗花开（TASK-032）
-				if ZhangBen.bei_dong_zhi(&"tan_shi_hui_fu") > 0.0:
-					TeXiaoKu.bo_bei_dong(&"tan_shi_hui_fu", self)
-			# F12：鱼肉块用咀嚼音；海草/珊瑚（ti_xing_liang=0）沿用旧吞吃音
-			YinXiang.fang(&"jiao_zhi" if wu.ti_xing_liang > 0.0 else &"chi")
-			TeXiaoKu.bo_fan_kui(&"chi_rou", get_parent(), wu.global_position, null)  # 吃肉小点：固定尺寸不缩放
-			wu.bei_chi()
+	_jie(yao_ji_ku)._chi_rou()
 
 
 func _zhuan_xiang(dang_qian: float, mu_biao: float, delta: float) -> float:
@@ -1844,67 +1824,8 @@ func jia_ji_neng_tun_mian_jian(mu, miao: float) -> void:
 
 
 func _chi_diao(yu_npc: YuNpc) -> void:
-	# 吃掉一条鱼：回体型立即生效；经验先进消化槽，3 秒后才入账（策划案 8.4）
-	# 吞下去 ≠ 拿到手——消化中死亡，这一口就白吞了
-	# 能力也走同一条消化槽：消化完成才记进“本局食谱”，冲撞/放电击杀不算
-	# TASK-026：首领与鱼王不可整吞（双保险：调用方也过滤，这里兜底）
-	if yu_npc == null or not is_instance_valid(yu_npc) or yu_npc.si_le \
-			or yu_npc.shi_boss or yu_npc.yu_wang:
-		return
-	var dui_fang_ti_xing := yu_npc.tixing
-	var fen := 0
-	var neng: NengLi = null
-	if yu_npc.yu_zhong != null:
-		fen = int(yu_npc.yu_zhong.fenzhi)
-		neng = yu_npc.yu_zhong.neng_li
-	# 隐藏营养值（提案 3.3）：吃鱼经验 = 基础经验 × 对方营养值——挑着吃的核心动机
-	# 只乘经验，不碰体型（两条收益线分开，防双乘算失控）；营养值下限 0.6 已由 roll 保证
-	fen = YING_YANG.jing_yan_cheng_shu(fen, yu_npc.ying_yang_zhi)
-	# 埋点②：高营养鱼优先猎杀率（提案 6 节）——用半隐藏信号命中的鱼作分子
-	ZhangBen.ji_mai_dian_tun(yu_npc.man_yang_pin or yu_npc._gao_ying_yang)
-	yu_npc.bei_chi(false, self)  # 经验由消化槽结算；毒鱼会把毒传给吞它的人
-	_bao_shi_chu_fa()  # 暴食连锁：吞下鱼就刷新加成窗口（经验走消化槽，加成先到手）
-	# A7：吞一条回复自身上限 4% 的体型（再走 ÷1.5 恢复系数与贪食加成）
-	# 2026-11-03 缺口 28 的「吃 NPC 鱼 +20%」仍保留：只加在吞鱼这一条上
-	ZhangBen.hui_ti_xing(_xue_xing_hui(ZhangBen.chi_yu_hui_ti_xing(dui_fang_ti_xing) * CHI_YU_TI_XING_BEI))
-	# B1/B2 战绩：吞噬数/击杀数/本局吞过的鱼种（首次吞噬新鱼种按鱼种 id 去重）
-	var yu_zhong_bian: StringName = &""
-	var yu_zhong_ming := ""
-	if yu_npc.yu_zhong != null:
-		yu_zhong_bian = yu_npc.yu_zhong.bian_hao
-		yu_zhong_ming = str(yu_npc.yu_zhong.ming_zi)
-	ZhangBen.ji_tun_chi(yu_zhong_bian, yu_zhong_ming)
-	# 批次 39：吃鱼小概率掉珍珠——普通鱼 2%，精英（高营养/满营养）+4%，大鱼（体型 ≥ 玩家上限）+6%，
-	# 再乘商店「珍珠嗅觉」加成。珍珠系统不在树（--script 纯逻辑测试）时静默跳过
-	var zhen := get_node_or_null("/root/ZhenZhu")
-	if zhen != null:
-		zhen.chi_yu_diao_luo(bool(yu_npc.man_yang_pin or yu_npc._gao_ying_yang),
-				dui_fang_ti_xing >= ZhangBen.ti_xing_shang_xian())
-	_lian_tun_ji_shu()  # 连吞狂热：每吞一条计数，短窗口连吞达标触发连锁狂热
-	# 批次 40：连击计数（连续进食）+ 任务板「吃鱼」事件——未启用/不在树时静默跳过
-	var lian_guan := get_node_or_null("/root/LianJi")
-	if lian_guan != null:
-		lian_guan.ji_yi_kou()
-	var ren_wu_guan := get_node_or_null("/root/RenWuBan")
-	if ren_wu_guan != null:
-		ren_wu_guan.ji_chi_yu()
-	# 批次 44：跨局成就/图鉴集齐实时检查（吞噬计数 + 海区集齐/九区通吃；不在树时静默跳过）
-	var cun := get_node_or_null("/root/CunDang")
-	if cun != null:
-		cun.ji_yu_zhong_tun_shi(yu_zhong_bian)
-	# 批次 34 隐藏被动：吞噬轮回——击杀（整吞）回 15% 血 + 永久叠伤 +2%（无上限）
-	# 叠伤计数挂玩家 meta（wen 的 yao_shang_bei 倍率读这里）；新 Yu 实例天然归零
-	if ZhangBen.dang_qian_bei_dong_ceng(&"tun_shi_lun_hui") > 0:
-		set_meta(&"tun_shi_die", float(get_meta(&"tun_shi_die", 0.0)) + 0.02)
-		ZhangBen.hui_ti_xing(ZhangBen.ti_xing_shang_xian() * 0.15)
-		if TeXiaoKu.bo_bei_dong(&"tun_shi_lun_hui", self) == null:
-			# 批次 35：击杀触发短播专属图集（轮回涡纹，播完即毁）
-			TeXiaoKu.bo_ming(&"jn_tun_shi_lun_hui", get_parent(), global_position, ti_chang() * 1.1)
-	if fen > 0 or neng != null:
-		# 批次 72：入槽即锁开局隐藏倍率（按吞下时刻判，结算时经锁存参数走，不双乘）
-		_xiao_hua.append({"fen": fen, "sheng_yu": XIAO_HUA_SHI_CHANG, "neng": neng,
-				"kai_ju_bei": _kai_ju_jia_cheng_bei()})
-	YinXiang.fang(&"tun_xia")  # F2 吞噬成功音：反馈要跟嘴合上，等消化到账再响就晚了
+	_jie(yao_ji_ku)._chi_diao(yu_npc)
+
 
 
 # —— 咬击主链（批次 85 第四刀）：结算/联动/目标选择/经验出口实现在 yu_yao_ji_ku.gd
@@ -2024,33 +1945,11 @@ func _bao_shi_chu_fa() -> void:
 
 
 func _lian_tun_ji_shu() -> void:
-	# 连吞狂热（2026-11-29 阶梯质变·爽感批次 1）：连吞窗口内计数，达标触发连锁狂热
-	if _lian_tun_ji_shi > 0.0:
-		_lian_tun_shu += 1
-	else:
-		_lian_tun_shu = 1  # 窗口已断：从这一条重新数
-	_lian_tun_ji_shi = SHU_ZHI.LIAN_TUN_CHUANG_KOU
-	if _lian_tun_shu >= SHU_ZHI.LIAN_TUN_MU_BIAO:
-		_lian_tun_bao_fa()
-		_lian_tun_shu = 0  # 触发后重新数：窗口内继续吞可再次触发
+	_jie(yao_ji_ku)._lian_tun_ji_shu()
 
 
 func _lian_tun_bao_fa() -> void:
-	# 连锁狂热：咬速翻倍 3 秒 + 身边吞得下的鱼全被吸向嘴边 + 金字 COMBO + 1 帧闪白
-	# 批次 8（2026-12-01）：吞食爆发特效退役（用户反馈太卡），COMBO 字样与吸附保留
-	_lian_tun_sheng_yu = SHU_ZHI.LIAN_TUN_KUANG_RE_SHI_CHANG
-	TeXiaoKu.lian_suo()
-	# 批次 79（2026-12-09）：质变节点吃闪白一并退役（用户反馈卡顿），COMBO 字样与吸附保留
-	var xi := SHU_ZHI.LIAN_TUN_XI_SHEN * _shen_wei()
-	for mu in di_ren_lie():
-		if not (mu is YuNpc) or mu.get("si_le") == true:
-			continue
-		if mu.get("jiao_xue_wu_shi") == true:
-			continue  # 教学鱼（稻草人/教学预排布）是保险丝，连锁收割不许把它拽进嘴
-		if global_position.distance_to(mu.global_position) > xi:
-			continue
-		if _tun_de_xia(mu):
-			_la_xiang_zui(mu, zui_jian_dian(), xi)
+	_jie(yao_ji_ku)._lian_tun_bao_fa()
 
 
 func _yao_ji_mu_biao() -> Node2D:
