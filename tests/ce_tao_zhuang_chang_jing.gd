@@ -175,7 +175,7 @@ func _du_ce_shi() -> void:
 	_du_yuan("main.gd", "套装激活：", "main.gd：横幅文案「套装激活：…N件」")
 	_du_yuan("yu.gd", "* ZhangBen.tao_zhuang_shang_hai_bei()", "yu.gd：伤害类结算乘算套装倍率（撕裂狂潮接入点）")
 	_du_yuan("yu.gd", "* ZhangBen.tao_zhuang_fu_zhu_bei()", "yu.gd：辅助结算乘算套装倍率（深海共生接入点）")
-	_du_yuan("yu.gd", "* ZhangBen.tao_zhuang_kong_zhi_shi_chang_bei()", "yu.gd：石化时长乘算套装倍率（冰渊之握接入点）")
+	_du_yuan("yu_zhuan_shu_ku.gd", "* ZhangBen.tao_zhuang_kong_zhi_shi_chang_bei()", "yu_zhuan_shu_ku.gd：石化时长乘算套装倍率（冰渊之握接入点，批次84 实现搬专属技库）")
 	_du_yuan("yu_npc.gd", "ZhangBen.kong_zhi_shi_chang(wan_jia_shi_jia)", "yu_npc.gd：失控时长走套装统一入口")
 	_du_yuan("yu_npc.gd", "ZhangBen.tao_zhuang_kong_zhi_shou_shang_bei()", "yu_npc.gd：控制期间受伤乘算（冰渊之握 3 件接入点）")
 	_du_yuan("neng_li_dan_chuang.gd", "TaoZhuang.jiao_biao_wen", "neng_li_dan_chuang.gd：卡面描述拼套装角标")

@@ -1076,3 +1076,267 @@ func _luo_di_fu_chong() -> void:
 			mu.call("ding_zhu", yu.SHU_ZHI.PO_KONG_FU_CHONG_DING_ZHU)  # 船：限时硬控
 	yu._fu_chong_ban_jing = 0.0
 	yu._fu_chong_shang_hai = 0.0
+
+
+# ---- 孔雀幻影 / 石化之瞳 / 棘冠反甲（批次 84 第四刀，从 yu.gd 分权）----
+
+func _shi_fang_kong_que(neng: NengLi, dang: int) -> void:
+	# 孔雀幻影：2 个独立游动幻影 5 秒；NPC 咬到幻影 → 毒晕 40% + 掉肉 0.2 级
+	# 幻影是真节点（YouErQiPao + 玩家同款动画）：NPC 会把它当目标追、贴脸咬破
+	_qing_kong_que_ying()
+	# #4 孔雀幻影残光（2026-11-27）：连放时上一发的虹彩环还在播，叠成两层——先收旧的
+	if yu._kong_que_fx != null and is_instance_valid(yu._kong_que_fx) and yu._kong_que_fx.has_method("stop_vfx"):
+		yu._kong_que_fx.call("stop_vfx")
+	elif is_instance_valid(yu._kong_que_fx) and yu._kong_que_fx is AnimatedSprite2D:
+		# 批次27：本体层换成序列帧贴图节点（无 stop_vfx），连放时直接回收上一发（等效旧收场，防叠环）
+		# 先 is_instance_valid 再 is：_kong_que_fx 可能持有已释放实例（Godot 4 对 freed 实例做 is 判断会报错中止函数）
+		yu._kong_que_fx.queue_free()
+	yu._kong_que_fx = null
+	yu._kong_que_sheng_yu = yu._zhuan_shu_zhi(neng, &"chi_xu", dang)
+	yu._kong_que_xiang = 0.0
+	yu._kong_que_ming_zhong.clear()
+	var du: float = yu._zhuan_shu_zhi(neng, &"shu_zhi", dang)
+	var shang: float = yu._zhuan_shu_zhi(neng, &"fu_shu_zhi", dang)
+	var ben: AnimatedSprite2D = yu.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var kuang: SpriteFrames = ben.sprite_frames
+	# 帮吃成长（2026-11-29）：幻影数按档读（2→3→4）；幻影引鱼圈也跟 la_ban 档位走（3→3.75→4.5 身位）
+	for i in maxi(yu.SHU_ZHI.KONG_QUE_HUAN_YING_SHU, int(round(neng.dang_zhi(&"ying_shu", dang)))):
+		var ying := YouErQiPao.new()
+		ying.chi_xu = yu._kong_que_sheng_yu
+		ying.ban_jing = maxf(1.0, neng.dang_zhi(&"la_ban", dang)) * yu._shen_wei()  # 吸引 NPC 的半径：身位内会来追幻影
+		ying.bu_shang_fu = true
+		ying.wei_zhuang_frames = kuang
+		ying.huan_ying_zhu = yu
+		ying.huan_ying_du = du
+		ying.huan_ying_diao_rou = shang
+		ying.scale = yu.scale
+		ying.position = yu.global_position + Vector2.RIGHT.rotated(float(i) * PI) * 2.2 * yu._shen_wei()
+		yu.get_parent().add_child(ying)
+		yu._kong_que_ying.append(ying)
+		# 批次 4（2026-11-30）：旧「幻影光环」（每条幻影挂一圈循环虹彩环）废弃，
+		# 换成残影拖尾——游动时每 0.12 秒留一张渐隐快照（_geng_xin_kong_que 里统一撒）
+	# v2 孔雀幻影：范围填充（2026-11-28）——开技环不再随体型拉大，改在身周撒多份原始大小的
+	# 小虹彩闪（幻影四散的观感），体型越大份数越多，单份封顶 225px；批次 11：旧像素涡纹回退退役
+	yu._kong_que_fx = TeXiaoKu.bo_ming(&"jn_kong_que_huan_ying", yu.get_parent(), yu.global_position, yu.ti_chang() * 1.6,
+			{"tian": &"san", "tian_kuan": yu.ti_chang() * 1.6})
+
+
+func _geng_xin_kong_que(delta: float) -> void:
+	if yu._kong_que_sheng_yu <= 0.0:
+		return
+	yu._kong_que_sheng_yu = maxf(0.0, yu._kong_que_sheng_yu - delta)
+	yu._kong_que_xiang += delta
+	# 批次 4 残影拖尾：每 0.12 秒给每条幻影留一张渐隐快照（旧的循环虹彩环已废弃）。
+	# 放在装备查找之前——残影只依赖在场幻影，练习场跨形态直调也能留影
+	yu._kong_que_tuo_ji += delta
+	if yu._kong_que_tuo_ji >= 0.12:
+		yu._kong_que_tuo_ji = 0.0
+		for ying_tu in yu._kong_que_ying:
+			if is_instance_valid(ying_tu):
+				# 幻影本体是 YouErQiPao（不是序列帧），快照要传它内部的 _biao 动画节点
+				TeXiaoKu.can_ying(yu.get_parent(), ying_tu, Color(1.0, 0.75, 0.95, 0.5), 0.35,
+						ying_tu.get("_biao") as AnimatedSprite2D)
+	var neng := ZhangBen.zhao_zhu_dong(&"kong_que_huan_ying")
+	if neng == null:
+		_qing_kong_que_ying()
+		yu._kong_que_sheng_yu = 0.0
+		return
+	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(neng.bian_hao), 1)
+	var du: float = yu._zhuan_shu_zhi(neng, &"shu_zhi", dang)
+	var shang: float = yu._zhuan_shu_zhi(neng, &"fu_shu_zhi", dang)
+	var ban: float = yu.SHU_ZHI.KONG_QUE_HUAN_YING_BAN_JING * yu._shen_wei()
+	for i in yu._kong_que_ying.size():
+		var ying: Node2D = yu._kong_que_ying[i]
+		if not is_instance_valid(ying):
+			continue
+		var jiao: float = float(i) * PI + yu._kong_que_xiang * 0.7
+		ying.global_position = yu.global_position + Vector2(cos(jiao), sin(jiao)) * 2.2 * yu._shen_wei()
+	# 帮吃（2026-11-28）：幻影身边 la_ban 身位内的鱼和肉块被引住，以 la_su 身位/秒吸向嘴尖（数值在档位表里）
+	var la_ban: float = maxf(0.0, neng.dang_zhi(&"la_ban", dang)) * yu._shen_wei()
+	var la_su: float = maxf(0.0, neng.dang_zhi(&"la_su", dang))
+	if la_ban > 0.0 and la_su > 0.0:
+		for ying in yu._kong_que_ying:
+			if is_instance_valid(ying):
+				_xi_yin_bang_chi(la_ban, la_su, delta, ying.global_position)
+	for mu in yu.di_ren_lie():
+		for ying in yu._kong_que_ying:
+			if is_instance_valid(ying) and ying.global_position.distance_to(mu.global_position) <= ban:
+				_kong_que_ying_bei_yao(mu, du, shang)
+				break
+	if yu._kong_que_sheng_yu <= 0.0:
+		_qing_kong_que_ying()
+
+
+func _kong_que_ying_bei_yao(yu_npc: Node2D, du: float, shang: float) -> void:
+	# 幻影被「攻击」的统一结算口：主动贴脸 / NPC 真咬幻影都走这里，同一目标只吃一次
+	if yu_npc == null or not is_instance_valid(yu_npc) or yu_npc.get("si_le") == true:
+		return
+	var jian := yu_npc.get_instance_id()
+	if yu._kong_que_ming_zhong.has(jian):
+		return
+	yu._kong_que_ming_zhong[jian] = true
+	_zhuan_shu_shang_npc(yu_npc, shang, 0.0, du)
+	# 毒爆反馈（批次 11：旧像素毒雾回退退役；走统一内置 CD，多幻影连咬只冒一次）
+	TeXiaoKu.bo_ming_yuan_su(&"jn_du_puddle", yu.get_parent(), yu_npc.global_position,
+			TeXiaoKu.ti_kuan(yu_npc) * 0.8, {"chi_xu": 0.8})
+
+
+func _qing_kong_que_ying() -> void:
+	for ying in yu._kong_que_ying:
+		if is_instance_valid(ying):
+			ying.queue_free()
+	yu._kong_que_ying.clear()
+
+
+func _shi_fang_shi_hua(neng: NengLi, dang: int) -> bool:
+	# 石化之瞳（批次 4 拖动版）：拖动瞄准方向 → 前摇 0.6 秒（原地不动）后，该方向 60° 扇形 4 身位内全部石化 2 秒
+	var fang: Vector2 = yu._miao_zhun_fang(yu._chao_xiang_fang())
+	var ju: float = yu._zhuan_shu_zhi(neng, &"ban_jing", dang) * yu._shen_wei()
+	# 阶梯质变（2026-11-29 档3）：扇形半角 30°→45°
+	if _zhao_zhui_jin_fan_wei(fang, ju,
+			deg_to_rad(yu.SHU_ZHI.SHI_HUA_BAN_JIAO + yu._zhuan_shu_zhi(neng, &"ban_jiao_kuo", dang))) == null:
+		return false
+	yu._shi_hua_neng = neng
+	yu._shi_hua_qian_yao = yu.SHU_ZHI.SHI_HUA_QIAN_YAO
+	yu.dang_qian_jiao = fang.angle()
+	# jiao（#10a 石化之瞳，2026-11-27）：瞳光是「朝右画」的凝视光锥，不转就恒朝右，
+	# 与按 dang_qian_jiao 判定的 60° 扇形对不上；前摇期间每帧再跟一次手（见 _geng_xin_zhuan_shu）
+	yu._shi_hua_qian_fx = TeXiaoKu.bo_ming(&"jn_shi_hua_zhi_tong", yu.get_parent(), yu.global_position, yu.ti_chang() * 1.4,
+			{"jiao": yu.dang_qian_jiao})  # 批次27：本体层换序列帧贴图；目标石化裂纹反馈走旧键保留
+	return true
+
+
+func _fang_shi_hua() -> void:
+	var neng: NengLi = yu._shi_hua_neng
+	yu._shi_hua_neng = null
+	# 前摇瞳光收掉：释放生效特效已经在播，再叠一层前摇光就是「现在的+之前的」糊一块
+	if yu._shi_hua_qian_fx != null:
+		if is_instance_valid(yu._shi_hua_qian_fx) and yu._shi_hua_qian_fx.has_method("stop_vfx"):
+			yu._shi_hua_qian_fx.call("stop_vfx")
+		yu._shi_hua_qian_fx = null
+	if neng == null:
+		return
+	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(neng.bian_hao), 1)
+	var fang := Vector2.RIGHT.rotated(yu.dang_qian_jiao)
+	var ju: float = yu._zhuan_shu_zhi(neng, &"ban_jing", dang) * yu._shen_wei()
+	var shi: float = yu._zhuan_shu_zhi(neng, &"chi_xu", dang) \
+			* ZhangBen.tao_zhuang_kong_zhi_shi_chang_bei()  # 批次 42（冰渊之握接入点）：石化也是玩家施加的控制，时长吃套装加成
+	var yuan_jiao := fang.angle()
+	# 阶梯质变（2026-11-29 档3）：扇形半角 30°→45°（与施放判定同一口径）
+	var ban_jiao: float = yu.SHU_ZHI.SHI_HUA_BAN_JIAO + yu._zhuan_shu_zhi(neng, &"ban_jiao_kuo", dang)
+	TeXiaoZengQiang.bo(&"zq_shi_hua_bo", yu.get_parent(), yu.global_position, ju * 1.2,
+			{"jiao": yuan_jiao})  # 位图增强层：石化扇面波纹从玩家身上展开（程序特效打底）
+	for mu in yu.di_ren_lie():
+		var cha: Vector2 = mu.global_position - yu.global_position
+		if cha.length() > ju:
+			continue
+		if absf(wrapf(cha.angle() - yuan_jiao, -PI, PI)) > deg_to_rad(ban_jiao):
+			continue
+		yu._kong_fan_gu_ding_shang(mu)  # 批次31：控制类固定伤害——boss 免疫石化也照吃
+		var shang_le: bool = mu.has_method("jia_zhuang_tai") and bool(mu.call("jia_zhuang_tai", &"shi_hua", shi))
+		if not shang_le and mu.get("shi_boss") == true:
+			# #10b（批次 D，2026-11-27）：首领免疫石化，但原来一点反应都没有，像技能空放。
+			# 给「它扛住了」的反馈：头顶闪 0.4 秒灰白光环 + 闪白，不播完整石化
+			TeXiaoKu.gua_zhuang_tai(&"shi_hua", mu, 1.0, {"chi_xu": 0.4})
+			if mu.has_method("di_kang_fan_kui"):
+				mu.call("di_kang_fan_kui")
+				# 反馈音：音效表里没有专门的「格挡/抵抗」音，先借咬击的闷响顶一下（要有专属音需补素材）
+				YinXiang.fang(&"yao")
+		if shang_le:
+			# 船：状态限时（1.2 秒上限 + 抗性），受击倍率只对玩家来源生效
+			mu.set("shi_hua_shou_shang_bei", 1.0 + yu._zhuan_shu_zhi(neng, &"shu_zhi", dang) / 100.0)
+			# v2 石化生效：目标身上灰白石化裂纹，尺寸随目标体长；批次 11：旧像素电光回退退役；
+			# 生效特效带 mian_cd——0.6s 前摇后立刻生效，同 key 会被前摇特效的 CD 拦掉（石化核心反馈不能丢）
+			TeXiaoKu.bo_ming_yuan_su(&"shi_hua_tong", yu.get_parent(), mu.global_position,
+					TeXiaoKu.ti_kuan(mu) * 1.2, {&"mian_cd": true})
+
+
+func _shi_fang_ji_guan(neng: NengLi, dang: int) -> void:
+	# 棘冠反甲：4 秒内反弹所受伤害 40%，反弹附毒晕 25%/次
+	yu._ji_guan_sheng_yu = yu._zhuan_shu_zhi(neng, &"chi_xu", dang)
+	yu._ji_guan_fan_bei = yu._zhuan_shu_zhi(neng, &"shu_zhi", dang) / 100.0
+	yu._ji_guan_du = yu._zhuan_shu_zhi(neng, &"fu_shu_zhi", dang)
+	# v2 棘冠反甲：荆棘环展开，直径随体长；批次 11：旧像素鳞闪回退退役
+	# 批次 4（2026-11-30）：gen_sui 跟身——荆棘环跟着玩家游，不再钉死在施放位置
+	TeXiaoKu.bo_ming(&"jn_ji_guan_fan_jia", yu.get_parent(), yu.global_position,
+			yu.ti_chang() * 1.4, {"chi_xu": yu._ji_guan_sheng_yu, "gen_sui": yu})  # 批次27：本体层换序列帧贴图；受击触发反馈走旧键保留
+
+
+# ---- 共生系（近身即麻/共生海葵/多头容错，批次 84 第四刀续搬）----
+
+func _jin_shen_ji_ma_ji(delta: float) -> void:
+	# 近身即麻：每 1 秒给 1.5 身位内所有 NPC +15% 毒晕；
+	# 帮吃（2026-11-28）：同一拍里，圈内的普通鱼被麻软撕下一块肉（3 秒免门槛整吞），吞得下的再被拖向嘴尖
+	var neng := ZhangBen.zhao_bei_dong(&"jin_shen_ji_ma")
+	if neng == null:
+		return
+	yu._jin_shen_ji_shi += delta
+	if yu._jin_shen_ji_shi < yu.SHU_ZHI.JIN_SHEN_JI_MA_MIAO:
+		return
+	yu._jin_shen_ji_shi -= yu.SHU_ZHI.JIN_SHEN_JI_MA_MIAO
+	# 帮吃成长（2026-11-29）：麻圈半径按当前层读（1.5→1.875→2.25 身位）
+	var ban: float = neng.dang_zhi(&"ban_jing", maxi(ZhangBen.dang_qian_bei_dong_ceng(&"jin_shen_ji_ma"), 1)) * yu._shen_wei()
+	var du := ZhangBen.bei_dong_zhi(&"jin_shen_ji_ma")
+	for mu in yu.di_ren_lie():
+		if yu.global_position.distance_to(mu.global_position) <= ban:
+			if mu.has_method("jia_du_yun"):
+				mu.call("jia_du_yun", du, true)  # 船：毒晕条满后短失控，受抗性约束；批次 42：玩家施加
+			yu._kong_fan_gu_ding_shang(mu)  # 批次31：控制类固定伤害——体型上限×0.2，无视敌人大小
+	for mu in yu.di_ren_lie():
+		if yu.global_position.distance_to(mu.global_position) <= ban and _bang_chi_si_rou(mu) and yu._tun_de_xia(mu):
+			_la_xiang_zui(mu, yu.zui_jian_dian(), yu.JIN_SHEN_LA_SHEN_WEI * yu._shen_wei())
+
+
+func _gong_sheng_hai_kui_ji(delta: float) -> void:
+	# 共生海葵：每 4 秒对 3 身位内最近的敌人放毒雾：毒晕 20% + 每秒掉肉 0.1 级×3 秒
+	var neng := ZhangBen.zhao_bei_dong(&"gong_sheng_hai_kui")
+	if neng == null:
+		return
+	var jian_ge: float = neng.nei_bu_leng_que if neng.nei_bu_leng_que > 0.0 else yu.SHU_ZHI.GONG_SHENG_HAI_KUI_JIAN_GE
+	jian_ge *= yu._fan_wei_pin_lv_bei(&"gong_sheng_hai_kui", true)  # 批次31：范围类升级——触发间隔每级 ×0.8（被动按层数）
+	yu._gong_sheng_ji_shi += delta
+	if yu._gong_sheng_ji_shi < jian_ge:
+		return
+	yu._gong_sheng_ji_shi -= jian_ge
+	var ban: float = neng.dang_zhi(&"ban_jing", 1) * yu._shen_wei()
+	var mu: Node2D = null
+	var zui_ju := INF
+	for lie_mu in yu.di_ren_lie():
+		var ju := yu.global_position.distance_squared_to(lie_mu.global_position)
+		if ju <= ban * ban and ju < zui_ju:
+			zui_ju = ju
+			mu = lie_mu
+	if mu == null:
+		return
+	if mu.has_method("jia_du_yun"):
+		mu.call("jia_du_yun", neng.dang_zhi(&"shu_zhi", 1), true)  # 批次 42：玩家施加的控制
+	var shi: float = neng.dang_zhi(&"chi_xu", 1)
+	if shi <= 0.0:
+		shi = yu.SHU_ZHI.GONG_SHENG_HAI_KUI_SHI_CHANG
+	if mu.has_method("jia_qiang_suan"):
+		mu.call("jia_qiang_suan", shi, neng.dang_zhi(&"fu_shu_zhi", 1), false)  # 毒雾的酸蚀不带「被咬 ×2」
+	yu._kong_fan_gu_ding_shang(mu)  # 批次31：范围类固定伤害——体型上限×0.2，无视敌人大小
+	# 共生毒雾毒洼反馈（批次 11：旧像素毒雾回退退役；走统一内置 CD）
+	TeXiaoKu.bo_ming_yuan_su(&"jn_du_puddle", yu.get_parent(), mu.global_position,
+			TeXiaoKu.ti_kuan(mu) * 0.9, {"chi_xu": 1.0})
+
+
+func _duo_tou_rong_cuo_chu_fa() -> void:
+	# 多头容错：掉肉后 3 秒内「电系」主动冷却清零；内部 CD 8 秒。分类读能力表的 lei_bie 标签
+	var neng := ZhangBen.zhao_bei_dong(&"duo_tou_rong_cuo")
+	if neng == null or yu.nei_bu_leng_que_sheng(&"duo_tou_rong_cuo") > 0.0:
+		return
+	yu._duo_tou_chuang_kou = 3.0  # 窗口先开：这 3 秒内新放的电系技能也会被清零
+	var you := false
+	for bian_hao in yu.zhu_dong_leng_que.keys():
+		if float(yu.zhu_dong_leng_que[bian_hao]) <= 0.0:
+			continue
+		var zd := ZhangBen.zhao_zhu_dong(bian_hao)
+		if zd != null and zd.lei_bie.has(&"dian_xi"):
+			yu.zhu_dong_leng_que[bian_hao] = 0.0
+			you = true
+	yu._dong_nei_bu_leng_que(&"duo_tou_rong_cuo", neng.nei_bu_leng_que)
+	if you:
+		# 多头容错（被动）：断头幽灵电弧重连 + 群头复明（TASK-032）
+		if TeXiaoKu.bo_bei_dong(&"duo_tou_rong_cuo", yu) == null:
+			TeXiaoKu.bo_ming_yuan_su(&"jn_dian_gan", yu.get_parent(), yu.global_position, yu.ti_chang() * 1.1)
