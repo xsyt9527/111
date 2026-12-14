@@ -893,91 +893,19 @@ func _zai_tan_zhao_nei(dian: Vector2) -> bool:
 	return _jie(zhao_shi)._zai_tan_zhao_nei(dian)
 
 
-# —— 鱼叉齐射 ——
+# —— 鱼叉齐射（批次 83 武器库第二刀）：施放/更新在 zhao_shi 招式库，
+#    弹道 _yu_chas 与命中旗标 _cha_ming_zhong 留船体（_draw 绘制 + ce_panding 直读） ——
 
 func _kai_shi_yu_cha() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(0.7)
-	for i in range(YU_CHA_SHU):
-		if si_le:
-			return
-		if i > 0:
-			await get_tree().create_timer(YU_CHA_JIAN_GE).timeout
-			if si_le:
-				return
-		_fa_yi_fa(mu)
+	_jie(zhao_shi)._kai_shi_yu_cha()
 
 
 func _fa_yi_fa(mu: Node2D) -> void:
-	# 预判：朝目标当前位置 + 0.15 秒速度；三发按 -10°/0°/+10° 散开
-	var mu_dian := mu.global_position
-	if mu is Yu:
-		var you: Yu = mu
-		mu_dian += Vector2.RIGHT.rotated(you.dang_qian_jiao) * you.dang_qian_su_du * YU_CHA_ZHUAN_BEI
-	var ji_xian := (mu_dian - global_position).angle()
-	# v2 鱼叉齐射：每轮一支钢灰箭影从船体射出，朝向预判角；尺寸固定（弹道本体）
-	# 特效衔接：主题色染箭影 + 弹口补一枚同色小火花
-	var cha_fx := _ran_te_jie(&"chuan_yu_cha",
-			global_position + Vector2.RIGHT.rotated(ji_xian) * 120.0, 220.0)
-	if cha_fx != null:
-		cha_fx.rotation = ji_xian
-	_ran_te_jie(&"fb_fan_shang", global_position + Vector2.RIGHT.rotated(ji_xian) * 130.0, 80.0)
-	for pian in [-YU_CHA_PIAN_JIAO, 0.0, YU_CHA_PIAN_JIAO]:
-		_yu_chas.append({
-			"pos": global_position,
-			"fang": Vector2.RIGHT.rotated(ji_xian + deg_to_rad(pian)),
-			"fei": 0.0,
-		})
-	queue_redraw()
+	_jie(zhao_shi)._fa_yi_fa(mu)
 
 
 func _geng_xin_yu_chas(delta: float) -> void:
-	if _yu_chas.is_empty():
-		return
-	# G：磁场护壁期间，落进磁场圈的鱼叉偏转失效（逐发判位置：圈外照飞，不是全局清空）
-	var huo_zhe: Array[Dictionary] = []
-	for cha in _yu_chas:
-		var pos: Vector2 = cha["pos"] + (cha["fang"] as Vector2) * YU_CHA_SU_DU * delta
-		cha["pos"] = pos
-		cha["fei"] = float(cha["fei"]) + YU_CHA_SU_DU * delta
-		if float(cha["fei"]) > YU_CHA_SHE_CHENG:
-			continue
-		if wan_jia != null and is_instance_valid(wan_jia) and wan_jia.zhuan_shu_pi_bi_dan_dao(pos):
-			_cha_ming_zhong = true
-			continue
-		if wan_jia != null and is_instance_valid(wan_jia) \
-				and pos.distance_to(wan_jia.global_position) <= YU_CHA_BAN_JING:
-			var shang := (YU_CHA_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
-			_cha_ming_zhong = true
-			continue
-		if _jing_sha_huo() and pos.distance_to(jing_sha.global_position) <= YU_CHA_BAN_JING * 2.0:
-			jing_sha.shou_dao_yao_ji(YU_CHA_SHANG_HAI, self)
-			_cha_ming_zhong = true
-			continue
-		# 批次25（需求6）：鱼叉命中判定加入 NPC 组（非首领）——体型项用该 NPC 当前 tixing，
-		# 伤害走「对玩家同款公式」；命中同样标记「下一拍不出船锚」，叉身当靶消耗
-		var zha_zhong_npc := false
-		for npc in get_tree().get_nodes_in_group("yu_npc"):
-			if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-				continue
-			if pos.distance_to(npc.global_position) <= YU_CHA_BAN_JING:
-				npc.shou_dao_yao_ji((YU_CHA_SHANG_HAI \
-						+ npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) * _shang_hai_bei(), self)
-				_cha_ming_zhong = true
-				zha_zhong_npc = true
-				break
-		if zha_zhong_npc:
-			continue
-		huo_zhe.append(cha)
-	_yu_chas = huo_zhe
-	queue_redraw()
+	_jie(zhao_shi)._geng_xin_yu_chas(delta)
 
 
 # —— 主题色特效（2026-11-29 三次遭遇：颜色/粒子/特效衔接）——
@@ -1014,196 +942,41 @@ func _bo_qian_yao() -> void:
 	_shan_guang_tween.tween_property(self, "modulate", Color.WHITE, 0.22)
 
 
-# —— 渔网（渔网机械船专属）——
+# —— 渔网（批次 83 第二刀）：施放/更新/结算在 zhao_shi 招式库，网状态 _wang_* 留船体 ——
 
 func _kai_shi_yu_wang() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	var dian := mu.global_position
-	if mu is Yu:
-		# 预判落网：按目标当前速度外推 WANG_YU_CE 秒
-		var you: Yu = mu
-		dian += Vector2.RIGHT.rotated(you.dang_qian_jiao) * you.dang_qian_su_du * WANG_YU_CE
-	_wang_dian = dian
-	_wang_jin_xing = true
-	_wang_sheng_yu = WANG_YU_JING
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	# 批次 18 渔网贴图本体：落网→收网一次性（8 帧 @12fps ≈ 0.67s ≈ 预警 0.7s，动画收紧
-	# 正好压在收网结算上），直径 = 网罩判定圈；_draw 的预警圈保留（判定可读层），
-	# 收网结算的 fb_lian_suo 连锁脉冲保留为错峰增强层
-	_ran_te_jie(&"chuan_yu_wang", dian, WANG_BAN_JING * 2.0)
-	_zhan_yong(0.9)
-	queue_redraw()
+	_jie(zhao_shi)._kai_shi_yu_wang()
 
 
 func _geng_xin_yu_wang(delta: float) -> void:
-	if not _wang_jin_xing:
-		return
-	_wang_sheng_yu -= delta
-	queue_redraw()
-	if _wang_sheng_yu <= 0.0:
-		_jie_suan_yu_wang()
+	_jie(zhao_shi)._geng_xin_yu_wang(delta)
 
 
 func _jie_suan_yu_wang() -> void:
-	# 收网：圈内玩家被罩住 → 伤害 + 强制失控 WANG_KONG_ZHI 秒；圈外无事
-	# 磁场护壁契约：网心落进磁场圈同样偏转失效（与深水炸弹同口径）
-	_wang_jin_xing = false
-	_wang_can_liu = 0.55
-	queue_redraw()
-	# 特效衔接：网心连锁脉冲（主判定圈 → 二级连锁纹）
-	_ran_te_jie(&"fb_lian_suo", _wang_dian, WANG_BAN_JING * 1.6)
-	if wan_jia != null and is_instance_valid(wan_jia) \
-			and wan_jia.global_position.distance_to(_wang_dian) <= WANG_BAN_JING:
-		if not wan_jia.zhuan_shu_pi_bi_dan_dao(_wang_dian):
-			var shang := (WANG_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
-			ZhangBen.qiang_zhi_kong_zhi(WANG_KONG_ZHI)
-			# 命中反馈：玩家位置补一枚主题色受击特效（衔接第 3 层）
-			_ran_te_jie(&"fb_shou_ji", wan_jia.global_position, 160.0)
-	# 批次25（需求6）：渔网罩杀并入 NPC 组——圈内 NPC（非首领）按玩家同款公式吃伤害；
-	# 「罩杀捕获」最小实现：造成伤害即可（同化吞口由 NPC 自身受击链走，网不真吞）
-	for npc in get_tree().get_nodes_in_group("yu_npc"):
-		if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-			continue
-		if npc.global_position.distance_to(_wang_dian) <= WANG_BAN_JING:
-			npc.shou_dao_yao_ji((WANG_SHANG_HAI + npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei(), self)
+	_jie(zhao_shi)._jie_suan_yu_wang()
 
 
-# —— 追踪导弹（导弹战舰专属）——
+# —— 追踪导弹（批次 83 第二刀）：施放/发射/更新/回收/爆炸在 zhao_shi 招式库，
+#    弹体 _dao_dans 与波次号 _dao_dan_ci 留船体（_draw 绘制 + _chen_mo 回收 + 测试直读） ——
 
 func _kai_shi_dao_dan() -> void:
-	var mu := _mu_biao()
-	if mu == null:
-		return
-	_zheng_zai_chu_zhao = true
-	_bo_qian_yao()
-	_bo_zhao_te_xiao()
-	_zhan_yong(1.0)
-	_dao_dan_ci += 1
-	var ci := _dao_dan_ci
-	for i in range(DAO_DAN_SHU):
-		if si_le or ci != _dao_dan_ci:
-			return
-		if i > 0:
-			await get_tree().create_timer(DAO_DAN_JIAN_GE).timeout
-			if si_le or ci != _dao_dan_ci:
-				return
-		_fa_yi_mei_dao_dan()
+	_jie(zhao_shi)._kai_shi_dao_dan()
 
 
 func _fa_yi_mei_dao_dan() -> void:
-	# 从船腹朝目标方向发射一枚（批次25：目标 = 体型最大者）；转向受限的追踪在 _geng_xin_dao_dans 里逐帧算
-	var mu := _mu_biao()
-	var qi_dian := global_position + Vector2(0, 60.0)
-	var fang := Vector2.RIGHT
-	if mu != null and is_instance_valid(mu):
-		fang = (mu.global_position - qi_dian).normalized()
-	var dan := {
-		"pos": qi_dian,
-		"fang": fang,
-		"sheng": DAO_DAN_SHOU_MING,
-	}
-	# 批次 18 弹体贴图本体：推进循环（chi_xu=0 → 播放层不自动自毁），弹头朝右、
-	# 旋转跟弹道角；贴图在 _geng_xin_dao_dans 里逐帧随弹道同步，
-	# 命中/偏转/寿命到/沉没时经 _hui_shou_dan_tie 手动回收
-	var dan_tie := TeXiaoKu.bo_ming(&"chuan_dao_dan", get_parent(), qi_dian,
-			DAO_DAN_TIE_KUAN, {&"mian_cd": true})
-	if dan_tie != null:
-		dan_tie.rotation = fang.angle()
-		dan["tie"] = dan_tie
-	_dao_dans.append(dan)
-	# 发射衔接：弹口一枚主题色小火花
-	_ran_te_jie(&"fb_fan_shang", qi_dian, 90.0)
-	queue_redraw()
+	_jie(zhao_shi)._fa_yi_mei_dao_dan()
 
 
 func _geng_xin_dao_dans(delta: float) -> void:
-	if _dao_dans.is_empty():
-		return
-	var huo_zhe: Array[Dictionary] = []
-	for dan in _dao_dans:
-		var pos: Vector2 = dan["pos"]
-		var fang: Vector2 = dan["fang"]
-		dan["sheng"] = float(dan["sheng"]) - delta
-		if float(dan["sheng"]) <= 0.0:
-			_hui_shou_dan_tie(dan)
-			continue
-		# 追踪：朝目标有限转向（批次25：目标 = 体型最大者，通常仍是玩家；每秒 DAO_DAN_ZHUAN_XIANG 弧度，甩得开）
-		var zhui := _mu_biao()
-		if zhui != null and is_instance_valid(zhui):
-			var xiang := (zhui.global_position - pos).angle()
-			var cha := wrapf(xiang - fang.angle(), -PI, PI)
-			fang = fang.rotated(clampf(cha, -DAO_DAN_ZHUAN_XIANG * delta,
-					DAO_DAN_ZHUAN_XIANG * delta))
-		pos += fang * DAO_DAN_SU_DU * delta
-		dan["pos"] = pos
-		dan["fang"] = fang
-		# 批次 18：弹体贴图逐帧随弹道（位置+朝向），贴图本体替代原程序绘制弹体
-		var tie_v: Variant = dan.get("tie")
-		if tie_v is Node2D and is_instance_valid(tie_v):
-			(tie_v as Node2D).global_position = pos
-			(tie_v as Node2D).rotation = fang.angle()
-		# G 磁场护壁：飞进磁场圈的导弹当场偏转失效（主题色小火花收尾）
-		if wan_jia != null and is_instance_valid(wan_jia) and wan_jia.zhuan_shu_pi_bi_dan_dao(pos):
-			_hui_shou_dan_tie(dan)
-			_ran_te_jie(&"fb_fan_shang", pos, 70.0)
-			continue
-		# 命中玩家：爆炸 AoE 结算
-		if wan_jia != null and is_instance_valid(wan_jia) \
-				and pos.distance_to(wan_jia.global_position) <= DAO_DAN_BAN_JING:
-			_hui_shou_dan_tie(dan)
-			_bao_zha_dao_dan(pos)
-			continue
-		# 鲸鲨兜底：撞到鲸鲨也炸（伤害照旧走 jing_sha 契约）
-		if _jing_sha_huo() and pos.distance_to(jing_sha.global_position) <= DAO_DAN_BAN_JING * 2.0:
-			_hui_shou_dan_tie(dan)
-			jing_sha.shou_dao_yao_ji(DAO_DAN_SHANG_HAI, self)
-			_bao_zha_dao_dan(pos, false)
-			continue
-		# 批次25（需求6）：导弹命中判定加入 NPC 组（非首领）——弹点直接炸，
-		# 体型项用该 NPC 当前 tixing，伤害走「对玩家同款公式」
-		var zha_zhong_npc := false
-		for npc in get_tree().get_nodes_in_group("yu_npc"):
-			if npc == null or not is_instance_valid(npc) or bool(npc.get("si_le")) or bool(npc.get("shi_boss")):
-				continue
-			if pos.distance_to(npc.global_position) <= DAO_DAN_BAN_JING:
-				_hui_shou_dan_tie(dan)
-				npc.shou_dao_yao_ji((DAO_DAN_SHANG_HAI \
-						+ npc.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) * _shang_hai_bei(), self)
-				_bao_zha_dao_dan(pos, false)
-				zha_zhong_npc = true
-				break
-		if zha_zhong_npc:
-			continue
-		huo_zhe.append(dan)
-	_dao_dans = huo_zhe
-	queue_redraw()
+	_jie(zhao_shi)._geng_xin_dao_dans(delta)
 
 
 func _hui_shou_dan_tie(dan: Dictionary) -> void:
-	# 批次 18：回收弹体贴图——chuan_dao_dan 是推进循环（chi_xu=0 播放层不自动自毁），
-	# 弹体消失（命中/偏转/寿命到/船沉）时贴图必须跟着收，否则泄漏常驻
-	var tie_v: Variant = dan.get("tie")
-	if tie_v is Node2D and is_instance_valid(tie_v):
-		(tie_v as Node2D).queue_free()
+	_jie(zhao_shi)._hui_shou_dan_tie(dan)
 
 
 func _bao_zha_dao_dan(pos: Vector2, ji_wan_jia := true) -> void:
-	# 导弹爆炸：弹点 AoE；特效衔接 = 弹体爆炸 → 二层冲击环
-	_ran_te_jie(&"chuan_zha_dan", pos, DAO_DAN_BAO_BAN_JING * 2.0)
-	_ran_te_jie(&"fb_bao_lie", pos, DAO_DAN_BAO_BAN_JING * 1.6)
-	if ji_wan_jia and wan_jia != null and is_instance_valid(wan_jia) \
-			and pos.distance_to(wan_jia.global_position) <= DAO_DAN_BAO_BAN_JING:
-		if not wan_jia.zhuan_shu_pi_bi_dan_dao(pos):
-			var shang := (DAO_DAN_SHANG_HAI + wan_jia.tixing * WAN_JIA_TI_XING_SHANG_HAI_BI) \
-					* _shang_hai_bei() * wan_jia.zhuan_shu_chuan_shang_hai_bei()
-			wan_jia.shou_dao_yao_ji(shang, self)
+	_jie(zhao_shi)._bao_zha_dao_dan(pos, ji_wan_jia)
 
 
 # —— 舰载机编队俯冲（航母专属，批次 16）——
