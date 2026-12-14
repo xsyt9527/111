@@ -95,7 +95,7 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 		&"ju_qun":
 			# 聚群（被动）：金光点连线光环脉冲（TASK-032）：5 秒一轮，资源窗口 2 秒
 			if TeXiaoKu.aur_ma_chong(yu, &"ju_qun", 5.0):
-				TeXiaoKu.bo_bei_dong(&"ju_qun", yu)
+				TeXiaoKu.bo_dan_guang_huan(yu, &"ju_qun", 5.6)  # 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）；旧 bd_ju_qun 资源与注册保留
 		&"ji_guang_gui_ji":
 			_geng_xin_gui_ji(yu, neng, delta)
 
@@ -191,7 +191,7 @@ static func _shi_fang_ying_ju(yu, neng: NengLi, dang: int) -> void:
 	# 以前只截 0.6 秒起手，剩下 5 秒多全靠分身残影（玩家自己的游泳帧染色）撑画面。
 	# 现在让新库特效跟着玩家撑满整个技能时长；分身只留作看不见的逻辑点（照样环绕、找目标、啃咬）。
 	# 缺新库资源才回落旧残影。
-	var zhu := TeXiaoKu.bo_ming(&"ying_ju", yu.get_parent(), yu.global_position,
+	var zhu := TeXiaoKu.bo_ming(&"jn_ying_ju_cheng_long", yu.get_parent(), yu.global_position,
 			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": maxf(0.1, neng.dang_zhi(&"chi_xu", dang)), "gen_sui": yu, "xun_huan": true})
 	yu.set_meta(MK_YING_JU_ZHU, zhu)
 	var chi := maxf(0.1, neng.dang_zhi(&"chi_xu", dang))
@@ -272,10 +272,10 @@ static func _geng_xin_ying_ju(yu, neng: NengLi, delta: float) -> void:
 				mu.call("shou_zhi_jie_shang", shang * (0.5 if bool(mu.get("shi_boss")) else 1.0))
 			if mu.has_method("jia_dian_ma"):
 				mu.call("jia_dian_ma", dian)
-			# v2 光点啃咬：目标身上闪青绿咬击火花；尺寸随目标体长；缺资源回退旧电圈
-			if TeXiaoKu.bo_ming(&"fb_shou_ji", yu.get_parent(), mu.global_position,
-					TeXiaoKu.ti_kuan(mu) * 0.8) == null:
-				TE_XIAO.fang_dian(yu.get_parent(), mu.global_position, 0.35)
+			# v2 光点啃咬：目标身上闪青绿咬击火花；尺寸随目标体长（批次 11：旧像素电圈回退退役；
+			# 且 fb_shou_ji 进 bo_ming 统一内置 CD，光点连击不再每跳都冒）
+			TeXiaoKu.bo_ming(&"fb_shou_ji", yu.get_parent(), mu.global_position,
+					TeXiaoKu.ti_kuan(mu) * 0.8)
 	yu.set_meta(MK_YING_JU_JI_SHI, ji)
 
 
@@ -305,47 +305,63 @@ static func _fen_shen_tu(yu) -> Texture2D:
 # ---- 主动 2：诅咒孢子 ----
 
 static func _shi_fang_bao_zi(yu, neng: NengLi, dang: int) -> bool:
-	# 命中最近的非首领 NPC：meta 记目标实例 id + 位置 + 剩余时间
+	# 命中范围内「全部」非首领 NPC：meta 记目标实例 id 列表 + 各自位置 + 共享剩余时间
+	# 批次 8 群体（2026-12-01）：原来只挑最近 1 个——现在范围内所有可附着目标全部挂孢子，各吸各的
 	_qing_bao_zi(yu)
 	var ban: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
-	var mu := _zui_jin_npc(yu, ban, true)
-	if mu == null:
+	var lie := []
+	for npc in _di_ren(yu):
+		if npc is YuNpc and bool(npc.get("shi_boss")):
+			continue  # 普通鱼首领按设计免疫孢子；机械船可吃 DoT（伤害减半，永不触发整吞出口）
+		if yu.global_position.distance_to(npc.global_position) > ban:
+			continue
+		lie.append(npc)
+	if lie.is_empty():
 		return false  # 没有可附着的目标：空放不扣冷却
-	yu.set_meta(MK_BAO_ZI_MU_ID, mu.get_instance_id())
-	yu.set_meta(MK_BAO_ZI_MU_WEI, mu.global_position)
+	var id_lie := []
+	var wei_ji := {}
+	for mu in lie:
+		var mu_id: int = mu.get_instance_id()
+		id_lie.append(mu_id)
+		wei_ji[mu_id] = mu.global_position
+		# v2 诅咒孢子附着：紫毒孢子扑在目标身上；尺寸随目标体长（批次 11：旧像素毒雾回退退役）
+		TeXiaoKu.bo_ming(&"jn_zu_zhou_bao_zi", yu.get_parent(), mu.global_position,
+				TeXiaoKu.ti_kuan(mu) * 1.2, {"chi_xu": 0.8})
+	yu.set_meta(MK_BAO_ZI_MU_ID, id_lie)
+	yu.set_meta(MK_BAO_ZI_MU_WEI, wei_ji)
 	yu.set_meta(MK_BAO_ZI_SHENG_YU, maxf(0.1, neng.dang_zhi(&"chi_xu", dang)))
 	yu.set_meta(MK_BAO_ZI_JI_SHI, maxf(0.05, neng.dang_zhi(&"nei_bu_leng_que", dang)))
-	# v2 诅咒孢子附着：紫毒孢子扑在目标身上；尺寸随目标体长；缺资源回退旧毒雾
-	if TeXiaoKu.bo_ming(&"zu_zhou", yu.get_parent(), mu.global_position,
-			TeXiaoKu.ti_kuan(mu) * 1.2, {"chi_xu": 0.8}) == null:
-		TE_XIAO.zhong_du(yu.get_parent(), mu.global_position, 0.7)
 	return true
 
 
 static func _geng_xin_bao_zi(yu, neng: NengLi, delta: float) -> void:
-	var mu_id := int(yu.get_meta(MK_BAO_ZI_MU_ID, 0))
-	if mu_id == 0:
+	var id_lie_v: Variant = yu.get_meta(MK_BAO_ZI_MU_ID, [])
+	if not (id_lie_v is Array) or (id_lie_v as Array).is_empty():
 		return
+	var id_lie: Array = id_lie_v
 	var sheng := float(yu.get_meta(MK_BAO_ZI_SHENG_YU, 0.0))
 	if sheng <= 0.0:
 		_qing_bao_zi(yu)
 		return
 	sheng = maxf(0.0, sheng - delta)
 	yu.set_meta(MK_BAO_ZI_SHENG_YU, sheng)
-	var mu := instance_from_id(mu_id) as Node2D
-	var mu_wei: Vector2 = yu.get_meta(MK_BAO_ZI_MU_WEI, yu.global_position)
-	if mu == null or not is_instance_valid(mu) or bool(mu.get("si_le")) \
-			or (mu is YuNpc and bool(mu.get("shi_boss"))):
-		# 目标死亡/失效：孢子立即结束。云只由「被孢子吸到最小体型」那条出口生成，
-		# 别的死因不该算「吸死」，不触发星传播散。
-		# 普通鱼首领按设计免疫孢子；机械船可吃 DoT（伤害减半，永不触发整吞出口）。
+	var wei_ji_v: Variant = yu.get_meta(MK_BAO_ZI_MU_WEI, {})
+	var wei_ji: Dictionary = wei_ji_v if wei_ji_v is Dictionary else {}
+	# 批次 8 群体：逐目标吸取；死掉/失效/首领化的目标从列表剔除（各死各的，互不牵连全组）
+	var huo_lie := []
+	var xi_si_lie := []  # 本拍被吸到最小体型的：拍尾统一走星传播散出口（meta 最后再清）
+	for id in id_lie:
+		var mu := instance_from_id(int(id)) as Node2D
+		if mu == null or not is_instance_valid(mu) or bool(mu.get("si_le")) \
+				or (mu is YuNpc and bool(mu.get("shi_boss"))):
+			# 目标死亡/失效：这条孢子立即结束。云只由「被孢子吸到最小体型」那条出口生成，
+			# 别的死因不该算「吸死」，不触发星传播散。
+			# 普通鱼首领按设计免疫孢子；机械船可吃 DoT（伤害减半，永不触发整吞出口）。
+			continue
+		huo_lie.append(id)
+	if huo_lie.is_empty() or sheng <= 0.0:
 		_qing_bao_zi(yu)
 		return
-	if sheng <= 0.0:
-		_qing_bao_zi(yu)
-		return
-	mu_wei = mu.global_position
-	yu.set_meta(MK_BAO_ZI_MU_WEI, mu_wei)
 	# 阶梯质变（2026-11-29）：吸取/吸血按当前档（原硬编码档 1）
 	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(&"zu_zhou_bao_zi"), 1)
 	var ji_ge := maxf(0.05, neng.dang_zhi(&"nei_bu_leng_que", dang))
@@ -354,32 +370,39 @@ static func _geng_xin_bao_zi(yu, neng: NengLi, delta: float) -> void:
 	var hui := neng.dang_zhi(&"fu_shu_zhi", dang)
 	while ji <= 0.0:
 		ji += ji_ge
-		if not is_instance_valid(mu) or bool(mu.get("si_le")):
-			break
-		var shang_ci := shang * (0.5 if bool(mu.get("shi_boss")) else 1.0)
-		if mu.has_method("shou_zhi_jie_shang"):
-			mu.call("shou_zhi_jie_shang", shang_ci)
-		ZhangBen.hui_ti_xing(hui)  # 吸血链：吸多少级就回多少级体型
-		if not is_instance_valid(mu):
-			_qing_bao_zi(yu)
+		var si_lie := []  # 本拍被吸到最小体型的：拍尾统一走星传播散出口，迭代完再剔除（边迭代边 erase 会跳条目）
+		for id in huo_lie:
+			var mu := instance_from_id(int(id)) as Node2D
+			if mu == null or not is_instance_valid(mu) or bool(mu.get("si_le")):
+				continue
+			var shang_ci := shang * (0.5 if bool(mu.get("shi_boss")) else 1.0)
+			if mu.has_method("shou_zhi_jie_shang"):
+				mu.call("shou_zhi_jie_shang", shang_ci)
+			ZhangBen.hui_ti_xing(hui)
+			if not is_instance_valid(mu) or bool(mu.get("si_le")):
+				continue
+			if mu is YuNpc and (mu as YuNpc).tixing <= YuNpc.ZUI_XIAO_TI_XING + 0.0001:
+				# 本作普通 NPC 直伤只会夹到最小体型；吸到最小即视为「被孢子吸死」，
+				# 走无奖励离场出口，让被动「星传播散」能真正触发
+				wei_ji[int(id)] = mu.global_position
+				(mu as YuNpc).bei_chi(false, null)
+				_bao_zi_si_wang(yu, mu.global_position)
+				si_lie.append(id)
+		for id in si_lie:
+			huo_lie.erase(id)
+		yu.set_meta(MK_BAO_ZI_MU_WEI, wei_ji)
+		if huo_lie.is_empty():
+			yu.set_meta(MK_BAO_ZI_MU_ID, huo_lie)
+			yu.set_meta(MK_BAO_ZI_JI_SHI, 0.0)
 			return
-		if bool(mu.get("si_le")):
-			_qing_bao_zi(yu)
-			return
-		if mu is YuNpc and (mu as YuNpc).tixing <= YuNpc.ZUI_XIAO_TI_XING + 0.0001:
-			# 本作普通 NPC 直伤只会夹到最小体型；吸到最小即视为「被孢子吸死」，
-			# 走无奖励离场出口，让被动「星传播散」能真正触发
-			mu_wei = mu.global_position
-			(mu as YuNpc).bei_chi(false, null)
-			_bao_zi_si_wang(yu, mu_wei)
-			_qing_bao_zi(yu)
-			return
+	yu.set_meta(MK_BAO_ZI_MU_WEI, wei_ji)
+	yu.set_meta(MK_BAO_ZI_MU_ID, huo_lie)
 	yu.set_meta(MK_BAO_ZI_JI_SHI, ji)
 
 
 static func _qing_bao_zi(yu) -> void:
-	# 不清 MK_BAO_ZI_MU_WEI：死亡瞬间还要拿最后位置
-	yu.set_meta(MK_BAO_ZI_MU_ID, 0)
+	# 不清 MK_BAO_ZI_MU_WEI：死亡瞬间还要拿最后位置（批次 8 群体：按实例 id 存的位置字典）
+	yu.set_meta(MK_BAO_ZI_MU_ID, [])
 	yu.set_meta(MK_BAO_ZI_SHENG_YU, 0.0)
 	yu.set_meta(MK_BAO_ZI_JI_SHI, 0.0)
 
@@ -467,7 +490,7 @@ static func _shi_fang_deng_li_zi(yu, neng: NengLi, dang: int) -> bool:
 	_she_xian_biao_yan(yu, qi, fang, chang, ban_kuan)
 	# v2 等离子齐射（2026-11-28 范围填充）：起手电光不再随体长拉大，改从嘴尖起沿射线
 	# 铺一串原始大小的小电光（单份宽 = 体长×1.6 封顶 225px），射线越长份数越多（封 10 份）
-	var fx := TeXiaoKu.bo_ming(&"deng_li_zi", yu.get_parent(), qi,
+	var fx := TeXiaoKu.bo_ming(&"jn_deng_li_zi_qi_she", yu.get_parent(), qi,
 			TeXiaoKu.ti_kuan(yu) * 1.6, {"chi_xu": 0.5,
 				"tian": &"xian", "tian_kuan": chang, "tian_jiao": fang.angle()})
 	if fx != null:
@@ -530,7 +553,7 @@ static func _ji_lu_gui_ji(yu, qi: Vector2, fang: Vector2, chang: float, she_xian
 	yu.set_meta(MK_GUI_JI_SHENG_YU, chi)
 	yu.set_meta(MK_GUI_JI_JI_SHI, jian)
 	# v2 极光轨迹：沿射线铺一条青绿极光光带，尺寸随体长，按射线方向旋转；缺资源静默（旧路径贴图照常）
-	var fx := TeXiaoKu.bo_ming(&"ji_guang", yu.get_parent(), qi + fang * (chang * 0.5),
+	var fx := TeXiaoKu.bo_ming_yuan_su(&"ji_guang", yu.get_parent(), qi + fang * (chang * 0.5),
 			TeXiaoKu.ti_kuan(yu) * 2.0, {"chi_xu": chi})
 	if fx != null:
 		fx.rotation = fang.angle()

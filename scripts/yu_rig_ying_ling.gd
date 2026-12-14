@@ -18,6 +18,7 @@ var _chi_sheng_yu := 0.0             # 吃动画剩余秒数
 var _k := 0.2                        # 基准缩放：sprite 内容宽 → rig 内容宽
 var _bi := 0.86                      # 当前形态原画内容占比（xian_shi 时按 bian_hao 取实测值）
 var _pan := {}                       # 当前形态判定区实测数据（JinHuaRigKu.pan_ding）
+var _se_ban: Array = []              # 批次61：当前皮肤十色色板（空 = 默认原色 / 未知皮肤，不上梯度）
 
 
 func _ready() -> void:
@@ -50,6 +51,7 @@ func xian_shi(bian_hao: StringName) -> bool:
 	_bofang(&"you_yong")
 	_dong = &"you_yong"
 	_chi_sheng_yu = 0.0
+	_shua_xin_rig_ding_dian_se()  # 批次61：新 rig 落地即按当前皮肤色板染顶点色（无皮肤 = 全白原画）
 	visible = true
 	return true
 
@@ -62,6 +64,82 @@ func xian_shi_kong() -> void:
 	visible = false
 	_chi_sheng_yu = 0.0
 	_pan = {}
+
+
+# ---------- 批次61：进化形态染色管线（十色色板顶点梯度，替代单色 modulate 镜像） ----------
+
+func ying_yong_pi_fu_se_ban(se_ban: Array) -> void:
+	# 把当前皮肤十色色板交给 rig：单个 BodyMesh 是整张原画骨骼皮，没有分部位节点，
+	# 改按顶点坐标取色板梯度染色（色板语义见 shang_dian.PI_FU_SE_BAN，批次61）。
+	# 空色板（默认原色 / 未知皮肤）→ 顶点色全白 = 原画本色，行为与旧版完全一致。
+	_se_ban = se_ban
+	_shua_xin_rig_ding_dian_se()
+
+
+func _shua_xin_rig_ding_dian_se() -> void:
+	# 顶点染色：按顶点 x 从尾（左）到头（右）铺梯度，色板槽位按需求文档 §4 十色
+	# 语义取用（批次61）。批次61修注（两轮根因）：
+	# ① 旧分段让暗端（熔岩橙实测：描边 V0.07 / 暗基 V0.09 / 基 V0.22）占前 45% 顶点
+	#   面积 → 暗端收窄到尾梢 6%，主体大面积落 亮基→高光；
+	# ② 分段修正后渲染仍暗红棕——取证证实顶点色/modulate 全对，真根因是乘色数学：
+	#   高饱和色板色（亮基 G/B 仅 0.18/0.12）乘亮粉原画把 G/B 通道压到 0.1 级，
+	#   感知亮度（0.3R+0.59G+0.11B≈0.22）远低于 V 值，V 高 ≠ 视觉亮。
+	#   → 最终顶点色统一向白 lerp 0.55：保留原画大部分亮度只叠色相梯度，
+	#   观感 ≥ 原色 85%（清晰可辨不更暗），暗槽另做防黑保底（V≥0.35）。
+	# modulate 镜像照旧只管状态演出色，与顶点色相乘互不覆盖。
+	if _rig == null or not is_instance_valid(_rig):
+		return
+	var wang := _rig.get_node_or_null("Visuals/BodyMesh") as Polygon2D
+	if wang == null:
+		return
+	var ding_dian := wang.polygon
+	var shu := ding_dian.size()
+	if shu <= 0:
+		return
+	var yan_se := PackedColorArray()
+	yan_se.resize(shu)
+	if _se_ban.size() < 10:
+		for i in shu:
+			yan_se[i] = Color.WHITE
+		wang.vertex_colors = yan_se
+		return
+	var miao := _ti_liang(_se_ban[8])   # 9 描边深色（尾梢压深，防黑保底）
+	var an := _ti_liang(_se_ban[0])     # 1 暗基色
+	var ji := _ti_liang(_se_ban[1])     # 2 基色
+	var liang: Color = _se_ban[2]       # 3 亮基色
+	var gao: Color = _se_ban[3]         # 4 高光色
+	var fa: Color = _se_ban[6]          # 7 发光色（嘴尖点睛）
+	var zui_xiao := ding_dian[0].x
+	var zui_da := zui_xiao
+	for dian in ding_dian:
+		zui_xiao = minf(zui_xiao, dian.x)
+		zui_da = maxf(zui_da, dian.x)
+	var kuan := maxf(zui_da - zui_xiao, 1.0)
+	for i in shu:
+		var t := clampf((ding_dian[i].x - zui_xiao) / kuan, 0.0, 1.0)
+		var se: Color
+		if t < 0.06:
+			se = miao.lerp(an, t / 0.06)            # 尾梢 6%：描边深 → 暗基
+		elif t < 0.18:
+			se = an.lerp(ji, (t - 0.06) / 0.12)     # 尾段过渡：暗基 → 基色
+		elif t < 0.42:
+			se = ji.lerp(liang, (t - 0.18) / 0.24)  # 中段：基色 → 亮基
+		elif t < 0.85:
+			se = liang.lerp(gao, (t - 0.42) / 0.43) # 主体 43%：亮基 → 高光
+		else:
+			se = gao                                # 头部：高光铺满
+		if t > 0.93:
+			se = se.lerp(fa, (t - 0.93) / 0.07 * 0.3)  # 嘴尖 7% 叠 30% 发光色点睛
+		yan_se[i] = se.lerp(Color.WHITE, 0.55)  # 批次61修注：向白混 55% 保原画亮度（防乘色压暗）
+	wang.vertex_colors = yan_se
+
+
+func _ti_liang(se: Color) -> Color:
+	# 批次61修注：暗槽防黑保底——明度 V<0.35 时保色相、微降饱和提到 V=0.35
+	#（描边可比基色深，但不能黑到乘穿原画纹理而隐形）
+	if se.v >= 0.35:
+		return se
+	return Color.from_hsv(se.h, minf(se.s * 0.85, 0.9), 0.35, se.a)
 
 
 func zui_pian_yi() -> Vector2:

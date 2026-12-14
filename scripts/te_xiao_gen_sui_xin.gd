@@ -10,6 +10,10 @@ func _process(_d: float) -> void:
 	if mu_biao == null or not is_instance_valid(mu_biao):
 		queue_free()
 		return
+	if get_child_count() == 0:
+		# 批次 8（2026-12-01）防泄漏：子特效到点自毁后，包壳不能跟着鱼空转一辈子
+		queue_free()
+		return
 	if is_queued_for_deletion():
 		return
 	global_position = mu_biao.global_position + pian_yi

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/ce_pi_ci68_chang_jing.gd" id="1_ce_pi_ci68"]
+
+[node name="CePiCi68" type="Node2D"]
+script = ExtResource("1_ce_pi_ci68")

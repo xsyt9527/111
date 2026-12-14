@@ -1,6 +1,6 @@
 extends Node2D
 # 门禁测试：位图增强层库（2026-11-30 拍板走 B：程序特效打底，位图叠上面）
-# 1) 契约：bo() 对 8 个注册键各起一层（组/元数据/帧数/缩放），z_index=6 盖过程序特效（z=5）
+# 1) 契约：bo() 对 8 个注册键各起一层（组/元数据/帧数/缩放），z_index=6 压在鱼与程序特效（同层 z=0）之上
 # 2) 生命周期：一次性层播完自毁；循环层 chi_xu 到点自毁；未注册键 / 关总开关 → null
 # 3) 接线钉死：8 个技能源码里都写了对应的 zq_* 调用（防止后续改动悄悄拔掉增强层）
 # 纪律：退出码是唯一门禁语言
@@ -35,7 +35,7 @@ func _ready() -> void:
 			continue
 		_dui(ceng.is_in_group(&"zeng_qiang_ceng"), "%s：进组 zeng_qiang_ceng" % String(jian))
 		_dui(ceng.get_meta(&"zeng_qiang_key", &"") == jian, "%s：元数据键一致" % String(jian))
-		_dui(ceng.z_index == 6, "%s：z_index=6 盖过程序特效（z=5）" % String(jian))
+		_dui(ceng.z_index == 6, "%s：z_index=6 压在玩家鱼与程序特效（z=0）之上做位图精修" % String(jian))
 		var zhen_shu: int = ceng.sprite_frames.get_frame_count(&"default")
 		_dui(zhen_shu == mu_biao[jian], "%s：帧数 %d（期望 %d）" % [String(jian), zhen_shu, mu_biao[jian]])
 		var zhen_kuan: float = float(ceng.sprite_frames.get_frame_texture(&"default", 0).get_width())

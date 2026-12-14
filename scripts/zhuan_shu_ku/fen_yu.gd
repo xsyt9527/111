@@ -27,6 +27,7 @@ const META_KUN_SAO_JIAN := &"zs_kun_tun_tian_di_sao_jian"
 const META_KUN_MU_BIAO := &"zs_kun_tun_tian_di_mu_biao"
 const META_KUN_XUAN := &"zs_kun_tun_tian_di_xuan"  # 吸水漩涡节点：窗口内每帧把涡心贴到嘴尖
 const META_XUAN_WO_SHENG_YU := &"zs_shen_yuan_xuan_wo_sheng_yu"
+const META_XUAN_WO_TEX := &"zs_shen_yuan_xuan_wo_tex"  # 漩涡特效节点：窗口内每帧把涡心贴到嘴尖（批次 8 跟随）
 const META_TUN_XING_AN_CHANG := &"zs_tun_xing_an_chang_sheng_yu"
 const META_XUAN_WO_ROU_JI := &"zs_shen_yuan_xuan_wo_rou_ji"  # 深渊漩涡撕肉计时节拍（秒累计，每满 1 秒撕一轮）
 
@@ -72,8 +73,9 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 			_geng_xin_tun_xing(yu, delta)
 		&"xian_shan_zhi_bei":
 			# 仙山之背（被动）：山影金脊常驻脉冲（TASK-032）：6 秒一轮，资源窗口 3 秒
+			# 批次 8（2026-12-01）跟随：山影在玩家背上——gen_sui 贴身，3 秒窗口里游走不掉队
 			if TeXiaoKu.aur_ma_chong(yu, &"xian_shan_zhi_bei", 6.0):
-				TeXiaoKu.bo_bei_dong(&"xian_shan_zhi_bei", yu)
+				TeXiaoKu.bo_dan_guang_huan(yu, &"xian_shan_zhi_bei", 6.6)  # 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）；旧 bd_xian_shan_zhi_bei 资源与注册保留
 
 
 static func shi_jian(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary) -> bool:
@@ -192,8 +194,9 @@ static func _you_kun_mu_biao(yu, ban_ju: float, zui_da_ti: float) -> bool:
 
 static func _shi_fang_kun_tun(yu, neng: NengLi, dang: int) -> bool:
 	# 鲲吞天地：先蓄力 2 秒，再开 3 秒吸水窗口；窗口内每 0.5 秒重扫
+	# 批次 15 遗留修复：专属大招上限放宽到体长 ×4（6 身位设计不被 1.5 体长封顶误杀）
 	var ban_ju: float = yu.fan_wei_xiu_zheng(\
-			neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
+			neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5, yu.ZHUAN_SHU_SHANG_BEI)
 	var zui_da_ti: float = neng.dang_zhi(&"shu_zhi", dang)
 	if not _you_kun_mu_biao(yu, ban_ju, zui_da_ti):
 		return false  # 视野内没有能吸的鱼：空放不扣冷却
@@ -202,8 +205,10 @@ static func _shi_fang_kun_tun(yu, neng: NengLi, dang: int) -> bool:
 	yu.set_meta(META_KUN_SAO_JIAN, KUN_TUN_SAO_JIAN_GE)
 	yu.set_meta(META_KUN_MU_BIAO, [])
 	# v2 鲲吞天地蓄力：青色吞海光在玩家身上聚拢，尺寸随体长；缺资源回退旧电圈
-	if TeXiaoKu.bo_ming(&"kun_tun", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.4, {"chi_xu": KUN_TUN_QIAN_YAO_MIAO}) == null:
+	# 批次 8（2026-12-01）跟随：蓄力 2 秒里玩家会游走——gen_sui 贴身（出生点=鱼身中心，偏移恒零，翻身不错位）
+	if TeXiaoKu.bo_ming(&"jn_kun_tun_tian_di", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 1.4,
+			{"chi_xu": KUN_TUN_QIAN_YAO_MIAO, "gen_sui": yu}) == null:  # 批次27：本体层换序列帧贴图；吸水窗漩涡层走旧键保留
 		_bo_te_xiao(yu, &"dian_gan", yu.global_position, 0.9)
 	return true
 
@@ -229,9 +234,11 @@ static func _geng_xin_kun_tun(yu, neng: NengLi, delta: float) -> void:
 			# 不用 gen_sui（它只记生成时的固定偏移，玩家翻身/换形态后偏移就错）——每帧在
 			# _geng_xin_kun_tun 里重贴，见 META_KUN_XUAN
 			var ban_ju: float = yu.fan_wei_xiu_zheng(
-					neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
+					neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5, yu.ZHUAN_SHU_SHANG_BEI)
+			# 批次 11：开窗漩涡带 mian_cd——蓄力光→开窗漩涡是同一次技能的两阶段（同键 kun_tun，
+			# 同帧连发），开窗漩涡是阶段推进的必现核心反馈，不吃统一 CD；蓄力光保留 CD
 			var xuan: Node2D = TeXiaoKu.bo_ming(&"kun_tun", yu.get_parent(), yu.zui_jian_dian(),
-					ban_ju * 2.0, {"chi_xu": xi, "xun_huan": true})  # xun_huan：单次片改循环，漩涡撑满整个吸水窗口（2026-11-27）
+					ban_ju * 2.0, {"chi_xu": xi, "xun_huan": true, &"mian_cd": true})  # xun_huan：单次片改循环，漩涡撑满整个吸水窗口（2026-11-27）
 			yu.set_meta(META_KUN_XUAN, xuan)
 			if xuan == null:
 				_bo_te_xiao(yu, &"xuan_wo", yu.global_position, 1.4)
@@ -264,7 +271,8 @@ static func _sao_kun_mu_biao(yu, neng: NengLi) -> void:
 	# 吸水窗口重扫：把范围内、体型 ≤上限、非首领的鱼记成 instance_id 列表
 	# 阶梯质变（2026-11-29）：范围/可吞体型按当前档（原硬编码档 1）
 	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(&"kun_tun_tian_di"), 1)
-	var ban_ju: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
+	var ban_ju: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5,
+			yu.ZHUAN_SHU_SHANG_BEI)
 	var zui_da_ti: float = neng.dang_zhi(&"shu_zhi", dang)
 	var ids: Array = []
 	for node in yu.get_tree().get_nodes_in_group("yu_npc"):
@@ -329,15 +337,19 @@ static func _you_xuan_wo_mu_biao(yu, ban_ju: float) -> bool:
 
 static func _shi_fang_xuan_wo(yu, neng: NengLi, dang: int) -> bool:
 	# 深渊漩涡：5 秒内每帧把 8 身位内所有鱼朝玩家拉 1 身位/秒（首领也拉，但不吞）
+	# 批次 15 遗留修复：专属大招上限放宽到体长 ×4（8 身位设计不被 1.5 体长封顶误杀）
 	var ban_ju: float = yu.fan_wei_xiu_zheng(\
-			neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
+			neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5, yu.ZHUAN_SHU_SHANG_BEI)
 	if not _you_xuan_wo_mu_biao(yu, ban_ju):
 		return false  # 附近没有鱼：空放不扣冷却
 	yu.set_meta(META_XUAN_WO_SHENG_YU, maxf(0.0, neng.dang_zhi(&"chi_xu", dang)))
 	_qing_xuan_wo_rou_ji(yu)  # 重新施放：撕肉节拍从 0 重数
 	# v2 深渊漩涡：深渊漩涡环，宽度=判定直径，持续到窗口结束；缺资源回退旧漩涡
-	if TeXiaoKu.bo_ming(&"shen_yuan", yu.get_parent(), yu.global_position,
-			ban_ju * 2.0, {"chi_xu": float(yu.get_meta(META_XUAN_WO_SHENG_YU, 0.0))}) == null:
+	# 批次 8（2026-12-01）跟随：涡心出生在嘴尖，节点记进 META_XUAN_WO_TEX，每帧在 _geng_xin_xuan_wo 重贴
+	var xuan_tex := TeXiaoKu.bo_ming(&"jn_shen_yuan_xuan_wo", yu.get_parent(), yu.zui_jian_dian(),
+			ban_ju * 2.0, {"chi_xu": float(yu.get_meta(META_XUAN_WO_SHENG_YU, 0.0))})
+	yu.set_meta(META_XUAN_WO_TEX, xuan_tex)
+	if xuan_tex == null:
 		_bo_te_xiao(yu, &"xuan_wo", yu.global_position, 1.6)
 	return true
 
@@ -356,9 +368,15 @@ static func _geng_xin_xuan_wo(yu, neng: NengLi, delta: float) -> void:
 		_qing_xuan_wo_rou_ji(yu)
 	if yong <= 0.0:
 		return
+	# 批次 8（2026-12-01）：#23 同口径——每帧把涡心贴到当前嘴尖（玩家会游动，施放时取一次会脱节）
+	if yu.has_meta(META_XUAN_WO_TEX):
+		var xuan_tex = yu.get_meta(META_XUAN_WO_TEX) as Node2D
+		if xuan_tex != null and is_instance_valid(xuan_tex):
+			xuan_tex.global_position = yu.zui_jian_dian()
 	# 阶梯质变（2026-11-29）：拉力/半径按当前档（原硬编码档 1）
 	var dang := maxi(ZhangBen.dang_qian_zhu_dong_dang(&"shen_yuan_xuan_wo"), 1)
-	var ban_ju: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5)
+	var ban_ju: float = yu.fan_wei_xiu_zheng(neng.dang_zhi(&"ban_jing", dang) * _shen_wei(yu), 0.5,
+			yu.ZHUAN_SHU_SHANG_BEI)
 	var su: float = maxf(0.0, neng.dang_zhi(&"shu_zhi", dang)) * _shen_wei(yu) * yong
 	var xin: Vector2 = yu.zui_jian_dian()  # 落点 = 嘴尖（基础形态 = 中心）
 	for npc in _di_ren(yu):
@@ -406,7 +424,7 @@ static func _si_xuan_wo_rou(yu, ban_ju: float, xin: Vector2, yong: float, su: fl
 		for npc in _di_ren(yu):
 			if not _ke_chi(npc) or yu.global_position.distance_to(npc.global_position) > ban_ju:
 				continue
-			yu._zhuan_shu_shang_npc(npc, kou)
+			yu._zhuan_shu_shang_npc(npc, kou, 0.0, 0.0, false)  # 漩涡自带撕肉表现（下面 diao_rou+撕裂特效），入口不重复弹
 			if _ke_chi(npc):
 				npc.diao_rou(1, XUAN_WO_SI_ROU_TI_XING)
 				if yu.get_parent() != null:
@@ -427,6 +445,8 @@ static func _qing_xuan_wo_rou_ji(yu) -> void:
 	# 漩涡到点 / 卸下技能：撕肉计时节拍一并清掉，不留残留 meta
 	if yu != null and is_instance_valid(yu) and yu.has_meta(META_XUAN_WO_ROU_JI):
 		yu.remove_meta(META_XUAN_WO_ROU_JI)
+	if yu != null and is_instance_valid(yu) and yu.has_meta(META_XUAN_WO_TEX):
+		yu.remove_meta(META_XUAN_WO_TEX)
 
 
 # ---- 主动 3：吞星（星空吞星兽）----
@@ -465,18 +485,32 @@ static func _shi_fang_tun_xing(yu, neng: NengLi, dang: int) -> bool:
 			wu.queue_free()
 	yu.set_meta(META_TUN_XING_AN_CHANG, maxf(0.0, neng.dang_zhi(&"chi_xu", dang)))
 	# 星域领域（被动）：吞星后的暗场窗口内星域绕身（TASK-032），窗口结束自然淡出
+	# 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）；旧 bd_xing_yu_ling_yu 资源与注册保留
 	if ZhangBen.dang_qian_bei_dong_ceng(&"xing_yu_ling_yu") > 0:
-		TeXiaoKu.bo_bei_dong(&"xing_yu_ling_yu", yu, null,
-				{"chi_xu": maxf(0.1, neng.dang_zhi(&"chi_xu", dang)), "gen_sui": yu})
+		TeXiaoKu.bo_dan_guang_huan(yu, &"xing_yu_ling_yu", maxf(0.1, neng.dang_zhi(&"chi_xu", dang)))
 	# v2 吞星：暗场星尘在玩家身上炸开，尺寸随体长；缺资源回退旧电圈
 	# 批次 4 特效叠加：大号星爆 + 内芯暖白亮层 + 打击顿帧（吸收量在表里：档1 0.2→档3 0.4）
-	if TeXiaoKu.bo_ming(&"tun_xing", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 2.4) == null:
+	# 表现加强批（只动视觉层）：主爆/星云 ×1.5、内芯层带 mian_cd（原版被全局 CD 拦成单层才显得弱）、
+	# 叠连锁星纹二层变体 + 延迟 0.25 秒二次星爆错峰；星云 chi_xu 拉长陪衬暗场窗口
+	if TeXiaoKu.bo_ming(&"jn_tun_xing", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 3.6) == null:  # 批次27：本体层换序列帧贴图；批次18 五层错峰增强层保留不动
 		_bo_te_xiao(yu, &"dian_gan", yu.global_position, 1.5)
 	TeXiaoKu.bo_ming(&"tun_xing", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.2, {"tint": Color(1.0, 0.92, 0.7)})
+			TeXiaoKu.ti_kuan(yu) * 1.8, {"tint": Color(1.0, 0.92, 0.7), &"mian_cd": true})
+	TeXiaoKu.bo_ming(&"fb_lian_suo", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 2.8, {&"mian_cd": true})  # 二层变体：连锁星纹扫过星爆圈
 	TeXiaoZengQiang.bo(&"zq_tun_xing_yun", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 2.4, {"chi_xu": 0.6})  # 位图增强层：暗场星云（程序特效打底）
+			TeXiaoKu.ti_kuan(yu) * 3.6, {"chi_xu": 1.6})  # 位图增强层：暗场星云（加宽拉长，程序特效打底）
+	if yu.get_parent() != null:
+		# 三层错峰：0.25 秒后贴着玩家补一发二次星爆（免 CD 兜住同键高频叠层；鱼没了 tween 随树自灭）
+		var er_bao: Tween = yu.create_tween()
+		er_bao.tween_interval(0.25)
+		er_bao.tween_callback(func() -> void:
+			if yu != null and is_instance_valid(yu) and yu.is_inside_tree() \
+					and yu.get_parent() != null:
+				TeXiaoKu.bo_ming(&"tun_xing", yu.get_parent(), yu.global_position,
+						TeXiaoKu.ti_kuan(yu) * 2.4,
+						{"tint": Color(1.0, 0.92, 0.7), &"mian_cd": true}))
 	VfxImpact.da_ji(yu, 1, Vector2.RIGHT, &"ji_neng")
 	return true
 

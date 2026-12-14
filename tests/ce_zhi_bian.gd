@@ -13,7 +13,7 @@ var _wan_jia_xu := 0  # 每场玩家横向错开：老玩家不销毁（防特�
 
 
 func _ready() -> void:
-	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关饥饿时钟：断言精确体型
+	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关账本时钟：断言精确体型
 	await _pao()
 	YinXiang.ting_bgm()
 	YinXiang.quan_ting()
@@ -249,7 +249,7 @@ func _pao() -> void:
 	_dui(yuan_yu.contains("&\"ban_jiao_kuo\""), "yu：石化档 3 扇形加宽接线")
 	_dui(yuan_yu.contains("_lian_tun_ji_shu()"), "yu：吞食入口挂连吞计数")
 	_dui(yuan_yu.contains("LIAN_TUN_JIA_SU"), "yu：连锁狂热咬速接线")
-	_dui(yuan_yu.contains('bool(mu.get("jiao_xue_wu_shi"))'), "yu：连锁收割跳过教学鱼（稻草人保险丝不被拽进嘴）")
+	_dui(yuan_yu.contains('mu.get("jiao_xue_wu_shi") == true'), "yu：连锁收割跳过教学鱼（首局教学预排布鱼保险丝不被拽进嘴；批次41 起 bool(get) 统一换 null 安全 ==true 口径）")
 	var yuan_shu := FileAccess.get_file_as_string("res://scripts/shu_zhi.gd")
 	_dui(yuan_shu.contains("LIAN_TUN_MU_BIAO"), "shu_zhi：连吞狂热常量就位")
 

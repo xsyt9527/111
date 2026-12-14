@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS: 夹具：机械船在场且未沉
+  PASS: 夹具：放电前机械船电麻条为 0
+  PASS: 夹具：放电前玩家账本电麻条为 0
+  PASS: 放电链路走完：机械船满条失控触发（jia_dian_ma 双参签名兼容）
+  PASS: 施放函数后半段走完：放电闪蓝表现已置位（call 后无中断）
+  PASS: 只打别人：玩家账本电麻条不被自己的放电误电
+Results: 6 passed, 0 failed

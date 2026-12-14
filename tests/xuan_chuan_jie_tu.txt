@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5050 Laptop GPU
+
+jie_tu D:/新游戏001/jie_tu/xuanchuan_01_zhu_jie_mian.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_02_ju_nei_kai_ju.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_03_cheng_zhang_dui_bi.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_04_jin_hua_mian_ban.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_05_da_wang_wu_zei.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_06_ji_qi_chuan.png cuo_wu=0
+qi_dian_fang_chu=true
+jie_tu D:/新游戏001/jie_tu/xuanchuan_07_qi_dian_tan_suo.png cuo_wu=0
+hai_xiao_fang_chu=true
+jie_tu D:/新游戏001/jie_tu/xuanchuan_08_yun_xing_hai_xiao.png cuo_wu=0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+jie_tu D:/新游戏001/jie_tu/xuanchuan_09_tu_jian_yu.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_10_ren_wu_zhi_jian.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_11_qian_xi_da_jun.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/xuanchuan_12_mei_ri_tiao_zhan.png cuo_wu=0
+xuan_chuan_jie_tu_wan_bi

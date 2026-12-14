@@ -5,17 +5,20 @@ extends Node2D
 const DI_TU_MEI_GE := Vector2(1376.0, 768.0)  # 3×3 拼图单格尺寸（源图原生 1376×768）；无限世界的块与它同尺寸
 const DI_TU_CHI_CUN := Vector2(4128.0, 2304.0)  # 祖海整图尺寸：核心九宫的边界，也是外海原点参照
 const HUAN_FANG_WU_DI_SHI_JIAN := 0.9  # （换房免伤旧口径，xu_yao_huan_fang_wu_di 纯函数仍读它）
-const REN_LEI_QUAN_TU_ZOOM := 0.85  # 人类战取景上限（zoom 越小看得越多）：动态取景不会比这更近
-const QUAN_TU_LIMIT := Rect2(Vector2.ZERO, DI_TU_CHI_CUN)  # 九图演出/祖海内人类战的全图 limit
+const REN_LEI_QUAN_TU_ZOOM := 0.85  # （批次 77 已弃用）旧人类战取景上限——zoom 改为只由玩家体型决定
+const QUAN_TU_LIMIT := Rect2(Vector2.ZERO, DI_TU_CHI_CUN)  # 祖海内人类战的全图 limit
 const WAI_HAI_MING := ["远海", "荒海", "渊海", "无尽深渊"]  # 外海分层名（按环数 1/2/3/4+）
-const SHI_JIAO_MEI_JI := 0.0  # TASK-019：固定探索镜头 1.0 倍，体型增长不再被镜头拉远抵消
-const SHI_JIAO_FENG_DING := 2.0  # 可见范围最多拉到 2 倍（保留旧上限语义；当前系数为 0 时恒 1.0）
-const SHI_JIAO_FENG_DING_JI := 10  # Lv.10 封顶：等级无上限，镜头必须有上限，否则地图会缩成一点
+# 批次 68（2026-12-07 玩家实测「到后面一只鱼占半个屏幕」）：镜头改体型口径——
+# 旧口径按等级每级 ×1.04、Lv.10 封顶 ×1.4，等级封顶后镜头不再跟体型；改为按账本当前体型线性映射：
+# 体型 1 档（初始 1.0）→ 1.0 倍；顶格体型 100 → 1.0 + 1.0 × 1.5 = 2.5 倍（用户口径「体型倍率 ×1.5」）；
+# 超出顶格（进化/无尽放大体型）继续放大，3.0 封顶——后期单鱼不超过屏幕高度约 1/4
+const SHI_JIAO_TI_XING_DING_GE := 100.0  # 体型口径顶格：账本体型 1.0 起步，等级上限 Lv.99 对应 100（测试口径顶格）
+const SHI_JIAO_TI_XING_XI_SHU := 1.5  # 批次 68 用户口径：体型从 1.0 到顶格，可见范围线性 ×1.5
+const SHI_JIAO_FENG_DING := 3.0  # 批次 68：可见范围封顶从 2.0 放宽到 3.0（顶格 2.5 倍起步，顶格以上还有余量）
 const JI_QI_CHUAN_CHANGJING := preload("res://scenes/JiQiChuan.tscn")  # 人类战 Boss 蓝图
-const DI_TU_PIN_JIE_YAN_CHU := preload("res://scripts/di_tu_pin_jie_yan_chu.gd")  # 人类战九图拼合演出（1A+2A）
 const HUD_CENG_MING := [
-	"JingYanTiao", "TiXingUI", "JiEUI", "XiaoHuaUI", "KongZhiUI",
-	"ShiJianUI", "BossUI", "XiaoXiUI", "UI", "NengLiUI", "XiaoDiTuUI",
+	"JingYanTiao", "TiXingUI", "XiaoHuaUI", "KongZhiUI",
+	"ShiJianUI", "BossUI", "XiaoXiUI", "UI", "NengLiUI",
 ]  # 演出期间要藏的 HUD 层：名字固定，漏一个就会在超级视角里露出读数
 const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # A 核心数值表
 const SHOU_JU_JIAO_BEN := preload("res://scripts/shou_ju_jiao_ben.gd")  # C 首局 10 分钟节奏脚本
@@ -45,8 +48,6 @@ const DI_TU_MING := [
 @onready var yu_qun: YuQun = $YuQun  # 鱼群生成器：决战期由 Main 通知停刷（只停新增，不清存量）
 @onready var yao_gan: YaoGan = $UI/YaoGan  # 虚拟摇杆（只给方向，不给速度）
 @onready var ti_xing_label: Label = $TiXingUI/TiXingLabel  # 体型数字（替代退役的血条）
-@onready var ji_e_label: Label = $JiEUI/JiELabel  # 饥饿数字：低于 20 变红示警
-@onready var ji_e_tiao: TextureProgressBar = $JiEUI/JiETiao  # 饥饿条（贴图条：空槽+填充）
 @onready var xiao_hua_label: Label = $XiaoHuaUI/XiaoHuaLabel  # 消化槽读数
 @onready var xiao_hua_tiao: ProgressBar = $XiaoHuaUI/XiaoHuaTiao  # 消化槽进度条
 @onready var kong_zhi_dian: TextureRect = $KongZhiUI/DianMaTuBiao  # 电麻状态图标（被控制时亮）
@@ -56,16 +57,16 @@ const DI_TU_MING := [
 @onready var boss_label: Label = $BossUI/BossLabel  # Boss 名称（人类战才显示）
 @onready var boss_tiao: TextureProgressBar = $BossUI/BossTiao  # Boss 血条（贴图条）
 @onready var xiao_xi_label: Label = $XiaoXiUI/XiaoXiLabel  # 大事件横幅（降临/体型不足）
-@onready var xiao_di_tu: XiaoDiTu = $XiaoDiTuUI/XiaoDiTu  # 上帝视角小地图：开局按读档透明度应用
 var ji_qi_chuan: JiQiChuan = null  # 人类战机器船：生成后 Main 持有，胜利判定与血条都读它
+var _wu_jin_chao: Node = null  # 批次 38：无尽船潮调度器（选「进入无尽模式」才创建；结束/死亡后拆走）
 var _jing_sha: YuNpc = null  # 祭坛首领（鲸鲨）：8 分钟内打到残血 → 机器船提前降临
+var _da_wang_wu_zei: YuNpc = null  # 批次 37：当前大王乌贼（乌贼战进行中的互斥标志，随机事件调度器读）
+# 批次 48：无尽 boss 层遭遇的 boss（WuJinChao 进 boss 层时注入、击杀/脱战收口清空；
+# 互斥标志供乌贼/利维坦/随机事件调度器挂起普通判定，血条复用现成 boss 血条）
+var _wu_jin_boss_ceng: YuNpc = null
 var _yi_ti_shi_boos := false  # 第 6 分钟的巨影位置提示只弹一次
-var yan_chu_zhong := false  # 九图拼合演出期间：锁输入 + 不吃不发招 + 暂不接管相机
-var _yi_fang_jiu_tu_yan_chu := false  # 三次遭遇：九图演出只在第一艘降临前放一次
-var _yan_chu_qian_qi_pao_ke_jian := true  # TASK-028：演出前装饰气泡层的可见性，结束还原
-var _yan_chu_qian_she_zhi_ke_jian := true  # TASK-028：演出前设置按钮层的可见性，结束还原
 var tou_ding_xue_tiao: Node2D = null  # 玩家头顶体型血条（演出时一起藏）
-var dang_qian_fang_jian := 4  # 当前房间镜像（0..8）：小地图高亮用；出祖海后为 -1
+var dang_qian_fang_jian := 4  # 当前房间镜像（0..8）；出祖海后为 -1
 var dang_qian_kuai := Vector2i(1, 1)  # 当前块（无限世界，2026-11-29）：四向无界；祖海内与房间号一一对应
 var _shen_hai_di_pan: Node2D = null  # 无限深海底色层（z=-20，海图之下）
 var _yuan_hai_an_ceng: Node2D = null  # 远海渐暗层（z=3，鱼之上、技能特效之下）
@@ -84,6 +85,8 @@ func _ready() -> void:
 	ZhangBen.sheng_ji.connect(_on_sheng_ji_zao_yu)
 	# 帮吃成长（2026-11-29）：吞鱼到档弹横幅提示（涨的是档位，技能效果即时刷新走老信号）
 	ZhangBen.bang_chi_cheng_zhang.connect(_on_bang_chi_cheng_zhang)
+	# 批次 42（2026-12-05）：技能套装新激活/升档 → 横幅「套装激活：冰渊之握 2件」
+	ZhangBen.tao_zhuang_ji_huo.connect(_on_tao_zhuang_ji_huo)
 	yu.zhu_dong_yi_shi_fang.connect(_yu_ji_neng_la_yuan)
 	yu.miao_zhun_gai_bian.connect(_on_yu_miao_zhun_gai_bian)  # 脱手选位：进/退瞄准态（E1）  # 放主动技：通用技轻拉远 / 专属技时停演出
 	YinXiang.bo_bgm(&"tan_suo")  # 局内探索曲：从选择页的深海摇篮切过来
@@ -107,8 +110,68 @@ func _ready() -> void:
 	var zhi_wu := get_node_or_null(^"ZhiWuQun")
 	if zhi_wu != null and zhi_wu.has_method(&"kai_qi_wu_xian"):
 		zhi_wu.kai_qi_wu_xian()  # 植物分块生成：外海块按块种子确定性重生成
-	# 小地图透明度：读档值开局生效（设置面板拖动时另行即时推送）
-	xiao_di_tu.she_tou_ming_du(CunDang.xiao_di_tu_tou_ming)
+	# 批次 36（2026-12-04）：随机事件调度器——账本时钟驱动，45~90 秒一掷；
+	# 船战/鲸鲨战期间不触发不计时（顺延），效果全部走「标记 + 还原」
+	var sui_ji: Node = preload("res://scripts/sui_ji_shi_jian.gd").new()
+	sui_ji.name = "SuiJiShiJian"
+	sui_ji.wan_jia = yu
+	sui_ji.yu_qun_guan = yu_qun
+	sui_ji.zhu_chang = self
+	add_child(sui_ji)
+	# 批次 37（2026-12-04）：大王乌贼遭遇调度器——中档自然 boss（Lv.15 起，2~3 分钟一判 25%）；
+	# 与船战/鲸鲨战/随机事件互斥（占用顺延），败退发奖励三件套并进 5 分钟冷却，游走脱战无冷却
+	var zei_guan: Node = preload("res://scripts/wu_zei_zao_yu.gd").new()
+	zei_guan.name = "WuZeiZaoYu"
+	zei_guan.wan_jia = yu
+	zei_guan.zhu_chang = self
+	zei_guan.sui_ji_guan = sui_ji
+	add_child(zei_guan)
+	# 批次 47（2026-12-05）：深渊利维坦遭遇调度器——巡猎型顶配 boss（Lv.25 起/无尽 ≥8 层；
+	# 在几个海区之间游弋，玩家进入其巡猎半径才正式开战）；与船战/鲸鲨/乌贼/随机事件互斥
+	var li_guan: Node = preload("res://scripts/sheng_dan_diao_du.gd").new()
+	li_guan.name = "ShengDanDiaoDu"
+	li_guan.wan_jia = yu
+	li_guan.zhu_chang = self
+	li_guan.sui_ji_guan = sui_ji
+	add_child(li_guan)
+	# 批次 41（2026-12-05）：区域专属物件管理器——珍珠矿刷点（每海区 1~2 个，
+	# 咬破开采掉 3~8 颗珍珠走 ZhenZhu 入账，冷却重生）+ 热泉喷口（热泉鱼强化点）
+	var kuang_guan: Node = preload("res://scripts/qu_yu_wu_guan.gd").new()
+	kuang_guan.name = "QuYuWuGuan"
+	add_child(kuang_guan)
+	# 批次 54（2026-12-06）：区域精英巢——祖海九宫每海区一处固定巢穴，常驻一只区域精英鱼
+	# （本区专属鱼放大 1.3~1.5× + 游速 ×1.2 + 鱼王口径强化）；击杀必掉珍珠 8~15 颗
+	# + 图鉴精英标记，巢穴 90 秒冷却后重置；每巢单槽位，同区结构性唯一
+	var chao_guan: Node = preload("res://scripts/jing_ying_chao.gd").new()
+	chao_guan.name = "JingYingChao"
+	chao_guan.zhu_chang = self
+	add_child(chao_guan)
+	# 批次 40（2026-12-05）：连击系统 + 动态任务板——只有真局（Main.tscn 本体运行，
+	# scene_file_path 命中）才启用：测试夹具 set_script 装配的假主场景不启用，
+	# 旧测试的经验/进度断言零影响。完成/档位横幅的监听也挂在这里。
+	if scene_file_path == "res://scenes/Main.tscn":
+		var lian_guan := get_node_or_null("/root/LianJi")
+		if lian_guan != null:
+			lian_guan.kai_qi()
+			lian_guan.dang_wei_sheng_ji.connect(_on_lian_dang_wei_sheng_ji)
+		var ren_wu_guan := get_node_or_null("/root/RenWuBan")
+		if ren_wu_guan != null:
+			ren_wu_guan.kai_qi()
+			ren_wu_guan.ren_wu_wan_cheng.connect(_on_ren_wu_wan_cheng)
+		# 批次 44（2026-12-05）：成就珍珠奖励 + 图鉴集齐海区奖励——横幅播报
+		CunDang.cheng_jiu_da_cheng.connect(_on_cheng_jiu_da_cheng)
+		CunDang.hai_qu_ji_qi_da_cheng.connect(_on_hai_qu_ji_qi)
+		# 批次 66（2026-12-07）：图鉴首次收录珍珠奖励——同一横幅组件播报
+		CunDang.tu_jian_shou_lu_jiang_li.connect(_on_tu_jian_shou_lu)
+	# 批次 46（2026-12-05）：每日挑战短局——开局播词缀横幅；「机械提前」词缀把首艘船门槛降为 0，
+	# 这里按开局门槛补一次遭遇检测：达标直接降临（普通局恒走 chuan_zao_yu_ke_qi 原门槛，不受影响）
+	if MeiRiTiaoZhan.zhan_zhong:
+		_on_sheng_ji_zao_yu(0)
+		var ci_ming: Array[String] = []
+		for id in MeiRiTiaoZhan.ci_zhui:
+			ci_ming.append(str(MeiRiTiaoZhan.zhao_ci_zhui(id).get("ming", id)))
+		_xian_shi_xiao_xi("每日挑战 %d 秒！词缀：%s" % [
+				int(MeiRiTiaoZhan.SHI_CHANG_MIAO), " ＋ ".join(ci_ming)])
 
 
 func _geng_xin_kong_zhi_tu_biao() -> void:
@@ -122,6 +185,48 @@ func _geng_xin_kong_zhi_tu_biao() -> void:
 			shou_kong and ZhangBen.kong_zhi_lei_xing == &"dian_ma", mai)
 	_geng_xin_zhuang_tai_ka(kong_zhi_du, du,
 			shou_kong and ZhangBen.kong_zhi_lei_xing == &"du_yun", mai)
+	_bu_ju_zhuang_tai_ka()  # 批次60：可见张数/视口变化时把状态卡铺到画面底部中央（横竖排自适应）
+
+
+# 批次60：状态卡底部居中挂点参数——避让左下摇杆（底板圆心 180,屏底-180 半径 120）与右下技能钮带，
+# 只占画面正下方中央地带；边距 10px 落在用户要求的 8~12px 区间
+const ZHUANG_TAI_KA_BIAN_JU := 10.0  # 贴屏底边距
+const ZHUANG_TAI_KA_JIAN_JU := 16.0  # 横/竖排卡片间距
+const ZHUANG_TAI_HENG_PAI_XIAN := 2  # 横排张数上限：超过转竖排（当前电麻/毒晕 2 张恒横排）
+
+
+func _bu_ju_zhuang_tai_ka() -> void:
+	# 批次60：电麻/毒晕状态卡从屏左上（消化条旁）改挂「游戏画面居中正下方」——
+	# 场景里锚点已定 (0.5,1.0) 底边居中；这里按可见张数铺排：1 张居中、2 张横排、
+	# 更多转竖排（横竖排随图标数自适应），窗口尺寸变化下一帧自动跟手。
+	var ka_lie: Array[TextureRect] = []
+	if kong_zhi_dian != null and kong_zhi_dian.visible:
+		ka_lie.append(kong_zhi_dian)
+	if kong_zhi_du != null and kong_zhi_du.visible:
+		ka_lie.append(kong_zhi_du)
+	if ka_lie.is_empty():
+		return
+	var ka_gao := ka_lie[0].size.y
+	var ka_kuan := ka_lie[0].size.x
+	var shu := ka_lie.size()
+	var shu_pai := shu > ZHUANG_TAI_HENG_PAI_XIAN
+	var zong_chang := float(shu) * (ka_gao if shu_pai else ka_kuan) \
+			+ float(shu - 1) * ZHUANG_TAI_KA_JIAN_JU
+	for i in shu:
+		var ka := ka_lie[i]
+		if shu_pai:
+			var ding: float = -(ZHUANG_TAI_KA_BIAN_JU + zong_chang) \
+					+ float(i) * (ka_gao + ZHUANG_TAI_KA_JIAN_JU)
+			ka.offset_left = -ka_kuan * 0.5
+			ka.offset_right = ka_kuan * 0.5
+			ka.offset_top = ding
+			ka.offset_bottom = ding + ka_gao
+		else:
+			var zuo: float = -zong_chang * 0.5 + float(i) * (ka_kuan + ZHUANG_TAI_KA_JIAN_JU)
+			ka.offset_left = zuo
+			ka.offset_right = zuo + ka_kuan
+			ka.offset_top = -(ZHUANG_TAI_KA_BIAN_JU + ka_gao)
+			ka.offset_bottom = -ZHUANG_TAI_KA_BIAN_JU
 
 
 func _geng_xin_zhuang_tai_ka(ka: TextureRect, liang: float, bei_kong: bool, mai: float) -> void:
@@ -161,15 +266,10 @@ func _process(delta: float) -> void:
 			if t >= 1.0:
 				_man_fang_jie_dong()
 	# 每帧只转发方向：转多快、游多快由鱼按体型自己算，Main 不掺和运动细节
-	# 九图演出期间强制零输入：玩家鱼自己也会在 _process 里提前返回
 		# 脱手瞄准中（E1）摇杆归指示器管：即使树没暂停（设置面板关掉后的边角情况），鱼也不能动
-	yu.fang_xiang = Vector2.ZERO if (yan_chu_zhong or yu.zai_miao_zhun()) else _du_qu_fang_xiang()
+	yu.fang_xiang = Vector2.ZERO if yu.zai_miao_zhun() else _du_qu_fang_xiang()
 	# 等级由经验条的 DengJiLabel 显示；这里只报当前体型（血量）/上限，受伤回血一眼可见
 	ti_xing_label.text = "体型 %.1f/%.1f" % [ZhangBen.dang_qian_ti_xing, ZhangBen.ti_xing_shang_xian()]
-	# 饥饿：账本每帧扣，这里只读不写；低于 20 变红，提醒“该找东西吃了”
-	ji_e_tiao.value = ZhangBen.ji_e
-	ji_e_label.text = "饥饿 %d/%d" % [int(ZhangBen.ji_e), int(ZhangBen.JI_E_SHANG_XIAN)]
-	ji_e_label.modulate = Color(1.0, 0.45, 0.45) if ZhangBen.ji_e < 20.0 else Color.WHITE
 	# 消化槽：第一口的进度；肚子里没东西就不显示百分比
 	if yu.xiao_hua_jin_du > 0.0:
 		xiao_hua_tiao.value = yu.xiao_hua_jin_du * 100.0
@@ -180,35 +280,38 @@ func _process(delta: float) -> void:
 	# 电麻/毒晕：状态图标显示（条在涨 → 渐亮；被控制 → 高亮脉动），不再用进度条/读数
 	_geng_xin_kong_zhi_tu_biao()
 	# 相机跟随玩家；无限世界（2026-11-29）：探索不设 limit 四向延伸，人类战临时按战区取景
-	# 演出期间相机由 DiTuPinJieYanChu 接管，这里不要再每帧抢回来
-	if not yan_chu_zhong:
-		if _zai_ren_lei_zhan():
-			# 决战取景：先恢复战区 limit，再彻底清零 offset。
-			# 旧版固定 offset=(0,-260) 会让 Camera2D 绕过 limit 上移画面，向上游就看到背景外灰区；
-			# 现在中心由纯函数按地图可见矩形夹取，offset 必须保持 0。
-			_suo_zhan_qu()
-			camera.offset = Vector2.ZERO
-			# 决战直接取景（关闭平滑）：玩家/船贴地图边缘时避免相机滞后半拍露出灰边
-			camera.position_smoothing_enabled = false
-			_ying_yong_ren_lei_qu_zhuang()
-		else:
-			camera.global_position = yu.global_position
-			camera.offset = Vector2.ZERO
-			# 普通探索（含船沉后的收尾）解除全部 limit：把人类战借用的战区取景归还给无限世界
-			_jie_chu_limit()
-			camera.position_smoothing_enabled = true
-			# 镜头拉远：等级越高看得越远（范围 ×(1+0.1×等级)，Lv.10 封顶 2.0×）
-			# Camera2D.zoom 是放大倍数，>1 看得更少；范围 ×N 等价于 zoom ÷N
-			# 专属技演出镜头（拉远/停留/滑回）在跑、或大招慢放恢复中时不抢 zoom：否则解冻当帧就被拍回基准，停留和滑回全白做（批次 F 修）
-			if not _man_fang_zhong and (_yan_chu_jing_tou_tui == null or not _yan_chu_jing_tou_tui.is_valid()):
-				camera.zoom = Vector2.ONE / _shi_jiao_bei()
-		if not _zai_ren_lei_zhan():
-			# 无限世界（2026-11-29）：块号变化才报区域名——祖海报九宫名，外海报「层 · 方向」
-			var kuai := kuai_hao(yu.global_position)
-			if kuai != dang_qian_kuai:
-				dang_qian_kuai = kuai
-				dang_qian_fang_jian = qu_yu_pian(yu.global_position) if _zai_zu_hai(kuai) else -1
-				_xian_shi_xiao_xi("进入 " + qu_yu_ming(yu.global_position))
+	if _zai_ren_lei_zhan():
+		# 决战取景：先恢复战区 limit，再彻底清零 offset。
+		# 旧版固定 offset=(0,-260) 会让 Camera2D 绕过 limit 上移画面，向上游就看到背景外灰区；
+		# 现在中心由纯函数按地图可见矩形夹取，offset 必须保持 0。
+		_suo_zhan_qu()
+		camera.offset = Vector2.ZERO
+		# 批次 22：船战取景平滑化（用户反馈「打着打着，游到某些地方视角会切一下」）。
+		# 根因：旧版关 smoothing + 每帧直拍中心/zoom——玩家跨祖海边界时 _zhan_qu() 从
+		# 全图 QUAN_TU_LIMIT 切到以玩家为中心的虚拟区，clamp 出的中心一帧最多跳半图宽，
+		# 直拍让这个跳变原样上屏。改法：与探索分支同口径——保持平滑开启只写目标位置，
+		# zoom 走同系数 lerp 收敛；目标点瞬跳被平滑拉成连续运镜，船战全程无突变，
+		# 也不在战斗中 reset_smoothing（_on_jie_duan_gai_bian 的瞬拍已一并移除）。
+		camera.position_smoothing_enabled = true
+		_ying_yong_ren_lei_qu_zhuang()
+	else:
+		camera.global_position = yu.global_position
+		camera.offset = Vector2.ZERO
+		# 普通探索（含船沉后的收尾）解除全部 limit：把人类战借用的战区取景归还给无限世界
+		_jie_chu_limit()
+		camera.position_smoothing_enabled = true
+		# 跟随速度随移速自适应（2026-12-06，用户反馈「走着走着人物不在画面中心」）：
+		# 场景里固定 position_smoothing_speed=8，快游时相机拖尾，人物甩向移动方向前方；
+		# 滞后距离 ≈ 速度 ÷ 平滑速度，按当前速度把平滑速度抬到 v÷40，保证滞后 ≤40px。
+		# 静止时回到 8 的原手感；船战分支不走这里（保留连续运镜的刻意平滑）。
+		camera.position_smoothing_speed = clampf(yu.dang_qian_su_du / 40.0, 8.0, 30.0)
+		# 镜头拉远：体型越大看得越远（批次 68：1 档 1.0× → 顶格 2.5×，3.0 封顶，单鱼 ≤ 屏高 1/4）
+		# Camera2D.zoom 是放大倍数，>1 看得更少；范围 ×N 等价于 zoom ÷N
+		# 专属技演出镜头（拉远/停留/滑回）在跑、或大招慢放恢复中时不抢 zoom：否则解冻当帧就被拍回基准，停留和滑回全白做（批次 F 修）
+		if not _man_fang_zhong and (_yan_chu_jing_tou_tui == null or not _yan_chu_jing_tou_tui.is_valid()):
+			# 批次 10：lerp 平滑收敛到基准——船战取景（zoom 0.85）退出、升级拉远都不再瞬跳
+			#（用户反馈「打完机械船视角被拉小」：0.85 直接拍回 1.0，视野瞬间缩一截）
+			camera.zoom = camera.zoom.lerp(Vector2.ONE / _shi_jiao_bei(), 0.08)
 	_zou_zhen_ping(delta)  # 震屏（2026-11-27）：在上面把 offset 归零之后再抖，否则每帧被冲掉
 	_zou_fang_xiang_zhen_ping(delta)  # 定向微震（2026-11-28）：同理，叠在随机震屏之后
 	_geng_xin_zhong_ju_hud()
@@ -263,18 +366,42 @@ func _zou_fang_xiang_zhen_ping(delta: float) -> void:
 func _geng_xin_zhong_ju_hud() -> void:
 	# 终局 HUD：遭遇进度 + Boss 血条——只读账本与船节点，不反写状态
 	# 三次遭遇（2026-11-29）：不再有倒计时（无超时判负），时间位改报沉船进度
-	var qian_zhui := "人类战 " if ZhangBen.jie_duan == ZhangBen.JieDuan.REN_LEI_ZHAN else "遨游 "
-	shi_jian_label.text = "%s%s · 机械船 %d/3" % [qian_zhui,
-			ZhangBen.ge_shi_shi_jian(ZhangBen.ju_nei_shi_jian), ZhangBen.yi_chen_chuan]
-	shi_jian_label.modulate = Color.WHITE
+	# 批次 38：无尽期时间位改报「层号 + 无尽击沉数」（沉船进度 n/5 读数对无尽无意义）
+	# 批次 46：每日挑战短局——时间位改报挑战倒计时，最后 10 秒染红
+	if MeiRiTiaoZhan.zhan_zhong:
+		shi_jian_label.text = "每日挑战 剩余 %s" % ZhangBen.ge_shi_shi_jian(MeiRiTiaoZhan.sheng_yu_miao)
+		shi_jian_label.modulate = Color(1.0, 0.55, 0.45) if MeiRiTiaoZhan.sheng_yu_miao <= 10.0 \
+				else Color.WHITE
+	elif ZhangBen.wu_jin_zhong:
+		shi_jian_label.text = "无尽 %s · 第 %d 层 · 击沉 %d" % [
+				ZhangBen.ge_shi_shi_jian(ZhangBen.ju_nei_shi_jian),
+				ZhangBen.wu_jin_ceng, ZhangBen.wu_jin_ji_sha_chuan]
+	else:
+		var qian_zhui := "人类战 " if ZhangBen.jie_duan == ZhangBen.JieDuan.REN_LEI_ZHAN else "遨游 "
+		shi_jian_label.text = "%s%s · 机械船 %d/%d" % [qian_zhui,
+				ZhangBen.ge_shi_shi_jian(ZhangBen.ju_nei_shi_jian),
+				ZhangBen.yi_chen_chuan, JiQiChuan.CHUAN_XING_MING.size()]
+	if not MeiRiTiaoZhan.zhan_zhong:
+		shi_jian_label.modulate = Color.WHITE
 	var you_chuan := is_instance_valid(ji_qi_chuan) and not ji_qi_chuan.si_le
-	boss_label.visible = you_chuan
-	boss_tiao.visible = you_chuan
+	# 批次 48：无尽 boss 层——船不在场时血条让给 boss 层遭遇（复用现成 boss 血条，读体型血池口径）
+	var you_boss_ceng := _wu_jin_boss_ceng != null and is_instance_valid(_wu_jin_boss_ceng) \
+			and not _wu_jin_boss_ceng.si_le
+	boss_label.visible = you_chuan or you_boss_ceng
+	boss_tiao.visible = you_chuan or you_boss_ceng
 	if you_chuan:
 		boss_tiao.max_value = ji_qi_chuan.zui_da_xue
 		boss_tiao.value = ji_qi_chuan.xue
 		boss_label.text = "%s %d/%d" % [ji_qi_chuan.chuan_ming(),
 				int(ji_qi_chuan.xue), int(ji_qi_chuan.zui_da_xue)]
+	elif you_boss_ceng:
+		boss_tiao.max_value = maxf(_wu_jin_boss_ceng.tixing_chu_shi, 1.0)
+		boss_tiao.value = maxf(_wu_jin_boss_ceng.tixing, 0.0)
+		var boss_ming := "深海巨兽"
+		if _wu_jin_boss_ceng.yu_zhong != null:
+			boss_ming = str(_wu_jin_boss_ceng.yu_zhong.ming_zi)
+		boss_label.text = "%s %d/%d" % [boss_ming,
+				int(_wu_jin_boss_ceng.tixing), int(_wu_jin_boss_ceng.tixing_chu_shi)]
 	# 首次逼近 Lv.5 门槛前给一次指引：鲸鲨还活着就告诉玩家东南有硬仗（顺便攒等级）
 	if not _yi_ti_shi_boos and is_instance_valid(_jing_sha) and not _jing_sha.si_le \
 			and ZhangBen.ju_nei_shi_jian >= BOOS_TI_SHI_SHI_JIAN:
@@ -295,18 +422,35 @@ func _sheng_cheng_jing_sha() -> void:
 	_jing_sha.xian_ding_qu = fang_jian_qu(8)
 	add_child(_jing_sha)
 	_jing_sha.bei_ji_bai.connect(_on_jing_sha_bei_ji_bai)
+	# 批次69：鲸鲨开局常驻祭坛 → 任务板放行「击杀鲸鲨」依赖（在场即可上板）
+	var ren_wu69 := get_node_or_null("/root/RenWuBan")
+	if ren_wu69 != null and ren_wu69.has_method("zai_chang_bian"):
+		ren_wu69.zai_chang_bian(&"jing_sha", true, _jing_sha)  # 批次72：携带实体引用供追踪箭头
 	# 开局不再放全屏漩涡门（用户拍板：进游戏的开场特效没必要）；首领已固定盘踞东南房间
 
 
 func _on_jing_sha_bei_ji_bai() -> void:
 	# 鲸鲨 = 普通世界首领（2026-11-29 三次遭遇重做：不再联动「提前开战」）
 	_jing_sha = null
-	_xian_shi_xiao_xi("鲸鲨败退！它的领地归你了")
+	# 批次 40：任务板「击杀鲸鲨」事件（不在树时静默跳过）
+	var ren_wu_guan := get_node_or_null("/root/RenWuBan")
+	if ren_wu_guan != null:
+		ren_wu_guan.ji_sha_jing_sha()
+		# 批次69：鲸鲨退场撤回依赖——死后不再抽「击杀鲸鲨」任务（防死局任务挂着）
+		if ren_wu_guan.has_method("zai_chang_bian"):
+			ren_wu_guan.zai_chang_bian(&"jing_sha", false)
+	# 批次 39：鲸鲨击杀必掉大额珍珠（boss 掉落线；珍珠系统不在树时静默跳过）
+	var zhen := get_node_or_null("/root/ZhenZhu")
+	if zhen != null:
+		zhen.bi_diao(zhen.JING_SHA_DI_DIAO)
+		_xian_shi_xiao_xi("鲸鲨败退！它的领地归你了，掉落 %d 颗珍珠" % zhen.JING_SHA_DI_DIAO)
+	else:
+		_xian_shi_xiao_xi("鲸鲨败退！它的领地归你了")
 
 
 func _on_sheng_ji_zao_yu(_xin_deng_ji: int) -> void:
-	# 三次遭遇触发器：每次升级检测体型门槛——达标且当前无船/无演出 → 降临下一艘
-	if yan_chu_zhong or is_instance_valid(ji_qi_chuan):
+	# 三次遭遇触发器：每次升级检测体型门槛——达标且当前无船 → 降临下一艘
+	if is_instance_valid(ji_qi_chuan):
 		return
 	if ZhangBen.chuan_zao_yu_ke_qi():
 		ZhangBen.kai_shi_ren_lei_zhan()  # 广播 jie_duan_gai_bian → _on_jie_duan_gai_bian
@@ -318,89 +462,60 @@ func _on_bang_chi_cheng_zhang(neng: NengLi, xin_dang: int) -> void:
 	_xian_shi_xiao_xi("%s 吃出感觉了：Lv.%d" % [neng.ming_zi, xin_dang])
 
 
+func _on_tao_zhuang_ji_huo(xin_xi: Dictionary) -> void:
+	# 批次 42：套装新激活/升档横幅（xiang = {"ming_zi": "冰渊之握", "dang": 2}）——
+	# HUD 展示口径：激活瞬间全屏横幅一次，套装状态由技能栏与后续效果持续可感
+	# 批次59：横幅配套装图标（B4 128px，按套装名反查系→图标路径）；缺图回退纯文字横幅
+	var xi := TaoZhuang.xi_of_ming(String(xin_xi.get("ming_zi", "")))
+	var tu: Texture2D = null
+	var tu_lu := TaoZhuang.tu_biao_lu(xi)
+	if tu_lu != "" and ResourceLoader.exists(tu_lu):
+		tu = load(tu_lu) as Texture2D
+	_xian_shi_xiao_xi("套装激活：%s %d件" % [xin_xi.get("ming_zi", "?"), int(xin_xi.get("dang", 0))], tu)
+	# 批次58：C3 套装激活专属演出（8 帧美术图集屏中播放；you() 守卫，缺图回退纯文字横幅）。
+	if TeXiaoKu.you(&"bian_tao_zhuang_ji_huo"):
+		TeXiaoKu.bo_jie_mian(&"tao_zhuang_ji_huo")
+
+
+# ---- 批次 40（2026-12-05）：连击档位横幅 / 任务完成横幅 ----
+
+func _on_lian_dang_wei_sheng_ji(dang: int, bei_lv: float) -> void:
+	# 高连击珍珠小奖励：每达成一个新档位 +2 珍珠（入账在 lian_ji.gd，这里只播横幅）
+	_xian_shi_xiao_xi("连击 %d 达成！经验 ×%.1f，+%d 珍珠" % [dang, bei_lv, LianJi.MEI_DANG_ZHEN_ZHU])
+
+
+func _on_ren_wu_wan_cheng(ming: String, jiang_li: int) -> void:
+	# 任务板完成横幅：奖励已由 RenWuBan 走 ZhenZhu 入账
+	_xian_shi_xiao_xi("任务完成：%s +%d珍珠" % [ming, jiang_li])
+
+
+func _on_cheng_jiu_da_cheng(ming: String, jiang: int) -> void:
+	# 批次 44：成就达成横幅「成就达成：xxx +N珍珠」
+	_xian_shi_xiao_xi("成就达成：%s +%d珍珠" % [ming, jiang])
+
+
+func _on_tu_jian_shou_lu(ming: String, jiang: int) -> void:
+	# 批次 66：图鉴首次收录横幅「图鉴新收录：xxx +N珍珠」——同一横幅组件，不改 UI
+	_xian_shi_xiao_xi("图鉴新收录：%s +%d珍珠" % [ming, jiang])
+
+
+func _on_hai_qu_ji_qi(pian: int, kuang_jia: int) -> void:
+	# 批次 44：图鉴集齐海区横幅「图鉴集齐：XXX海区 +矿产量」
+	var ming := ""
+	if pian >= 0 and pian < DI_TU_MING.size():
+		ming = DI_TU_MING[pian]
+	_xian_shi_xiao_xi("图鉴集齐：%s海区 矿产量+%d、专属鱼更常见" % [ming, kuang_jia])
+
+
 func _on_jie_duan_gai_bian(xin_jie_duan: int) -> void:
-	# 账本宣布进入人类战：第一艘放九图拼合演出（每局只此一次），后两艘直接降临
+	# 账本宣布进入人类战：直接降临机械船
 	if xin_jie_duan == ZhangBen.JieDuan.REN_LEI_ZHAN:
-		if not _yi_fang_jiu_tu_yan_chu:
-			_bo_fang_ren_lei_yan_chu()
-		else:
-			_sheng_cheng_ji_qi_chuan()
-			_ying_yong_ren_lei_qu_zhuang()
-			camera.reset_smoothing()
-			YinXiang.fang(&"jing_bao")
-			_xian_shi_xiao_xi("%s逼近！" % JiQiChuan.CHUAN_XING_MING[
-					mini(ZhangBen.yi_chen_chuan, JiQiChuan.CHUAN_XING_MING.size() - 1)])
-
-
-func _bo_fang_ren_lei_yan_chu() -> void:
-	# 演出入口：锁玩家、藏 HUD、藏整张背景，交给 DiTuPinJieYanChu 自己跑时间轴
-	if yan_chu_zhong or is_instance_valid(ji_qi_chuan):
-		return
-	yan_chu_zhong = true
-	_yi_fang_jiu_tu_yan_chu = true  # 三次遭遇：九图演出只在第一艘前放，后两艘直接降临
-	_suo_quan_tu()  # 九图演出要 zoom 到全图：先解除房间 limit，避免相机被裁在当前房
-	# 先取消正在放的主动技，再锁移动/吞噬/自动咬；10 秒无敌覆盖演出 + 落地后的缓冲
-	yu.she_yan_chu_kong_zhi(true)
-	yu.jin_ru_wudi(10.0)
-	# 整张背景与世界里的活物一起收：九块图飞入时，鱼群/植物/鲸鲨不能浮在空底色上
-	$Haodi.visible = false
-	$YuQun.visible = false
-	$ZhiWuQun.visible = false
-	if is_instance_valid(_shen_hai_di_pan):
-		_shen_hai_di_pan.visible = false
-	if is_instance_valid(_yuan_hai_an_ceng):
-		_yuan_hai_an_ceng.visible = false  # 远海渐暗层在世界 z=3，会盖住演出拼图，必须一起藏
-	if is_instance_valid(_jing_sha):
-		_jing_sha.visible = false
-	_qie_huan_hud(false)
-	# TASK-028：黑边/标题期间装饰气泡与设置按钮不应浮在演出层上；先记原值，结束再还
-	var qi_pao := get_node_or_null("QiPaoCeng") as Node2D
-	if qi_pao != null:
-		_yan_chu_qian_qi_pao_ke_jian = qi_pao.visible
-		qi_pao.visible = false
-	var she_zhi := get_node_or_null("SheZhi") as CanvasLayer
-	if she_zhi != null:
-		_yan_chu_qian_she_zhi_ke_jian = she_zhi.visible
-		she_zhi.visible = false
-	var yan_chu: DiTuPinJieYanChu = DI_TU_PIN_JIE_YAN_CHU.new()
-	yan_chu.name = "DiTuPinJieYanChu"
-	yan_chu.jie_shu.connect(_on_ren_lei_yan_chu_jie_shu)
-	add_child(yan_chu)
-	yan_chu.bo_fang(yu, camera, qu_yu_ming(yu.global_position),
-			Vector2.ONE / _shi_jiao_bei())
-
-
-func _on_ren_lei_yan_chu_jie_shu() -> void:
-	# 演出结束（自然或跳过）：交还相机/输入/HUD，显示整图背景，再让船真正落到玩家头顶
-	yan_chu_zhong = false
-	yu.she_yan_chu_kong_zhi(false)
-	yu.fang_xiang = Vector2.ZERO
-	$Haodi.visible = true
-	$YuQun.visible = true
-	$ZhiWuQun.visible = true
-	if is_instance_valid(_shen_hai_di_pan):
-		_shen_hai_di_pan.visible = true
-	if is_instance_valid(_yuan_hai_an_ceng):
-		_yuan_hai_an_ceng.visible = true
-	if is_instance_valid(_jing_sha):
-		_jing_sha.visible = true
-	_qie_huan_hud(true)
-	# TASK-028：还原演出期间藏起的装饰气泡与设置按钮（只还原可见性，不动流程时序）
-	var qi_pao := get_node_or_null("QiPaoCeng") as Node2D
-	if qi_pao != null:
-		qi_pao.visible = _yan_chu_qian_qi_pao_ke_jian
-	var she_zhi := get_node_or_null("SheZhi") as CanvasLayer
-	if she_zhi != null:
-		she_zhi.visible = _yan_chu_qian_she_zhi_ke_jian
-	# 演完先恢复战区 limit 并清零 offset（旧版固定 -260 上移就是灰区根因）。
-	# 先让船落位，再按玩家+船实际位置取景；若船因故不存在，取景函数会自动以玩家为中心。
-	_suo_zhan_qu()
-	camera.offset = Vector2.ZERO
-	camera.position_smoothing_enabled = false
-	_sheng_cheng_ji_qi_chuan()
-	_ying_yong_ren_lei_qu_zhuang()
-	camera.reset_smoothing()
-	_xian_shi_xiao_xi("%s降临！" % ji_qi_chuan.chuan_ming())
+		_sheng_cheng_ji_qi_chuan()
+		# 批次 22：降临不再瞬拍取景 + reset_smoothing——相机从探索取景平滑过渡到
+		# 战区取景（船刷在玩家上方 380px，中点只偏上半屏，平滑追一瞬即到位，不跳）
+		YinXiang.fang(&"jing_bao")
+		_xian_shi_xiao_xi("%s逼近！" % JiQiChuan.CHUAN_XING_MING[
+				mini(ZhangBen.yi_chen_chuan, JiQiChuan.CHUAN_XING_MING.size() - 1)])
 
 
 func _qie_huan_hud(ke_jian: bool) -> void:
@@ -411,6 +526,13 @@ func _qie_huan_hud(ke_jian: bool) -> void:
 			ceng.visible = ke_jian
 	if is_instance_valid(tou_ding_xue_tiao):
 		tou_ding_xue_tiao.visible = ke_jian
+	# 批次 40：任务板/连击 HUD 是 autoload 层（不在 Main 的 HUD_CENG_MING 里），一起藏
+	var ren_wu_ceng := get_node_or_null("/root/RenWuBan")
+	if ren_wu_ceng != null and ren_wu_ceng.has_method("she_ke_jian"):
+		ren_wu_ceng.call("she_ke_jian", ke_jian)
+	var lian_ceng := get_node_or_null("/root/LianJi")
+	if lian_ceng != null and lian_ceng.has_method("she_ke_jian"):
+		lian_ceng.call("she_ke_jian", ke_jian)
 
 
 func _sheng_cheng_ji_qi_chuan() -> void:
@@ -421,28 +543,45 @@ func _sheng_cheng_ji_qi_chuan() -> void:
 	yu_qun.ting_zhi_shua_xin()
 	ji_qi_chuan = JI_QI_CHUAN_CHANGJING.instantiate()
 	ji_qi_chuan.wan_jia = yu  # 注入玩家：船不靠组名找人，测试也好塞假玩家
-	# 三次遭遇（2026-11-29）：船型按已沉船数递进（0 鱼叉船 / 1 渔网机械船 / 2 导弹战舰）
+	# 三次遭遇（2026-11-29，批次 30 加第五艘）：船型按已沉船数递进
+	# （0 鱼叉船 / 1 渔网机械船 / 2 导弹战舰 / 3 航母 / 4 猎杀舰）
 	# 血量/招式/主题色全在 JiQiChuan 的船型档案里；Main 不写第二份配置
 	ji_qi_chuan.chuan_xing = mini(ZhangBen.yi_chen_chuan, JiQiChuan.CHUAN_XING_XUE.size() - 1)
-	var chuan_xue := JiQiChuan.chuan_xing_xue(ji_qi_chuan.chuan_xing)
-	ji_qi_chuan.zui_da_xue = chuan_xue
-	ji_qi_chuan.xue = chuan_xue
+	# 批次18：血量不再在 Main 覆写——_ready() 按船型档案 × cheng_zhang_bei_lv()（降临时刻世界时间）定死，
+	# Boss 血条等 UI 直接读 ji_qi_chuan.zui_da_xue 即可
 	# 鲸鲨还活着：船降临后先打它 8~10 秒（玩家咬船会立刻转仇）
 	ji_qi_chuan.jing_sha = _jing_sha if is_instance_valid(_jing_sha) and not _jing_sha.si_le else null
-	# 悬停高度跟船体常量走（×0.8 后为 480px），不要在 Main 里写死 600
-	ji_qi_chuan.position = yu.global_position + Vector2(0.0, -JiQiChuan.XUAN_FU_GAO_DU)
+	# 批次19：直接刷在玩家身边（上方 380px），不再远点降临；入位后仍按悬停高度跟随
+	ji_qi_chuan.position = yu.global_position + Vector2(0.0, -380.0)
 	add_child(ji_qi_chuan)
 	ji_qi_chuan.bei_ji_bai.connect(_on_ji_qi_chuan_bei_ji_bai)
 	YinXiang.bo_bgm(&"jue_zhan")  # 决战曲：船降临即换，胜利/失败进结算页再切回深海摇篮
+	# 批次69：机械船进场 → 任务板放行「击沉机械船」依赖
+	var ren_wu69 := get_node_or_null("/root/RenWuBan")
+	if ren_wu69 != null and ren_wu69.has_method("zai_chang_bian"):
+		ren_wu69.zai_chang_bian(&"xie_chuan", true, ji_qi_chuan)  # 批次72：携带实体引用供追踪箭头
 
 
 func _on_ji_qi_chuan_bei_ji_bai() -> void:
-	# 船沉了（2026-11-29 三次遭遇）：
-	# 前两艘 → 沉船奖励（+3 级）、回正常生态、恢复刷鱼、决战曲切回探索曲
-	# 第三艘 → 延后给奖励，先走胜利结局画面（JieJuYanChu），关闭时再补
-	var shi_di_san := ZhangBen.yi_chen_chuan >= JiQiChuan.CHUAN_XING_XUE.size() - 1
+	# 船沉了（2026-11-29 三次遭遇 + 批次 16 终局航母 + 批次 30 第五艘猎杀舰 + 批次 38 无尽船潮）：
+	# 无尽船 → 不走结局链：击沉计数/进层由 WuJinChao 收口，鱼群复刷 + 探索曲照常
+	# 前四艘 → 沉船奖励（+3 级）、回正常生态、恢复刷鱼、决战曲切回探索曲
+	# 最后一艘（猎杀舰，批次 30 顺延）→ 延后给奖励，先走胜利结局画面（JieJuYanChu），关闭时再补
+	# 批次 40：任务板「击沉机械船」事件（无尽船潮也算击沉；不在树时静默跳过）
+	var ren_wu_guan := get_node_or_null("/root/RenWuBan")
+	if ren_wu_guan != null:
+		ren_wu_guan.ji_chen_chuan()
+		# 批次69：船沉撤回依赖——下一艘降临前不再抽「击沉机械船」任务
+		if ren_wu_guan.has_method("zai_chang_bian"):
+			ren_wu_guan.zai_chang_bian(&"xie_chuan", false)
+	if ZhangBen.wu_jin_zhong and _wu_jin_chao != null:
+		yu_qun.hui_fu_shua_xin()
+		YinXiang.bo_bgm(&"tan_suo")
+		_wu_jin_chao.chuan_chen_le()
+		return
+	var shi_zui_hou := ZhangBen.yi_chen_chuan >= JiQiChuan.CHUAN_XING_XUE.size() - 1
 	var chuan_ming := ji_qi_chuan.chuan_ming() if is_instance_valid(ji_qi_chuan) else "机械船"
-	if shi_di_san:
+	if shi_zui_hou:
 		ZhangBen.chen_chuan(false)  # 记沉船 + 判胜利；奖励留给结局画面关闭时
 	else:
 		ZhangBen.chen_chuan(true)  # 记沉船 + 直升 3 级 + 回正常生态
@@ -453,46 +592,141 @@ func _on_ji_qi_chuan_bei_ji_bai() -> void:
 
 func _on_ju_jie_shu(jie_guo: int) -> void:
 	# 胜负已定：死亡立即切结算页（不走这里）；失败已废弃（不再有超时判负）
-	# 胜利 = 第三艘沉没：留 1.2 秒看沉船动画，再盖结局画面（胜利 + 制作人员表），
-	# 关闭后回海里继续自由游——世界不锁死
+	# 胜利 = 最后一艘（猎杀舰，批次 30 由航母顺延）沉没：留 1.2 秒看沉船动画，再盖结局画面
+	#（胜利 + 制作人员表），关闭后回海里继续自由游——世界不锁死
 	if jie_guo == ZhangBen.JieJu.SI_WANG:
 		return
 	if jie_guo == ZhangBen.JieJu.SHENG_LI:
-		_xian_shi_xiao_xi("导弹战舰沉没！深海自由了！")
+		_xian_shi_xiao_xi("猎杀舰沉没！深海自由了！")
 		await get_tree().create_timer(1.2).timeout
 		_bo_jie_ju_yan_chu()
 	elif jie_guo == ZhangBen.JieJu.SHI_BAI:
-		_xian_shi_xiao_xi("时间耗尽——机器船仍在头顶")
+		# 批次 46：挑战短局时间到 → 挑战横幅；普通局保持原文案（两者同样切结算页）
+		_xian_shi_xiao_xi("每日挑战时间到，看结算！" if MeiRiTiaoZhan.zhan_zhong
+				else "时间耗尽——机器船仍在头顶")
 		await get_tree().create_timer(1.2).timeout
 		get_tree().change_scene_to_file("res://scenes/JieSuan.tscn")
 
 
 func _bo_jie_ju_yan_chu() -> void:
-	# 结局画面（不切场景）：世界暂停在后面，玩家看完制作人员表点「继续遨游」
+	# 结局画面（不切场景）：世界暂停在后面，玩家看完制作人员表点「结束游戏 / 进入无尽模式」
 	var jie_ju := JieJuYanChu.new()
 	jie_ju.name = "JieJuYanChu"
 	jie_ju.guan_bi.connect(_on_jie_ju_guan_bi)
+	jie_ju.jin_ru_wu_jin.connect(_on_jie_ju_jin_wu_jin)  # 批次 38：第二出口
 	add_child(jie_ju)
 
 
 func _on_jie_ju_guan_bi() -> void:
-	# 结局画面关闭：世界解锁继续自由游（饥饿/时钟照常），补发第三艘的沉船奖励
+	# 结局画面关闭（结束游戏）：世界解锁继续自由游（时钟照常），补发最后一艘的沉船奖励
 	ZhangBen.ji_xu_you()
-	ZhangBen.chen_chuan_jiang_li()  # 直升 3 级：升级三选一这时才弹，不和结局画面抢屏
+	ZhangBen.sheng_li_bu_jiang_li()  # 直升 3 级：升级三选一这时才弹；批次 38 起只补发一次
 	yu_qun.hui_fu_shua_xin()
 	YinXiang.bo_bgm(&"tan_suo")  # 胜利后的深海：回探索曲继续遨游
 	camera.reset_smoothing()
 
 
-func _xian_shi_xiao_xi(wen_ben: String) -> void:
-	# 横幅：亮 2 秒 + 0.8 秒淡出；连续触发时后一条直接覆盖前一条的补间
+func _on_jie_ju_jin_wu_jin() -> void:
+	# 批次 38 进入无尽模式：结局收起、回探索状态（解锁 + 补发奖励与「结束游戏」同款）、
+	# 横幅「无尽海域开启」、船潮调度器上岗（第一层船 SHOU_CENG_DENG_MIAO 秒后降临）
+	if _wu_jin_chao != null:
+		return  # 已在无尽（结束无尽回结局画面又点了进来）：不重复启动、统计不重置
+	ZhangBen.ji_xu_you()
+	ZhangBen.sheng_li_bu_jiang_li()
+	ZhangBen.kai_shi_wu_jin()  # 无尽状态：层号 1 起，死亡时账本把结局改写成 SI_WANG 走真正结算
+	yu_qun.hui_fu_shua_xin()
+	YinXiang.bo_bgm(&"tan_suo")
+	camera.reset_smoothing()
+	_xian_shi_xiao_xi(WuJinChao.WEN_KAI_QI)
+	var chao: Node = preload("res://scripts/wu_jin_chao.gd").new()
+	chao.name = "WuJinChao"
+	chao.wan_jia = yu
+	chao.zhu_chang = self
+	add_child(chao)
+	_wu_jin_chao = chao
+
+
+func _sheng_cheng_wu_jin_chuan(ceng: int) -> void:
+	# 批次 38 无尽船潮：按层生成一艘船——船型由 WuJinChao 层规则定，层号注入给船自算成长倍率。
+	# 引用照旧挂 ji_qi_chuan：Boss 血条、船战取景、乌贼/随机事件互斥全部复用既有读数，不另开一套
+	if is_instance_valid(ji_qi_chuan):
+		return
+	yu_qun.ting_zhi_shua_xin()  # 无尽船在场 = 决战期：停刷（沉船收口处复刷）
+	ji_qi_chuan = JI_QI_CHUAN_CHANGJING.instantiate()
+	ji_qi_chuan.wan_jia = yu
+	ji_qi_chuan.chuan_xing = WuJinChao.chuan_xing_for_ceng(ceng)  # 层 → 船型（3 倍数层出猎杀舰）
+	ji_qi_chuan.wu_jin_ceng = ceng  # 层号注入：血量/伤害 ×(1+0.25×层号) 船在 _ready 自算
+	ji_qi_chuan.jing_sha = _jing_sha if is_instance_valid(_jing_sha) and not _jing_sha.si_le else null
+	ji_qi_chuan.position = yu.global_position + Vector2(0.0, -380.0)
+	add_child(ji_qi_chuan)
+	ji_qi_chuan.bei_ji_bai.connect(_on_ji_qi_chuan_bei_ji_bai)
+	YinXiang.fang(&"jing_bao")
+	YinXiang.bo_bgm(&"jue_zhan")
+	# 批次69：无尽层船进场 → 任务板放行「击沉机械船」依赖
+	var ren_wu69 := get_node_or_null("/root/RenWuBan")
+	if ren_wu69 != null and ren_wu69.has_method("zai_chang_bian"):
+		ren_wu69.zai_chang_bian(&"xie_chuan", true, ji_qi_chuan)  # 批次72：携带实体引用供追踪箭头
+
+
+func jie_shu_wu_jin() -> void:
+	# 批次 38：暂停菜单「结束无尽」——拆船、停船潮、回普通结局画面。
+	# 数据不丢：最高层数已随打随记入档；结束无尽再进结局画面，奖励补发标记防重复 +3
+	if not ZhangBen.wu_jin_zhong:
+		return
+	ZhangBen.wu_jin_zhong = false
+	CunDang.ji_wu_jin_zui_gao_ceng(ZhangBen.wu_jin_ceng)  # 收口补记（幂等取大）
+	if _wu_jin_chao != null and is_instance_valid(_wu_jin_chao):
+		_wu_jin_chao.queue_free()
+	_wu_jin_chao = null
+	if is_instance_valid(ji_qi_chuan):
+		ji_qi_chuan.queue_free()  # 无尽船随模式一起拆走（不走沉没演出，避免误触发沉船收口）
+	ji_qi_chuan = null
+	# 批次69：船被拆走撤回「击沉机械船」依赖
+	var ren_wu69 := get_node_or_null("/root/RenWuBan")
+	if ren_wu69 != null and ren_wu69.has_method("zai_chang_bian"):
+		ren_wu69.zai_chang_bian(&"xie_chuan", false)
+	if _wu_jin_boss_ceng != null and is_instance_valid(_wu_jin_boss_ceng):
+		_wu_jin_boss_ceng.queue_free()  # 批次 48：boss 层遭遇的 boss 随模式一起拆走
+	_wu_jin_boss_ceng = null
+	yu_qun.hui_fu_shua_xin()
+	YinXiang.bo_bgm(&"tan_suo")
+	camera.reset_smoothing()
+	var mian_ban := get_node_or_null("SheZhi")
+	if mian_ban != null and mian_ban.has_method("_on_ji_xu_an_niu"):
+		mian_ban.call("_on_ji_xu_an_niu")  # 收起设置面板（含本面板的暂停解冻）
+	get_tree().paused = false  # 暂停菜单里点出来：先解冻，结局画面自己会再暂停
+	_bo_jie_ju_yan_chu()  # 回普通结局画面（可再选结束游戏或重新进入无尽）
+
+
+var _xiao_xi_bu_jian: Tween = null  # 横幅补间（批次20）：连续弹时先杀旧补间，防旧淡出段抢走新横幅
+
+
+func _xian_shi_xiao_xi(wen_ben: String, tu: Texture2D = null) -> void:
+	# 横幅：亮 2 秒 + 0.8 秒淡出；连续触发时杀掉前一条的补间再起新的——
+	# 旧代码不杀补间，前一条的淡出段会把新横幅提前按灭/藏掉，文案显示不全
+	# 批次59：可选配图横幅（套装激活图标）——tu 传 null 保持纯文字，老调用点零改动
+	if _xiao_xi_bu_jian != null and _xiao_xi_bu_jian.is_valid():
+		_xiao_xi_bu_jian.kill()
 	xiao_xi_label.text = wen_ben
 	xiao_xi_label.visible = true
 	xiao_xi_label.modulate.a = 1.0
-	var bu_jian := create_tween()
-	bu_jian.tween_interval(2.0)
-	bu_jian.tween_property(xiao_xi_label, "modulate:a", 0.0, 0.8)
-	bu_jian.tween_callback(func() -> void: xiao_xi_label.visible = false)
+	var tu_kuang := xiao_xi_label.get_parent().get_node_or_null(^"XiaoXiTu") as TextureRect
+	if tu_kuang == null:
+		tu_kuang = TextureRect.new()
+		tu_kuang.name = "XiaoXiTu"
+		tu_kuang.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tu_kuang.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tu_kuang.position = Vector2(178, 287)
+		tu_kuang.size = Vector2(100, 100)
+		xiao_xi_label.get_parent().add_child(tu_kuang)
+	tu_kuang.texture = tu
+	tu_kuang.visible = tu != null
+	_xiao_xi_bu_jian = create_tween()
+	_xiao_xi_bu_jian.tween_interval(2.0)
+	_xiao_xi_bu_jian.tween_property(xiao_xi_label, "modulate:a", 0.0, 0.8)
+	if tu != null:
+		_xiao_xi_bu_jian.parallel().tween_property(tu_kuang, "modulate:a", 0.0, 0.8)
+	_xiao_xi_bu_jian.tween_callback(func() -> void: xiao_xi_label.visible = false)
 
 
 func _jian_pan_fang_xiang() -> Vector2:
@@ -521,9 +755,14 @@ func _du_qu_tui_du() -> float:
 
 
 func _shi_jiao_bei() -> float:
-	# 可见范围倍率：TASK-019 起 SHI_JIAO_MEI_JI=0，结果恒 1.0（固定探索镜头）
-	# 公式保留：未来若恢复逐级拉远，只改系数即可；camera.zoom = 1.0 / _shi_jiao_bei()
-	return minf(1.0 + SHI_JIAO_MEI_JI * mini(ZhangBen.deng_ji, SHI_JIAO_FENG_DING_JI), SHI_JIAO_FENG_DING)
+	# 批次 68：可见范围倍率改体型口径（等级口径删除——等级封顶后镜头不再拉远，
+	# Lv.27 玩家实测「一只鱼占半个屏幕」）。体型 1 档 → 1.0 倍；顶格体型 100 → 2.5 倍；
+	# 顶格以上线性到 3.0 封顶。camera.zoom = 1.0 / _shi_jiao_bei()
+	var zeng := maxf(0.0, ZhangBen.dang_qian_ti_xing - ZhangBen.JI_CHU_TI_XING)
+	var ti_xing_bei := 1.0 + clampf(
+			zeng / maxf(0.001, SHI_JIAO_TI_XING_DING_GE - ZhangBen.JI_CHU_TI_XING),
+			0.0, 2.0) * SHI_JIAO_TI_XING_XI_SHU
+	return minf(ti_xing_bei, SHI_JIAO_FENG_DING)
 
 
 const JI_NENG_JING_TOU_BEI := 0.72  # 放主动技时的拉远倍率（zoom 越小看得越多，0.72 ≈ 视野 ×1.4）
@@ -535,7 +774,11 @@ var _yan_chu_jing_tou_tui: Tween = null  # 专属技演出镜头补间（与通�
 func _yu_ji_neng_la_yuan(neng: NengLi) -> void:
 	# 技能释放镜头。专属技：时停演出（全场冻结→拉远→解冻让特效演）；通用技：轻量拉远。
 	# 船战不介入：船战有专属取景（_ying_yong_ren_lei_qu_zhuang），别抢它的 zoom。
+	# 批次 9（2026-12-01）：虚影已在 yu.gd 放招瞬间登场（替身镇场挂在玩家身上），而它的退场
+	# 全靠本函数往下走的慢放链——这里 early return 会把退场链一起掐掉，虚影就永久挂在背后
+	# （实测：打机械船放大招虚影不散）。散掉再走船战取景。
 	if is_instance_valid(ji_qi_chuan):
+		yu.san_xu_ying_zhen_chang()
 		return
 	if neng.suoshu_xing_tai != &"":
 		_zhuan_shu_shi_ting(neng)
@@ -630,12 +873,11 @@ func _zhuan_shu_shi_ting(neng: NengLi) -> void:
 	# → 镜头在外面停 1.2 秒 → 滑回基准。非脱手专属技走 _zhuan_shu_da_zhao_yan_chu 的大招时间线
 	get_tree().paused = true
 	_kai_shi_ting_hui()
-	var ji := Vector2.ONE / _shi_jiao_bei()
 	if _yan_chu_jing_tou_tui != null and _yan_chu_jing_tou_tui.is_valid():
 		_yan_chu_jing_tou_tui.kill()
 	_yan_chu_jing_tou_tui = create_tween()
 	_yan_chu_jing_tou_tui.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)  # 暂停中照跑
-	_yan_chu_jing_tou_tui.tween_property(camera, "zoom", ji * zhuan_shu_jing_tou_bei(neng), 0.35) \
+	_yan_chu_jing_tou_tui.tween_property(camera, "zoom", Vector2.ONE * zhuan_shu_jing_tou_bei(neng), 0.35) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_yan_chu_jing_tou_tui.tween_interval(ZHUAN_SHU_SHI_TING_HUAN_CHONG)  # E2：镜头到位后画面静止 0.8 秒再恢复时间流
 	_yan_chu_jing_tou_tui.tween_callback(_zhuan_shu_jie_dong.bind(neng))
@@ -649,12 +891,11 @@ func _zhuan_shu_da_zhao_yan_chu(neng: NengLi) -> void:
 	get_tree().paused = true
 	_kai_shi_ting_hui()
 	_da_zhao_yan_chu_qi_dong(neng)  # 批次 2 三拍演出：蓄力拍从进定格起播（节点 process_mode=ALWAYS，暂停期间照演）
-	var ji := Vector2.ONE / _shi_jiao_bei()
 	if _yan_chu_jing_tou_tui != null and _yan_chu_jing_tou_tui.is_valid():
 		_yan_chu_jing_tou_tui.kill()
 	_yan_chu_jing_tou_tui = create_tween()
 	_yan_chu_jing_tou_tui.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_yan_chu_jing_tou_tui.tween_property(camera, "zoom", ji * zhuan_shu_jing_tou_bei(neng), ZHUAN_SHU_JING_TOU_HUA_DONG) \
+	_yan_chu_jing_tou_tui.tween_property(camera, "zoom", Vector2.ONE * zhuan_shu_jing_tou_bei(neng), ZHUAN_SHU_JING_TOU_HUA_DONG) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_yan_chu_jing_tou_tui.tween_interval(ZHUAN_SHU_LUO_DING_TING_DUN)
 	_yan_chu_jing_tou_tui.tween_callback(_zhuan_shu_man_fang.bind(neng))
@@ -750,6 +991,13 @@ func _exit_tree() -> void:
 	if _man_fang_zhong:
 		_man_fang_zhong = false
 		Engine.time_scale = 1.0
+	# 批次 40：切场景把任务板/连击 HUD 收起来（局外菜单/结算页不残留；数据由系统复位）
+	var ren_wu_ceng := get_node_or_null("/root/RenWuBan")
+	if ren_wu_ceng != null and ren_wu_ceng.has_method("guan_bi"):
+		ren_wu_ceng.call("guan_bi")
+	var lian_ceng := get_node_or_null("/root/LianJi")
+	if lian_ceng != null and lian_ceng.has_method("guan_bi"):
+		lian_ceng.call("guan_bi")
 
 
 func _zhuan_shu_jie_dong(neng: NengLi = null) -> void:
@@ -867,7 +1115,7 @@ func fang_jian_qu(pian: int) -> Rect2:
 
 
 func qu_yu_pian(shijie_wei: Vector2) -> int:
-	# 世界坐标落在哪一格：与 DiTuPinJieYanChu.wan_jia_pian 同规则（格边界归右下格）
+	# 世界坐标落在哪一格：行优先九宫格（格边界归右下格）
 	var ge_x := clampi(int(floor(shijie_wei.x / DI_TU_MEI_GE.x)), 0, 2)
 	var ge_y := clampi(int(floor(shijie_wei.y / DI_TU_MEI_GE.y)), 0, 2)
 	return ge_y * 3 + ge_x
@@ -900,36 +1148,24 @@ func _zhan_qu() -> Rect2:
 	return Rect2(wei - DI_TU_CHI_CUN * 0.5, DI_TU_CHI_CUN)
 
 
-func _suo_quan_tu() -> void:
-	# 九图演出专用：舞台是祖海拼图，limit 恒用全图；不要在这里改 zoom/offset
-	camera.limit_left = int(QUAN_TU_LIMIT.position.x)
-	camera.limit_top = int(QUAN_TU_LIMIT.position.y)
-	camera.limit_right = int(QUAN_TU_LIMIT.end.x)
-	camera.limit_bottom = int(QUAN_TU_LIMIT.end.y)
-
-
-func ren_lei_qu_zhuang(wan_jia_wei: Vector2, chuan_wei: Vector2, wan_jia_ti_chang: float,
-		chuan_ban_jing: float, shi_kou_chi_cun: Vector2,
-		di_tu_qu: Rect2 = QUAN_TU_LIMIT) -> Dictionary:
+func ren_lei_qu_zhuang(wan_jia_wei: Vector2, chuan_wei: Vector2, wan_jia_ti_xing_bei: float,
+		shi_kou_chi_cun: Vector2, di_tu_qu: Rect2 = QUAN_TU_LIMIT) -> Dictionary:
 	# 人类战取景纯函数：只算中心与 zoom，不读写节点状态（无头测试可直接调用）。
 	# Camera2D.zoom 是放大倍数：越小看得越多；可见世界矩形 = 视口尺寸 ÷ zoom。
-	# 旧版固定 offset + 固定 zoom 会绕过 limit：中心必须按“可见矩形”夹在地图内。
-	var zhong_xin := (wan_jia_wei + chuan_wei) * 0.5  # 期望中心：玩家与船的中点
-	# 横向需求：玩家体长 ×1.15、船体直径 +160 边距、双方水平错位 + 半个玩家体长
-	var xu_qiu_kuan := maxf(maxf(wan_jia_ti_chang * 1.15, chuan_ban_jing * 2.0 + 160.0),
-			absf(chuan_wei.x - wan_jia_wei.x) + wan_jia_ti_chang * 0.5)
-	# 纵向需求：双方纵向距离 + 玩家体长 ×0.6 + 船体直径 + 240 上下边距
-	var xu_qiu_gao := absf(chuan_wei.y - wan_jia_wei.y) + wan_jia_ti_chang * 0.6 \
-			+ chuan_ban_jing * 2.0 + 240.0
-	# 视口装下需求所需 zoom；0.85 是取景上限（数字更大等于看得更少，船战不需要）
-	var shi_pei_zoom := minf(minf(shi_kou_chi_cun.x / xu_qiu_kuan, shi_kou_chi_cun.y / xu_qiu_gao),
-			REN_LEI_QUAN_TU_ZOOM)
-	# zoom 下限：可见矩形不能超过地图，否则中心怎么夹都会露灰区；+0.01 留 1% 余量
+	# 中心必须按“可见矩形”夹在地图/战区内，否则会露灰区。
+	# 批次 77（玩家实测「打机械船的时候视角不知道为什么会奇怪的改变」）：
+	# 旧口径把船体直径、玩家与船的实时分离距离都算进 zoom 需求——玩家一贴近船、
+	# 船一游走，zoom 目标每帧都在变，lerp 收敛过程中镜头持续呼吸式缩放。
+	# 改口径：zoom 只由玩家自身体型决定（1/体型倍率，与探索 _shi_jiao_bei 同源），
+	# 与船的位置/体型彻底无关；巡航身位（±300 侧偏 + 480 悬浮）在体型口径 zoom 下
+	# 恒在画面内，中点取景不变。
+	var zoom := 1.0 / maxf(0.001, wan_jia_ti_xing_bei)
+	# zoom 下限：可见矩形不能超过地图/战区，否则中心怎么夹都会露灰区；+0.01 留 1% 余量
 	var xia_zoom := maxf(shi_kou_chi_cun.x / di_tu_qu.size.x,
 			shi_kou_chi_cun.y / di_tu_qu.size.y) + 0.01
-	# 最低 0.36 是观感下限（再远鱼会太小）；超大视口下 xia_zoom 更高，优先保证不露灰区
-	var zoom := clampf(shi_pei_zoom, maxf(0.36, xia_zoom), REN_LEI_QUAN_TU_ZOOM)
-	# 用最终 zoom 反推可见矩形半宽/半高，把中心夹进地图：整块可见矩形都落在 QUAN_TU_LIMIT 内
+	zoom = maxf(zoom, xia_zoom)
+	var zhong_xin := (wan_jia_wei + chuan_wei) * 0.5  # 期望中心：玩家与船的中点
+	# 用最终 zoom 反推可见矩形半宽/半高，把中心夹进地图：整块可见矩形都落在战区内
 	var ban_kuan := shi_kou_chi_cun.x / (2.0 * zoom)
 	var ban_gao := shi_kou_chi_cun.y / (2.0 * zoom)
 	zhong_xin.x = clampf(zhong_xin.x, di_tu_qu.position.x + ban_kuan, di_tu_qu.end.x - ban_kuan)
@@ -938,27 +1174,24 @@ func ren_lei_qu_zhuang(wan_jia_wei: Vector2, chuan_wei: Vector2, wan_jia_ti_chan
 
 
 func _ying_yong_ren_lei_qu_zhuang() -> void:
-	# 运行时胶水：读玩家/船/视口，调用纯函数并落到 Camera2D；船未生成时先以玩家为中心
+	# 运行时胶水：读玩家/船/视口，调用纯函数并落到 Camera2D；船未生成时先以玩家为中心。
+	# 批次 22：平滑落地——位置交给 Camera2D 内部平滑追目标，zoom 用与探索分支同系数
+	# 的 lerp 收敛；战斗全程连续运镜，目标点被 limit/战区切换跳变时也不再瞬切。
+	# 批次 77：zoom 只由玩家体型决定（_shi_jiao_bei）——咬船/船游走都不再泵动镜头；
+	# 震屏仍由 VfxImpact.da_ji 走偏移抖动，与缩放互不相干。
 	var wan_jia_wei := yu.global_position
 	var chuan_wei := wan_jia_wei
-	var chuan_ban_jing := 0.0
 	if is_instance_valid(ji_qi_chuan):
 		chuan_wei = ji_qi_chuan.global_position
-		chuan_ban_jing = ji_qi_chuan.chuan_ti_ban_jing()
-	var wan_jia_ti_chang := 160.0  # 读不到/异常时回退：保证取景不会因 0 体长缩成一团
-	if is_instance_valid(yu):
-		var ce_ti_chang := yu.ti_chang()
-		if ce_ti_chang > 0.0:
-			wan_jia_ti_chang = ce_ti_chang
 	var shi_kou := get_viewport_rect().size
 	if shi_kou.x <= 0.0 or shi_kou.y <= 0.0:
 		shi_kou = Vector2(1280.0, 720.0)  # 无头/尚未布局时的兜底视口
-	var qu_zhuang := ren_lei_qu_zhuang(wan_jia_wei, chuan_wei, wan_jia_ti_chang,
-			chuan_ban_jing, shi_kou, _zhan_qu())
+	var qu_zhuang := ren_lei_qu_zhuang(wan_jia_wei, chuan_wei, _shi_jiao_bei(),
+			shi_kou, _zhan_qu())
 	var zhong_xin: Vector2 = qu_zhuang["zhong_xin"]
 	var zoom: float = qu_zhuang["zoom"]
 	camera.global_position = zhong_xin
-	camera.zoom = Vector2.ONE * zoom
+	camera.zoom = camera.zoom.lerp(Vector2.ONE * zoom, 0.08)  # 与探索分支 0.08 同口径（批次 22）
 
 
 const WU_XIAN_DI_SE := Color(0.016, 0.039, 0.078)  # 外海深海底色（取海图边缘深蓝水的近似值）
@@ -977,6 +1210,17 @@ func _da_jian_wu_xian_hai_yang() -> void:
 	# 1) 深海底色（z=-20）：铺满 ±10 万 px 的纯色，海图（z=-10）浮在它上面；
 	# 2) 远海渐暗（z=3）：以祖海中心为圆心，2600px 内全亮 → 6400px 压到最暗，
 	#    之外恒暗——越游越黑，鱼在 z=0 被压暗而技能特效（z>3）在暗中发光。
+	# 批次 17（2026-12-02）：背景改单张无缝海图无限平铺——祖海 3×3 整图与四层视差包整个退役：
+	# 不透明海图(-10)本来就把视差层(-19~-16)全盖住，纯烧 overdraw；改用 region_rect + 纹理
+	# repeat 把 2048 无缝海图铺满 ±10 万 px（与底色盘同界），一张图既有祖海又有外海。
+	# 远海仍受暗层压暗（z=3 在海图之上），「越游越黑」氛围不破。
+	var hai_di := $Haodi as Sprite2D
+	hai_di.texture = load("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png")
+	hai_di.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	hai_di.region_enabled = true
+	hai_di.region_rect = Rect2(0, 0, WU_XIAN_DI_PAN_BAN_JING * 2.0, WU_XIAN_DI_PAN_BAN_JING * 2.0)
+	hai_di.centered = false
+	hai_di.position = DI_TU_CHI_CUN * 0.5 - Vector2.ONE * WU_XIAN_DI_PAN_BAN_JING
 	var bai_tu := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	bai_tu.set_pixel(0, 0, Color.WHITE)
 	var di_pan := Sprite2D.new()

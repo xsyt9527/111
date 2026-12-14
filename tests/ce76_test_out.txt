@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== A 被裁鱼种全部下表 ===
+=== B 旧档兼容 ===
+=== C 保留鱼种不受影响 ===
+=== D 鱼潮/迁徙/boss 引用全保留 ===
+=== E 精英巢口径 ===
+CE_PI_CI76_CAI_YU OK=1（共 77 断言，失败 0）
+Results: 77/77 断言通过（批次 76 裁鱼）

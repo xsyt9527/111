@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NengLi" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/neng_li.gd" id="1_neng_li"]
+
+[resource]
+script = ExtResource("1_neng_li")
+bian_hao = &"bu_si_xuan_gui"
+ming_zi = "不死玄龟"
+miao_shu = "受到致命伤时免死并回满血，冷却 30 秒（HUD 会提示）。"
+lai_yuan = "深渊回响（隐藏技，仅随机进化可达）"
+lei_xing = 1
+leng_que = 0.0
+chi_xu = 0.0
+ban_jing = 0.0
+shu_zhi = 30.0
+npc_shu_zhi = 0.0
+fu_shu_zhi = 0.0
+npc_jian_ge = 0.0
+ceng_jia = 0.0
+zui_da_dang = 1
+nei_bu_leng_que = 30.0
+jin_dui_sui_ji = true

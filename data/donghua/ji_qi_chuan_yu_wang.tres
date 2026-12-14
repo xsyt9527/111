@@ -1,0 +1,80 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sucai/ji_qi_chuan/ji_qi_chuan_yu_wang_dai_ji.png" id="1_dai_ji"]
+[ext_resource type="Texture2D" path="res://assets/sucai/ji_qi_chuan/ji_qi_chuan_yu_wang_chen_mo.png" id="2_chen_mo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dai_ji_0"]
+atlas = ExtResource("1_dai_ji")
+region = Rect2(0, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dai_ji_1"]
+atlas = ExtResource("1_dai_ji")
+region = Rect2(384, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dai_ji_2"]
+atlas = ExtResource("1_dai_ji")
+region = Rect2(768, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dai_ji_3"]
+atlas = ExtResource("1_dai_ji")
+region = Rect2(1152, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chen_mo_0"]
+atlas = ExtResource("2_chen_mo")
+region = Rect2(0, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chen_mo_1"]
+atlas = ExtResource("2_chen_mo")
+region = Rect2(384, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chen_mo_2"]
+atlas = ExtResource("2_chen_mo")
+region = Rect2(768, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chen_mo_3"]
+atlas = ExtResource("2_chen_mo")
+region = Rect2(1152, 0, 384, 312)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chen_mo_4"]
+atlas = ExtResource("2_chen_mo")
+region = Rect2(1536, 0, 384, 312)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dai_ji_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dai_ji_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dai_ji_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dai_ji_3")
+}],
+"loop": 1,
+"name": &"dai_ji",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chen_mo_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chen_mo_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chen_mo_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chen_mo_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_chen_mo_4")
+}],
+"loop": 0,
+"name": &"chen_mo",
+"speed": 5.0
+}]

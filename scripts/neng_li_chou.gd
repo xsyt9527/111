@@ -29,6 +29,8 @@ static func ke_xuan_chi(quan_bu: Array[NengLi], zhu_dong_dang: Dictionary,
 			continue
 		if neng.shi_zhuan_shu():
 			continue  # 进化专属技：只随对应形态装配，永不参与升级三选一
+		if neng.jin_dui_sui_ji:
+			continue  # 批次 34：隐藏技仅「随机进化」按钮可达，常规抽取路径一律过滤
 		if neng.shi_zhu_dong():
 			if int(zhu_dong_dang.get(neng.bian_hao, 0)) >= neng.zui_da_dang:
 				continue  # 满档主动：升无可升
@@ -45,8 +47,12 @@ static func shi_fou_qiang_zhi(rng: RandomNumberGenerator) -> bool:
 
 
 static func chou_san_zhang(ke_xuan: Array[NengLi], zui_duo_bian_hao: StringName,
-		qiang_zhi: bool, rng: RandomNumberGenerator) -> Array[NengLi]:
+		qiang_zhi: bool, rng: RandomNumberGenerator,
+		zhu_dong_dang := {}, bei_dong_ceng := {}) -> Array[NengLi]:
 	# 抽 3 张：强制项 → 洗剩余 → 补满 → 整体再洗（强制项不会永远第一张）
+	# 批次31（2026-12-04）：升级项优先——已装备且未满档/未满层的技能先填，
+	# 不够 3 张才拿新技能补；优先级只决定「哪 3 张」不决定卡位顺序。
+	# 旧调用不传两本账 = 没有升级项概念，行为与旧版一致
 	var sheng: Array[NengLi] = []
 	sheng.assign(ke_xuan)
 	if sheng.is_empty():
@@ -58,11 +64,32 @@ static func chou_san_zhang(ke_xuan: Array[NengLi], zui_duo_bian_hao: StringName,
 				jie_guo.append(sheng[i])
 				sheng.remove_at(i)
 				break
+	# 批次31：把升级项挑出来单独洗牌，排在新技能前面
+	var sheng_ji: Array[NengLi] = []
+	for i in range(sheng.size() - 1, -1, -1):
+		if _shi_sheng_ji_xiang(sheng[i], zhu_dong_dang, bei_dong_ceng):
+			sheng_ji.append(sheng[i])
+			sheng.remove_at(i)
+	_xi_pai(sheng_ji, rng)
 	_xi_pai(sheng, rng)
-	while jie_guo.size() < SAN_ZHANG and not sheng.is_empty():
-		jie_guo.append(sheng.pop_front())
+	while jie_guo.size() < SAN_ZHANG:
+		if not sheng_ji.is_empty():
+			jie_guo.append(sheng_ji.pop_front())
+		elif not sheng.is_empty():
+			jie_guo.append(sheng.pop_front())
+		else:
+			break
 	_xi_pai(jie_guo, rng)  # 再洗一次：强制项也有机会出现在任意卡位
 	return jie_guo
+
+
+static func _shi_sheng_ji_xiang(neng: NengLi, zhu_dong_dang: Dictionary, bei_dong_ceng: Dictionary) -> bool:
+	# 批次31：升级项判定 = 已拥有（主动已装档 / 被动已叠层）；候选池本身只给未满的，不用再查满档
+	if neng == null:
+		return false
+	if neng.shi_zhu_dong():
+		return int(zhu_dong_dang.get(neng.bian_hao, 0)) > 0
+	return int(bei_dong_ceng.get(neng.bian_hao, 0)) > 0
 
 
 static func you_jin_gong(ke_xuan: Array[NengLi]) -> bool:

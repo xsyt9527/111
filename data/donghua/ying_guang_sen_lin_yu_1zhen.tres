@@ -1,0 +1,23 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/ying_guang_sen_lin_yu.png" id="1_zhen"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_zhen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_zhen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_zhen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_zhen")
+}],
+"loop": 1,
+"name": &"you",
+"speed": 10.0
+}]

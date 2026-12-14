@@ -50,6 +50,13 @@ const ZHU_DONG: Array[NengLi] = [
 	preload("res://data/nengli/ying_ju_cheng_long.tres"),
 	preload("res://data/nengli/zu_zhou_bao_zi.tres"),
 	preload("res://data/nengli/deng_li_zi_qi_she.tres"),
+	# 隐藏主动（批次 34，2026-12-04）：jin_dui_sui_ji = true，仅「随机进化」按钮可达，
+	# 常规三选一/成就兑换全过滤（ke_xuan_chi / tong_yong_chi 都认这个字段）
+	preload("res://data/nengli/qi_dian_tan_suo.tres"),
+	preload("res://data/nengli/wan_yu_chao_zong.tres"),
+	preload("res://data/nengli/shi_zhi_hui_you.tres"),
+	preload("res://data/nengli/shen_hai_ya_qiang.tres"),
+	preload("res://data/nengli/yun_xing_hai_xiao.tres"),
 ]
 
 const BEI_DONG: Array[NengLi] = [
@@ -60,7 +67,6 @@ const BEI_DONG: Array[NengLi] = [
 	preload("res://data/nengli/du_ji_hu_ti.tres"),
 	preload("res://data/nengli/du_xian.tres"),
 	preload("res://data/nengli/fu_rou_you_er.tres"),
-	preload("res://data/nengli/ji_e_nai_shou.tres"),
 	preload("res://data/nengli/jue_jing_fan_yao.tres"),
 	preload("res://data/nengli/lie_shou_zhi_jue.tres"),
 	preload("res://data/nengli/ling_min_wei_qi.tres"),
@@ -106,6 +112,12 @@ const BEI_DONG: Array[NengLi] = [
 	preload("res://data/nengli/ju_qun.tres"),
 	preload("res://data/nengli/xing_chuan_bo_san.tres"),
 	preload("res://data/nengli/ji_guang_gui_ji.tres"),
+	# 隐藏被动（批次 34，2026-12-04）：jin_dui_sui_ji = true，仅「随机进化」按钮可达
+	preload("res://data/nengli/bu_si_xuan_gui.tres"),
+	preload("res://data/nengli/tun_shi_lun_hui.tres"),
+	preload("res://data/nengli/kong_jian_lie_xi.tres"),
+	preload("res://data/nengli/sheng_tai_ba_zhu.tres"),
+	preload("res://data/nengli/shen_yuan_ning_shi.tres"),
 ]
 
 
@@ -120,9 +132,19 @@ static func quan_bu() -> Array[NengLi]:
 static func tong_yong_chi() -> Array[NengLi]:
 	# 通用池：升级三选一与成就兑换只认这里——带 suoshu_xing_tai 的进化专属技永不流入
 	# 专属技由 jin_hua_wei 在进化成对应形态时直接装配，不经过任何随机/兑换通道
+	# 批次 34：jin_dui_sui_ji 隐藏技同口径过滤——它们只从「随机进化」按钮的三件套里出
 	var jie_guo: Array[NengLi] = []
 	for neng in quan_bu():
-		if neng != null and not neng.shi_zhuan_shu():
+		if neng != null and not neng.shi_zhuan_shu() and not neng.jin_dui_sui_ji:
+			jie_guo.append(neng)
+	return jie_guo
+
+
+static func yin_cang_chi() -> Array[NengLi]:
+	# 批次 34：隐藏技清单（主动 + 被动），随机按钮的三件套抽取与测试断言都读这里
+	var jie_guo: Array[NengLi] = []
+	for neng in quan_bu():
+		if neng != null and neng.jin_dui_sui_ji:
 			jie_guo.append(neng)
 	return jie_guo
 

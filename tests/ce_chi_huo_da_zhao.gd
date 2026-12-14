@@ -9,7 +9,7 @@ extends Node2D
 #   G 新特效 2 条入新库 + 4 条大招进加料表
 #   H 磁吸 / 漩涡 / 唤风 / 深渊漩涡的落点 = 嘴尖（进化形态嘴不在中心，拉到中心会卡在身体里）
 #   I 12 条「没用」技能改成帮吃：磁场护壁/孔雀幻影/雷暴召唤/太岁割肉/棘冠反甲/近身即麻/蛇发喷毒/
-#     电感受器/饥饿耐受（等离子齐射/星传播散在 ce_zhuanshu_lan_yu，雷眼锁定在 ce_zhuanshu_zong_yu）
+#     电感受器（等离子齐射/星传播散在 ce_zhuanshu_lan_yu，雷眼锁定在 ce_zhuanshu_zong_yu）
 # 运行：Godot --headless --path . res://tests/ce_chi_huo_da_zhao_chang_jing.tscn --quit-after 900
 # 纪律：禁用裸 assert()；退出码是唯一门禁语言
 
@@ -21,7 +21,7 @@ var failed := 0
 
 
 func _ready() -> void:
-	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关饥饿时钟：断言精确体型
+	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关账本时钟：断言精确体型
 	await _pao()
 	# 掐断的流要墙钟时间才被音频线程释放引用——直接 quit 会偶发报「resources still in use」（咬 / 吞 / 放技能三个音效）
 	# = 门禁红（实测 6 跑 3 红）。停声后整棵树暂停，不再有人放新声音；计时器暂停下照样到点退出
@@ -132,7 +132,8 @@ func _pao() -> void:
 	_dui(_mei_le(dian_da), "放电窗口里：被电软的大鱼进嘴圈直接整吞")
 	_dui(ZhangBen.dang_qian_ti_xing > ti_qian, "技能整吞照常回体型（%.2f → %.2f）"
 			% [ti_qian, ZhangBen.dang_qian_ti_xing])
-	_dui(_you_te_xiao(&"tun_shi_bao_fa"), "技能整吞在嘴尖播吞食爆发 tun_shi_bao_fa")
+	_dui(not VfxImpact.shan_cd_zai(&"chi") and not VfxImpact.fan_se_zhong(get_tree()),
+			"吃来源闪白已退役：技能整吞不置 CD、不闪白（批次 79），整吞收益照常（见上条体型断言）")
 	var dian_boss := _zao_yu(20.0, yu.position)
 	dian_boss.shi_boss = true
 	dian_boss._yun_xuan_ji_shi = 2.0
@@ -265,7 +266,12 @@ func _pao() -> void:
 			break
 	_dui(gui_zhong, "鬼火命中：目标被魅惑")
 	var zhuang = yu.get_meta(YE_DENG.META_GUI_HUO, null)
-	_dui(zhuang is Dictionary and zhuang.has(&"sheng_yu"), "命中后鬼火状态不散：进入引路段")
+	var jin_yin := zhuang is Array and not (zhuang as Array).is_empty()
+	if jin_yin:
+		for tiao in (zhuang as Array):
+			if not (tiao is Dictionary and tiao.has(&"sheng_yu")):
+				jin_yin = false
+	_dui(jin_yin, "命中后鬼火状态不散：进入引路段（批次 8 数组口径）")
 	_dui(yu._ji_neng_tun_mian_jian.has(gui_mu.get_instance_id()), "命中即登记：这条鱼免门槛整吞")
 	_dui(gui_mu.global_position.distance_to(yu.zui_jian_dian()) > 100.0, "落点改写前：鱼离嘴尖还远（对照）")
 	YE_DENG._geng_gui_huo(yu, gui, 0.1)
@@ -314,7 +320,7 @@ func _pao() -> void:
 	rou0 = _rou_shu()
 	FEN_YU._geng_xin_xuan_wo(yu, xuan, 1.0)
 	_dui(_rou_shu() == rou0 + 1, "漩涡满 1 秒：圈内普通鱼被撕下一块肉（%d → %d）" % [rou0, _rou_shu()])
-	_dui(is_equal_approx(xuan_yu.tixing, 8.0 - 0.5 - ZhangBen.dang_qian_ti_xing * 0.5),
+	_dui(is_equal_approx(xuan_yu.tixing, 8.0 - 0.5 - ZhangBen.ti_xing_shang_xian() * 0.5),
 			"撕肉那一口掉 0.5 级 + 级数伤害（8.0 → %.2f）" % xuan_yu.tixing)
 	_dui(is_equal_approx(xuan_boss.tixing, 3.0), "首领只拉不撕")
 	var xuan_rou := get_tree().get_nodes_in_group("rou_kuai")[0] as RouKuai
@@ -418,7 +424,7 @@ func _pao() -> void:
 
 	# ---- I：12 条「没用」技能改成帮吃（2026-11-28）----
 	# 本组：主动 6 条（磁场护壁/孔雀幻影/雷暴召唤/太岁割肉/棘冠反甲）+ 专属被动 2 条（近身即麻/蛇发喷毒）
-	#      + 通用被动 2 条（电感受器/饥饿耐受）；等离子齐射/星传播散在 ce_zhuanshu_lan_yu，雷眼锁定在 ce_zhuanshu_zong_yu
+	#      + 通用被动 1 条（电感受器）；等离子齐射/星传播散在 ce_zhuanshu_lan_yu，雷眼锁定在 ce_zhuanshu_zong_yu
 	await _qing_chang()
 	yu = await _xin_yu(5.0)
 	sw = yu._shen_wei()
@@ -525,8 +531,8 @@ func _pao() -> void:
 	var l_jin_ju: float = l_jin.global_position.distance_to(i_zui)
 	yu._luo_lei()
 	_dui(_rou_shu() == l_rou + 1, "雷暴召唤：雷劈中最近的鱼——掉一块肉")
-	_dui(jin_dui.call(l_jin0 - l_jin.tixing, 0.8 + ZhangBen.dang_qian_ti_xing * 0.5),
-			"雷暴召唤：被劈的鱼 = 0.3 直扣 + 0.5 撕肉 + 级数伤害")
+	_dui(jin_dui.call(l_jin0 - l_jin.tixing, 0.8 + ZhangBen.ti_xing_shang_xian() * 0.7),
+			"雷暴召唤：被劈的鱼 = 0.3 直扣 + 0.5 撕肉 + 级数伤害 + 批次31 固定伤害(0.2)")
 	_dui(tun.call(l_jin), "雷暴召唤：被劈软的鱼登记免门槛整吞")
 	_dui(jin_dui.call(l_jin.global_position.distance_to(i_zui), maxf(0.0, l_jin_ju - 2.0 * sw)),
 			"雷暴召唤：吞得下的鱼被拖向嘴尖 2 身位")
@@ -537,8 +543,8 @@ func _pao() -> void:
 	l_boss.global_position = yu.global_position + Vector2(sw * 1.0, 0.0)
 	var l_boss_wei: Vector2 = l_boss.global_position
 	yu._luo_lei()
-	_dui(jin_dui.call(l_boss.tixing, 6.0 - 0.3 - ZhangBen.dang_qian_ti_xing * 0.5),
-			"雷暴召唤：首领最近时挨劈直扣 0.3 + 级数伤害（实得 %.2f）" % l_boss.tixing)
+	_dui(jin_dui.call(l_boss.tixing, 6.0 - 0.3 - ZhangBen.ti_xing_shang_xian() * 0.7),
+			"雷暴召唤：首领最近时挨劈直扣 0.3 + 级数伤害 + 批次31 固定伤害吃满（实得 %.2f）" % l_boss.tixing)
 	_dui(_rou_shu() == l_rou + 1 and not tun.call(l_boss), "雷暴召唤：首领不掉肉、不登记整吞")
 	_dui(jin_dui.call(l_boss.global_position.distance_to(l_boss_wei), 0.0), "雷暴召唤：首领不被拖")
 	for n in [l_jin, l_yuan, l_boss]:
@@ -574,8 +580,8 @@ func _pao() -> void:
 	yu._geng_xin_tai_sui(1.0)
 	_dui(jin_dui.call(t_yu.global_position.distance_to(t_yu_wei), 0.0), "岁星绽爆：1.5s 窗口内只引不炸")
 	yu._geng_xin_tai_sui(0.6)  # 窗口归零 → 绽爆
-	_dui(jin_dui.call(t_yu.tixing, ti_yu - 2.0 - ZhangBen.dang_qian_ti_xing * 0.5),
-			"岁星绽爆：圈内鱼吃 2×割肉量 + 级数伤害（8.0 → %.2f）" % t_yu.tixing)
+	_dui(jin_dui.call(t_yu.tixing, ti_yu - 2.0 - ZhangBen.ti_xing_shang_xian() * 0.7),
+			"岁星绽爆：圈内鱼吃 2×割肉量 + 级数伤害 + 批次31 固定伤害（8.0 → %.2f）" % t_yu.tixing)
 	_dui(t_yu.du_yun > 0.0, "岁星绽爆：圈内鱼挂毒晕（%.2fs）" % t_yu.du_yun)
 	_dui(t_yu.global_position.distance_to(i_zui) < t_yu_wei.distance_to(i_zui),
 			"岁星绽爆：圈内鱼被拉向嘴尖")
@@ -622,7 +628,8 @@ func _pao() -> void:
 	var m_du0: float = m_jin.du_yun
 	yu._jin_shen_ji_ma_ji(1.0)
 	_dui(_rou_shu() == m_rou + 1, "近身即麻：贴身的鱼掉一块肉")
-	_dui(jin_dui.call(m_jin.tixing, 2.5), "近身即麻：掉肉那 0.5 级")
+	_dui(jin_dui.call(m_jin.tixing, 2.5 - ZhangBen.ti_xing_shang_xian() * 0.2),
+			"近身即麻：掉肉那 0.5 级 + 批次31 固定伤害")
 	_dui(tun.call(m_jin), "近身即麻：被麻软的鱼登记免门槛整吞")
 	_dui(jin_dui.call(m_jin.global_position.distance_to(i_zui), maxf(0.0, m_jin_ju - 1.0 * sw)),
 			"近身即麻：吞得下的鱼被拖向嘴尖 1 身位")
@@ -657,6 +664,12 @@ func _pao() -> void:
 	yu.wudi = true
 
 	# I11 电感受器：磁吸圈半径按层数 +15%/30%/50%；叹号预警照旧
+	# 批次 77：真档商店「拾取磁石」已购 3 级（磁吸圈 ×1.30 乘进 chi_qu.scale，yu.gd
+	# _geng_xin_chi_qu_ban_jing 尾部乘算）——本段断言纯电感受器口径，内存临时压 0，
+	# 段末还原；不动真档文件（玩家临时态隔离纪律）
+	var ci_shi_deng_ji: int = int(CunDang.shang_dian_deng_ji.get(&"shi_qu_ci_shi", 0))
+	if ci_shi_deng_ji >= 1:
+		CunDang.shang_dian_deng_ji[&"shi_qu_ci_shi"] = 0
 	var dg: NengLi = load("res://data/nengli/dian_gan_shou_qi.tres")
 	yu._geng_xin_chi_qu_ban_jing()
 	_dui(jin_dui.call(yu.chi_qu.scale.x, 1.0), "电感受器：没装 = 磁吸圈 ×1（旧行为）")
@@ -686,13 +699,10 @@ func _pao() -> void:
 	await get_tree().physics_frame
 	_dui(jin_dui.call(yu.chi_qu.scale.x, 1.0), "电感受器：对照——卸掉后磁吸圈回到 ×1")
 	_dui(d_yu2.bei_xi == null, "电感受器：对照——没装时同一个位置吸不到")
+	# 段末还原真档商店倍率口径（后续用例继续按真档跑）
+	if ci_shi_deng_ji >= 1:
+		CunDang.shang_dian_deng_ji[&"shi_qu_ci_shi"] = ci_shi_deng_ji
+	yu._geng_xin_chi_qu_ban_jing()
 
-	# I12 饥饿耐受：吞整鱼回复 ×1.1/1.2/1.3（和减速同一笔数值）
-	var ne: NengLi = load("res://data/nengli/ji_e_nai_shou.tres")
-	var hun0: float = ZhangBen.chi_yu_hui_ti_xing(3.0)
-	for i in 3:
-		ZhangBen.xuan_neng_li(ne)
-		_dui(absf(ZhangBen.chi_yu_hui_ti_xing(3.0) - hun0 * (1.0 + 0.1 * float(i + 1))) < 0.0001,
-				"饥饿耐受：%d 层吞整鱼回复 ×%.1f（%.4f）" % [i + 1, 1.0 + 0.1 * float(i + 1), ZhangBen.chi_yu_hui_ti_xing(3.0)])
 	yu.queue_free()
 	await get_tree().process_frame

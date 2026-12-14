@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bowawgrtd5p8v"]
 
 [ext_resource type="Script" uid="uid://dm0ffvkk7jrik" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Texture2D" uid="uid://daq5ma45vhqj7" path="res://assets/sucai/shenhai_beijing/beijing_3x3.webp" id="2_haodi"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png" id="2_haodi"]
 [ext_resource type="PackedScene" uid="uid://begsi5v6owqua" path="res://scenes/Yu.tscn" id="3_yu"]
 [ext_resource type="Script" uid="uid://cuhw2cc365t6" path="res://scripts/yu_qun.gd" id="4_yuqun"]
 [ext_resource type="Resource" uid="uid://bb38ynj8rbphg" path="res://data/yuzhong/lan_yu.tres" id="5_lan"]
@@ -21,13 +21,15 @@
 [ext_resource type="Script" uid="uid://c3kar6yirt4bh" path="res://scripts/qi_pao_ceng.gd" id="22_qipao"]
 [ext_resource type="PackedScene" path="res://scenes/JinHuaDanChuang.tscn" id="23_jinhua"]
 [ext_resource type="PackedScene" path="res://scenes/JinHuaYanChu.tscn" id="24_yanchu"]
-[ext_resource type="Script" uid="uid://dq0cwh0fnto7y" path="res://scripts/xiao_di_tu.gd" id="25_xiaoditu"]
-[ext_resource type="Texture2D" uid="uid://bwe15jkrlyl7n" path="res://assets/sucai/hud/ji_e_kong.png" id="31_hud_ji_kong"]
-[ext_resource type="Texture2D" uid="uid://c4nqpcu283lfk" path="res://assets/sucai/hud/ji_e_tian.png" id="32_hud_ji_tian"]
 [ext_resource type="Texture2D" uid="uid://cta12o4wokcpv" path="res://assets/sucai/hud/chuan_kong.png" id="33_hud_chuan_kong"]
 [ext_resource type="Texture2D" uid="uid://dc48drlegsr4s" path="res://assets/sucai/hud/chuan_tian.png" id="34_hud_chuan_tian"]
 [ext_resource type="Texture2D" uid="uid://ckwyki2g8s7u1" path="res://assets/sucai/zhuang_tai/dian_ma.png" id="35_tu_dian"]
 [ext_resource type="Texture2D" uid="uid://c1oggq3fkl5fc" path="res://assets/sucai/zhuang_tai/du_yun.png" id="36_tu_du"]
+[ext_resource type="Resource" path="res://data/yuzhong/shan_hu_du_wei_yu.tres" id="41_shandu"]
+[ext_resource type="Resource" path="res://data/yuzhong/re_quan_pen_kou_yu.tres" id="41_requan"]
+[ext_resource type="Resource" path="res://data/yuzhong/he_xin_xun_you_yu.tres" id="41_hexin"]
+[ext_resource type="Resource" path="res://data/yuzhong/jing_ci_du_wei_yu.tres" id="41_jingci"]
+[ext_resource type="Resource" path="res://data/yuzhong/mang_yan_ji_yu.tres" id="41_mangyan"]
 
 [node name="JiEUI" type="Node2D" unique_id=1332066333]
 script = ExtResource("1_main")
@@ -61,7 +63,7 @@ animation = &"you"
 
 [node name="YuQun" type="Node2D" parent="." unique_id=71082821]
 script = ExtResource("4_yuqun")
-yu_zhong_zu = Array[ExtResource("5_wp0k4")]([ExtResource("5_lan"), ExtResource("7_lv"), ExtResource("8_cheng"), ExtResource("9_zong"), ExtResource("15_qi"), ExtResource("16_jian"), ExtResource("20_yedeng")])
+yu_zhong_zu = Array[ExtResource("5_wp0k4")]([ExtResource("5_lan"), ExtResource("7_lv"), ExtResource("8_cheng"), ExtResource("9_zong"), ExtResource("15_qi"), ExtResource("16_jian"), ExtResource("20_yedeng"), ExtResource("41_shandu"), ExtResource("41_requan"), ExtResource("41_hexin"), ExtResource("41_jingci"), ExtResource("41_mangyan")])
 
 [node name="Dingshi" type="Timer" parent="YuQun" unique_id=1736663921]
 one_shot = true
@@ -90,27 +92,6 @@ offset_bottom = 56.0
 theme_override_font_sizes/font_size = 28
 text = "体型 1.0/1.0"
 
-[node name="JiEUI" type="CanvasLayer" parent="." unique_id=448169097]
-
-[node name="JiELabel" type="Label" parent="JiEUI" unique_id=1260370322]
-offset_left = 24.0
-offset_top = 60.0
-offset_right = 220.0
-offset_bottom = 86.0
-theme_override_colors/font_color = Color(0.75, 0.93, 1, 0.95)
-theme_override_font_sizes/font_size = 20
-text = "饥饿 100/100"
-
-[node name="JiETiao" type="TextureProgressBar" parent="JiEUI" unique_id=104456728]
-offset_left = 24.0
-offset_top = 88.0
-offset_right = 174.0
-offset_bottom = 107.0
-scale = Vector2(0.25, 0.25)
-value = 100.0
-texture_under = ExtResource("31_hud_ji_kong")
-texture_progress = ExtResource("32_hud_ji_tian")
-
 [node name="XiaoHuaUI" type="CanvasLayer" parent="." unique_id=1369353021]
 
 [node name="XiaoHuaLabel" type="Label" parent="XiaoHuaUI" unique_id=1345380726]
@@ -134,20 +115,34 @@ show_percentage = false
 [node name="DianMaTuBiao" type="TextureRect" parent="KongZhiUI" unique_id=678938452]
 visible = false
 texture_filter = 1
-offset_left = 24.0
-offset_top = 150.0
-offset_right = 92.0
-offset_bottom = 218.0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -78.0
+offset_right = -8.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
 texture = ExtResource("35_tu_dian")
 expand_mode = 1
 
 [node name="DuYunTuBiao" type="TextureRect" parent="KongZhiUI" unique_id=2104036341]
 visible = false
 texture_filter = 1
-offset_left = 100.0
-offset_top = 150.0
-offset_right = 168.0
-offset_bottom = 218.0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -78.0
+offset_right = 76.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
 texture = ExtResource("36_tu_du")
 expand_mode = 1
 
@@ -241,36 +236,15 @@ text = "进化待选择
 
 [node name="DiaoShiShengJi" type="Button" parent="NengLiUI" unique_id=1483949478]
 visible = false
-offset_left = 540.0
+offset_left = 300.0
 offset_top = 650.0
-offset_right = 740.0
+offset_right = 500.0
 offset_bottom = 700.0
 tooltip_text = "仅调试构建显示：立刻升 1 级"
 focus_mode = 0
 theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
 theme_override_font_sizes/font_size = 18
 text = "测试升级 +1"
-
-[node name="XiaoDiTuUI" type="CanvasLayer" parent="." unique_id=2012608864]
-
-[node name="XiaoDiTu" type="Control" parent="XiaoDiTuUI" unique_id=1435381329]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 1008.0
-offset_top = 52.0
-offset_right = 1248.0
-offset_bottom = 212.0
-script = ExtResource("25_xiaoditu")
-
-[node name="TuLi" type="Label" parent="XiaoDiTuUI/XiaoDiTu" unique_id=1390520372]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 140.0
-offset_right = 240.0
-offset_bottom = 158.0
-theme_override_colors/font_color = Color(0.82, 0.92, 1, 0.85)
-theme_override_font_sizes/font_size = 10
-text = "金 首领 · 蓝 玩家 · 红 鱼 · 绿 植物"
 
 [node name="JinHuaDanChuang" parent="." unique_id=223358176 instance=ExtResource("23_jinhua")]
 

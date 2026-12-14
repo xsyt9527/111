@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CE_CHENG_JIU OK=1（共 144 断言，失败 0）
+Results: 144/144 断言通过（成就珍珠奖励+图鉴集齐海区）

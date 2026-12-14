@@ -87,48 +87,52 @@ func _initialize() -> void:
 	assert_eq(cd2.cheng_jiu_zhi, 30, "三胜累计成就值 30（每胜 +10）")
 	cd2.free()
 
-	# ---- 用例 4b：成就值购买永久开局技能 ----
-	assert_eq(NengLiKu.quan_bu().size(), 85, "能力总表 85 个（31 通用 + 54 专属）")
-	assert_eq(NengLiKu.quan_bu().size() - NengLiKu.tong_yong_chi().size(), 54,
-			"专属技 54 个（85 总表 − 31 通用池）")
-	assert_bool(NengLiKu.zhao(&"yu_lei_chong_ci") != null, true, "按 id 反查主动能力")
-	assert_eq(cd.cheng_jiu_dai_jia(NengLiKu.zhao(&"yu_lei_chong_ci")), 30, "主动永久解锁 30 成就值")
-	assert_eq(cd.cheng_jiu_dai_jia(NengLiKu.zhao(&"ruan_lin")), 20, "被动永久解锁 20 成就值")
-	assert_bool(cd.you_yong_jiu(&"yu_lei_chong_ci"), false, "默认没有永久技能")
-	assert_bool(cd.jie_suo_yong_jiu(&"yu_lei_chong_ci"), true, "30 成就值够解锁主动")
-	assert_eq(cd.cheng_jiu_zhi, 0, "解锁后扣到 0")
-	assert_bool(cd.you_yong_jiu(&"yu_lei_chong_ci"), true, "主动已永久解锁")
-	assert_bool(cd.jie_suo_yong_jiu(&"yu_lei_chong_ci"), false, "重复解锁拒绝且不再扣分")
-	assert_eq(cd.cheng_jiu_zhi, 0, "重复解锁不扣分")
-	assert_bool(cd.jie_suo_yong_jiu(&"ruan_lin"), false, "0 成就值买不起被动")
-	assert_eq(cd.yong_jiu_neng_li.size(), 1, "永久技能表只记 1 个")
-	# 开局自动装配：主动装 1 档、被动装 1 层（用测试替身，不依赖 Autoload）
-	var zb = preload("res://tests/ce_zhuang_bei_jia.gd").new()
-	cd.ying_yong_yong_jiu(zb)
-	assert_eq(zb.zhu_dong.size(), 1, "永久主动在开局自动装入主动组")
-	assert_eq(zb.dang_qian_bei_dong_ceng(&"yu_lei_chong_ci"), 0, "主动不会进被动层数表")
+	# ---- 用例 4b：成就值买断形态（批次 15：商店改版卖形态，技能商店下架）----
+	assert_eq(NengLiKu.quan_bu().size(), 94, "能力总表 94 个（30 通用 + 54 专属 + 批次34 十隐藏技）——能力库不受商店改版影响")
+	var yuan_cd := FileAccess.get_file_as_string("res://scripts/cun_dang.gd")
+	var yuan_cj := FileAccess.get_file_as_string("res://scripts/cheng_jiu.gd")
+	assert_eq(1 if not yuan_cd.contains("func ying_yong_yong_jiu") and not yuan_cd.contains("func jie_suo_yong_jiu") \
+			and not yuan_cd.contains("func ke_yong_jiu_dui_huan") and not yuan_cj.contains("NengLiKu") else 0, 1,
+			"批次15：技能商店已下架（开局装配/解锁入口/可兑换判据/成就页技能列表零残留；旧档迁移读键保留）")
+	assert_eq(cd.xing_tai_cheng_jiu_dai_jia(_xt(cd, "ao_tu_wo_niu_yu")), 20, "免费形态按缺省胜利档 20（最便宜）")
+	assert_eq(cd.xing_tai_cheng_jiu_dai_jia(_xt(cd, "fen_yu")), 40, "通关档形态 40 成就值")
+	assert_eq(cd.xing_tai_cheng_jiu_dai_jia(_xt(cd, "lan_yu")), 60, "累计成就档形态 60 成就值")
+	assert_eq(cd.xing_tai_cheng_jiu_dai_jia(_xt(cd, "qi_yu")), 100, "广告位形态 100 成就值（最贵）")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"ao_tu_wo_niu_yu"), false, "已解锁形态不可再买断")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"bu_cun_zai"), false, "未知 id 拒绝买断")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"zong_yu"), false, "30 成就值买不起 60 档金枪鱼")
+	assert_eq(cd.cheng_jiu_zhi, 30, "买不起不扣分")
 	cd.tiao_shi_jia_cheng_jiu(100)
-	cd.jie_suo_yong_jiu(&"ruan_lin")
-	cd.ying_yong_yong_jiu(zb)
-	assert_eq(zb.dang_qian_bei_dong_ceng(&"ruan_lin"), 1, "永久被动在开局自动叠 1 层")
-	cd.ying_yong_yong_jiu(zb)  # 幂等：重复应用不重复叠层
-	assert_eq(zb.dang_qian_bei_dong_ceng(&"ruan_lin"), 1, "重复应用不叠第二层")
-	zb.free()
-	# 重读：成就值与永久技能都落盘
+	assert_eq(cd.cheng_jiu_zhi, 130, "调试加值后 130")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"zong_yu"), true, "130 够买断金枪鱼")
+	assert_eq(cd.cheng_jiu_zhi, 70, "买断后扣到 70")
+	assert_bool(cd.shi_fou_jie_suo(&"zong_yu"), true, "买断即解锁（累计成就档也认买断）")
+	assert_eq(cd.ke_xuan_xing_tai().size(), 4, "买断金枪鱼后 4 个可选（蜗牛/鲸鲨/夜灯龙鱼/金枪鱼）")
+	assert_bool(cd.xuan_ze(&"zong_yu"), true, "买断的形态开局直接可选")
+	assert_bool(cd.xuan_ze(&"ao_tu_wo_niu_yu"), true, "切回蜗牛鱼，不影响后续用例")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"zong_yu"), false, "重复买断拒绝")
+	assert_eq(cd.cheng_jiu_zhi, 70, "重复买断不扣分")
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"qi_yu"), false, "70 买不起 100 档旗鱼")
+	cd.tiao_shi_jia_cheng_jiu(50)
+	assert_bool(cd.jie_suo_xing_tai_yong_jiu(&"qi_yu"), true, "120 够买断广告位旗鱼")
+	assert_bool(cd.shi_fou_jie_suo(&"qi_yu"), true, "广告位买断即解锁（不再依赖广告 SDK）")
+	# 重读：买断形态与余额都落盘
 	var cd4 = CUN_DANG_SCRIPT.new()
 	cd4.lu_jing = lu_jing
 	cd4.zai_ru()
-	assert_eq(cd4.cheng_jiu_zhi, 80, "解锁主动 30 + 被动 20 后剩 80")
-	assert_eq(cd4.yong_jiu_neng_li.size(), 2, "两个永久技能都落盘")
-	assert_bool(cd4.you_yong_jiu(&"ruan_lin"), true, "被动永久解锁落盘")
+	assert_eq(cd4.cheng_jiu_zhi, 20, "买断 60+100 后剩 20 落盘")
+	assert_eq(cd4.yong_jiu_xing_tai.size(), 2, "两个买断形态落盘")
+	assert_bool(cd4.shi_fou_jie_suo(&"zong_yu"), true, "买断解锁重读仍生效")
+	assert_bool(cd4.shi_fou_jie_suo(&"qi_yu"), true, "广告位买断重读仍生效")
 	cd4.free()
 
-	# ---- 用例 4b2：成就页重置——清技能并按原价返还，未花余额保留（用掉的 + 还没用的）----
+	# ---- 用例 4b2：成就页重置——清买断形态并按原价返还，未花余额保留（用掉的 + 还没用的）----
 	cd.dian_liang_jin_hua(&"tai_sui_rou_ling_zhi_shou")
-	assert_eq(cd.cheng_jiu_zhi, 80, "重置前余额 80（130 总成就 − 已花 50）")
+	assert_eq(cd.cheng_jiu_zhi, 20, "重置前余额 20（总获得 180 − 已花买断 160）")
 	cd.chong_zhi_cheng_jiu()
-	assert_eq(cd.cheng_jiu_zhi, 130, "重置后总额 130 = 未花 80 + 已花 50 原价返还")
-	assert_eq(cd.yong_jiu_neng_li.size(), 0, "重置成就清空已永久解锁的技能")
+	assert_eq(cd.cheng_jiu_zhi, 180, "重置后总额 180 = 未花 20 + 已花 160 原价返还")
+	assert_eq(cd.yong_jiu_xing_tai.size(), 0, "重置成就清空已买断形态")
+	assert_bool(cd.shi_fou_jie_suo(&"zong_yu"), false, "买断形态重置后回到自然解锁判定（累计 60 未达 300 锁定）")
 	assert_eq(cd.sheng_li_ci_shu, 3, "重置成就不影响胜场")
 	assert_string(String(cd.dang_qian_bian_hao), ZHU_JUE, "重置成就不影响当前形态")
 	assert_bool(cd.shi_fou_dian_liang(&"tai_sui_rou_ling_zhi_shou"), true,
@@ -136,26 +140,24 @@ func _initialize() -> void:
 	var cd6 = CUN_DANG_SCRIPT.new()
 	cd6.lu_jing = lu_jing
 	cd6.zai_ru()
-	assert_eq(cd6.cheng_jiu_zhi, 130, "重置后重读：130 总成就落盘")
-	assert_eq(cd6.yong_jiu_neng_li.size(), 0, "重置后重读：永久技能仍为空")
+	assert_eq(cd6.cheng_jiu_zhi, 180, "重置后重读：180 总成就落盘")
+	assert_eq(cd6.yong_jiu_xing_tai.size(), 0, "重置后重读：买断形态仍为空")
 	assert_eq(cd6.sheng_li_ci_shu, 3, "重置后重读：胜场保持 3")
 	cd6.free()
 	cd.chong_zhi_cheng_jiu()
-	assert_eq(cd.cheng_jiu_zhi, 130, "已无已购技能时再重置，余额不变（不重复返还）")
+	assert_eq(cd.cheng_jiu_zhi, 180, "已无买断形态时再重置，余额不变（不重复返还）")
 
 	# ---- 用例 4b3：进化专属技不进通用池/成就兑换（策划案 v0.21 独占规则）----
 	var zhuan := NengLi.new()
 	zhuan.bian_hao = &"ce_zhuan_shu"
 	zhuan.suoshu_xing_tai = &"lei_yuan_ming_she"
 	assert_eq(1 if zhuan.shi_zhuan_shu() else 0, 1, "带归属形态的能力是专属技")
-	assert_eq(NengLiKu.tong_yong_chi().size(), 31, "通用池 31 个（专属技已入库但不入池）")
+	assert_eq(NengLiKu.tong_yong_chi().size(), 30, "通用池 30 个（批次18 删饥饿耐受；专属技已入库但不入池）")
 	var chi_you_zhuan := 0
 	for neng in NengLiKu.tong_yong_chi():
 		if neng.shi_zhuan_shu():
 			chi_you_zhuan += 1
 	assert_eq(chi_you_zhuan, 0, "通用池绝不包含专属技")
-	assert_bool(cd.ke_yong_jiu_dui_huan(zhuan), false, "专属技不可用成就值兑换")
-	assert_bool(cd.ke_yong_jiu_dui_huan(NengLiKu.zhao(&"ruan_lin")), true, "通用技仍可兑换")
 	var ce_chi: Array[NengLi] = [zhuan, NengLiKu.zhao(&"ruan_lin")]
 	var chou_chi := NengLiChou.ke_xuan_chi(ce_chi, {}, {})
 	assert_eq(chou_chi.size(), 1, "升级三选一候选必须滤掉专属技")
@@ -167,7 +169,7 @@ func _initialize() -> void:
 	assert_eq(cd.sheng_li_ci_shu, 3, "调试解锁不降已有胜场（通关档最高 3，保持 3）")
 	assert_eq(cd.ke_xuan_xing_tai().size(), 9, "调试解锁后 9 个形态全可选")
 	assert_eq(cd.lei_ji_cheng_jiu_zhi, 400, "调试解锁把累计成就抬到成就档最高 400")
-	assert_eq(cd.cheng_jiu_zhi, 130, "调试解锁只抬累计成就，不动可消费余额")
+	assert_eq(cd.cheng_jiu_zhi, 180, "调试解锁只抬累计成就，不动可消费余额")
 	assert_bool(cd.shi_fou_jie_suo(&"lan_yu"), true, "调试解锁：成就档钻光鱼解锁")
 	assert_bool(cd.shi_fou_guang_gao_jie_suo(&"qi_yu"), true, "调试解锁：广告位写入已看广告集合")
 	var cd3 = CUN_DANG_SCRIPT.new()
@@ -180,7 +182,7 @@ func _initialize() -> void:
 	cd.tiao_shi_qing_chu_jin_du()
 	assert_eq(cd.sheng_li_ci_shu, 0, "调试清空后胜场 0")
 	assert_eq(cd.cheng_jiu_zhi, 0, "调试清空同时清空成就值")
-	assert_eq(cd.yong_jiu_neng_li.size(), 0, "调试清空同时清空永久技能")
+	assert_eq(cd.yong_jiu_xing_tai.size(), 0, "调试清空同时清空买断形态")
 	assert_string(String(cd.dang_qian_bian_hao), ZHU_JUE, "调试清空后仍是蜗牛鱼")
 	assert_bool(cd.shi_fou_jie_suo(&"lan_yu"), false, "调试清空后成就档重新锁定")
 	assert_bool(cd.xuan_ze(&"dian_yao"), false, "0 胜不能选旧电鳗形态")
@@ -212,6 +214,13 @@ func _initialize() -> void:
 	cd.zai_ru()
 	assert_eq(cd.yi_dian_liang_ming_dan().size(), 1, "坏 id 被过滤、重复 id 去重")
 	assert_bool(cd.shi_fou_dian_liang(&"tai_sui_rou_ling_zhi_shou"), true, "好 id 正常点亮")
+
+	# ---- 用例 4d：批次 15 老档迁移——旧技能商店已购技能按旧价一次性退款（主动 30/被动 20）----
+	_xie_wen("{\"ban_ben\": 1, \"sheng_li_ci_shu\": 1, \"dang_qian_xing_tai\": \"ao_tu_wo_niu_yu\", "
+			+ "\"cheng_jiu_zhi\": 100, \"yong_jiu_neng_li\": [\"yu_lei_chong_ci\", \"ruan_lin\"]}")
+	cd.zai_ru()
+	assert_eq(cd.cheng_jiu_zhi, 150, "旧档技能退款迁移：100 余额 + 主动 30 + 被动 20 = 150")
+	assert_eq(cd.yong_jiu_xing_tai.size(), 0, "旧档技能不迁移成买断形态（玩家用退款自选新商品）")
 
 	# ---- 用例 6：坏存档只回退、不覆盖 ----
 	_xie_wen("not json at all")
@@ -289,6 +298,14 @@ func _initialize() -> void:
 	_shan_chu()
 	print("Results: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+func _xt(cd, bian_hao: String) -> XingTai:
+	# 按编号从形态注册表取形态（测试辅助；找不到返回 null 让断言自然失败）
+	for xt in cd.suo_you_xing_tai():
+		if String(xt.bian_hao) == bian_hao:
+			return xt
+	return null
 
 
 func _xie_wen(wen: String) -> void:

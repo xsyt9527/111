@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WEN_AN_YI_ZHI OK=1（共 597 断言，失败 0）
+Results: 597/597 断言通过（文案生物名一致性）

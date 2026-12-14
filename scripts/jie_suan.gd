@@ -7,6 +7,7 @@ func _ready() -> void:
 	get_tree().paused = false  # 保险：结算页绝不能停在一半的暂停里
 	$ChongKai.pressed.connect(_on_chong_kai_pressed)  # 先接线：空能力分支带 return，放后面会被跳过
 	$HuanXingTai.pressed.connect(_on_huan_xing_tai_pressed)
+	$ShangDian.pressed.connect(_on_shang_dian_pressed)  # 批次 39：珍珠商店入口（局外永久加成）
 	$DengJi.text = "Lv." + str(ZhangBen.deng_ji)
 	# 存活时长：死亡也算本局用时，账本时钟只在活着时走，正好是“活了多久”
 	$ShengCun.text = "存活 " + ZhangBen.ge_shi_shi_jian(ZhangBen.ju_nei_shi_jian)
@@ -15,6 +16,7 @@ func _ready() -> void:
 	_xie_cheng_jiu()
 	_xie_neng_li()
 	_xie_jie_suo()
+	_xie_mei_ri_tiao_zhan()  # 批次 46：挑战局在此换标题并展示成绩/珍珠奖励（普通局返回空表零影响）
 
 
 func _jie_suan_shu_ju() -> Dictionary:
@@ -54,6 +56,10 @@ func _xie_ben_ju_zhan_ji() -> void:
 			int(js.get("sha_shou_sheng_yu", 0)),
 			int(js.get("fan_sha_kou", 0)),
 		]
+	elif ZhangBen.jie_ju == ZhangBen.JieJu.SI_WANG and ZhangBen.si_yu_shui != "":
+		# 批次 68（玩家反馈「没记录到击杀者」）：最后伤害来源有名字时点名凶手——
+		# 咬伤/碰撞等带来源的路径死亡显示「被【凶手】吞掉了」；毒/污染等无来源死保留旧口径
+		$ChaYiDian.text = "② 差一点\n被【%s】吞掉了——下一局再咬回来" % ZhangBen.si_yu_shui
 	elif ZhangBen.jie_ju == ZhangBen.JieJu.SI_WANG:
 		$ChaYiDian.text = "② 差一点\n没记录到击杀者——下一局再咬回来"
 	else:
@@ -76,9 +82,9 @@ func _xie_cheng_jiu() -> void:
 	if dm != "":
 		var cha := int(js.get("dui_huan_cha", 0))
 		if cha > 0:
-			dui_huan = "\n成就值可兑换【%s】还差 %d" % [dm, cha]
+			dui_huan = "\n成就值可买断形态【%s】还差 %d" % [dm, cha]
 		else:
-			dui_huan = "\n成就值已可兑换【%s】" % dm
+			dui_huan = "\n成就值已可买断形态【%s】" % dm
 	$ChengJiuZhi.text = "成就值 +%d ｜ 累计 %d ｜ 余额 %d" % [
 		int(js.get("cheng_jiu", 0)), int(js.get("lei_ji", CunDang.lei_ji_cheng_jiu_zhi)),
 		int(js.get("yu_e", CunDang.cheng_jiu_zhi)),
@@ -166,10 +172,45 @@ func _xie_jie_suo() -> void:
 	$JieSuoTiShi.visible = true
 
 
+func _xie_mei_ri_tiao_zhan() -> void:
+	# 批次 46：每日挑战结算——jie_suan_ru_kou 是唯一消费口（算成绩/记最高分/发首通珍珠并清状态）；
+	# 普通局返回空表，本函数原样返回零影响
+	var xin_xi := MeiRiTiaoZhan.jie_suan_ru_kou()
+	if xin_xi.is_empty():
+		return
+	$BiaoTi.text = "每日挑战结算"
+	$BiaoTi.modulate = Color(0.6, 0.9, 1.0)
+	$JieGuo.text = "%s 短局 · 成绩 %d 分" % [str(xin_xi.get("ri_qi", "")), int(xin_xi.get("fen", 0))]
+	var ci_zhui_zi_liao: Array = xin_xi.get("ci_zhui", [])
+	var ming_dan: Array[String] = []
+	for tiao in ci_zhui_zi_liao:
+		ming_dan.append(str(tiao.get("ming", "")))
+	var ci_wen := "无" if ming_dan.is_empty() else " ＋ ".join(ming_dan)
+	var jiang := int(xin_xi.get("jiang", 0))
+	var jiang_wen := "无（未达基础分 %d，今天仍可再战）" % MeiRiTiaoZhan.JI_CHU_FEN
+	if jiang > 0:
+		jiang_wen = "+%d%s" % [jiang, "（每日首通）" if bool(xin_xi.get("shou_tong", false)) else ""]
+	elif MeiRiTiaoZhan.jiang_li_deng_ji(int(xin_xi.get("fen", 0))) > 0:
+		jiang_wen = "今日已领过：重复挑战不再发"
+	var zui_gao_wen := "（新纪录！）" if bool(xin_xi.get("xin_zui_gao", false)) else ""
+	$JinDuGou.text += "\n④ 每日挑战\n词缀：%s\n成绩 %d 分（击杀 %d×3 ＋ 吞噬 %d×2 ＋ 本局珍珠 %d）\n个人最高分 %d %s\n珍珠奖励 %s" % [
+		ci_wen, int(xin_xi.get("fen", 0)), int(xin_xi.get("ji_sha", 0)),
+		int(xin_xi.get("tun_chi", 0)), int(xin_xi.get("zhen_zhu_ben_ju", 0)),
+		int(xin_xi.get("zui_gao_fen", 0)), zui_gao_wen, jiang_wen,
+	]
+
+
 func _on_chong_kai_pressed() -> void:
 	# 再来一次：保留当前形态，只复位局内账本
+	# 批次 46：刚打完的是挑战局 → 原样重开挑战（同日种子/词缀）；普通局照旧
 	YinXiang.fang(&"an_niu")
-	ZhangBen.chong_zhi_bao_liu_xing_tai()
+	if MeiRiTiaoZhan.zui_hou_shi_tiao_zhan:
+		ZhangBen.chong_zhi()
+		MeiRiTiaoZhan.qi_dong()
+		if not ZhangBen.kai_ju_xing_tai(CunDang.dang_qian_xing_tai()):
+			MeiRiTiaoZhan.fu_wei()  # 装配失败（理论不可达）：按普通局回退，不留挑战残状态
+	else:
+		ZhangBen.chong_zhi_bao_liu_xing_tai()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 
@@ -178,3 +219,9 @@ func _on_huan_xing_tai_pressed() -> void:
 	YinXiang.fang(&"an_niu")
 	ZhangBen.chong_zhi()
 	get_tree().change_scene_to_file("res://scenes/XingTaiXuanZe.tscn")
+
+
+func _on_shang_dian_pressed() -> void:
+	# 批次 39：进珍珠商店（局外），买完从商店页自动回本页
+	YinXiang.fang(&"an_niu")
+	get_tree().change_scene_to_file("res://scenes/ShangDian.tscn")

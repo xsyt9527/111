@@ -10,12 +10,26 @@ class_name PixelVfxNode
 ##    · HDR 超亮白芯：px_star / px_bolt 的核心自动提到辉光阈值以上（bai_xin）
 ##    · 散热色阶跳变 px_ramp + 像素蚀刻消散 px_dissolve / 全节点尾段自动破碎消散
 ##    · 残影（can_ying_zhen）+ 起始涂抹帧（tu_mo_zhen）+ 6 点历史轨迹像素丝带
+## 5. 2026-11-30 Ultra 具象加强（Gemini 包合并，不推翻 11-28 架构）：
+##    · 多边形粒子爆发（3/4/6 边形填充）+ 收尾 1.15s 慢散余韵（缓扩虚线光环 + 上浮余烬）
+##    · 可选屏幕闪白（enable_screen_flash，默认关）/ 可选繁体大招拼字（enable_kanji_title，默认关；
+##      被动类绝不开——VfxManager 已按 bd_*/zt_* 前缀强制拦截）
 
 @export var pixel_snap: float = 2.0
 @export var vfx_id: String = ""
 @export var duration: float = 1.0
 @export var loop: bool = false
 @export var effect_scale: float = 1.0
+
+# ---- 2026-11-30 Ultra 加强开关（检视器可调；VfxManager.play_vfx 的 ultra_opts 可按需开）----
+@export var enable_ultra_boost: bool = true
+@export var enable_poly_particles: bool = true
+@export var enable_tail_out: bool = true
+@export var enable_screen_flash: bool = false
+@export var enable_kanji_title: bool = false
+@export var trad_title: String = ""
+@export var primary_color: Color = Color(0.26, 0.94, 1.0, 1.0)
+@export var secondary_color: Color = Color(1.0, 0.83, 0.28, 1.0)
 
 var elapsed: float = 0.0
 var stopping: bool = false
@@ -24,6 +38,14 @@ var seed_val: int = 0
 var _draw_normal_cb: Callable
 var _draw_add_cb: Callable
 var _add_layer: _PixelVfxCeng
+var _tail_dur: float = 1.15  # Ultra 收尾余韵时长：本体破碎后余烬继续散这么久
+var _burst_polys: Array[Dictionary] = []  # Ultra 多边形粒子
+var _tail_embers: Array[Dictionary] = []  # Ultra 收尾余烬
+var _tail_spawned: bool = false
+var _flash_layer: CanvasLayer
+var _flash_rect: ColorRect
+var _flash_alpha: float = 0.0
+var _kanji_label: Label
 
 # ---- 2026-11-28 手感升级 ----
 const HDR_BAI_XIN := Color(2.2, 2.0, 1.4)  # 超亮白芯：RGB 都在 WorldEnvironment 辉光阈值（1.0）以上，核心真正「发烫」
@@ -42,6 +64,25 @@ const XIAO_RONG_ZHE_SE_JIA := preload("res://vfx/all_119/shaders/xiang_su_xiao_r
 
 static var _xiao_rong_cai: ShaderMaterial = null  # 全项目共用一份（参数走 instance uniform）
 static var _xiao_rong_cai_jia: ShaderMaterial = null
+
+# ---- 2026-12-01 卡顿排查（批次 8）：同屏爆发压力自适应降配 ----
+# 批次 7 Ultra（36 粒子爆发 + 1.15s 余烬）+ 批次 8 群体化（一次技能对 N 个目标各播一份 bo_ming）
+# 叠起来：同屏 5-8 个爆发节点 × 每节点每帧约 60+ 次 draw_* 调用（双层 canvas + 残影）→ 帧耗时叠乘。
+# 按同屏活跃一次性爆发数分三档：少 → 全量；中 → 22 粒子 / 0.8s；多 → 12 粒子 / 0.45s。
+# 循环光环（bd_*/zt_*）同样按档降但起点低（18 颗）。视觉主体不变，只削最贵的峰值帧。
+static var _bao_fa_huo_yue: int = 0  # 同屏活跃的一次性爆发节点数（loop 不计）
+const BAO_FANG_LIANG: Array[int] = [36, 22, 12]  # 档位 → 爆发粒子数
+const XUN_HUAN_LIANG: Array[int] = [18, 12, 8]  # 档位 → 循环光环粒子数
+const YU_JIN_MIAO: Array[float] = [1.15, 0.8, 0.45]  # 档位 → 收尾余烬时长
+const YU_JIN_SHU: Array[int] = [24, 16, 8]  # 档位 → 收尾余烂数量
+
+
+static func bao_fa_dang() -> int:
+	if _bao_fa_huo_yue >= 6:
+		return 2
+	if _bao_fa_huo_yue >= 3:
+		return 1
+	return 0
 
 var can_ying_zhen := 0  # > 0 = 开残影：两道，分别滞后 2 帧 / 4 帧，按散热色阶染色（bind 里按需打开）
 var tu_mo_zhen := 0  # > 0 = 起始涂抹帧数：这几帧沿运动方向拉长 1.8 倍（bind 里按需打开）
@@ -72,6 +113,8 @@ class _PixelVfxCeng extends Node2D:
 		var cb := zhu._draw_add_cb if yong_add else zhu._draw_normal_cb
 		if cb.is_valid():
 			cb.call(self)
+		if zhu.enable_ultra_boost:
+			zhu._draw_ultra_overlay(self)  # Ultra 叠亮层上再铺多边形粒子/余韵
 		zhu.elapsed = e
 
 
@@ -152,6 +195,32 @@ func _ready() -> void:
 			ying.z_index = -1 - k  # 压在本体后面
 			add_child(ying)
 			_can_ying.append(ying)
+	# ---- 2026-11-30 Ultra 初始化：粒子爆发 / 可选屏幕闪白 / 可选繁体拼字 ----
+	# 2026-12-01 卡顿排查（批次 8）：按同屏活跃爆发数分档降粒子数与余烬时长（见 bao_fa_dang）
+	if enable_ultra_boost and enable_poly_particles and not loop:
+		_bao_fa_huo_yue += 1
+	if enable_ultra_boost and enable_poly_particles:
+		var dang: int = bao_fa_dang()
+		_spawn_poly_burst(BAO_FANG_LIANG[dang] if not loop else XUN_HUAN_LIANG[dang])
+		_tail_dur = minf(_tail_dur, YU_JIN_MIAO[dang])  # 调用方传 0 时保持 0；configure_ultra 均在 add_child 前调用，此刻钳不丢
+	if enable_screen_flash and not loop:
+		_trigger_screen_flash(0.55)
+	if enable_kanji_title and trad_title != "":
+		_spawn_kanji_title()
+
+
+func _exit_tree() -> void:
+	# 2026-12-01 卡顿排查（批次 8）：离开树时归还爆发计数（一次性爆发节点才计）
+	if enable_ultra_boost and enable_poly_particles and not loop:
+		_bao_fa_huo_yue -= 1
+
+
+func configure_ultra(p_trad: String, p_c1: Color, p_c2: Color, p_tail_dur: float = 1.15) -> void:
+	# Ultra 配色/标题/余韵时长（Gemini 包接口）：trad_title 只在 enable_kanji_title 开启时才绘制
+	trad_title = p_trad
+	primary_color = p_c1
+	secondary_color = p_c2
+	_tail_dur = maxf(0.0, p_tail_dur)
 
 
 func setup(p_id: String, p_dur: float, p_loop: bool, p_scale: float, p_normal_cb: Callable, p_add_cb: Callable) -> void:
@@ -192,6 +261,46 @@ func _process(delta: float) -> void:
 	_li_shi.append({"wei": global_position, "shi": elapsed})
 	if _li_shi.size() > LI_SHI_DIAN:
 		_li_shi.pop_front()
+	# ---- 2026-11-30 Ultra 推进：屏幕闪白衰减 / 繁体拼字动画 / 粒子爆发 / 收尾余烬 ----
+	if _flash_alpha > 0.0:
+		_flash_alpha = maxf(0.0, _flash_alpha - delta * 4.5)
+		if is_instance_valid(_flash_rect):
+			_flash_rect.color = Color(1.0, 1.0, 1.0, _flash_alpha * 0.55)
+			if _flash_alpha <= 0.0 and is_instance_valid(_flash_layer):
+				_flash_layer.queue_free()
+	if is_instance_valid(_kanji_label):
+		var kt := clampf(elapsed / 1.35, 0.0, 1.0)
+		var ka := clampf(kt / 0.18, 0.0, 1.0) if kt < 0.72 else clampf(1.0 - (kt - 0.72) / 0.28, 0.0, 1.0)
+		_kanji_label.modulate = Color(1.0, 0.96, 0.85, ka)
+		_kanji_label.position.y = lerpf(-96.0, -112.0, kt)
+		if kt >= 1.0:
+			_kanji_label.queue_free()
+	for i in range(_burst_polys.size() - 1, -1, -1):
+		var pt: Dictionary = _burst_polys[i]
+		pt["life"] = float(pt["life"]) + delta
+		if float(pt["life"]) >= float(pt["max_life"]):
+			_burst_polys.remove_at(i)
+			continue
+		var vel: Vector2 = pt["vel"] * pow(0.28, delta)
+		vel.y -= 36.0 * delta
+		pt["vel"] = vel
+		pt["pos"] = Vector2(pt["pos"]) + vel * delta
+		pt["rot"] = float(pt["rot"]) + float(pt["vrot"]) * delta
+	if not loop and enable_ultra_boost and enable_tail_out and not _tail_spawned and elapsed >= duration * 0.78:
+		_tail_spawned = true
+		_spawn_tail_embers(YU_JIN_SHU[bao_fa_dang()])  # 2026-12-01 卡顿排查：余烬数量随同屏档位降
+	for i in range(_tail_embers.size() - 1, -1, -1):
+		var em: Dictionary = _tail_embers[i]
+		em["life"] = float(em["life"]) + delta
+		if float(em["life"]) >= float(em["max_life"]):
+			_tail_embers.remove_at(i)
+			continue
+		var ev: Vector2 = em["vel"]
+		ev.x *= pow(0.45, delta)
+		em["vel"] = ev
+		var sway := sin(elapsed * 3.2 + float(em["ph"])) * 14.0
+		em["pos"] = Vector2(em["pos"]) + Vector2(ev.x + sway, ev.y) * delta
+		em["rot"] = float(em["rot"]) + float(em["vrot"]) * delta
 	_zhen_hao += 1
 	if not _ji_biao_ding:
 		_biao_ding = transform
@@ -208,9 +317,12 @@ func _process(delta: float) -> void:
 		if stop_fade <= 0.0:
 			queue_free()
 			return
-	elif not loop and elapsed >= duration:
-		queue_free()
-		return
+	elif not loop:
+		# Ultra 收尾：本体在 duration 全碎，余烬继续散 _tail_dur 秒再自毁
+		var total_end := duration + (_tail_dur if (enable_ultra_boost and enable_tail_out) else 0.0)
+		if elapsed >= total_end:
+			queue_free()
+			return
 	_geng_xin_xiao_rong()
 	queue_redraw()
 	if _add_layer:
@@ -282,6 +394,117 @@ func _hua_gui_ji() -> void:
 		var u := float(i) / float(_li_shi.size())
 		var se: Color = lie[3 - mini(int(u * float(lie.size())), lie.size() - 1)]
 		px_rect(self, (qian + hou) * 0.5, Vector2(ge, ge), Color(se.r, se.g, se.b, 0.25 + u * 0.45))
+
+# ---- 2026-11-30 Ultra 具象层 ----
+
+func _draw_ultra_overlay(c: CanvasItem) -> void:
+	# 画在叠亮层：1) 多边形填充粒子爆发  2) 收尾慢散余韵（缓扩虚线光环 + 上浮余烬）
+	for pt in _burst_polys:
+		var u := clampf(float(pt["life"]) / float(pt["max_life"]), 0.0, 1.0)
+		var r_now := float(pt["r"]) * (1.0 - u * 0.80)
+		var col: Color = pt["col"]
+		col.a = clampf((1.0 - u) * 1.2, 0.0, 1.0)
+		px_poly(c, Vector2(pt["pos"]), r_now, int(pt["sides"]), float(pt["rot"]), col)
+	if not loop and enable_tail_out and elapsed >= duration * 0.78:
+		var tail_start := duration * 0.78
+		var tu := clampf((elapsed - tail_start) / maxf(0.2, duration + _tail_dur - tail_start), 0.0, 1.0)
+		var tf := pow(1.0 - tu, 1.5)
+		px_ring(c, Vector2.ZERO, 36.0 + (1.0 - pow(1.0 - tu, 3.0)) * 105.0, Color(primary_color.r, primary_color.g, primary_color.b, 0.55 * tf), 2.5, 24)
+		for em in _tail_embers:
+			var u2 := clampf(float(em["life"]) / float(em["max_life"]), 0.0, 1.0)
+			var ef := sin(minf(1.0, u2 / 0.15) * PI * 0.5) * pow(1.0 - u2, 1.35)
+			var col2: Color = em["col"]
+			col2.a = ef * 0.9
+			px_poly(c, Vector2(em["pos"]), maxf(1.0, float(em["r"]) * (1.0 - u2 * 0.7)), int(em["sides"]), float(em["rot"]), col2)
+
+func _spawn_poly_burst(count: int) -> void:
+	for i in count:
+		var ang := hrand(i + 7) * TAU
+		var spd := 55.0 + hrand(i + 19) * 175.0
+		_burst_polys.append({
+			"pos": Vector2((hrand(i + 3) - 0.5) * 20.0, (hrand(i + 5) - 0.5) * 20.0),
+			"vel": Vector2.from_angle(ang) * spd - Vector2(0.0, 26.0),
+			"rot": hrand(i + 23) * TAU,
+			"vrot": (hrand(i + 31) - 0.5) * 10.0,
+			"sides": 6 if i % 3 == 0 else (4 if i % 3 == 1 else 3),
+			"r": 3.5 + hrand(i + 41) * 5.5,
+			"life": 0.0,
+			"max_life": 0.5 + hrand(i + 53) * 0.65,
+			"col": Color.WHITE if i % 4 == 0 else (primary_color if i % 2 == 0 else secondary_color),
+		})
+
+func _spawn_tail_embers(count: int) -> void:
+	for i in count:
+		var ang := hrand(i + 101) * TAU
+		var rad := 16.0 + hrand(i + 113) * 72.0
+		_tail_embers.append({
+			"pos": Vector2(cos(ang) * rad, sin(ang) * rad * 0.72),
+			"vel": Vector2(cos(ang) * (8.0 + hrand(i + 127) * 22.0), -(14.0 + hrand(i + 139) * 28.0)),
+			"ph": hrand(i + 149) * TAU,
+			"rot": hrand(i + 157) * TAU,
+			"vrot": (hrand(i + 163) - 0.5) * 3.0,
+			"sides": 6 if i % 2 == 0 else 4,
+			"r": 2.2 + hrand(i + 173) * 3.5,
+			"life": 0.0,
+			"max_life": 0.85 + hrand(i + 181) * 0.5,
+			"col": Color.WHITE if i % 5 == 0 else (primary_color if i % 2 == 0 else secondary_color),
+		})
+
+func _trigger_screen_flash(strength: float) -> void:
+	# 可选屏幕闪白：独立 CanvasLayer（115 层，血条 z=100 之下 UI 之上），0.55 强度 4.5/s 衰减
+	_flash_alpha = strength
+	_flash_layer = CanvasLayer.new()
+	_flash_layer.layer = 115
+	_flash_rect = ColorRect.new()
+	_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_rect.color = Color(1.0, 1.0, 1.0, strength * 0.55)
+	_flash_layer.add_child(_flash_rect)
+	add_child(_flash_layer)
+
+func _spawn_kanji_title() -> void:
+	# 可选繁体大招拼字：仅 enable_kanji_title=true 且调用方显式传 trad_title 才出现（被动禁用）
+	_kanji_label = Label.new()
+	_kanji_label.text = trad_title
+	_kanji_label.position = Vector2(-90.0, -96.0)
+	_kanji_label.custom_minimum_size = Vector2(180.0, 32.0)
+	_kanji_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kanji_label.add_theme_font_size_override("font_size", 22)
+	_kanji_label.add_theme_color_override("font_color", primary_color)
+	_kanji_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14, 1.0))
+	_kanji_label.add_theme_constant_override("outline_size", 4)
+	add_child(_kanji_label)
+
+func px_poly(canvas: CanvasItem, center: Vector2, radius: float, sides: int, rot: float, col: Color) -> void:
+	if radius < 1.0 or col.a <= 0.01:
+		return
+	var pts := PackedVector2Array()
+	for i in sides:
+		var a := rot + (float(i) / float(sides)) * TAU
+		var rad := (radius if i % 2 == 0 else radius * 0.62) if sides == 4 else radius
+		pts.append(snap(center + Vector2(cos(a) * rad, sin(a) * rad)))
+	an_quan_tian_chong(canvas, pts, col)
+
+static func an_quan_tian_chong(canvas: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	# 防退化守卫：剔除重合点 + 鞋带面积检查，杜绝 triangulation failed 刷 stderr；
+	# 面积退化时降级为描线（塌缩三角形不可见，丝带类至少保留轮廓）
+	var v := PackedVector2Array()
+	for p in pts:
+		if v.size() == 0 or v[v.size() - 1] != p:
+			v.append(p)
+	if v.size() < 2:
+		return
+	# 首尾重合的闭合环去掉尾点再填（重复顶点会让三角化报错）
+	if v.size() >= 4 and v[0] == v[v.size() - 1]:
+		v.remove_at(v.size() - 1)
+	if v.size() >= 3:
+		var area2 := 0.0
+		for i in v.size():
+			area2 += v[i].cross(v[(i + 1) % v.size()])
+		if absf(area2) >= 0.5:
+			canvas.draw_colored_polygon(v, col)
+			return
+	canvas.draw_polyline(v, col, 2.0, true)
 
 # ================= 像素硬边绘图辅助函数 =================
 

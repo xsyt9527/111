@@ -32,3 +32,6 @@ Thumbs.db
 
 # Python 缓存
 __pycache__/
+
+# 根目录调试/门禁临时输出（测试跑完的 stdout 落盘），永不进仓库
+/*.txt

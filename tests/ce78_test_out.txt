@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== A 被裁 6 鱼全部下表 ===
+=== B 旧档兼容 ===
+=== C 精英巢自洽 ===
+=== D 引用全保留 ===
+=== E 保留鱼行为抽查 ===
+=== F 计数与接线钉死 ===
+CE_PI_CI78_CAI_YU OK=1（共 218 断言，失败 0）
+Results: 218/218 断言通过（批次 78 裁鱼）

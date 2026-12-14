@@ -1,34 +1,45 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/zhu_jie_mian.gd" id="1_zhujie"]
-[ext_resource type="Texture2D" uid="uid://daq5ma45vhqj7" path="res://assets/sucai/shenhai_beijing/beijing_3x3.webp" id="2_haidi"]
-[ext_resource type="PackedScene" path="res://scenes/ZhuSheZhi.tscn" id="3_shezhi"]
+[ext_resource type="Texture2D" path="res://assets/ui_zhu_jie_mian/ui_zhu_bei_jing.png" id="2_beijing"]
+[ext_resource type="Texture2D" path="res://assets/ui_zhu_jie_mian/ui_biao_ti.png" id="3_biaoti"]
+[ext_resource type="PackedScene" path="res://scenes/ZhuSheZhi.tscn" id="4_shezhi"]
 
 [node name="ZhuJieMian" type="CanvasLayer"]
 script = ExtResource("1_zhujie")
 
-[node name="HaiDi" type="TextureRect" parent="."]
-offset_right = 1280.0
-offset_bottom = 720.0
-texture = ExtResource("2_haidi")
+[node name="BeiJing" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_beijing")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="AnZhao" type="ColorRect" parent="."]
-offset_right = 1280.0
-offset_bottom = 720.0
-color = Color(0.02, 0.06, 0.11, 0.72)
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.06, 0.11, 0.14)
 
-[node name="BanBen" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 10.0
-offset_right = 216.0
-offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.8)
-theme_override_font_sizes/font_size = 16
-text = "v0.3-原型"
+[node name="FenWeiCeng" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BiaoTiTu" type="TextureRect" parent="."]
+mouse_filter = 2
+texture = ExtResource("3_biaoti")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BiaoTi" type="Label" parent="."]
+visible = false
 offset_left = 240.0
 offset_top = 84.0
 offset_right = 1040.0
@@ -41,48 +52,62 @@ theme_override_font_sizes/font_size = 64
 text = "大鱼吃小鱼"
 horizontal_alignment = 1
 
+[node name="BanBen" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 216.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.8)
+theme_override_font_sizes/font_size = 16
+text = "v0.3-原型"
+
 [node name="AnNiuZu" type="VBoxContainer" parent="."]
-offset_left = 540.0
-offset_top = 220.0
-offset_right = 740.0
-offset_bottom = 660.0
-theme_override_constants/separation = 16
+anchor_left = 0.55
+anchor_top = 0.3
+anchor_right = 0.77
+anchor_bottom = 0.94
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="KaiShi" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "开始游戏"
 
 [node name="JiXu" type="Button" parent="AnNiuZu"]
 visible = false
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "继续游戏"
 
 [node name="SheZhi" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "设置"
 
 [node name="TuJian" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "图鉴"
 
 [node name="ChengJiu" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "成就"
 
+[node name="ZhenZhuShangDian" type="Button" parent="AnNiuZu"]
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 22
+text = "珍珠商店"
+
 [node name="LianXiChang" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "练习场"
 
 [node name="TuiChu" type="Button" parent="AnNiuZu"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 22
 text = "退出游戏"
 
-[node name="ZhuSheZhiMianBan" parent="." instance=ExtResource("3_shezhi")]
+[node name="ZhuSheZhiMianBan" parent="." instance=ExtResource("4_shezhi")]

@@ -10,11 +10,12 @@ class_name VfxImpact
 
 const DUN_ZHEN_LIU_SU := 0.02  # 顿帧期间的时间流速（与专属技慢放起点同值，不取 0：别处有 delta / time_scale）
 const FAN_SE_ZHE_SE := preload("res://vfx/all_119/shaders/fan_se_shan.gdshader")
-const SHAN_NEI_ZHI_CD := 300  # 批次 3（2026-11-30）：同类来源闪白内置 CD（毫秒）——只压闪白，顿帧/微震照给
+const SHAN_NEI_ZHI_CD := 1500  # 批次 11（2026-12-01）：同类来源整套打击感内置 CD 1.5s——顿帧/微震/闪白一起算，1.5s 内第二次全拦（批次 9 只压闪白、批次 8 只闪白；用户口径「连咬太卡，电脑都卡更别说手机」）
 const DENG_JI := {
 	# chi_ji → 顿帧帧数 / 微震幅度（世界像素）/ 微震时长（秒）/ 反色强度
 	1: {"zhen": 2, "zhen_fu": 3.0, "zhen_shi": 0.12, "shan": 0.42},  # 暴击：短、脆
 	2: {"zhen": 4, "zhen_fu": 6.0, "zhen_shi": 0.2, "shan": 0.6},  # 大招：长、重
+	3: {"zhen": 6, "zhen_fu": 9.0, "zhen_shi": 0.3, "shan": 0.7},  # 批次 72 隐藏主动技「落大招」：幅度 ×1.5、时长 +0.1s
 }
 
 static var dun_zhen_sheng_yu := 0  # 还要顿的帧数（> 0 = 正在顿帧；测试可直接读）
@@ -66,19 +67,23 @@ static func da_ji(jie: Node, chi_ji: int, fang: Vector2 = Vector2.ZERO,
 	var shu := jie.get_tree()
 	if shu == null:
 		return null
-	var can: Dictionary = DENG_JI[mini(chi_ji, 2)]
+	var can: Dictionary = DENG_JI[mini(chi_ji, DENG_JI.size())]  # 批次 72：新增 3 档（隐藏技落大招）
 	if lai_yuan != &"":
 		var xian_zai := Time.get_ticks_msec()
 		var jian := String(lai_yuan)
 		if xian_zai - int(_shan_nei_zhi.get(jian, -SHAN_NEI_ZHI_CD)) < SHAN_NEI_ZHI_CD:
-			# 同类节流：只给顿帧 + 微震，不闪白、不刷新 CD 时间戳
-			if shu.paused:
-				return null
-			var mu := _zhao_main(jie)
-			if mu == null or not bool(mu.get("_man_fang_zhong")):
-				dun_zhen(shu, int(can["zhen"]))
-			if mu != null:
-				mu.call(&"fang_xiang_zhen_ping", float(can["zhen_fu"]), float(can["zhen_shi"]), fang)
+			# 批次 11（2026-12-01）：咬击（chi）1.5s 内整套打击感（顿帧/微震/闪白）只给一次——
+			# 连咬每口都顿帧+微震是「卡」的主观元凶（批次 9 口径「顿帧微震照给」实测打回）。
+			# 大招（ji_neng）/被动（bei_dong）的顿帧是按键触发的机制反馈（低频不刷屏），
+			# 保持批次 9 口径：只压闪白，顿帧+微震照给
+			if lai_yuan != &"chi":
+				if shu.paused:
+					return null
+				var mu := _zhao_main(jie)
+				if mu == null or not bool(mu.get("_man_fang_zhong")):
+					dun_zhen(shu, int(can["zhen"]))
+				if mu != null:
+					mu.call(&"fang_xiang_zhen_ping", float(can["zhen_fu"]), float(can["zhen_shi"]), fang)
 			return null
 		_shan_nei_zhi[jian] = xian_zai
 	var shan := fan_se_shan(shu, float(can["shan"]))
@@ -92,6 +97,35 @@ static func da_ji(jie: Node, chi_ji: int, fang: Vector2 = Vector2.ZERO,
 	if mu != null:
 		mu.call(&"fang_xiang_zhen_ping", float(can["zhen_fu"]), float(can["zhen_shi"]), fang)
 	return shan
+
+
+static func shan_bai(jie: Node, lai_yuan: StringName, qiang := 0.42) -> ColorRect:
+	# 纯闪白（批次 8，2026-12-01）：只要 1 帧反色闪 + 来源内置 CD，不给顿帧/微震/粒子特效
+	# 用户反馈「吃的特效太卡」：吞食反馈退役整套爆发，只留这一下白闪（lai_yuan 300ms 内同类只闪一下）
+	# 返回那张反色闪（被同类节流压掉 = null）
+	if jie == null or not jie.is_inside_tree():
+		return null
+	var shu := jie.get_tree()
+	if shu == null:
+		return null
+	if lai_yuan != &"":
+		var xian_zai := Time.get_ticks_msec()
+		var jian := String(lai_yuan)
+		if xian_zai - int(_shan_nei_zhi.get(jian, -SHAN_NEI_ZHI_CD)) < SHAN_NEI_ZHI_CD:
+			return null  # 同类节流：压掉，不刷新 CD 时间戳
+		_shan_nei_zhi[jian] = xian_zai
+	return fan_se_shan(shu, qiang)
+
+
+static func shan_bai_chong_zhi(lai_yuan: StringName) -> void:
+	# 清掉某来源的闪白内置 CD 时间戳：下一次该来源闪白必定亮（鬼火引路段开启等重置口用）
+	_shan_nei_zhi.erase(String(lai_yuan))
+
+
+static func shan_cd_zai(lai_yuan: StringName) -> bool:
+	# 该来源的闪白内置 CD 是否正在生效（测试/调用方的确定性查询：时间戳同步写入，无帧级竞态）
+	var shang := int(_shan_nei_zhi.get(String(lai_yuan), -1))
+	return shang >= 0 and Time.get_ticks_msec() - shang < SHAN_NEI_ZHI_CD
 
 
 static func dun_zhen(shu: SceneTree, zhen: int) -> void:

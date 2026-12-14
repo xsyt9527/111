@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS: 放电麻痹释放成功
+  PASS: 放电窗口里：被电软的大鱼进嘴圈直接整吞
+  PASS: 技能吞当场不闪白（吃闪白已退役，批次 79）
+  PASS: 技能吞不建立「吃」来源闪白 CD
+  PASS: 技能整吞照常回体型（3.00 → 3.10）
+  PASS: 技能整吞经验照常进消化槽（删特效没删收益，回归）
+  PASS: 窗口内第二条技能吞：照常整吞（收益不打折）
+  PASS: 第二条技能吞：也不闪白（不再有 300ms 节流一说）
+  PASS: 极速突进释放成功
+  PASS: 极速途中：贴身擦过的小鱼直接吞
+  PASS: 冲刺吞不闪白、不建立吃源 CD（吃闪白已退役）
+  PASS: 冲刺窗口第二条技能吞：照常吞（收益不打折）
+  PASS: 冲刺窗口第二条技能吞：也不闪白
+  PASS: 普通吞食基线：够门槛的鱼进嘴圈照常吞
+  PASS: 普通吞食：从不闪白（照旧，反馈只有弹跳+音效）
+  PASS: 直调技能整吞：照常吞（收益走消化槽）
+  PASS: 技能整吞不闪白、不建立吃源 CD（吃闪白已退役）
+  PASS: 直调技能整吞经验照常进消化槽（删特效没删收益，回归）
+  PASS: 吃源 CD 基础设施仍在（可登记，鬼火重置口用）
+  PASS: 重置口清「吃」来源 CD（shan_bai_chong_zhi 口保留且有效）
+  PASS: 鬼火引路段开启接线：ye_deng_long_yu 调用重置口
+  PASS: yu.gd：两处吃来源闪白调用全部退役（普通技能吞 + 连锁狂热质变节点）
+  PASS: vfx_impact：shan_bai_chong_zhi 口本体仍在（基础设施保留）
+Results: 23 passed, 0 failed
+Results: 23 passed, 0 failed

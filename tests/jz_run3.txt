@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: No constructor of "String" matches the signature "String(bool)".
+   at: GDScript::reload (res://tests/ce_ji_neng_ju_zhen.gd:159)
+SCRIPT ERROR: Parse Error: No constructor of "String" matches the signature "String(bool)".
+   at: GDScript::reload (res://tests/ce_ji_neng_ju_zhen.gd:159)
+ERROR: Failed to load script "res://tests/ce_ji_neng_ju_zhen.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

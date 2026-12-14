@@ -38,7 +38,7 @@ var yu: Yu = null
 
 
 func _ready() -> void:
-	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 停饥饿/局内时钟，只测技能
+	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 停局内时钟，只测技能
 	_ce_shu_ju()
 	_ce_jin_hua()
 	await _ce_xing_wei()
@@ -173,20 +173,31 @@ func _ce_gui_huo() -> void:
 	yu.zhu_dong_leng_que.clear()
 	assert_true(not yu.shi_fang_zhu_dong(neng), "鬼火引路无目标空放返回 false")
 	assert_zhi(yu.leng_que_sheng(&"gui_huo_yin_lu"), 0.0, "鬼火引路空放不扣冷却")
-	# 两个目标：应选最近
+	# 批次 8 群体：探测范围（10 身位，下限 600px）内每条活目标各飞一颗鬼火
 	var jin := _zao_yu(3.0, yu.position + Vector2(120, 0))
 	var yuan := _zao_yu(3.0, yu.position + Vector2(360, 0))
 	yu.zhu_dong_leng_que.clear()
 	assert_true(yu.shi_fang_zhu_dong(neng), "鬼火引路有目标施放成功")
 	assert_zhi(yu.leng_que_sheng(&"gui_huo_yin_lu"), 20.0, "鬼火引路写入 20s 冷却")
 	var zhuang = yu.get_meta(META_GUI_HUO, null)
-	assert_true(zhuang is Dictionary, "鬼火引路生成鬼火状态")
-	if zhuang is Dictionary:
-		assert_true(zhuang.get("mu", null) == jin, "鬼火引路锁定最近 NPC")
-		var huo := zhuang.get("huo", null) as Node2D
+	assert_true(zhuang is Array and (zhuang as Array).size() == 2,
+			"群体施放：两条目标各生成一颗鬼火")
+	if zhuang is Array:
+		var jin_tiao: Dictionary = {}
+		var yuan_tiao: Dictionary = {}
+		for tiao in zhuang:
+			if tiao is Dictionary and tiao.get("mu", null) == jin:
+				jin_tiao = tiao
+			elif tiao is Dictionary and tiao.get("mu", null) == yuan:
+				yuan_tiao = tiao
+		assert_true(not jin_tiao.is_empty(), "鬼火条目锁定近目标")
+		assert_true(not yuan_tiao.is_empty(), "鬼火条目锁定远目标")
+		var huo := jin_tiao.get("huo", null) as Node2D
 		assert_true(huo != null and is_instance_valid(huo), "鬼火视觉节点存在")
 		if huo != null and is_instance_valid(huo):
-			assert_true(huo.name == StringName(YE_DENG_MO.GUI_HUO_ZHEN_MING), "鬼火节点名正确")
+			assert_true(huo.name == StringName(YE_DENG_MO.GUI_HUO_ZHEN_MING)
+					or String(huo.name).contains(String(YE_DENG_MO.GUI_HUO_ZHEN_MING)),
+					"鬼火节点名正确（第二颗允许自动改名）")
 			var timer := huo.get_node_or_null(YE_DENG_MO.GUI_HUO_ZI_HUI_JIE_DIAN) as Timer
 			assert_true(timer != null and is_equal_approx(timer.wait_time, 4.0), "鬼火 4s 自毁计时")
 			var ju_0 := huo.global_position.distance_to(jin.global_position)
@@ -195,51 +206,71 @@ func _ce_gui_huo() -> void:
 			if is_instance_valid(huo):
 				var ju_1 := huo.global_position.distance_to(jin.global_position)
 				assert_true(ju_1 < ju_0, "鬼火每帧向目标推进")
-			for i in range(8):
-				if jin.you_zhuang_tai(&"mei_huo"):
-					break
-				ZHUAN_SHU_KU.geng_xin(yu, 0.05)
-	assert_true(jin.you_zhuang_tai(&"mei_huo"), "鬼火命中最近目标魅惑")
-	assert_zhi(jin.zhuang_tai_sheng_yu(&"mei_huo"), 3.0, "魅惑持续 3s")
-	assert_true(not yuan.you_zhuang_tai(&"mei_huo"), "非最近目标不被魅惑")
-	# 2026-11-28 帮吃：命中后鬼火不散，进入引路段（meta 带剩余秒），魅惑到点才清
+		# 两颗鬼火各自命中：分别刚命中瞬间各断一次 3.0（命中后才倒数）
+		for i in range(16):
+			if jin.you_zhuang_tai(&"mei_huo"):
+				break
+			ZHUAN_SHU_KU.geng_xin(yu, 0.1)
+	assert_true(jin.you_zhuang_tai(&"mei_huo"), "鬼火命中近目标魅惑")
+	assert_zhi(jin.zhuang_tai_sheng_yu(&"mei_huo"), 3.0, "近目标魅惑持续 3s")
+	if zhuang is Array:
+		for i in range(16):
+			if yuan.you_zhuang_tai(&"mei_huo"):
+				break
+			ZHUAN_SHU_KU.geng_xin(yu, 0.1)
+	assert_true(yuan.you_zhuang_tai(&"mei_huo"), "鬼火命中远目标魅惑（批次 8 群体）")
+	assert_zhi(yuan.zhuang_tai_sheng_yu(&"mei_huo"), 3.0, "远目标魅惑持续 3s")
+	# 2026-11-28 帮吃：命中后鬼火不散，进入引路段（条目带剩余秒），魅惑到点才清
 	var yin_zhuang = yu.get_meta(META_GUI_HUO, null)
-	assert_true(yin_zhuang is Dictionary and yin_zhuang.has(&"sheng_yu"), "命中后进入鬼火引路段")
+	var you_yin := yin_zhuang is Array and not (yin_zhuang as Array).is_empty()
+	if you_yin:
+		for tiao in (yin_zhuang as Array):
+			if not (tiao is Dictionary and tiao.has(&"sheng_yu")):
+				you_yin = false
+	assert_true(you_yin, "命中后进入鬼火引路段（两颗都在引路）")
 	ZHUAN_SHU_KU.geng_xin(yu, 3.2)
 	assert_true(not yu.has_meta(META_GUI_HUO), "魅惑到点：鬼火引路段清理")
 	# 2026-11-30 崩溃回归：魅惑鱼被吞（节点真释放）后引路段会读到 freed 引用——
-	# 修前 191/192 行 `as Node2D` 每帧抛「Trying to cast a freed object」（练习场 14:12/14:13 两场日志确凿），
 	# 修后先 is_instance_valid 再转换：不报错、meta 安静清理
-	var beng := _zao_yu(3.0, yu.position + Vector2(150, 0))
+	jin.position = yu.position + Vector2(2500, 0)  # 挪出探测范围：本用例只留 beng 一颗鬼火
+	yuan.position = yu.position + Vector2(2600, 0)
 	# 夹具坑：测试场景无相机（框=原点 0,0~1280,720），玩家和测试鱼全在出屏区，
 	# yu_npc 出屏回收每帧检查（不在 ai 分支内）——await 一帧真实物理就会把非 boss 夹具鱼回收掉。
-	# yuan/jin 后面 boss 用例还要用，设 boss 免回收；beng 是本用例目标，主动 queue_free 不受影响
-	yuan.shi_boss = true
+	# jin/yuan 后面 boss 用例还要用，设 boss 免回收；beng 是本用例目标，主动 queue_free 不受影响
 	jin.shi_boss = true
-	jin.position = yu.position + Vector2(600, 0)  # 施放前挪远：鬼火锁最近目标，不能让 jin(120px 遗留位) 抢了 beng(150px)
+	yuan.shi_boss = true
+	var beng := _zao_yu(3.0, yu.position + Vector2(150, 0))
 	yu.zhu_dong_leng_que.clear()
 	assert_true(yu.shi_fang_zhu_dong(neng), "崩溃回归：重新施放鬼火引路")
 	for i in range(10):
 		ZHUAN_SHU_KU.geng_xin(yu, 0.05)
 		var hui_zhuang = yu.get_meta(META_GUI_HUO, null)
-		if hui_zhuang is Dictionary and hui_zhuang.has(&"sheng_yu"):
-			break
+		if hui_zhuang is Array and not (hui_zhuang as Array).is_empty():
+			var zhi_you_yin := true
+			for tiao in (hui_zhuang as Array):
+				if not (tiao is Dictionary and tiao.has(&"sheng_yu")):
+					zhi_you_yin = false
+			if zhi_you_yin:
+				break
 	assert_true(yu.has_meta(META_GUI_HUO), "崩溃回归：命中后进入引路段")
 	beng.queue_free()
 	await get_tree().process_frame  # 等目标鱼真释放：meta 里只剩 freed 引用（= 实机「鱼被吞进嘴」现场）
 	ZHUAN_SHU_KU.geng_xin(yu, 0.05)
 	assert_true(not yu.has_meta(META_GUI_HUO), "崩溃回归：目标鱼被吞后引路段安静清理（不再刷 freed 报错）")
-	# boss 免疫魅惑（仍会飞过去命中，但状态挂不上）
-	jin.position = yu.position + Vector2(600, 0)
+	# boss 免疫魅惑（仍会飞过去命中，但状态挂不上）：群体下两颗都近距离快速到达，到点整体清理
+	# 注意：第一段群体魅惑挂在 jin/yuan 身上的真秒残留（NPC 状态按真实帧倒数，手动 geng 不消它）要先清掉
+	jin.position = yu.position + Vector2(150, 0)
 	yuan.position = yu.position + Vector2(100, 0)
-	yuan.shi_boss = true
+	jin._zhuang_tai_sheng_yu.clear()
+	yuan._zhuang_tai_sheng_yu.clear()
 	yu.zhu_dong_leng_que.clear()
 	assert_true(yu.shi_fang_zhu_dong(neng), "鬼火引路对 boss 仍可施放")
-	for i in range(8):
+	for i in range(16):
 		if not yu.has_meta(META_GUI_HUO):
 			break
-		ZHUAN_SHU_KU.geng_xin(yu, 0.05)
+		ZHUAN_SHU_KU.geng_xin(yu, 0.1)
 	assert_true(not yuan.you_zhuang_tai(&"mei_huo"), "boss 免疫魅惑")
+	assert_true(not jin.you_zhuang_tai(&"mei_huo"), "boss 免疫魅惑（第二条）")
 	assert_true(not yu.has_meta(META_GUI_HUO), "boss 命中后鬼火状态清理")
 
 
@@ -256,6 +287,14 @@ func _ce_xing_chen() -> void:
 	assert_zhi(yu.leng_que_sheng(&"xing_chen_yin_xing"), 25.0, "星辰隐形写入 25s 冷却")
 	assert_true(yu.has_meta(META_YIN_SHEN), "星辰隐形状态存在")
 	assert_true(yu.wudi, "星辰隐形开启 wudi")
+	# 批次33：星辰隐形接线（隐身启动/破隐特效）——启动瞬间播星尘循环贴身
+	var qi_fx: Node = null
+	var qi_zhuang: Variant = yu.get_meta(META_YIN_SHEN, null)
+	if qi_zhuang is Dictionary:
+		qi_fx = (qi_zhuang as Dictionary).get("te_xiao", null) as Node
+	assert_true(qi_fx != null and is_instance_valid(qi_fx)
+			and qi_fx.get_meta(&"texiao_key", &"") == &"jn_xing_chen_yin_xing",
+			"批次33：隐身启动瞬间播星辰隐形特效")
 	assert_zhi(yu._ni_liu_sheng_yu, 4.0, "星辰隐形覆盖 4s 逆流无敌")
 	# 完全隐身：感知倍率 0（NPC 彻底失去目标）
 	assert_zhi(ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}), 0.0, "隐身后感知倍率为 0")
@@ -279,9 +318,16 @@ func _ce_xing_chen() -> void:
 	assert_zhi(yu._ni_liu_sheng_yu, 0.0, "咬小鱼不给星座余晖")
 	# 咬比自己大的鱼：破隐 + 星座余晖 1s
 	var da := _zao_yu(99.0, yu.position + Vector2(300, 0))
+	var po_qian := _xing_chen_te_xiao_id_ji()
 	var chi2 := ZHUAN_SHU_KU.shi_jian(yu, &"yao_zhong", {"mu": da, "bu": "shen", "shang_hai": 1.0})
 	assert_true(not chi2, "咬大鱼事件不被吃掉")
 	assert_true(not yu.has_meta(META_YIN_SHEN), "咬大鱼破隐清理状态")
+	# 批次33：破隐瞬间同一键再播消散——出现启动时没有的新星尘节点
+	var xin_bo := false
+	for jid in _xing_chen_te_xiao_id_ji():
+		if not po_qian.has(jid):
+			xin_bo = true
+	assert_true(xin_bo, "批次33：破隐瞬间再播星辰消散特效")
 	assert_zhi(yu._ni_liu_sheng_yu, 1.0, "咬大鱼破隐后星座余晖 1s")
 	assert_zhi(ZHUAN_SHU_KU.wen(yu, &"gan_zhi_bei", {}), 1.0, "破隐后感知倍率恢复")
 	# 受击不再破隐（批次 4）：隐身照旧，也不给余晖
@@ -329,7 +375,9 @@ func _ce_lin_guang() -> void:
 	var neng: NengLi = arr[0]
 	if neng == null:
 		return
-	var ban_jing := yu._shen_wei() * 3.0
+	# 批次 8 排查：本场景不在门禁清单里，批次 5 的范围圈封顶（1.5 体长）接入后实际半径
+	# 被钳到 fan_wei_xiu_zheng(3 身位, 0.5)≈469px，旧摆位按未钳制的 3 身位≈552px 摆成了圈外
+	var ban_jing := yu.fan_wei_xiu_zheng(yu._shen_wei() * 3.0, 0.5)
 	var nei := _zao_yu(5.0, yu.position + Vector2(ban_jing - 4.0, 0.0))
 	var wai := _zao_yu(5.0, yu.position + Vector2(ban_jing + 12.0, 0.0))
 	var boss := _zao_yu(10.0, yu.position + Vector2(0.0, ban_jing - 4.0), true)
@@ -441,6 +489,15 @@ func _ce_xing_tai_bu_pi_pei() -> void:
 
 
 # ---- 夹具 ----
+
+func _xing_chen_te_xiao_id_ji() -> Dictionary:
+	# 批次33：收集场景里星辰隐形键（jn_xing_chen_yin_xing）的特效节点实例 id（v2 特效组）
+	var ji := {}
+	for jie in get_tree().get_nodes_in_group(&"te_xiao_v2"):
+		if is_instance_valid(jie) and jie.get_meta(&"texiao_key", &"") == &"jn_xing_chen_yin_xing":
+			ji[jie.get_instance_id()] = true
+	return ji
+
 
 func _zhun_bei(form_id: StringName, zhu_id: StringName, bei_id: StringName) -> Array:
 	# 清玩家侧旧状态 → 走正式开局/进化入口 → 校验两个专属槽自动装备

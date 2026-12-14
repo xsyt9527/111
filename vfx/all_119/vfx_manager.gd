@@ -72,9 +72,14 @@ const ALL_IDS: Array[String] = [
 	"kuang_bao_zhao_ying", "dian_gan_ming_zhong", "du_tan",
 	# === 2026-11-28 补充批 P3（2）：帮吃——撕肉块 / 技能整吞爆发 ===
 	"si_lie_rou_kuai", "tun_shi_bao_fa",
+	# === 批次 16（2026-12-02）：航母两招（2）——舰载机俯冲 / 声呐爆波 ===
+	"chuan_ji_zai_ji", "chuan_sheng_na",
 ]
 
 const CHI_HUO_P3 := preload("res://vfx/all_119/vfx_chi_huo_p3.gd")  # 帮吃批（新文件用 preload 挂链，不依赖全局类缓存）
+# 2026-11-30 Ultra 具象加强版（Gemini 包 vfx_ultra_119）：同 ID 全量重制，路由优先于旧库生效
+const ULTRA_ACTIVE := preload("res://vfx/all_119/vfx_ultra_active_39.gd")
+const ULTRA_PASSIVE := preload("res://vfx/all_119/vfx_ultra_passive_46.gd")
 
 static func resolve_id(raw_id: String) -> String:
 	if ALIASES.has(raw_id):
@@ -118,7 +123,7 @@ const GAO_SU_CAN_YING := {
 	"ying_ju_cheng_long": 1, "kong_que_huan_ying": 1, "tun_xing": 1,
 }
 
-static func play_vfx(parent: Node, raw_id: String, local_pos: Vector2 = Vector2.ZERO, rot_rad: float = 0.0, scale_mul: float = 1.0, pixel_snap: float = 2.0, impact_tier: int = 0, impact_fang: Vector2 = Vector2.ZERO, impact_lai_yuan: StringName = &"") -> PixelVfxNode:
+static func play_vfx(parent: Node, raw_id: String, local_pos: Vector2 = Vector2.ZERO, rot_rad: float = 0.0, scale_mul: float = 1.0, pixel_snap: float = 2.0, impact_tier: int = 0, impact_fang: Vector2 = Vector2.ZERO, impact_lai_yuan: StringName = &"", ultra_opts: Dictionary = {}) -> PixelVfxNode:
 	var id := resolve_id(raw_id)
 	var node := PixelVfxNode.new()
 	node.position = local_pos
@@ -130,7 +135,9 @@ static func play_vfx(parent: Node, raw_id: String, local_pos: Vector2 = Vector2.
 		node.can_ying_zhen = 2
 		node.tu_mo_zhen = 2
 
-	var ok := VfxActive6.bind(node, id)
+	var ok := ULTRA_ACTIVE.bind(node, id)  # Ultra 具象加强版：同 ID 优先播新画法（多边形粒子/尾焰/真嘴尖等）
+	if not ok: ok = ULTRA_PASSIVE.bind(node, id)
+	if not ok: ok = VfxActive6.bind(node, id)
 	if not ok: ok = VfxPassiveSpeciesA.bind(node, id)
 	if not ok: ok = VfxPassiveSpeciesB.bind(node, id)
 	if not ok: ok = VfxPassiveGeneric7.bind(node, id)
@@ -150,12 +157,25 @@ static func play_vfx(parent: Node, raw_id: String, local_pos: Vector2 = Vector2.
 		return null
 
 	node.effect_scale *= scale_mul
+	# Ultra 开关（2026-11-30）：调用方可通过 ultra_opts 传 kanji 开繁体字飘字。
+	# 用户铁律：被动（bd_*/zt_*）绝不开繁体字——即使误传也被这里强制拦截
+	if bool(ultra_opts.get("kanji", false)) and not (id.begins_with("bd_") or id.begins_with("zt_")):
+		node.enable_kanji_title = true
 	parent.add_child(node)
 	# 打击感中枢（2026-11-28）：impact_tier 1 = 暴击（2 帧顿帧）/ 2 = 大招（4 帧顿帧），都带 1 帧反色闪 + 沿 impact_fang 的阻尼微震
 	# 批次 3（2026-11-30）：impact_lai_yuan 透传给闪白内置 CD（同类来源 300ms 内只压闪白）
 	if impact_tier > 0:
 		VfxImpact.da_ji(node, impact_tier, impact_fang, impact_lai_yuan)
 	return node
+
+# Ultra 具象加强版（2026-11-30）：突刺/冲锋/螺旋/流星跃的鱼体位移·弧跃·残影 pose 驱动
+# 用法：var pose := VfxManager.get_fish_pose(id, p) → {"offset": Vector2, "rot": float, "scale": Vector2, "tint": Color, "alpha": float}
+static func get_fish_pose(raw_id: String, p: float) -> Dictionary:
+	var id := resolve_id(raw_id)
+	var pose: Dictionary = ULTRA_ACTIVE.get_fish_pose(id, p)
+	if pose.is_empty():
+		pose = ULTRA_PASSIVE.get_fish_pose(id, p)
+	return pose
 
 static func da_zhao_jia_liao(parent: Node, id: String, wei: Vector2, kuan_px: float) -> void:
 	# S 级大招加料（2026-11-28）：在 DA_ZHAO_JIA_LIAO 表里的大招，出手时一并放：

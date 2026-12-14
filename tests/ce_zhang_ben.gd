@@ -44,11 +44,22 @@ func _initialize() -> void:
 	zb2.jia_jing_yan(13)  # Lv.0 阈值 10：13-10=3，余量带入 Lv.1
 	assert_eq(zb2.deng_ji, 1, "灌 13 过阈值 10 应升到 Lv.1")
 	assert_eq(zb2.jing_yan, 3, "升级应扣掉已用阈值（13-10=3）")
-	zb2.jia_jing_yan(11)  # 3+11=14 过 Lv.1 阈值 12：14-12=2
-	assert_eq(zb2.deng_ji, 2, "余 3 再灌 11 过阈值 12 应升到 Lv.2")
-	assert_eq(zb2.jing_yan, 2, "扣减后余量 14-12=2")
-	assert_float(zb2.dang_qian_ti_xing, 3.0, "升级回满血：Lv.2 上限 = 2+1 = 3.0")
+	zb2.jia_jing_yan(11)  # 3+11=14 过 Lv.1 阈值 13：14-13=1
+	assert_eq(zb2.deng_ji, 2, "余 3 再灌 11 过阈值 13 应升到 Lv.2")
+	assert_eq(zb2.jing_yan, 1, "扣减后余量 14-13=1")
+	assert_float(zb2.dang_qian_ti_xing, 3.0, "升级按半血口径（满血封顶）：Lv.2 上限 = 2+1 = 3.0")
 	zb2.free()  # 不入树的实例用完即弃，避免退出时报资源占用
+
+	# ---- 用例 2b：升级半血口径（2026-12-02 批次18：升级只回一半血，先掉血再升级）----
+	var zb2b: Node = load("res://scripts/zhang_ben.gd").new()
+	zb2b.deng_ji = 5
+	zb2b.dang_qian_ti_xing = 2.0  # 满血 6.0 → 先挨咬掉到 2.0
+	zb2b.jia_jing_yan(zb2b.dangqian_yuzhi())  # 升 Lv.6：回复量 = 新上限 7.0 × 0.5 = 3.5
+	assert_eq(zb2b.deng_ji, 6, "前置：升级到 Lv.6")
+	assert_float(zb2b.dang_qian_ti_xing, 5.5, "升级半血口径：2.0 + 上限7×0.5 = 5.5，不再回满")
+	assert_eq(1 if zb2b.dang_qian_ti_xing < zb2b.ti_xing_shang_xian() else 0, 1,
+			"升级后未满血：半血口径不再全恢复")
+	zb2b.free()
 
 	# ---- 用例 3：能力账本（主动多槽共存 / 被动叠层 / 食谱计数 / 平局 / 复位）----
 	var zb3: Node = load("res://scripts/zhang_ben.gd").new()
@@ -109,17 +120,17 @@ func _initialize() -> void:
 	assert_string(String(zb3.zui_duo_bian_hao), "", "复位后最常吃 id 清空")
 	zb3.free()  # 不入树的实例用完即弃，避免退出时报资源占用
 
-	# ---- 用例 4：阈值曲线（10 × 1.2^等级，等级无上限也算得出）----
+	# ---- 用例 4：阈值曲线（10 × 1.3^等级，2026-12-02 批次18 拉陡：等级无上限也算得出）----
 	var zb4: Node = load("res://scripts/zhang_ben.gd").new()
-	assert_eq(zb4.dangqian_yuzhi(), 10, "Lv.0 阈值 = 10 × 1.2^0 = 10")
+	assert_eq(zb4.dangqian_yuzhi(), 10, "Lv.0 阈值 = 10 × 1.3^0 = 10")
 	zb4.deng_ji = 1  # 直接设等级，单测曲线这一件事
-	assert_eq(zb4.dangqian_yuzhi(), 12, "Lv.1 阈值 = 10 × 1.2 = 12")
+	assert_eq(zb4.dangqian_yuzhi(), 13, "Lv.1 阈值 = 10 × 1.3 = 13")
 	zb4.deng_ji = 7
-	assert_eq(zb4.dangqian_yuzhi(), 36, "Lv.7 阈值 ≈ 35.8，向上取整 36")
+	assert_eq(zb4.dangqian_yuzhi(), 63, "Lv.7 阈值 ≈ 62.7，向上取整 63")
 	zb4.deng_ji = 9
-	assert_eq(zb4.dangqian_yuzhi(), 52, "Lv.9 阈值 ≈ 51.6 → 52：越过旧上限仍有值")
+	assert_eq(zb4.dangqian_yuzhi(), 107, "Lv.9 阈值 ≈ 106.0 → 107：越过旧上限仍有值")
 	zb4.deng_ji = 20
-	assert_eq(zb4.dangqian_yuzhi(), 384, "Lv.20 阈值 ≈ 383.4 → 384：固定表早就不够，曲线继续算")
+	assert_eq(zb4.dangqian_yuzhi(), 1901, "Lv.20 阈值 ≈ 1900.6 → 1901：固定表早就不够，曲线继续算")
 	zb4.free()  # 不入树的实例用完即弃，避免退出时报资源占用
 
 	# ---- 用例 5：体型上限 = 等级 + 1 ----
@@ -154,54 +165,6 @@ func _initialize() -> void:
 	zb7.hui_ti_xing(99.0)  # 灌一大口
 	assert_float(zb7.dang_qian_ti_xing, 6.0, "回血封顶在当前等级上限（5+1=6.0）")
 	zb7.free()
-
-	# ---- 用例 8：饥饿下降与回饥饿（封顶 100）----
-	var zb8: Node = load("res://scripts/zhang_ben.gd").new()
-	assert_float(zb8.ji_e, 100.0, "开局饥饿满格 100")
-	zb8.xia_jiang_ji_e(2.0)
-	assert_float(zb8.ji_e, 100.0 - SHU_ZHI.JI_E_XIA_JIANG_MEI_MIAO * 2.0,
-			"A5 饥饿每秒降 0.6：2 秒后 98.8")
-	zb8.hui_ji_e(10.0)
-	assert_float(zb8.ji_e, 100.0, "吃一口回 10，封顶 100")
-	zb8.ji_e = 50.0
-	zb8.hui_ji_e(10.0)
-	assert_float(zb8.ji_e, 60.0, "半饱吃一口：50 → 60")
-	zb8.free()
-
-	# ---- 用例 9：饥饿归零 → 每秒扣「体型 0.5% + 0.01 底值」，扣到 0 广播死亡 ----
-	var zb9: Node = load("res://scripts/zhang_ben.gd").new()
-	si_wang_ci = 0
-	jie_suan_ci = 0
-	zb9.si_wang.connect(_shu_si_wang)
-	zb9.ju_jie_shu.connect(_shu_jie_suan)
-	zb9.ji_e = 0.0
-	zb9.xia_jiang_ji_e(0.5)
-	assert_float(zb9.dang_qian_ti_xing, 1.0, "归零不足 1 秒：先不扣体型")
-	zb9.xia_jiang_ji_e(0.5)
-	assert_float(zb9.dang_qian_ti_xing, 0.99, "归零满 1 秒：扣 0.5%（保底 0.01）→ 0.99")
-	assert_eq(zb9.deng_ji, 0, "饿死也不掉等级")
-	zb9.hui_ji_e(10.0)  # 吃一口，脱离饥饿
-	zb9.ji_e = 0.0  # 再饿回去：计时器应已清零
-	zb9.xia_jiang_ji_e(0.5)
-	assert_float(zb9.dang_qian_ti_xing, 0.99, "吃东西后饿死计时重新攒：0.5 秒不扣")
-	zb9.xia_jiang_ji_e(0.5)
-	assert_float(zb9.dang_qian_ti_xing, 0.98, "重新攒满 1 秒才扣")
-	zb9.dang_qian_ti_xing = 0.01  # 只剩最后一丝：保底 0.01 正好扣光
-	zb9.xia_jiang_ji_e(1.0)
-	assert_float(zb9.dang_qian_ti_xing, 0.0, "饥饿扣到 0：死亡")
-	assert_eq(si_wang_ci, 1, "饿死应广播 si_wang 一次")
-	assert_eq(jie_suan_ci, 1, "B2：饿死也发一次 ju_jie_shu（死亡入账）")
-	assert_eq(1 if not zb9.sheng_cun_zhong else 0, 1, "死亡后饥饿时钟停止")
-	zb9.xia_jiang_ji_e(5.0)
-	assert_float(zb9.dang_qian_ti_xing, 0.0, "死后不再扣体型")
-	zb9.free()
-
-	# ---- 用例 10：吃鱼回饥饿固定 +25（A7：不再按路人/普通/鲸鲨分 10/8/30）----
-	var zb10: Node = load("res://scripts/zhang_ben.gd").new()
-	assert_float(zb10.chi_yu_hui_ji_e(1), SHU_ZHI.TUN_YU_HUI_JI_E, "A7 吞鱼固定回 25 饥饿")
-	assert_float(zb10.chi_yu_hui_ji_e(5), SHU_ZHI.TUN_YU_HUI_JI_E, "普通鱼同样回 25（不再分档）")
-	assert_float(zb10.chi_yu_hui_ji_e(10), SHU_ZHI.TUN_YU_HUI_JI_E, "鲸鲨同样回 25（不再分档）")
-	zb10.free()
 
 	# ---- 用例 11：体型→像素曲线（等级无上限：高等级不能再线性放大）----
 	var zb11: Node = load("res://scripts/zhang_ben.gd").new()
@@ -250,46 +213,65 @@ func _initialize() -> void:
 	jie_duan_ci = 0
 	zb13.ju_jie_shu.connect(_shu_jie_suan)
 	zb13.jie_duan_gai_bian.connect(_shu_jie_duan)
-	zb13.deng_ji = 4
-	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.4 不够第一艘门槛")
 	zb13.deng_ji = 5
-	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.5 达第一艘门槛（鱼叉船）")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.5 不够第一艘门槛")
+	zb13.deng_ji = 6
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.6 达第一艘门槛（鱼叉船）")
 	zb13.kai_shi_ren_lei_zhan()
 	assert_eq(zb13.jie_duan, 1, "开战：阶段切人类战")
 	assert_eq(jie_duan_ci, 1, "阶段切换广播一次")
 	zb13.kai_shi_ren_lei_zhan()
 	assert_eq(jie_duan_ci, 1, "同一阶段不重复广播")
 	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "人类战中门槛检测关门")
-	# 第一艘沉：+3 级奖励走正常升级通道（回满血 + 广播 sheng_ji）
+	# 第一艘沉：+3 级奖励走正常升级通道（半血口径逐级叠加 + 广播 sheng_ji）
 	var sheng_ji_qian: int = zb13.deng_ji
 	zb13.chen_chuan(true)
 	assert_eq(zb13.yi_chen_chuan, 1, "沉船数记 1")
 	assert_eq(zb13.deng_ji, sheng_ji_qian + 3, "沉船奖励：直升 3 级")
-	assert_float(zb13.dang_qian_ti_xing, zb13.ti_xing_shang_xian(), "奖励后当前体型回满")
+	assert_float(zb13.dang_qian_ti_xing, zb13.ti_xing_shang_xian(),
+			"奖励后当前体型回满（半血口径连升三级逐级叠加，最终封顶满血）")
 	assert_eq(zb13.jie_duan, 0, "前两艘沉后回正常生态（下一艘等门槛）")
-	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.5+3=8 < 10：奖励不误触发第二艘")
-	zb13.deng_ji = 10
-	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.10 达第二艘门槛（渔网机械船）")
-	# 第二、三艘沉：第三艘判胜利，奖励延后（jiang_li=false）
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.6+3=9 < 12：奖励不误触发第二艘")
+	zb13.deng_ji = 12
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.12 达第二艘门槛（渔网机械船）")
+	# 第二、三、四艘沉：奖励照发；第五艘（猎杀舰，批次 30）沉才判胜利
 	zb13.kai_shi_ren_lei_zhan()
 	zb13.chen_chuan(true)
 	assert_eq(zb13.yi_chen_chuan, 2, "沉船数记 2")
 	zb13.kai_shi_ren_lei_zhan()
 	var sheng_ji_san: int = zb13.deng_ji
-	zb13.chen_chuan(false)
+	zb13.chen_chuan(true)
 	assert_eq(zb13.yi_chen_chuan, 3, "沉船数记 3")
-	assert_eq(zb13.jie_ju, 1, "第三艘沉 = 胜利（SHENG_LI）")
+	assert_eq(zb13.jie_ju, 0, "第三艘沉还不是结局")
+	assert_eq(zb13.deng_ji, sheng_ji_san + 3, "第三艘奖励照发：直升 3 级")
+	assert_eq(zb13.jie_duan, 0, "第三艘沉后回正常生态")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.18+3=21 < 24：奖励不误触发第四艘")
+	zb13.deng_ji = 24
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.24 达第四艘（航母）门槛")
+	zb13.kai_shi_ren_lei_zhan()
+	zb13.chen_chuan(true)
+	assert_eq(zb13.yi_chen_chuan, 4, "沉船数记 4")
+	assert_eq(zb13.jie_ju, 0, "第四艘（航母）沉不再是结局（批次 30：顺延到猎杀舰）")
+	assert_eq(zb13.jie_duan, 0, "第四艘沉后回正常生态（奖励照发）")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "Lv.24+3=27 < 30：奖励不误触发第五艘")
+	zb13.deng_ji = 30
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 1, "Lv.30 达终局猎杀舰门槛（批次 30）")
+	zb13.kai_shi_ren_lei_zhan()
+	var zhong_ju_qian: int = zb13.deng_ji
+	zb13.chen_chuan(false)
+	assert_eq(zb13.yi_chen_chuan, 5, "沉船数记 5")
+	assert_eq(zb13.jie_ju, 1, "猎杀舰沉 = 胜利（SHENG_LI）")
 	assert_eq(jie_suan_ci, 1, "结算广播一次")
-	assert_eq(zb13.deng_ji, sheng_ji_san, "第三艘奖励延后：结局画面关闭时再补")
+	assert_eq(zb13.deng_ji, zhong_ju_qian, "终局奖励延后：结局画面关闭时再补")
 	assert_eq(1 if not zb13.sheng_cun_zhong else 0, 1, "胜利后先停表")
 	zb13.chen_chuan_jiang_li()
-	assert_eq(zb13.deng_ji, sheng_ji_san + 3, "补发奖励：直升 3 级")
+	assert_eq(zb13.deng_ji, zhong_ju_qian + 3, "补发奖励：直升 3 级")
 	zb13.ji_xu_you()
-	assert_eq(1 if zb13.sheng_cun_zhong else 0, 1, "继续游：时钟与饥饿照常走")
+	assert_eq(1 if zb13.sheng_cun_zhong else 0, 1, "继续游：时钟照常走")
 	assert_eq(zb13.jie_duan, 0, "继续游：回正常生态")
 	zb13.zou_ju_shi_jian(5.0)
 	assert_float(zb13.ju_nei_shi_jian, 5.0, "胜利后继续游时钟照走")
-	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "三艘全沉后不再有新遭遇")
+	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "五艘全沉后不再有新遭遇")
 	assert_eq(1 if zb13.chuan_zao_yu_ke_qi() else 0, 0, "等级再高也不复活船")
 	zb13.ding_jie_suan(1)
 	assert_eq(jie_suan_ci, 1, "结局只写一次：胜利后不再被改写")
@@ -298,20 +280,31 @@ func _initialize() -> void:
 	assert_eq(zb13.jie_ju, 0, "重开清空结局")
 	zb13.free()
 
-	# ---- 用例 14：遭遇门槛表（三艘船递进）----
+	# ---- 用例 14：遭遇门槛表（三艘递进 + 批次 16 航母 + 批次 30 猎杀舰）----
 	var zb14: Node = load("res://scripts/zhang_ben.gd").new()
-	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN.size(), 3, "三次独立遭遇：恰好三艘船")
-	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[0], 5, "第一艘（鱼叉船）门槛 Lv.5")
-	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[1], 10, "第二艘（渔网机械船）门槛 Lv.10")
-	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[2], 15, "第三艘（导弹战舰）门槛 Lv.15")
-	zb14.deng_ji = 9
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN.size(), 5, "三次遭遇+航母+猎杀舰：恰好五艘船")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[0], 6, "第一艘（鱼叉船）门槛 Lv.6")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[1], 12, "第二艘（渔网机械船）门槛 Lv.12")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[2], 18, "第三艘（导弹战舰）门槛 Lv.18")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[3], 24, "第四艘（航母）门槛 Lv.24")
+	assert_eq(zb14.CHUAN_DENG_JI_MEN_JIAN[4], 30, "第五艘（猎杀舰）门槛 Lv.30 终局（批次 30）")
+	zb14.deng_ji = 11
 	zb14.yi_chen_chuan = 1
-	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "Lv.9 不够第二艘门槛")
-	zb14.deng_ji = 10
-	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 1, "Lv.10 达第二艘门槛")
-	zb14.deng_ji = 20
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "Lv.11 不够第二艘门槛")
+	zb14.deng_ji = 12
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 1, "Lv.12 达第二艘门槛")
+	zb14.deng_ji = 23
 	zb14.yi_chen_chuan = 3
-	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "三艘全沉：等级再高也无船")
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "Lv.23 不够第四艘门槛")
+	zb14.deng_ji = 24
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 1, "Lv.24 达第四艘门槛")
+	zb14.deng_ji = 29
+	zb14.yi_chen_chuan = 4
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "Lv.29 不够终局猎杀舰门槛")
+	zb14.deng_ji = 30
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 1, "Lv.30 达终局猎杀舰门槛")
+	zb14.yi_chen_chuan = 5
+	assert_eq(1 if zb14.chuan_zao_yu_ke_qi() else 0, 0, "五艘全沉：等级再高也无船")
 	zb14.free()
 
 	# ---- 用例 15：死亡写结局；重开全面复位 ----
@@ -441,29 +434,9 @@ func _initialize() -> void:
 	assert_eq(zb18.dang_qian_bei_dong_ceng(&"du_xian"), 0, "复位后层数读数归 0")
 	zb18.free()
 
-	# ---- 用例 19：被动改写账本曲线（饥饿耐受降速/满层回饥饿加成、贪食回复改恢复系数）----
+	# ---- 用例 19：被动改写账本曲线（贪食回复改恢复系数）----
 	var zb19: Node = load("res://scripts/zhang_ben.gd").new()
-	var nai_shou: NengLi = load("res://data/nengli/ji_e_nai_shou.tres")  # 0.1/层，满层附加 hui_de_bei 1.2
 	var tan_shi: NengLi = load("res://data/nengli/tan_shi_hui_fu.tres")  # 0.15/层，满层附加 xi_shu 1.3
-	zb19.xia_jiang_ji_e(2.0)
-	assert_float(zb19.ji_e, 100.0 - SHU_ZHI.JI_E_XIA_JIANG_MEI_MIAO * 2.0,
-			"基线：无被动 2 秒降 1.2（0.6/秒）")
-	# 饥饿耐受 1 层：降速 ×0.9
-	zb19.xuan_neng_li(nai_shou)
-	zb19.ji_e = 100.0
-	zb19.xia_jiang_ji_e(2.0)
-	assert_float(zb19.ji_e, 100.0 - SHU_ZHI.JI_E_XIA_JIANG_MEI_MIAO * 0.9 * 2.0,
-			"饥饿耐受 1 层：降速 ×0.9，2 秒只降 1.08")
-	# 满层 3 层：降速 ×0.7；满层附加：吃食回饥饿 ×1.2
-	zb19.xuan_neng_li(nai_shou)
-	zb19.xuan_neng_li(nai_shou)
-	zb19.ji_e = 100.0
-	zb19.xia_jiang_ji_e(2.0)
-	assert_float(zb19.ji_e, 100.0 - SHU_ZHI.JI_E_XIA_JIANG_MEI_MIAO * 0.7 * 2.0,
-			"饥饿耐受满层：降速 ×0.7，2 秒只降 0.84")
-	zb19.ji_e = 50.0
-	zb19.hui_ji_e(10.0)
-	assert_float(zb19.ji_e, 62.0, "满层耐受附加：回 10 饥饿 ×1.2 = 12（50 → 62）")
 	# 贪食回复 1 层：恢复量 +15%（A7：按自身上限 1.5%，再 ÷1.5）
 	var rou_ji_chu: float = zb19.ti_xing_shang_xian() * SHU_ZHI.ROU_HUI_TI_XING_BI / 1.5
 	zb19.xuan_neng_li(tan_shi)
@@ -484,15 +457,14 @@ func _initialize() -> void:
 	cd20.qing_chu_zhong_tu()
 	assert_eq(1 if not cd20.you_zhong_tu() else 0, 1, "清档后不应有中途存档")
 	assert_eq(1 if cd20.du_zhong_tu().is_empty() else 0, 1, "没档时读取应返回空字典")
-	# 摆一局"打了一半"的状态：电鳗 Lv.1 起步 → 灌经验升 Lv.2 → 掉血掉饥饿走时间 → 装能力记食谱
+	# 摆一局"打了一半"的状态：电鳗 Lv.1 起步 → 灌经验升 Lv.2 → 掉血走时间 → 装能力记食谱
 	var cd_dian_yu: XingTai = load("res://data/xingtai/lv_yu.tres")
 	var cd_xuan_wo: NengLi = load("res://data/nengli/xuan_wo.tres")
 	var cd_du_xian: NengLi = load("res://data/nengli/du_xian.tres")
 	assert_eq(1 if zb20.kai_ju_xing_tai(cd_dian_yu) else 0, 1, "装配电鳗形态")
-	zb20.jia_jing_yan(15)  # Lv.1 阈值 12：15-12=3 → 升 Lv.2 余 3
+	zb20.jia_jing_yan(15)  # Lv.1 阈值 13（1.3 曲线）：15-13=2 → 升 Lv.2 余 2
 	assert_eq(zb20.deng_ji, 2, "前置：应升到 Lv.2")
 	zb20.shou_shang(1.0)  # 掉 1 点血：Lv.2 上限 3.0 → 2.0
-	zb20.ji_e = 55.5
 	zb20.ju_nei_shi_jian = 233.0
 	zb20.xuan_neng_li(cd_xuan_wo)
 	zb20.xuan_neng_li(cd_xuan_wo)  # 漩涡升到 2 档
@@ -522,9 +494,8 @@ func _initialize() -> void:
 	assert_eq(zb20.deng_ji, 0, "前置：复位后回 Lv.0")
 	assert_eq(1 if zb20.zai_ru_zhong_tu(du_hui, cd_dian_yu) else 0, 1, "载入中途存档应成功")
 	assert_eq(zb20.deng_ji, 2, "载入：等级恢复 Lv.2")
-	assert_eq(zb20.jing_yan, 3, "载入：本级经验恢复 3")
+	assert_eq(zb20.jing_yan, 2, "载入：本级经验恢复 2")
 	assert_float(zb20.dang_qian_ti_xing, 2.0, "载入：当前体型（血量）恢复 2.0")
-	assert_float(zb20.ji_e, 55.5, "载入：饥饿恢复 55.5")
 	assert_float(zb20.ju_nei_shi_jian, 233.0, "载入：局内时钟恢复 233")
 	assert_eq(zb20.dang_qian_zhu_dong_dang(&"xuan_wo"), 2, "载入：漩涡档位恢复 2")
 	assert_eq(zb20.dang_qian_bei_dong_ceng(&"du_xian"), 1, "载入：毒腺层数恢复 1")

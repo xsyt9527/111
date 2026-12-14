@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="YuZhong" load_steps=4 format=3]
+
+[ext_resource type="Script" uid="uid://coi0pm6q5sdc" path="res://scripts/yu_zhong.gd" id="1_yu_zhong"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/you_guang_jing_die_yu.png" id="2_tie_tu"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/you_guang_jing_die_yu_6zhen.tres" id="9_dong_hua"]
+
+[resource]
+script = ExtResource("1_yu_zhong")
+bian_hao = &"you_guang_jing_die_yu"
+ming_zi = "幽光晶蝶鱼"
+ying_yang_dang = 1
+dengji = 1
+fan_ying_shi_jian = 0.8
+fenzhi = 1
+sudu_fanwei = Vector2(65, 95)
+tie_tu = ExtResource("2_tie_tu")
+dong_hua = ExtResource("9_dong_hua")
+te_xing = &"qun_you"
+qu_yu = 7

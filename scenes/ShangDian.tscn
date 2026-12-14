@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shang_dian.gd" id="1_shangdian"]
+
+[node name="ShangDian" type="CanvasLayer"]
+script = ExtResource("1_shangdian")
+
+[node name="BanDi" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.15, 0.97)
+
+[node name="BiaoTi" type="Label" parent="."]
+offset_left = 340.0
+offset_top = 28.0
+offset_right = 940.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.92, 0.86, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 44
+text = "珍珠商店"
+horizontal_alignment = 1
+
+[node name="ZhenZhuShu" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 36.0
+offset_right = 340.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 24
+text = "珍珠：0"
+
+[node name="ShuoMing" type="Label" parent="."]
+anchor_right = 1.0
+offset_left = 48.0
+offset_top = 92.0
+offset_right = -48.0
+offset_bottom = 116.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.92, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "吃鱼、开宝箱、猎杀与击杀 boss 掉珍珠"
+horizontal_alignment = 1
+
+[node name="TiShi" type="Label" parent="."]
+offset_left = 340.0
+offset_top = 116.0
+offset_right = 940.0
+offset_bottom = 142.0
+theme_override_colors/font_color = Color(0.5, 1.0, 0.6, 1)
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+
+[node name="GunDong" type="ScrollContainer" parent="."]
+# 批次60：商店面板宽度自适应视口——左右各留 40 边距拉通全宽；横向滚动彻底关死
+#（旧口径固定 120→1160、卡片被长文案撑宽后右列出画 + 底部横滚条）。纵向滚动保留。
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 160.0
+offset_right = -40.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="WangGe" type="GridContainer" parent="GunDong"]
+size_flags_horizontal = 3
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+
+[node name="FanHui" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 640.0
+offset_right = 740.0
+offset_bottom = 692.0
+theme_override_font_sizes/font_size = 22
+text = "返回"
+
+[node name="DiaoShi" type="Button" parent="."]
+offset_left = 40.0
+offset_top = 640.0
+offset_right = 200.0
+offset_bottom = 692.0
+theme_override_font_sizes/font_size = 18
+text = "调试 +50 珍珠"

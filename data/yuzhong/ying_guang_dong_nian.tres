@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="YuZhong" load_steps=4 format=3]
+
+[ext_resource type="Script" uid="uid://coi0pm6q5sdc" path="res://scripts/yu_zhong.gd" id="1_yu_zhong"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/ying_guang_dong_nian.png" id="2_tie_tu"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/ying_guang_dong_nian_6zhen.tres" id="9_dong_hua"]
+
+[resource]
+script = ExtResource("1_yu_zhong")
+bian_hao = &"ying_guang_dong_nian"
+ming_zi = "荧光洞鲶"
+ying_yang_dang = 1
+dengji = 2
+fan_ying_shi_jian = 1
+fenzhi = 4
+sudu_fanwei = Vector2(50, 80)
+tie_tu = ExtResource("2_tie_tu")
+dong_hua = ExtResource("9_dong_hua")
+te_xing = &"fa_guang"
+qu_yu = 3

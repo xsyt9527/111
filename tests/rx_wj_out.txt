@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS: A1：第 1 层非 boss 层
+  PASS: A2：第 2 层非 boss 层
+  PASS: A3：第 3 层（猎杀舰层）非 boss 层
+  PASS: A4：第 4 层非 boss 层
+  PASS: A5：第 5 层 = 鲸鲨（轮换表头）
+  PASS: A6：第 10 层 = 大王乌贼
+  PASS: A7：第 15 层 = 深渊利维坦
+  PASS: A8：第 20 层回轮换表头（鲸鲨）
+  PASS: A9：第 25 层 = 大王乌贼（循环）
+  PASS: A10：第 30 层 = 利维坦（循环）
+  PASS: A11：第 45 层 = 利维坦（9%3 取模稳定）
+  PASS: A12：第 50 层 = 鲸鲨（10%3 取模稳定）
+  PASS: A13：第 100 层 = 大王乌贼（20%3=2 → (20-1)%3=1）
+  PASS: A14：层号 ≤0 防御口径非 boss 层
+  PASS: A15：boss 层层系数 = ×2.25（复用船体公式）
+  PASS: A16：第 15 层层系数 = ×4.75
+  PASS: A17：第 1 层层系数 = ×1.25
+  PASS: A18：基础珍珠掉落表 = 鲨15/贼12/坦20（对齐 ZhenZhu 常量）
+  PASS: A19：轮换表顺序钉死（鲨→贼→坦）
+  PASS: A20：boss 层不改写船型轮转（第 15 层仍 = 猎杀舰）
+  PASS: B1：第 5 层进层即 boss 降临（强制触发）
+  PASS: B2：第 5 层轮换表头 = 鲸鲨（无视任何等级门槛）
+  PASS: B3：进层横幅「第 X 层 · boss 层：XXX」
+  PASS: B4：强制遭遇入场即追击（不摆巡逻架势）
+  PASS: B5：boss 优先——船潮整段顺延不降临
+  PASS: B6：击杀收口清 boss 层占用标志
+  PASS: F1：鲸鲨 boss 层奖励 = 15 ×1.5 = 22 珍珠（int 取整）
+  PASS: F2：挑战成功横幅（鲸鲨档）
+  PASS: B7：第 10 层 = 大王乌贼（Lv.1 无视乌贼 15 级门槛）
+  PASS: B8：第 10 层横幅
+  PASS: F3：乌贼 boss 层奖励 = 12 ×1.5 = 18 珍珠
+  PASS: B9：第 15 层 = 深渊利维坦（Lv.1 无视 25 级门槛）
+  PASS: B10：第 15 层横幅
+  PASS: B11：boss 层利维坦直接开战（不走巡猎遭遇口径）
+  PASS: B12：非 5 倍数层不触发 boss 遭遇
+  PASS: B13：非 boss 层船潮照常降临（层 6 原船型）
+  PASS: B14：沉船进层（真实递进）到层 7
+  PASS: C1：第 5 层鲸鲨体型 = 鱼种等级 10 ×2.25（血/伤全随体型口径）
+  PASS: C2：第 10 层乌贼血池 = 上限 ×45 ×3.5（现有公式 ×层系数）
+  PASS: C3：第 15 层利维坦血池 = 上限 ×60 ×4.75（层档传 0 防双重缩放）
+  PASS: C4：boss 血池口径 tixing_chu_shi 与 tixing 同步快照
+  PASS: C5：第 20 层鲸鲨体型 = 10 ×6.0（层系数随层走）
+  PASS: D1：第 15 层 boss 降临（利维坦）
+  PASS: D2：boss 优先——猎杀舰层也先打 boss（船潮顺延）
+  PASS: F4：利维坦 boss 层奖励 = 20 ×1.5 = 30 珍珠
+  PASS: F5：挑战成功横幅（利维坦档）
+  PASS: D3：boss 收口后猎杀舰照常刷（第 15 层船型不改写）
+  PASS: D4：船潮层横幅照旧
+  PASS: D5：船体层号照常注入（船成长不受 boss 层影响）
+  PASS: D6：第 16 层回归普通船型轮转（boss 层不留痕）
+  PASS: E1：第 10 层 boss 层遭遇进行中
+  PASS: E2：乌贼调度普通判定挂起（空手）
+  PASS: E3：利维坦调度普通判定挂起（空手）
+  PASS: E4：乌贼互斥判据认 boss 层占用
+  PASS: E5：利维坦互斥判据认 boss 层占用
+  PASS: E6：随机事件判据认 boss 层占用（互斥双向扩展）
+  PASS: E7：boss 收口后乌贼判定恢复（进预警）
+  PASS: E8：boss 收口后利维坦判定恢复（进预警）
+  PASS: G1：第 10 层 boss 层遭遇进行中（脱战口径前置）
+  PASS: G2：脱战清 boss 层占用（标记按层重置）
+  PASS: G3：脱战后同层重触发——全新个体再降临
+  PASS: G4：第 15 层利维坦降临（利维坦脱战口径前置）
+  PASS: G5：利维坦脱战清占用
+  PASS: G6：利维坦脱战后同层重触发
+  PASS: G7：死亡改写 SI_WANG（原口径）
+  PASS: G8：死亡收口清 boss 层占用
+  PASS: G9：死亡后不再触发 boss/船潮（SI_WANG 守门）
+  PASS: G10：重进无尽后 boss 层再触发（标记按层重置，从零起算）
+  PASS: H1：普通局不触发 boss 层/船潮
+  PASS: H2：非无尽塞 boss 层号也不触发
+  PASS: H3：互斥占用基线不变（无 boss 层占用）
+  PASS: I1：层→boss 轮换映射函数钉死
+  PASS: I2：每 5 层 boss 层钉死
+  PASS: I3：奖励加成 ×1.5 钉死
+  PASS: I4：进 boss 层横幅钉死
+  PASS: I5：挑战成功横幅钉死
+  PASS: I6：boss 层占用标志钉死
+  PASS: I7：层系数复用船体公式钉死
+  PASS: I8：乌贼调度互斥接线钉死
+  PASS: I9：利维坦调度互斥接线钉死
+  PASS: I10：随机事件互斥接线钉死
+  PASS: I11：Main boss 层收口字段钉死
+  PASS: I12：boss 血条复用接线钉死
+Results: 83 passed, 0 failed

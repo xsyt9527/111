@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="NengLi" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/neng_li.gd" id="1_neng_li"]
+
+[resource]
+script = ExtResource("1_neng_li")
+bian_hao = &"yun_xing_hai_xiao"
+ming_zi = "陨星海啸"
+miao_shu = "召下 8 颗陨星（每颗伤害体型上限 ×0.3，砸中 300px 范围），再推来横贯全屏的海啸波（×0.5）。"
+lai_yuan = "深渊回响（隐藏技，仅随机进化可达）"
+lei_xing = 0
+leng_que = 35.0
+chi_xu = 0.0
+ban_jing = 300.0
+shu_zhi = 0.3
+npc_shu_zhi = 0.0
+fu_shu_zhi = 0.5
+npc_jian_ge = 0.0
+ceng_jia = 0.0
+zui_da_dang = 1
+jin_dui_sui_ji = true

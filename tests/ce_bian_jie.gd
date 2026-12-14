@@ -39,8 +39,7 @@ func _initialize() -> void:
 	zb2.xuan_neng_li(load("res://data/nengli/ji_su_tu_jin.tres"))  # 弄脏 3b：主动二（多槽）
 	zb2.xuan_neng_li(du_ji)  # 弄脏 4：被动
 	zb2.ji_chi_yu(du_ji)  # 弄脏 5：食谱
-	zb2.ji_e = 30.0  # 弄脏 6：饥饿
-	zb2.dian_ma = 70.0  # 弄脏 7：电麻条
+	zb2.dian_ma = 70.0  # 弄脏 6：电麻条
 	zb2.du_yun = 40.0  # 弄脏 8：毒晕条
 	zb2.yun_xuan_ji_shi = 1.5  # 弄脏 9：失控计时
 	zb2.kai_ju_xing_tai(dian_yao)  # 弄脏 10：形态引用与应用标记
@@ -58,8 +57,6 @@ func _initialize() -> void:
 	assert_eq(zb2.yi_xuan_neng_li.size(), 0, "复位后获得历史清空")
 	assert_eq(zb2.chi_yu_ji_lu.size(), 0, "复位后食谱清空")
 	assert_eq(1 if zb2.zui_duo_bian_hao == &"" else 0, 1, "复位后最常吃 id 清空")
-	assert_float(zb2.ji_e, 100.0, "复位后饥饿回满 100")
-	assert_eq(1 if zb2.sheng_cun_zhong else 0, 1, "复位后饥饿时钟重新走")
 	assert_float(zb2.dian_ma, 0.0, "复位后电麻条归零")
 	assert_float(zb2.du_yun, 0.0, "复位后毒晕条归零")
 	assert_float(zb2.yun_xuan_ji_shi, 0.0, "复位后失控计时归零")

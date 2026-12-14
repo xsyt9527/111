@@ -1,0 +1,5 @@
+WARNING: YinXiang: 未知音效名 mei_you_zhe_ge_yin
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] fang (res://scripts/yin_xiang.gd:99)
+       [1] _ready (res://tests/ce_panding.gd:33)

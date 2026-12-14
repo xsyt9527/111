@@ -14,14 +14,16 @@ func _init() -> void:
 			print("MISS %s (v2键=%s) → 回退旧图集" % [String(neng), String(jian)])
 		else:
 			hao += 1
-	print("==== CHUAN_KU（机械船 4 招）====")
+	print("==== CHUAN_KU（机械船八招，批次 18 贴图本体）====")
+	# 批次 18 口径：chuan_* 本体已改为 v2 贴图特效，xin_ku_id 故意不命中程序库
+	#（见 te_xiao_ku.xin_ku_id 的 chuan_ 前缀豁免），断言改为
+	# 「ZI_YUAN 有图集且 qu_lu 能解析出 SpriteFrames」
 	for jian in TeXiaoKu.CHUAN_KU:
-		var xin := TeXiaoKu.xin_ku_id(jian)
-		if xin == "":
-			huai += 1
-			print("MISS %s → 回退旧图集" % String(jian))
-		else:
+		if TeXiaoKu.you(jian):
 			hao += 1
+		else:
+			huai += 1
+			print("MISS %s → 贴图本体缺失（图集/json 未生成或未导入）" % String(jian))
 	print("==== BEI_DONG_KU（全部被动）====")
 	for pei in TeXiaoKu.BEI_DONG_KU:
 		var jian: StringName = TeXiaoKu.BEI_DONG_KU[pei]["key"]

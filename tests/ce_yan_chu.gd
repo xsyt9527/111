@@ -67,7 +67,7 @@ func _pao() -> void:
 	var hou := yan.get_node_or_null("HouJingCeng")
 	var qian := yan.get_node_or_null("QianJingCeng")
 	_dui(hou != null and hou.z_index < 0, "后景层 z < 0：蓄力/背景低于鱼（鱼本体 z=0）")
-	_dui(qian != null and qian.z_index > 0, "前景层 z > 0：冲击帧/余韵高于鱼（技能特效层 4-6 之上）")
+	_dui(qian != null and qian.z_index > 0, "前景层 z > 0：冲击帧/余韵高于鱼（技能特效已同层 z=0）")
 	_dui(yan.process_mode == Node.PROCESS_MODE_ALWAYS, "演出节点 process_mode=ALWAYS：定格暂停期间照常演")
 	yan.zi_dong_tui_jin = false  # 手动驱动：冲击窗两帧 variant
 	yan.she_phase(0.59)

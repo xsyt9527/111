@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== A 商品表/纯换算 ===
+=== B 珍珠存档读写 ===
+=== C 掉落触发 ===
+=== D 商店购买 ===
+=== E 开局加成实际生效 ===
+=== F 源码接线钉死 ===
+=== G 商店页 UI 打开/购买反馈/关闭 ===
+CE_SHANG_DIAN OK=1（共 92 断言，失败 0）
+Results: 92/92 断言通过（珍珠经济+局外商店）

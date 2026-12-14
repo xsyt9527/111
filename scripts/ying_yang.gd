@@ -4,7 +4,7 @@ class_name YingYang
 # 职责：营养值 roll、满营养判定、经验乘算、满营养成长上限——全部是纯函数，不碰节点/时间/随机源注入。
 # 用法：const YING_YANG := preload("res://scripts/ying_yang.gd")，再 YING_YANG.xxx()。
 # 口径来自 shu_zhi.gd 常量表；随机源以参数注入（randf 由调用方给），便于无头测试喂固定值。
-# 重要：营养只影响「经验」，不进体型成长与饥饿回复——两条收益线分开，防双乘算失控。
+# 重要：营养只影响「经验」，不进体型成长——两条收益线分开，防双乘算失控。
 
 const SHU_ZHI := preload("res://scripts/shu_zhi.gd")
 

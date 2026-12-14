@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ceyuan51test8"]
+
+[ext_resource type="Script" path="res://tests/te_xiao_yuan_su_test.gd" id="1_yuan51"]
+
+[node name="TeXiaoYuanSuTest" type="Node2D"]
+script = ExtResource("1_yuan51")

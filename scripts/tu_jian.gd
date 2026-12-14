@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const CHUAN_ZHAO_DONG_HUA := preload("res://data/donghua/chuan_zhao_4zhen.tres")
 const CHUAN_DONG_HUA := preload("res://data/donghua/ji_qi_chuan_4zhen.tres")
+const ZHU_CHANG_JIAO_BEN := preload("res://scripts/main.gd")  # 批次 41：读 DI_TU_MING 常量——鱼卡面标注所属海区
 
 const TIAN_JIN_HUA_RIG := true  # 图鉴进化卡：true=骨骼动画预览，false=退回静态贴图（低配机可关）
 
@@ -76,7 +77,6 @@ const BEI_DONG_YU_LAN := {
 	&"shi_fu_zhe": &"bd_shi_fu_zhe",
 	&"da_wei_wang": &"bd_da_wei_wang",
 	&"ling_min_wei_qi": &"bd_ling_min_wei_qi",
-	&"ji_e_nai_shou": &"bd_ji_e_nai_shou",
 }
 # TASK-032 新程序特效库映射表与基准宽统一收在 TeXiaoKu（战斗与图鉴共用一份，xin_ku_id 查询）
 
@@ -90,11 +90,49 @@ const YU_KA: Array[Dictionary] = [
 	{"ming": "剑鱼", "id": &"jian_yu", "path": "res://data/yuzhong/jian_yu.tres"},
 	{"ming": "灯笼鱼", "id": &"ye_deng_long_yu", "path": "res://data/yuzhong/ye_deng_long_yu.tres"},
 	{"ming": "鲸鲨", "id": &"fen_yu", "path": "res://data/yuzhong/fen_yu.tres"},
+	# 批次 37：中档自然 boss 登场——大王乌贼（Lv.15 起遭遇；批次 57 已换专属立绘）
+	{"ming": "大王乌贼", "id": &"da_wang_wu_zei", "path": "res://data/yuzhong/da_wang_wu_zei.tres"},
+	# 批次 47：深渊利维坦——巡猎型顶配 boss（Lv.25 起遭遇；视觉暂借旗鱼贴图，美术后续批）
+	{"ming": "深渊利维坦", "id": &"shen_yuan_li_wei_tan", "path": "res://data/yuzhong/shen_yuan_li_wei_tan.tres"},
+	# ---- 批次 41：祖海区域专属鱼（批次 76 裁幽光晶蝶鱼、批次 78 再裁锚链剃刀鱼/微光群游鱼/
+	# 钟楼灯诱鱼/荧光洞鲶/森林荧光鲹/宝库守卫鱼六条轻作用鱼后剩 5 种，qu = 所属海区 pian，卡面带「区域」标注）----
+	{"ming": "珊瑚毒刺鲉", "id": &"shan_hu_du_wei_yu", "path": "res://data/yuzhong/shan_hu_du_wei_yu.tres", "qu": 1,
+		"miao": "珊瑚丛里的紫红毒刺：吞它扎一口（少量反伤），但分值丰厚。"},
+	{"ming": "热泉喷口鱼", "id": &"re_quan_pen_kou_yu", "path": "res://data/yuzhong/re_quan_pen_kou_yu.tres", "qu": 4,
+		"miao": "核心海山热泉口的赤鳞居民：泡在喷口边就浑身是劲（游速大增）。"},
+	{"ming": "核心巡游鱼", "id": &"he_xin_xun_you_yu", "path": "res://data/yuzhong/he_xin_xun_you_yu.tres", "qu": 4,
+		"miao": "核心大殿的中坚巡游者：钢蓝身影绕着海山巡礼，不好惹但值得吃。"},
+	{"ming": "晶刺毒鲉", "id": &"jing_ci_du_wei_yu", "path": "res://data/yuzhong/jing_ci_du_wei_yu.tres", "qu": 7,
+		"miao": "幽光晶洞深谷的紫晶毒刺：晶刺带毒，吞下受反伤，分值不低。"},
+	{"ming": "盲眼祭鱼", "id": &"mang_yan_ji_yu", "path": "res://data/yuzhong/mang_yan_ji_yu.tres", "qu": 8,
+		"miao": "远古祭坛地宫的灰白祭品：没有眼睛，靠超大感知半径与高速索敌。"},
 ]
+
+# 批次69（玩家实测反馈「一些东西我都不知道是什么」）：深海异物页——场上可见的非鱼实体
+# 统一登记进图鉴：宝箱 / 机械船 / 珍珠矿 / 热泉岩 / 精英巢。文案对齐各自脚本注释，
+# 贴图全部复用现有美术资源（禁占位图）；非鱼种不进 TU_JIAN_SHOU_LU_ZHEN_ZHU 档位表。
+const YI_WU_KA: Array[Dictionary] = [
+	{"ming": "沉船宝箱", "tu": "bao_xiang", "lai": "随机事件",
+		"miao": "随机事件漂来的沉船遗物：咬 3 口开箱，随机掉大量经验（≈2 级）/ 回满血 / 免费 3 选 1，开箱必掉珍珠；超时没咬开就沉走。"},
+	{"ming": "机械船", "tu": "chuan", "lai": "敌对船",
+		"miao": "人类战机器船：深水炸弹 / 船锚横扫 / 探照灯扫描 / 鱼叉齐射四招轮放，被咬疼了还会召唤猎手深潜者围攻。三次遭遇按沉船数换型升级，无尽模式按层出船。"},
+	{"ming": "珍珠矿", "tu": "zhen_zhu_kuang", "lai": "矿点",
+		"miao": "每片海区随机分布的可开采矿点：咬两下（或撞一下）破裂，掉 3~8 颗珍珠，采空后约 45 秒在原位重生。"},
+	{"ming": "热泉喷口", "tu": "re_quan_yan", "lai": "地貌",
+		"miao": "热泉鱼群的「老家」：热泉鱼贴着它转圈巡逻，你一靠近就被吼退并给周围热泉鱼提速——想吃它们，先把岩边的守卫引开。"},
+	{"ming": "区域精英巢", "tu": "jing_ying_chao", "lai": "巢穴",
+		"miao": "有精英鱼驻守的海区各一处固定巢穴，常驻一只强化精英鱼（不可整吞、残血败退）。击杀必掉 8~15 珍珠并点亮图鉴精英标记，巢穴 90 秒冷却后重置。"},
+]
+const YI_WU_KA_TU := {
+	"bao_xiang": preload("res://assets/sucai/chang_jing/bao_xiang.png"),
+	"zhen_zhu_kuang": preload("res://assets/sucai/chang_jing/zhen_zhu_kuang.png"),
+	"re_quan_yan": preload("res://assets/sucai/chang_jing/re_quan_yan.png"),
+	"jing_ying_chao": preload("res://assets/sucai/chang_jing/jing_ying_chao.png"),
+}
 
 @onready var fan_hui: Button = $FanHui
 @onready var wang_ge: GridContainer = $GunDong/WangGe
-@onready var an_niu: Array[Button] = [$FenLei/Chuan, $FenLei/Yu, $FenLei/JinHua, $FenLei/ZhuDong, $FenLei/BeiDong]
+@onready var an_niu: Array[Button] = [$FenLei/Chuan, $FenLei/Yu, $FenLei/JinHua, $FenLei/ZhuDong, $FenLei/BeiDong, $FenLei/YiWu]
 @onready var xiang_qing_zhe: Control = $XiangQingZhe
 @onready var xq_biao_ti: Label = $XiangQingZhe/MianBan/Lie/BiaoTi
 @onready var xq_fu_biao_ti: Label = $XiangQingZhe/MianBan/Lie/FuBiaoTi
@@ -123,7 +161,7 @@ func _ready() -> void:
 	fan_hui.pressed.connect(_on_fan_hui_pressed)
 	xiang_qing_zhe.visible = false  # 详情遮罩平时藏着
 	xq_guan_bi.pressed.connect(_guan_xiang_qing)
-	var biao: Array[StringName] = [&"chuan", &"yu", &"jin_hua", &"zhu_dong", &"bei_dong"]
+	var biao: Array[StringName] = [&"chuan", &"yu", &"jin_hua", &"zhu_dong", &"bei_dong", &"yi_wu"]
 	for i in range(an_niu.size()):
 		var id := biao[i]
 		an_niu[i].pressed.connect(func() -> void: _qie_huan(id))
@@ -144,7 +182,7 @@ func _du_dian_liang() -> Dictionary:
 func _qie_huan(id: StringName) -> void:
 	_dang_qian = id
 	_guan_xiang_qing()  # 切分类先收详情：别让上一类的形态介绍挂在新列表上
-	var biao: Array[StringName] = [&"chuan", &"yu", &"jin_hua", &"zhu_dong", &"bei_dong"]
+	var biao: Array[StringName] = [&"chuan", &"yu", &"jin_hua", &"zhu_dong", &"bei_dong", &"yi_wu"]
 	for i in range(an_niu.size()):
 		an_niu[i].button_pressed = biao[i] == id
 		an_niu[i].modulate = Color.WHITE if biao[i] == id else Color(0.72, 0.8, 0.9)
@@ -162,6 +200,22 @@ func _qie_huan(id: StringName) -> void:
 			_tian_neng_li(true)
 		&"bei_dong":
 			_tian_neng_li(false)
+		&"yi_wu":
+			_tian_yi_wu()
+
+
+func _tian_yi_wu() -> void:
+	# 批次69：深海异物页——场上可见的非鱼实体统一登记（宝箱/机械船/矿点/地貌/巢穴）；
+	# 结构对齐鱼页卡面（名称/一句话介绍/副标题），贴图全部现有美术资源，无预览无收录奖励
+	wang_ge.columns = 4
+	for ka in YI_WU_KA:
+		var tu: Texture2D = null
+		if ka["tu"] == "chuan":
+			tu = CHUAN_DONG_HUA.get_frame_texture(&"dong", 0)  # 机械船 4 帧动画首帧
+		else:
+			tu = YI_WU_KA_TU[String(ka["tu"])]
+		_jia_ka(String(ka["ming"]), "深海异物 · " + String(ka["lai"]), String(ka["miao"]),
+				tu, Color(0.98, 0.78, 0.5))
 
 
 func _tian_chuan() -> void:
@@ -186,17 +240,51 @@ func _tian_yu() -> void:
 		# NPC 走 YuZhong，玩家蜗牛鱼走 XingTai：bian_hao/ming_zi/tie_tu 同名 duck-type 访问
 		var yz: Resource = load(String(ka["path"]))
 		var tu: Texture2D = yz.get("tie_tu") if yz != null else null
+		# 批次 71：序列帧美术到位——鱼卡面改用游动动画首帧（对齐机械船卡 CHUAN_DONG_HUA 首帧口径），
+		# YU_KA 的 path 指向 tres、tres 换动画贴图后图鉴自动跟随；无动画/缺帧（XingTai 老数据）回退 tie_tu
+		var ka_dong: SpriteFrames = yz.get("dong_hua") if yz != null else null
+		if ka_dong is SpriteFrames and (ka_dong as SpriteFrames).has_animation(&"you") \
+				and (ka_dong as SpriteFrames).get_frame_count(&"you") > 0:
+			var shou_zhen_71: Texture2D = (ka_dong as SpriteFrames).get_frame_texture(&"you", 0)
+			if shou_zhen_71 != null:
+				tu = shou_zhen_71
+		# 批次 78：微光群游鱼已裁（轻作用区域鱼），成群版卡面特殊位随卡移除；
+		# 成群立绘资产保留在 assets 目录防回滚
 		# 有进化分支的鱼：直接把三分支名字写在卡上，和「进化」分类互相呼应
 		var fen_zhi := _jin_hua_fen_zhi_wen(ka["id"])
 		var jian_jie := ""
 		if yz != null and yz.get("miao_shu") != null:
 			jian_jie = String(yz.get("miao_shu"))  # 玩家形态（XingTai）自带一句话介绍
+		# 批次 41：注册表里带 miao 的卡（区域专属鱼）直接用注册表文案
+		if jian_jie == "" and ka.has("miao"):
+			jian_jie = String(ka["miao"])
 		var miao := jian_jie if jian_jie != "" else "介绍待补充"
 		if fen_zhi != "":
 			if miao != "":
 				miao += "\n"
 			miao += "进化分支：" + fen_zhi
-		_jia_ka(String(ka["ming"]), "鱼 · 图鉴", miao, tu, Color(0.6, 0.95, 0.75))
+		# 批次 41：区域专属鱼的副标题带「区域」标注——图鉴里一眼看出它属于哪片海
+		var fu_ming := "鱼 · 图鉴"
+		var qu := int(ka.get("qu", -1))
+		if qu >= 0 and qu < ZHU_CHANG_JIAO_BEN.DI_TU_MING.size():
+			fu_ming = "鱼 · 图鉴 · 区域：%s" % ZHU_CHANG_JIAO_BEN.DI_TU_MING[qu]
+		# 批次 54：图鉴精英标记——本区精英鱼的卡面带「精英已猎杀 / 精英巢驻守中」；
+		# 数据源 CunDang.JING_YING_YU_ZU + yi_sha_jing_ying（跨局持久），测试/独立场景无 CunDang 时静默跳过
+		if qu >= 0:
+			var cun_dang := get_node_or_null("/root/CunDang")
+			if cun_dang != null and StringName(cun_dang.JING_YING_YU_ZU.get(qu, &"")) == ka["id"]:
+				fu_ming += " · 精英巢：%s" % ("已猎杀" if cun_dang.yi_sha_jing_ying.has(qu) else "驻守中")
+		# 批次 66：图鉴收录奖励角标——「收录可领 +N 珍珠 / 收录奖励已领 +N 珍珠」。
+		# 数额按 CunDang.TU_JIAN_SHOU_LU_ZHEN_ZHU 档位；已领口径 = 已发奖（yi_ling_tu_jian_jiang）
+		# 或旧档已收录（yi_chi_yu_zhong，不回溯）；测试/独立场景无 CunDang 时按未收录显示
+		var tu_cun_66 := get_node_or_null("/root/CunDang")
+		var jiang_66: int = int(tu_cun_66.TU_JIAN_SHOU_LU_ZHEN_ZHU.get(ka["id"], 0)) if tu_cun_66 != null else 0
+		if jiang_66 > 0:
+			var yi_ling_66: bool = tu_cun_66.yi_ling_tu_jian_jiang.has(ka["id"]) \
+					or tu_cun_66.yi_chi_yu_zhong.has(ka["id"])
+			fu_ming += " · " + (("收录奖励已领 +%d 珍珠" % jiang_66) if yi_ling_66
+					else ("收录可领 +%d 珍珠" % jiang_66))
+		_jia_ka(String(ka["ming"]), fu_ming, miao, tu, Color(0.6, 0.95, 0.75))
 
 
 func _tian_jin_hua() -> void:
@@ -321,6 +409,28 @@ func _guan_xiang_qing() -> void:
 	xiang_qing_zhe.visible = false
 
 
+# 批次 57：隐藏技卡专属图标（10 张，bian_hao ↔ 文件名对号；加载失败回退现状空白，不炸）
+const YIN_CANG_KA_TU := {
+	&"bu_si_xuan_gui": "res://assets/tubiao/yin_cang/bu_si_xuan_gui.png",
+	&"qi_dian_tan_suo": "res://assets/tubiao/yin_cang/qi_dian_tan_suo.png",
+	&"wan_yu_chao_zong": "res://assets/tubiao/yin_cang/wan_yu_chao_zong.png",
+	&"shi_zhi_hui_you": "res://assets/tubiao/yin_cang/shi_zhi_hui_you.png",
+	&"yun_xing_hai_xiao": "res://assets/tubiao/yin_cang/yun_xing_hai_xiao.png",
+	&"tun_shi_lun_hui": "res://assets/tubiao/yin_cang/tun_shi_lun_hui.png",
+	&"kong_jian_lie_xi": "res://assets/tubiao/yin_cang/kong_jian_lie_xi.png",
+	&"sheng_tai_ba_zhu": "res://assets/tubiao/yin_cang/sheng_tai_ba_zhu.png",
+	&"shen_yuan_ning_shi": "res://assets/tubiao/yin_cang/shen_yuan_ning_shi.png",
+	&"shen_hai_ya_qiang": "res://assets/tubiao/yin_cang/shen_hai_ya_qiang.png",
+}
+
+
+static func _yin_cang_tu(bian_hao: StringName) -> Texture2D:
+	var lu_jing := String(YIN_CANG_KA_TU.get(bian_hao, ""))
+	if lu_jing == "" or not ResourceLoader.exists(lu_jing):
+		return null
+	return load(lu_jing) as Texture2D
+
+
 func _tian_neng_li(zhu_dong: bool) -> void:
 	wang_ge.columns = 4
 	for neng in NengLiKu.quan_bu():
@@ -337,7 +447,11 @@ func _tian_neng_li(zhu_dong: bool) -> void:
 			yu_lan_key = TeXiaoKu.ji_neng_key(neng.bian_hao)
 		else:
 			yu_lan_key = BEI_DONG_YU_LAN.get(neng.bian_hao, &"")
-		_jia_ka(neng.ming_zi, lei, neng.miao_shu, neng.tu_biao,
+		# 批次 57：隐藏技卡 tu_biao 空位补专属图标（查不到/加载失败回退原空白，不炸）
+		var ka_tu: Texture2D = neng.tu_biao
+		if ka_tu == null:
+			ka_tu = _yin_cang_tu(neng.bian_hao)
+		_jia_ka(neng.ming_zi, lei, neng.miao_shu, ka_tu,
 				Color(1.0, 0.82, 0.45) if zhu_dong else Color(0.65, 0.8, 1.0),
 				{}, false, yu_lan_key)
 
@@ -384,6 +498,10 @@ func _jia_ka(ti_ming: String, fu_ming: String, miao: String,
 
 	var fu := Label.new()
 	fu.text = fu_ming
+	# 批次 70：鱼页副标题带「区域：xxx · 精英巢：xxx · 收录可领 +N 珍珠」可达 30+ 字，
+	# 无 autowrap 时 Label 最小宽 ≈ 整行文本宽（~500px）会把卡片撑爆，4 列网格横出 1160 可视区
+	# （horizontal_scroll_mode=0 被裁，玩家截图第三张卡裁一半）。换行后卡片统一回 272px 最小宽。
+	fu.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fu.add_theme_font_size_override("font_size", 14)
 	fu.add_theme_color_override("font_color", Color(0.6, 0.7, 0.82))
 	lie.add_child(fu)

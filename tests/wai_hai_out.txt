@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS: yu：外海活动半径常量 20000px（批次 68 放宽）
+  PASS: yu：玩家夹取矩形向四向外海各放宽 20000px
+  PASS: yu：常量在边界与肉块夹取多处落地
+  PASS: yu_npc：两处掉肉夹取同口径放宽（咬肉 + 营养肉）
+  PASS: yu：边界警告照新边界算「朝外」方向
+  PASS: VfxWaiHai：hash 确定性 + 分散性
+  PASS: 外海元素数量 = 200
+  PASS: 同参数生成两次逐字段相等（确定性排布，禁 randi/randf）
+  PASS: 所有元素都在九宫（含缓冲带）之外：外海层只画外面
+  PASS: 所有元素都在九宫中心 12000px 半径内
+  PASS: 元素类型只有岩石/沙斑/海草三种
+  PASS: 装饰层 z=-15：海图(-10)之下、底盘(-20)之上
+  PASS: vfx_wai_hai：源码钉 z=-15
+  PASS: vfx_wai_hai：零全局随机
+  PASS: main：无限海挂载外海装饰层
+  PASS: main：背景换单张 2048 无缝海图（祖海 3×3 整图与视差包退役）
+  PASS: main：Haodi 用 region+repeat 铺满 ±10 万 px（与底色盘同界）
+  PASS: main：四层视差与旧贴图引用删干净（不透明海图下纯烧 overdraw）
+  PASS: 平铺海图在工程内可加载
+  PASS: 平铺海图原生 2048×2048
+  PASS: 吃类第一次：闪白亮起
+  PASS: 咬击同类 1.5s 内第二次：整套拦截（闪白不亮，返回 null）
+  PASS: 咬击同类节流那一下：顿帧也拦（批次 11 整套打击感 1.5s 一次，连咬不再每口顿）
+  PASS: 顿帧收尾：流速回正，不泄漏半速
+  PASS: 异类不互斥：吃类刚闪完，技能类照常闪白
+  PASS: lai_yuan 为空 = 不限（旧行为，ce_te_xiao_sheng_ji 的旧断言不受影响）
+  PASS: vfx_impact：整套打击感内置 CD = 1.5s（批次 11：咬击顿帧/微震/闪白一起算）
+  PASS: vfx_impact：大招慢放让位逻辑仍在（回归坑④）
+  PASS: 剧毒突刺：射程 2.2 身位 / 半角 40°（批次 3 调大）
+  PASS: 剧毒突刺：无目标也朝朝向刺毒牙（不再无反馈白按）
+  PASS: 剧毒突刺：分派处不再按空放拦截（照常进冷却/播音）
+  PASS: 千眼齐射：电束宽吃玩家体长兜底（不再跟小目标缩成几十像素）
+  PASS: 千眼库内演出：射线 260px、7 道齐射（原 165px/5 道）
+  PASS: shu_zhi：JI_NENG_FAN_WEI_BEI = 1.25
+  PASS: yu：ji_neng_ban_jing 乘范围乘数（判定/特效/镜头唯一入口）
+  PASS: yu：空间裂缝释放 + 脱手射程同乘（口径一致）
+  PASS: zong_yu / lan_yu：释放函数同乘范围乘数
+  PASS: yu：范围上限常量（圈 1.5 体长 / 位移 3 体长）
+  PASS: yu：fan_wei_xiu_zheng 上下限夹取（一处封顶全局生效）
+  PASS: yu：上限按语义分档（范围圈/位移）
+  PASS: yu：空间裂缝/水刀/幽灵齐射落点等直算距离同上限（口径一致）
+  PASS: yu：幽灵齐射爆圈/散布圈直算同上限
+  PASS: yu：专属技统一入口加「体型上限×0.5」级数伤害（批次25：基数=等级对应上限体型，纯控制技 liang<=0 不加）
+  PASS: yu：百分比直伤通道（水刀/空间裂缝）两条分支同款加成（首领减半）
+  PASS: yu：水刀判定矩形与直线技起点都从嘴尖起（不再隔空）
+  PASS: yu_qun：鱼群密度上调（同屏 50 / 外海块 18 / 实体上限 62）
+  PASS: yu_qun：刷新间隔 0.4~1.2s（密度；批次 22 起饵料鱼层已删，ER_LIAO 常量不再存在）
+  PASS: te_xiao_ku：圈周填充份中心内收半份宽，特效外缘贴齐技能判定圈（磁场不再大一圈）
+  PASS: main：大招/专属技镜头取景 = 技能圆直径 ×1.2（原 2 倍太远）
+  PASS: main：大招闪白按「技能」归类内置 CD
+Results: 50 passed, 0 failed
+Results: 50 passed, 0 failed

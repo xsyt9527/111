@@ -22,7 +22,7 @@ var _npc_lie: Array[YuNpc] = []
 
 
 func _ready() -> void:
-	# 场景模式：照契约第 8 节构造玩家；关掉账本饥饿/局内时钟，避免 _process 背景干扰
+	# 场景模式：照契约第 8 节构造玩家；关掉账本局内时钟，避免 _process 背景干扰
 	yu = load("res://scenes/Yu.tscn").instantiate()
 	yu.zi_dong_yao_ji = false
 	yu.position = Vector2(600, 600)
@@ -30,7 +30,7 @@ func _ready() -> void:
 	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED
 	_ce_shu_ju()
 	_ce_xing_tai()
-	_ce_bian_jie()
+	await _ce_bian_jie()
 	_ce_liu_xing_yue()
 	_ce_shen_ju_chong_feng()
 	_ce_qian_yan_qi_she()
@@ -190,7 +190,7 @@ func _qing_chi() -> void:
 	yu.set_meta(&"zs_shen_ju_chong_feng_sheng_yu", 0.0)
 	yu.set_meta(&"zs_shen_ju_chong_feng_fang", Vector2.RIGHT)
 	yu.set_meta(&"zs_shen_ju_chong_feng_su_du", 0.0)
-	yu.set_meta(&"zs_shen_ju_chong_feng_ming_zhong", false)
+	yu.set_meta(&"zs_shen_ju_chong_feng_ming_zhong", [])  # 批次 8 群体：已命中集合改记实例 id 数组
 	yu.set_meta(&"zs_lei_yan_suo_ding_mu", 0)
 	yu.set_meta(&"zs_lei_yan_suo_ding_leng_que", 0.0)
 
@@ -211,6 +211,10 @@ func _zao_yu(ti: int) -> YuNpc:
 # ---- 边界 ----
 
 func _ce_bian_jie() -> void:
+	# 千眼空放会在 _ready 同步链里触特效 add_child（te_xiao_zeng_qiang.bo）：
+	# 此时测试根仍在子节点 setup 窗口内（blocked>0）会刷 "add_child() failed" ERROR——
+	# 门禁按输出含 ERROR 判红；先等一帧出窗口再测
+	await get_tree().process_frame
 	# 形态不匹配：基础形态（未进化）下专属主动不可用、放不出、不写冷却
 	_qing_chi()
 	ZhangBen.chong_zhi()
@@ -333,14 +337,18 @@ func _ce_qian_yan_qi_she() -> void:
 	# 每道各自命中「离束轴最近且在 12° 容差内」的目标——靶鱼按束轴摆放
 	var j0 := deg_to_rad(-35.0 + 70.0 * 0.5 / 3.0)
 	var j2 := deg_to_rad(-35.0 + 70.0 * 2.5 / 3.0)
+	# 批次 5/6 范围钳制：千眼有效半径 = ban_jing(身位) × 范围乘数 × 身位，再过 1.5 体长封顶
+	# （≈2.55 身位）——旧摆位 3.5/4.0 身位被钳成圈外，第三目标恒漏打；本场景不在门禁清单，漏同步至此
+	var she := yu.fan_wei_xiu_zheng(
+			neng.dang_zhi(&"ban_jing", 1) * SHU_ZHI.JI_NENG_FAN_WEI_BEI * sw, 0.5)
 	var npc1 := _zao_yu(6)
 	npc1.position = yu.position + Vector2(sw * 1.5, 0.0)  # 轴上
 	var npc2 := _zao_yu(6)
-	npc2.position = yu.position + Vector2(sw * 2.5, 0.0).rotated(j0)
+	npc2.position = yu.position + Vector2(she * 0.72, 0.0).rotated(j0)
 	var npc3 := _zao_yu(6)
-	npc3.position = yu.position + Vector2(sw * 3.5, 0.0).rotated(j2)
+	npc3.position = yu.position + Vector2(she * 0.9, 0.0).rotated(j2)
 	var npc4 := _zao_yu(6)
-	npc4.position = yu.position + Vector2(sw * 4.0, 0.0).rotated(deg_to_rad(50.0))  # 扇形外
+	npc4.position = yu.position + Vector2(she * 1.3, 0.0).rotated(deg_to_rad(50.0))  # 扇形外
 	for npc in [npc1, npc2, npc3, npc4]:
 		npc._ying_she_ti_xing()
 	var ti1 := npc1.tixing
@@ -505,9 +513,20 @@ func _ce_lei_yan_suo_ding() -> void:
 	kou.position = yu.position + Vector2(sw * 12.0, sw * 3.0)
 	kou._ying_she_ti_xing()
 	# 一条吞得下的都没有：退回最近的任意目标
+	# （yuan/jin 可能已在前面 await 真实帧时被出屏回收：TypedArray erase freed 实例会刷
+	# "Attempted to erase an invalid object" ERROR，门禁按含 ERROR 判红——重建数组绕开）
+	var sheng_lie: Array[YuNpc] = []
+	for e in _npc_lie:
+		if e != yuan and e != jin and e != kou:
+			sheng_lie.append(e)
+	_npc_lie.clear()
+	for e in sheng_lie:
+		_npc_lie.append(e)
 	for si in [yuan, jin, kou]:
-		_npc_lie.erase(si)
-		si.free()  # 同步移除：下一帧重锁时它们不能还在场上
+		if is_instance_valid(si):
+			si.free()  # 同步移除：下一帧重锁时它们不能还在场上
+	if not is_instance_valid(da):
+		da = _zao_yu(500)  # 巨鱼夹具可能已在前面 await 真实帧时被出屏回收：重建再摆
 	da.position = yu.position + Vector2(sw * 0.3, 0.0)
 	da._ying_she_ti_xing()
 	yu._geng_xin_zhuan_shu(1.0)

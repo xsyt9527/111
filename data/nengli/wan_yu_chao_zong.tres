@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="NengLi" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/neng_li.gd" id="1_neng_li"]
+
+[resource]
+script = ExtResource("1_neng_li")
+bian_hao = &"wan_yu_chao_zong"
+ming_zi = "万鱼朝宗"
+miao_shu = "视野内全部 NPC 鱼 8 秒变友军，转而攻击你当前目标；收编瞬间清仇、不再逃跑。"
+lai_yuan = "深渊回响（隐藏技，仅随机进化可达）"
+lei_xing = 0
+leng_que = 45.0
+chi_xu = 8.0
+ban_jing = 900.0
+shu_zhi = 8.0
+npc_shu_zhi = 0.0
+fu_shu_zhi = 0.0
+npc_jian_ge = 0.0
+ceng_jia = 0.0
+zui_da_dang = 1
+jin_dui_sui_ji = true

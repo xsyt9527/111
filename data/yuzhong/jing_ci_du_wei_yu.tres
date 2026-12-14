@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="YuZhong" load_steps=4 format=3]
+
+[ext_resource type="Script" uid="uid://coi0pm6q5sdc" path="res://scripts/yu_zhong.gd" id="1_yu_zhong"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/jing_ci_du_wei_yu.png" id="2_tie_tu"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/jing_ci_du_wei_yu_6zhen.tres" id="9_dong_hua"]
+
+[resource]
+script = ExtResource("1_yu_zhong")
+bian_hao = &"jing_ci_du_wei_yu"
+ming_zi = "晶刺毒鲉"
+ying_yang_dang = 1
+dengji = 3
+fan_ying_shi_jian = 0.6
+fenzhi = 6
+sudu_fanwei = Vector2(55, 85)
+tie_tu = ExtResource("2_tie_tu")
+dong_hua = ExtResource("9_dong_hua")
+zui_ba = 0.9
+te_xing = &"du_ci"
+qu_yu = 7

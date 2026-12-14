@@ -34,7 +34,7 @@ static func qu(shu: SceneTree) -> VfxAmbientPool:
 	if chi == null:
 		chi = VfxAmbientPool.new()
 		chi.name = "VfxAmbientPool"
-		chi.z_index = 6  # 压在特效（5）上面一点：余韵盖在主体上，不埋在下面
+		chi.z_index = 6  # 技能特效已与鱼同层（z=0）：余韵粒子池压在鱼前飘，不埋进场景
 		var ceng := Node2D.new()
 		ceng.name = "Guang"
 		var cai := CanvasItemMaterial.new()

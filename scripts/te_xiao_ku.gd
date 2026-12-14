@@ -13,6 +13,12 @@ const ZU_V2 := &"te_xiao_v2"
 const GEN_SUI_JIAO_BEN := preload("res://scripts/te_xiao_gen_sui.gd")
 # 新库跟随容器脚本：PixelVfxNode 不能换脚本，用这层壳节点等价跟随
 const GEN_SUI_XIN_JIAO_BEN := preload("res://scripts/te_xiao_gen_sui_xin.gd")
+# 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）——极简静态环贴图
+# （tools/shengcheng_yu_ji_neng_texiao.py 生成，128×128 白色软环，运行时 modulate 0.35）
+const DAN_GUANG_HUAN_TU := preload("res://assets/texiao_pixel/v2/dan_guang_huan/dan_guang_huan.png")
+# 批次 35：深渊凝视常驻静态淡光环贴图（jn_shen_yuan_ning_shi 首帧裁图——批次 27 常驻
+# 被动简化口径：单帧 0.35 透明度贴身跟随，循环图不播耗性能）
+const SHEN_YUAN_GUANG_HUAN_TU := preload("res://assets/texiao_pixel/v2/jn_shen_yuan_ning_shi/guang_huan_shou_zhen.png")
 
 # ---- TASK-032 新程序特效库（res://vfx/all_119，纯代码 119 条 = 111 + 被动补全 8）----
 const SHI_YONG_XIN_KU := true  # 新库开关：true = 命中映射的键优先播 VfxManager 程序特效
@@ -98,6 +104,11 @@ static func xin_ku_id(key: StringName) -> String:
 	var xin_id := String(XIN_KU_YU_LAN.get(key, ""))
 	if xin_id != "" and VfxManager.ALL_IDS.has(xin_id):
 		return xin_id
+	# 批次 18（2026-12-03）：机械船八招「招式本体」已换成 v2 贴图特效（ZI_YUAN 图集，
+	# 生成器 tools/shengcheng_chuan_zhao_texiao.py）——chuan_* 键一律不命中程序特效库，
+	# 直接走下方旧 v2 贴图路径；fb_*/zq_* 等错峰增强层不受影响，照旧查注册表播程序特效。
+	if ks.begins_with("chuan_"):
+		return ""
 	# 补充批（111 条版）：chuan_* / fb_* / sys_* / zt_* 等与旧键同名，直接查注册表
 	if VfxManager.ALL_IDS.has(key):
 		return ks
@@ -106,9 +117,9 @@ static func xin_ku_id(key: StringName) -> String:
 
 # 通用战斗反馈：声音语义 → {key=v2 资源键, kuan=尺码口径: shi_zhe 施放者体长 / mu_biao 目标体长 / gu_ding 固定像素, bei=系数, y=?}
 const FAN_KUI := {
-	&"ming_zhong": {"key": &"fb_ming_zhong", "kuan": "shi_zhe", "bei": 0.75},
-	&"zhi_ming": {"key": &"fb_zhi_ming", "kuan": "shi_zhe", "bei": 0.75},
-	&"zhi_ming_shu": {"key": &"fb_zhi_ming_shu", "kuan": "mu_biao", "bei": 0.85, "y": -0.55},
+	&"ming_zhong": {"key": &"fb_ming_zhong", "kuan": "shi_zhe", "bei": 0.5},
+	&"zhi_ming": {"key": &"fb_zhi_ming", "kuan": "shi_zhe", "bei": 0.55},
+	&"zhi_ming_shu": {"key": &"fb_zhi_ming_shu", "kuan": "mu_biao", "bei": 0.75, "y": -0.55},
 	&"shou_ji": {"key": &"fb_shou_ji", "kuan": "mu_biao", "bei": 0.8},
 	&"bao_lie": {"key": &"fb_bao_lie", "kuan": "shi_zhe", "bei": 0.8},
 	&"fan_shang": {"key": &"fb_fan_shang", "kuan": "shi_zhe", "bei": 0.85},
@@ -125,6 +136,9 @@ const FAN_KUI := {
 	&"jin_hua": {"key": &"sys_jin_hua", "kuan": "shi_zhe", "bei": 0.9},
 	&"xuan_jiao": {"key": &"sys_xuan_jiao", "kuan": "shi_zhe", "bei": 1.1},
 	&"shi_rou": {"key": &"sys_shi_rou", "kuan": "shi_zhe", "bei": 0.55},
+	# 批次58：C3 套装激活 / C4 boss 层登场专属演出（8 帧美术图集 bian_*，bo_jie_mian 走旧 v2 路径屏中播放）
+	&"tao_zhuang_ji_huo": {"key": &"bian_tao_zhuang_ji_huo", "kuan": 0.34, "wei_y": 0.42},
+	&"boss_ceng_deng_chang": {"key": &"bian_boss_ceng_deng_chang", "kuan": 0.44, "wei_y": 0.42},
 }
 
 # 状态槽名 → 头顶光环资源（六色互斥：石化灰白/魅惑粉/电麻电黄/毒晕绿/恐惧黑紫/疯狂洋红）
@@ -192,10 +206,152 @@ const JI_NENG_KU := {
 	&"ying_ju_cheng_long": &"ying_ju",
 	&"zu_zhou_bao_zi": &"zu_zhou",
 	&"deng_li_zi_qi_she": &"deng_li_zi",
+	# —— 批次34 隐藏主动 5（jin_dui_sui_ji，仅随机进化可达）；批次 35 起改播专属图集
+	#（tools/shengcheng_yin_cang_texiao.py 产出，贴图自带配色豁免染色，与播放点键一一对应）——
+	&"qi_dian_tan_suo": &"jn_qi_dian_tan_suo",
+	&"wan_yu_chao_zong": &"jn_wan_yu_chao_zong",
+	&"shi_zhi_hui_you": &"jn_shi_zhi_hui_you",
+	&"shen_hai_ya_qiang": &"jn_shen_hai_ya_qiang",
+	&"yun_xing_hai_xiao": &"jn_yun_xing_hai_xiao",
 }
 
-# 机械船四招 → v2 资源键（船不是 NengLi，单独一组给覆盖测试）
-const CHUAN_KU: Array[StringName] = [&"chuan_zha_dan", &"chuan_chuan_mao", &"chuan_tan_zhao", &"chuan_yu_cha"]
+# 批次 42（2026-12-05）：主动技三系分类映射（技能套装流派用）——JI_NENG_KU 全量 44 条全覆盖，
+# 漏登记一条测试即红。归类口径（按效果主轴）：
+#   kong_zhi 控制系：麻痹/石化/漩涡/魅惑/吸引/时停——改变目标行为的技
+#   shang_hai 伤害系：直接伤害/斩杀/毒蚀/反伤——以打伤害为主的技
+#   fu_zhu 辅助系：回血/护盾/加速/隐身/机动/增益——强化自身的技
+const JI_NENG_FEN_XI := {
+	# 控制系 11
+	&"fang_dian_ma_bi": &"kong_zhi", &"xuan_wo": &"kong_zhi",
+	&"lei_bao_zhao_huan": &"kong_zhi", &"ci_chang_hu_bi": &"kong_zhi",
+	&"kong_que_huan_ying": &"kong_zhi", &"shi_hua_zhi_tong": &"kong_zhi",
+	&"shen_yuan_xuan_wo": &"kong_zhi", &"gui_huo_yin_lu": &"kong_zhi",
+	&"you_er_qi_pao": &"kong_zhi", &"wan_yu_chao_zong": &"kong_zhi",
+	&"shi_zhi_hui_you": &"kong_zhi",
+	# 伤害系 21
+	&"chang_mao_chuan_ci": &"shang_hai", &"yu_lei_chong_ci": &"shang_hai",
+	&"chao_ya_shui_dao": &"shang_hai", &"ju_du_tu_ci": &"shang_hai",
+	&"kong_jian_lie_feng": &"shang_hai", &"you_ling_qi_she": &"shang_hai",
+	&"qian_yan_qi_she": &"shang_hai", &"deng_li_zi_qi_she": &"shang_hai",
+	&"lin_guang_bao_shan": &"shang_hai", &"zu_zhou_bao_zi": &"shang_hai",
+	&"kun_tun_tian_di": &"shang_hai", &"ying_ju_cheng_long": &"shang_hai",
+	&"shen_ju_chong_feng": &"shang_hai", &"qiang_suan_pen_tu": &"shang_hai",
+	&"tai_sui_ge_rou": &"shang_hai", &"jiu_tou_dian_wang": &"shang_hai",
+	&"ji_guan_fan_jia": &"shang_hai", &"qi_dian_tan_suo": &"shang_hai",
+	&"shen_hai_ya_qiang": &"shang_hai", &"yun_xing_hai_xiao": &"shang_hai",
+	&"luo_xuan_zuan_tu": &"shang_hai",
+	# 辅助系 12
+	&"kuang_bao_si_yao": &"fu_zhu", &"ying_ke_hu_ti": &"fu_zhu",
+	&"xue_xing_kuang_re": &"fu_zhu", &"ruo_dian_dong_cha": &"fu_zhu",
+	&"ji_su_tu_jin": &"fu_zhu", &"ni_liu_shan_bi": &"fu_zhu",
+	&"qian_fu_tu_xi": &"fu_zhu", &"liu_xing_yue": &"fu_zhu",
+	&"po_kong_fu_chong": &"fu_zhu", &"huan_feng": &"fu_zhu",
+	&"xing_chen_yin_xing": &"fu_zhu", &"tun_xing": &"fu_zhu",
+}
+
+# —— 批次 51（2026-12-06）：技能特效元素变体分流（美术占位版）——
+# 痛点：技能特效大量复用同一批特效 id（毒潭 jn_du_puddle 被 12 处复用、电感命中/落雷/派生段
+# 跨技能同款），视觉重复。美术要求按元素分流成 6 个攻击变体 + 3 个被动变体；美术资源未到，
+# 先用现有特效库 id + tint 占位——新 id 到位后改 GONG_JI_BIAN_TI / BEI_DONG_BIAN_TI 的 key
+# 即全量换装，程序侧零改动。
+# 分发口径：
+#   攻击侧 bo_ming_yuan_su：显式 yuan_su > JI_NENG_YUAN_SU 查表（key → 元素）；查不到元素的
+#     键原样走 bo_ming（专属视觉不误伤）；显式传了未知元素名 → 缺元素默认物理变体。
+#     节点 meta texiao_key 保留调用方语义键（排查/测试按技能名找节点照旧），变体键另存
+#     texiao_bian_ti；CD 键 = 变体键（同元素技能 1.5s 内互斥，正是去重要的效果）。
+#   被动侧 bo_bei_dong 内部查 BEI_DONG_YUAN_SU（被动 id → 元素），未登记走原 BEI_DONG_KU
+#     专属特效；CD 键仍是 bd_+bian_hao，变体不绕过内置 CD。
+#   批次 27 的「本体层换序列帧贴图」施放点不接入（贴图本体层是已拍板的视觉成果，不由变体回退）。
+const YUAN_SU_MO_REN := &"wu_li"  # 缺元素默认物理变体
+
+# 6 攻击变体：元素 → {key=v2 变体贴图键, ming_zi=变体名, tint=染色（null = 原色不染）}
+# 批次58：C1 美术 6 张命中变体序列帧已烘焙入库（assets/texiao_pixel/v2/bian_*，
+# 由 tools/shengcheng_c_bian_ti_texiao.py 按 manifest_c1_c4.json 生成），映射表换真图、
+# tint 归 null（原色不染）；批次51 占位键原样移入 GONG_JI_BIAN_TI_HUI_LUO 作贴图缺失回退。
+const GONG_JI_BIAN_TI := {
+	&"wu_li": {"key": &"bian_wu_li", "ming_zi": "物理撕咬", "tint": null},
+	&"dian": {"key": &"bian_dian", "ming_zi": "电", "tint": null},
+	&"du": {"key": &"bian_du", "ming_zi": "毒", "tint": null},
+	&"bing": {"key": &"bian_bing", "ming_zi": "冰", "tint": null},
+	&"huo": {"key": &"bian_huo", "ming_zi": "火", "tint": null},
+	&"shui_hua": {"key": &"bian_shui_hua", "ming_zi": "水花", "tint": null},
+}
+
+# 批次58：批次51 占位键+tint 原样保留——C1 贴图缺失（未导入/被删）时回退现状，不炸。
+const GONG_JI_BIAN_TI_HUI_LUO := {
+	&"wu_li": {"key": &"kuang_bao_si_yao", "ming_zi": "物理撕咬", "tint": null},
+	&"dian": {"key": &"fang_dian_ma_bi", "ming_zi": "电", "tint": Color(0.72, 0.86, 1.0)},
+	&"du": {"key": &"ju_du_tu_ci", "ming_zi": "毒", "tint": Color(0.55, 1.0, 0.45)},
+	&"bing": {"key": &"xuan_wo", "ming_zi": "冰", "tint": Color(0.75, 0.94, 1.0)},
+	&"huo": {"key": &"gui_huo_yin_lu", "ming_zi": "火", "tint": Color(1.0, 0.55, 0.3)},
+	&"shui_hua": {"key": &"you_er_qi_pao", "ming_zi": "水花", "tint": Color(0.6, 0.85, 1.0)},
+}
+
+# 3 被动变体：元素 → {key=v2 变体贴图键, ming_zi=变体名, tint=染色}
+# 批次58：C2 美术 3 张被动变体序列帧已入库（bian_*），同批次51 口径换真图；占位键移入 HUI_LUO 回退。
+const BEI_DONG_BIAN_TI := {
+	&"zeng_yi": {"key": &"bian_zeng_yi_huan", "ming_zi": "增益环", "tint": null},
+	&"fan_jia": {"key": &"bian_fan_jia_ci", "ming_zi": "反甲刺", "tint": null},
+	&"xi_xue": {"key": &"bian_xi_xue_si", "ming_zi": "吸血丝", "tint": null},
+}
+
+# 批次58：批次51 占位键+tint 原样保留——C2 贴图缺失时回退现状，不炸。
+const BEI_DONG_BIAN_TI_HUI_LUO := {
+	&"zeng_yi": {"key": &"bd_tan_shi_hui_fu", "ming_zi": "增益环", "tint": Color(1.0, 0.85, 0.4)},
+	&"fan_jia": {"key": &"bd_ying_lin_fan_ji", "ming_zi": "反甲刺", "tint": Color(0.85, 0.95, 1.0)},
+	&"xi_xue": {"key": &"bd_du_xian", "ming_zi": "吸血丝", "tint": Color(1.0, 0.3, 0.35)},
+}
+
+# 技能施法键 → 元素（只登记已接入分发的「程序特效键」；v2 贴图键/专属图集键不接入，
+# 批次 27/35 拍板的贴图本体层不由变体回退。未登记键走原 bo_ming 保留专属视觉）
+const JI_NENG_YUAN_SU := {
+	# 物理：环锋/爪影/硬壳冲撞派生段/机关反甲触发（批次 6/11 程序特效键）
+	&"huan_feng": &"wu_li", &"jn_kuang_bao_zhua": &"wu_li",
+	&"jn_ying_ke": &"wu_li", &"ji_guan": &"wu_li",
+	# 电：电感命中/落雷/雷暴云/诡计激光/磷光小花/放电机甲段
+	&"jn_dian_gan": &"dian", &"lei_bao_lei": &"dian",
+	&"lei_bao_yun": &"dian", &"ji_guang": &"dian",
+	&"lin_guang": &"dian", &"jn_fang_dian": &"dian",
+	# 毒：毒潭（12 处跨技能复用王）/强酸并行层
+	&"jn_du_puddle": &"du", &"qiang_suan": &"du",
+	# 冰：石化之瞳裂纹（冷白程序层）
+	&"shi_hua_tong": &"bing",
+	# 火：鬼火命中标记
+	&"gui_huo": &"huo",
+	# 水花：漩涡程序层/逆流派生段
+	&"jn_xuan_wo": &"shui_hua", &"jn_ni_liu": &"shui_hua",
+}
+
+# 被动 id → 元素（bo_bei_dong 内部查；锁定框/预警/常驻光环脉冲等机制性标记不登记，保留专属特效）
+const BEI_DONG_YUAN_SU := {
+	# 增益环：回复/拾取/饱食/机动/形态强化触发
+	&"tan_shi_hui_fu": &"zeng_yi", &"shi_fu_zhe": &"zeng_yi",
+	&"da_wei_wang": &"zeng_yi", &"ruan_lin": &"zeng_yi",
+	&"fu_rou_you_er": &"zeng_yi", &"xie_ya_ji_dong": &"zeng_yi",
+	&"shun_feng_yi": &"zeng_yi", &"you_ming_ti": &"zeng_yi",
+	&"xing_chuan_bo_san": &"zeng_yi", &"ming_lei_lin": &"zeng_yi",
+	&"jin_shu_chi_li": &"zeng_yi", &"duo_tou_rong_cuo": &"zeng_yi",
+	&"hua_xiang_yi": &"zeng_yi", &"lie_kong_bu": &"zeng_yi",
+	&"ji_yin_she_lu": &"zeng_yi", &"ju_qun": &"zeng_yi",
+	# 反甲刺：受击反击/毒棘/鳞刺
+	&"ying_lin_fan_ji": &"fan_jia", &"jue_jing_fan_yao": &"fan_jia",
+	&"du_ji_hu_ti": &"fan_jia", &"bei_ci_zhi_jue": &"fan_jia",
+	&"jin_shen_ji_ma": &"fan_jia", &"ye_cha_fan": &"fan_jia",
+	&"po_jia_long_lin": &"fan_jia", &"you_ling_chuan_hai": &"fan_jia",
+	&"xiu_lin": &"fan_jia", &"gu_zhi_zhong_jia": &"fan_jia",
+	&"wang_ling_gu_qu": &"fan_jia", &"shen_yuan_zhuang_jia": &"fan_jia",
+	&"bao_lie_ti_zhi": &"fan_jia",
+	# 吸血丝：咬击注线/撕裂/连锁
+	&"du_xian": &"xi_xue", &"si_lie_chi": &"xi_xue",
+	&"shen_shang_xian": &"xi_xue", &"bao_shi_lian_suo": &"xi_xue",
+}
+
+# 机械船十招 → v2 贴图资源键（船不是 NengLi，单独一组给覆盖测试）
+# 批次 18（2026-12-03）：补齐 chuan_yu_wang / chuan_dao_dan，「招式本体」八招全走 v2 贴图
+# 批次 32（2026-12-04）：第五艘猎杀舰双招入列（图内自带深渊金涂装，同享 CHUAN_KU 豁免染色）
+const CHUAN_KU: Array[StringName] = [&"chuan_zha_dan", &"chuan_chuan_mao", &"chuan_tan_zhao", &"chuan_yu_cha",
+	&"chuan_ji_zai_ji", &"chuan_sheng_na", &"chuan_yu_wang", &"chuan_dao_dan",
+	&"chuan_dian_mai_chong_ji", &"chuan_gui_dao_da_ji"]
 
 # 被动专属触发特效（TASK-032）：被动 id → {key=资源键, bei=体长系数, chi_xu=循环特效寿命(秒)}
 # 尺寸口径：贴身被动 = 持有者体长 × bei；xing_yu_ling_yu 全屏不随体型
@@ -217,7 +373,6 @@ const BEI_DONG_KU := {
 	&"shi_fu_zhe": {"key": &"bd_shi_fu_zhe", "bei": 0.9},
 	&"da_wei_wang": {"key": &"bd_da_wei_wang", "bei": 1.0},
 	&"ling_min_wei_qi": {"key": &"bd_ling_min_wei_qi", "bei": 1.0, "chi_xu": 2.8},
-	&"ji_e_nai_shou": {"key": &"bd_ji_e_nai_shou", "bei": 1.05, "chi_xu": 4.4},
 	# —— 只借已有键的被动（无专属新写资源；登记口径与图鉴一致）——
 	&"dian_gan_shou_qi": {"key": &"dian_gan_shou_qi", "bei": 1.1},
 	&"xiu_lin": {"key": &"xiu_lin", "bei": 0.9},
@@ -262,6 +417,55 @@ const BEI_DONG_KU := {
 }
 
 
+static func bo_dan_guang_huan(chi_you: Node2D, bian_hao: StringName, chi_miao: float,
+		zhi_jing := 0.0, tu: Texture2D = null) -> Sprite2D:
+	# 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）。
+	# 常驻型被动不再播 bd_* 复杂持续特效（PixelVfxNode 多层 + 每帧 _process 粒子），
+	# 改挂单个静态淡光环 Sprite：固定透明度 0.35、随持有者移动（直接挂在持有者身上，
+	# 零逐帧脚本、零粒子）；到期淡出回收，重复调用同 bian_hao 只续期不重复建环。
+	# bian_hao 用于按被动区分环（同一持有者可并存多环，互不干扰）；
+	# chi_miao = 寿命秒（脉冲型传「节流间隔+0.6」近似常驻，窗口型传窗口秒数）；
+	# zhi_jing = 环直径 px（默认持有者体长 × 1.35）。旧 bd_* 资源与注册保留不删。
+	# 批次 35：tu 可传自定义贴图（深渊凝视传 jn_shen_yuan_ning_shi 首帧裁图），
+	# 缺省仍用通用淡光环；缩放基准跟贴图宽走（通用环 128 / 首帧裁图按实际宽）。
+	if chi_you == null or not is_instance_valid(chi_you) or not chi_you.is_inside_tree():
+		return null
+	var tie := StringName("dan_guang_huan_" + String(bian_hao))
+	var huan: Sprite2D = null
+	if chi_you.has_meta(tie):
+		var jiu_jie: Variant = chi_you.get_meta(tie)
+		if jiu_jie is Sprite2D and is_instance_valid(jiu_jie) and not jiu_jie.is_queued_for_deletion():
+			huan = jiu_jie
+	if huan == null:
+		huan = Sprite2D.new()
+		var tie_tu := tu if tu != null else DAN_GUANG_HUAN_TU
+		huan.texture = tie_tu
+		huan.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		huan.z_index = -1  # 环垫在鱼身下面，不挡本体
+		huan.set_meta(&"texiao_key", &"dan_guang_huan")
+		huan.set_meta(&"dan_guang_huan_bian", bian_hao)
+		var jing := zhi_jing if zhi_jing > 0.0 else ti_kuan(chi_you) * 1.35
+		huan.scale = Vector2.ONE * maxf(0.1, jing / maxf(1.0, float(tie_tu.get_width())))
+		chi_you.add_child(huan)
+		huan.position = Vector2.ZERO
+		chi_you.set_meta(tie, huan)
+		var jin: Tween = huan.create_tween()
+		jin.tween_property(huan, "modulate:a", 0.35, 0.25)
+	# 续期：旧的淡出补间作废，重新按 chi_miao 延迟淡出（到时整环回收，被动卸装自动清）
+	if huan.has_meta(&"dan_guang_huan_tui") and is_instance_valid(huan.get_meta(&"dan_guang_huan_tui")):
+		(huan.get_meta(&"dan_guang_huan_tui") as Tween).kill()
+	var tui: Tween = huan.create_tween()
+	tui.tween_interval(maxf(0.1, chi_miao))
+	tui.tween_property(huan, "modulate:a", 0.0, 0.4)
+	tui.tween_callback(func() -> void:
+		if is_instance_valid(chi_you) and chi_you.has_meta(tie) and chi_you.get_meta(tie) == huan:
+			chi_you.remove_meta(tie)
+		if is_instance_valid(huan):
+			huan.queue_free())
+	huan.set_meta(&"dan_guang_huan_tui", tui)
+	return huan
+
+
 static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
 		can_shu: Dictionary = {}) -> Node2D:
 	# 被动专属触发特效（TASK-032）：按被动 id 查表，贴身尺寸 = 持有者体长 × bei
@@ -272,6 +476,10 @@ static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
 	var pei: Dictionary = BEI_DONG_KU.get(bian_hao, {})
 	if pei.is_empty():
 		return null
+	# 批次 11：被动特效同样统一内置 CD（bd_ 前缀键与 bo_ming 的 key 键空间隔离）；
+	# lie_shou_zhi_jue 这类「0.5s 刷新重播」的机制性标记在 CD_BIAO 给短 CD
+	if not _guo_cd(StringName("bd_" + String(bian_hao))):
+		return null
 	var luo := mu if mu != null and is_instance_valid(mu) else chi_you
 	var kuan := 0.0
 	if String(pei.get("kuan", "")) == "quan_ping":
@@ -281,10 +489,40 @@ static func bo_bei_dong(bian_hao: StringName, chi_you: Node, mu: Node = null,
 	var cs: Dictionary = {"chi_xu": float(pei.get("chi_xu", 0.0))}
 	for jian in can_shu:
 		cs[jian] = can_shu[jian]
+	cs[&"mian_cd"] = true  # 批次 11：bei_dong 入口已查过 bian_hao 的 CD，bo_ming 层不重复拦
+	# 批次 51：被动变体分流——登记元素的被动把资源键换成对应变体 + 染色；CD 键仍是
+	# bd_+bian_hao（变体不绕过内置 CD）；未登记的被动走原 BEI_DONG_KU 专属特效。
+	var bo_key: StringName = pei["key"]
+	var yuan: StringName = BEI_DONG_YUAN_SU.get(bian_hao, &"")
+	var zou_bian := false
+	if yuan != &"":
+		var bian: Dictionary = BEI_DONG_BIAN_TI.get(yuan, {})
+		# 批次58：C2 变体贴图加载守卫——键未登记或 JSON 缺失（you() 为假）时回退批次51 占位键+tint，不炸。
+		if not bian.is_empty() and not you(bian["key"]) and BEI_DONG_BIAN_TI_HUI_LUO.has(yuan):
+			bian = BEI_DONG_BIAN_TI_HUI_LUO[yuan]
+		if not bian.is_empty():
+			bo_key = bian["key"]
+			zou_bian = true
+			if bian["tint"] != null and not cs.has("tint"):
+				cs["tint"] = bian["tint"]  # 调用方显式传的 tint 优先
 	if cs.has("da_ji"):
 		cs["da_ji_yuan"] = &"bei_dong"  # 批次 3（2026-11-30）：被动触发的打击感按「被动」归类闪白内置 CD
-	return bo_ming(pei["key"], luo.get_parent() if luo.get_parent() != null else chi_you.get_parent(),
+	var fx: Node2D = bo_ming(bo_key, luo.get_parent() if luo.get_parent() != null else chi_you.get_parent(),
 			(luo.global_position if luo is Node2D else chi_you.global_position), kuan, cs)
+	if fx != null and zou_bian:
+		# 语义键保留：排查/测试按原 bd_ 键找节点照旧；变体键另存 texiao_bian_ti
+		#（占位变体键与原键同名时也标记，测试按 texiao_bian_ti 识别分流是否生效）
+		if bo_key != pei["key"]:
+			fx.set_meta(&"texiao_key", pei["key"])
+		fx.set_meta(&"texiao_bian_ti", bo_key)
+		# 批次60：被动变体贴身收敛——用户反馈「什么东西贴我身上」：增益环（金环+黄三角）、
+		# 吸血丝（紫红螺旋）等被动变体原样 z=5 盖在鱼身上、体长×0.9 全尺寸、不透明，连吞时
+		# 几乎常驻叠身。改成垫背层（z=-1，同批次27淡光环惯例）+ 半透明 0.55 + 缩到 0.85，
+		# 动画保留只收敛观感；攻击变体（打在目标上的命中反馈）不受影响。
+		fx.z_index = -1
+		fx.modulate.a *= 0.55
+		fx.scale *= 0.85
+	return fx
 
 
 static func aur_ma_chong(yu: Node, bian: StringName, jian_ge: float) -> bool:
@@ -365,7 +603,7 @@ static func can_ying(gen: Node, mu: Node2D, se := Color(1.0, 0.75, 0.95, 0.5), m
 	kuai.flip_h = yuan.flip_h
 	kuai.scale = mu.scale
 	kuai.modulate = se
-	kuai.z_index = 4
+	kuai.z_index = 0
 	gen.add_child(kuai)
 	kuai.global_position = yuan.global_position
 	var twn := kuai.create_tween()
@@ -380,6 +618,13 @@ static func bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
 	if not SHI_YONG_V2:
 		return null
 	if gen == null or not is_instance_valid(gen) or not gen.is_inside_tree():
+		return null
+	# 批次 11：全局统一内置 CD——同名特效默认 1.5s（CD_BIAO 例外表可覆盖）内第二次直接拦，
+	# 返回 null 但置 _quan_ju_bei_lan（拦截 ≠ 资源缺失）。fan_kui / bei_dong / 填充递归转发
+	# 时带 can_shu[&"mian_cd"]=true 跳过（各自入口已查过自己的语义键，不能双层拦）
+	_quan_ju_bei_lan = false
+	if not bool(can_shu.get(&"mian_cd", false)) and not _guo_cd(key):
+		_quan_ju_bei_lan = true
 		return null
 	# 填充模式（2026-11-28）：单条不拉大，封顶单份尺寸、多份小特效填满范围
 	if can_shu.has(&"tian"):
@@ -414,7 +659,10 @@ static func bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
 							xin_suo)
 				xin.add_to_group(&"xiang_su_te_xiao")
 				xin.add_to_group(ZU_V2)
-				xin.z_index = 5
+				xin.z_index = 0
+				# 批次 51：新库路径补 tint 染色（元素变体用；语义与旧贴图路径 tint 一致）
+				if can_shu.has("tint"):
+					xin.modulate = can_shu["tint"]
 				xin.set_meta(&"texiao_key", key)
 				xin.global_position = wei
 				# S 级大招加料（2026-11-28）：表内大招多放一圈像素级水下折射波 + 余韵微粒 + 染色光斑
@@ -457,18 +705,59 @@ static func bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
 	var fx := _jian_chi(jie, fan)
 	var bi := maxf(kuan_px, 1.0) / XiangSuTeXiao.ke_jian_kuan(jie)
 	fx.scale = Vector2.ONE * bi * float(can_shu.get("bei", 1.0))
+	# 批次27：贴图路径补 jiao 全向旋转——主动技本体层换序列帧后，方向性技能
+	# （鱼雷/长矛/水刀/钻突/凝视光锥等）在旧程序特效路径的 jiao 语义必须等价保留；
+	# 与上方新库路径同口径：传 jiao 即以全向旋转为准
+	if can_shu.has("jiao"):
+		fx.rotation = float(can_shu["jiao"])
 	if can_shu.has("tint"):
 		fx.modulate = can_shu["tint"]
 	fx.set_meta(&"texiao_key", key)
 	gen.add_child(fx)
 	fx.global_position = wei
-	var gen_sui: Node2D = can_shu.get("gen_sui")
-	if gen_sui != null and is_instance_valid(gen_sui):
+	# 批次27：gen_sui 改先取 Variant 再判活——填充模式延迟份 lambda 在目标离场后补播时，
+	# 直接把已释放对象赋给 Node2D 类型变量会报 freed instance 脚本错误（旧键走新库路径
+	# 摸不到这行，本体层换序列帧贴图后暴露）
+	var gen_sui_v: Variant = can_shu.get("gen_sui")
+	var gen_sui: Node2D = null
+	if is_instance_valid(gen_sui_v) and gen_sui_v is Node2D:
+		gen_sui = gen_sui_v
+	if gen_sui != null:
 		# 跟随：挂 TeXiaoGenSui，每帧贴到目标当前位置 + 生成时偏移
+		# 批次27：set_script 对已进树节点不会自动启用 _process（运行时换脚本不重走 ready 的
+		# 处理开关）——必须显式 set_process(true)，否则蓄力光钉在出生点不跟人（#23b 跟随断言暴露）
 		fx.set_script(GEN_SUI_JIAO_BEN)
 		fx.set(&"mu_biao", gen_sui)
 		fx.set(&"pian_yi", wei - gen_sui.global_position)
+		fx.set_process(true)
 	_bu_chong(fx, jie, can_shu)
+	return fx
+
+
+static func bo_ming_yuan_su(key: StringName, gen: Node, wei: Vector2, kuan_px: float,
+		can_shu: Dictionary = {}, yuan_su: StringName = &"") -> Node2D:
+	# 批次 51：技能施法特效按元素分流成 6 个攻击变体（bo_ming 的元素分发入口）。
+	# 元素来源：显式 yuan_su > JI_NENG_YUAN_SU 查表（key → 元素）；两边都拿不到元素 →
+	# 原样 bo_ming（未登记的专属视觉不误伤）；显式传了未知元素名 → 缺元素默认物理变体。
+	# 变体只换资源键 + 染色：CD / gen_sui / chi_xu / jiao / da_ji / tian 等参数原样透传
+	# bo_ming；节点 meta texiao_key 保留调用方语义键，变体键另存 texiao_bian_ti（排查双通道）。
+	var yuan: StringName = yuan_su
+	if yuan == &"":
+		yuan = JI_NENG_YUAN_SU.get(key, &"")
+		if yuan == &"":
+			return bo_ming(key, gen, wei, kuan_px, can_shu)
+	var pei: Dictionary = GONG_JI_BIAN_TI.get(yuan, GONG_JI_BIAN_TI[YUAN_SU_MO_REN])
+	# 批次58：C1 变体贴图加载守卫——键未登记或 JSON 缺失（you() 为假）时回退批次51 占位键+tint，不炸。
+	if not you(pei["key"]) and GONG_JI_BIAN_TI_HUI_LUO.has(yuan):
+		pei = GONG_JI_BIAN_TI_HUI_LUO[yuan]
+	var bian_key: StringName = pei["key"]
+	var cs := can_shu.duplicate()  # 不污染调用方的字典
+	if pei["tint"] != null and not cs.has("tint"):
+		cs["tint"] = pei["tint"]  # 调用方显式传的 tint 优先
+	var fx := bo_ming(bian_key, gen, wei, kuan_px, cs)
+	if fx != null:
+		fx.set_meta(&"texiao_key", key)
+		fx.set_meta(&"texiao_bian_ti", bian_key)
 	return fx
 
 
@@ -487,6 +776,7 @@ static func _tian_chong_bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_p
 		for jian in can_shu:
 			if jian != &"tian" and jian != &"tian_kuan" and jian != &"tian_jiao":
 				pu_tong[jian] = can_shu[jian]
+		pu_tong[&"mian_cd"] = true  # 批次 11：首次 bo_ming 已过 CD，填充递归不重复拦
 		return bo_ming(key, gen, wei, kuan_px, pu_tong)
 	var cs: Dictionary = {}
 	for jian in can_shu:
@@ -494,6 +784,7 @@ static func _tian_chong_bo_ming(key: StringName, gen: Node, wei: Vector2, kuan_p
 		if jian != &"tian" and jian != &"tian_kuan" and jian != &"tian_jiao" and jian != &"da_ji" \
 				and jian != &"da_ji_yuan":
 			cs[jian] = can_shu[jian]
+	cs[&"mian_cd"] = true  # 批次 11：第 0 份已过 CD，各份递归/延迟补播不重复拦
 	var xing: StringName = can_shu.get(&"tian", &"san")
 	var wei_lie: Array[Vector2] = []
 	if xing == &"xian":
@@ -564,11 +855,46 @@ static func que_bao_hui_guang() -> void:
 	chang_jing.add_child(jie)
 
 
+const FAN_KUI_NEI_ZHI_CD := 1500  # 批次 10（2026-12-01）：命中/暴击爆点内置 CD 1.5s——连咬多鱼时爆点刷屏太卡
+const TE_XIAO_NEI_ZHI_CD := 1500  # 批次 11（2026-12-01）：全特效统一内置 CD——所有战斗特效（技能/被动/反馈/界面）1.5s 内同名只冒一次，用户口径「电脑都卡更别说手机」
+# 机制性短 CD 例外表：这些键的重复触发是功能本身（周期光环脉冲/锁定框刷新重播），压到 1.5s 会断视觉连续性
+const CD_BIAO := {
+	&"lie_shou_zhi_jue": 500,
+	&"bd_lie_shou_zhi_jue": 500,
+	&"bd_dian_gan_shou_qi": 500,  # 电感受器预警自带 0.5s 节流
+	&"bd_jin_shu_chi_li": 500,  # 以下五个是被动光环脉冲（_bei_dong_aur_ma 周期重播，间隔 1.0~4.2s）
+	&"bd_ye_cha_fan": 500,
+	&"bd_shen_shang_xian": 500,
+	&"bd_yin_ni_qi_xi": 500,
+	&"bd_ling_min_wei_qi": 500,
+}
+static var _fan_kui_cd := {}  # ming → 上次播放毫秒时间戳
+static var _quan_ju_cd := {}  # 批次 11：统一 CD 键（bo_ming 的 key / bo_bei_dong 的 bian_hao）→ 上次毫秒
+static var _shang_ci_bei_lan := false  # bo_fan_kui 返回 null 时置位：CD 拦截 ≠ 资源缺失，调用方回退旧火花前必须先看这个
+static var _quan_ju_bei_lan := false  # 批次 11：bo_ming 被全局 CD 拦的哨兵（≠资源缺失），语义同 _shang_ci_bei_lan
+
+
+static func _guo_cd(jian: StringName, mo_ren := TE_XIAO_NEI_ZHI_CD) -> bool:
+	# 统一内置 CD 闸门（批次 11）：放行 = true 并记时间戳；拦截 = false（不动时间戳，闸门不是计时器）
+	var cd := int(CD_BIAO.get(jian, mo_ren))
+	var xian_zai := Time.get_ticks_msec()
+	if xian_zai - int(_quan_ju_cd.get(jian, -cd)) < cd:
+		return false
+	_quan_ju_cd[jian] = xian_zai
+	return true
+
+
 static func bo_fan_kui(ming: StringName, gen: Node, wei: Vector2, mu: Node = null,
 		bei := 1.0, can_shu: Dictionary = {}) -> Node2D:
 	# 通用战斗反馈：按语义查表，尺寸随施放者/目标体长
+	# 批次 11：内置 CD 从「四件套」扩到全部反馈名——tun_shui/tun_yan/bei_yao_si/shi_rou 等
+	# 连咬高频源同样 1.5s 一次；CD 键 = fk_ 前缀 + ming（与 bo_ming 的 key 键空间隔离）
+	_shang_ci_bei_lan = false
 	var pei: Dictionary = FAN_KUI.get(ming, {})
 	if pei.is_empty():
+		return null
+	if not _guo_cd(StringName("fk_" + String(ming))):
+		_shang_ci_bei_lan = true  # 是被 CD 拦的，不是资源缺失——别回退旧特效
 		return null
 	var kuan := 0.0
 	match String(pei.get("kuan", "shi_zhe")):
@@ -585,7 +911,9 @@ static func bo_fan_kui(ming: StringName, gen: Node, wei: Vector2, mu: Node = nul
 			kuan = ti_kuan(can_kao) * float(pei.get("bei", 1.0)) * bei
 	var can_kao2 := mu if mu != null else gen
 	var dian := wei + Vector2(0.0, float(pei.get("y", 0.0)) * ti_gao(can_kao2))
-	return bo_ming(pei["key"], gen, dian, kuan, can_shu)
+	var cs: Dictionary = can_shu.duplicate()
+	cs[&"mian_cd"] = true  # fan_kui 入口已查过语义键 CD，bo_ming 层不重复拦
+	return bo_ming(pei["key"], gen, dian, kuan, cs)
 
 
 static func bo_jie_mian(ming: StringName, can_shu: Dictionary = {}) -> Node2D:
@@ -726,7 +1054,7 @@ static func gua_zhuang_tai(ming: StringName, mu: Node, bei := 1.2,
 			var suo_xin := maxf(kuan_xin, 1.0) / XIN_KU_JI_ZHUN
 			xin.effect_scale = suo_xin
 			xin.scale = Vector2.ONE * suo_xin
-			xin.z_index = int(can_shu.get("z", 6))
+			xin.z_index = int(can_shu.get("z", 0))
 			xin.set_meta(&"texiao_key", key)
 			xin.set_meta(&"texiao_zt", ming)
 			xin.add_to_group(&"xiang_su_te_xiao")
@@ -744,7 +1072,7 @@ static func gua_zhuang_tai(ming: StringName, mu: Node, bei := 1.2,
 		return null
 	var fx := _jian_chi(jie, false)
 	# 光环盖在鱼头上方：不挡身体；z 提到 6（状态要一眼可见）
-	fx.z_index = int(can_shu.get("z", 6))
+	fx.z_index = int(can_shu.get("z", 0))
 	var kuan := ti_kuan(mu) * maxf(bei, 0.1)
 	fx.scale = Vector2.ONE * (kuan / XiangSuTeXiao.ke_jian_kuan(jie))
 	fx.set_meta(&"texiao_key", key)
@@ -844,7 +1172,7 @@ static func _jian_chi(jie: Dictionary, fan: bool) -> AnimatedSprite2D:
 	var fx := AnimatedSprite2D.new()
 	fx.sprite_frames = jie["kuang"]
 	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	fx.z_index = int(jie.get("z_index", 5))
+	fx.z_index = int(jie.get("z_index", 0))
 	if String(jie.get("blend", "normal")) == "add":
 		var cai := CanvasItemMaterial.new()
 		cai.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

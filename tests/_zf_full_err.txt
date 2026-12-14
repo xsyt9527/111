@@ -1,0 +1,16 @@
+ERROR: Parent node is busy setting up children, `add_child()` failed. Consider using `add_child.call_deferred(child)` instead.
+   at: add_child (scene/main/node.cpp:1721)
+   GDScript backtrace (most recent call first):
+       [0] bo (res://scripts/te_xiao_zeng_qiang.gd:66)
+       [1] _shi_fang_tun_xing (res://scripts/zhuan_shu_ku/fen_yu.gd:494)
+       [2] shi_fang (res://scripts/zhuan_shu_ku/fen_yu.gd:61)
+       [3] shi_fang (res://scripts/zhuan_shu_ku.gd:19)
+       [4] shi_fang_zhu_dong (res://scripts/yu.gd:950)
+       [5] _ce_tun_xing (res://tests/ce_zhuanshu_fen_yu.gd:257)
+       [6] _ready (res://tests/ce_zhuanshu_fen_yu.gd:40)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

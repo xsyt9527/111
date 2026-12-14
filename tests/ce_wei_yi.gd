@@ -99,7 +99,7 @@ func _liang_wei_yi(ming: String, qi: Vector2, fang: Vector2, qi_wang: float) -> 
 
 
 func _ready() -> void:
-	# 照模块测试的契约第 8 节构造玩家；关掉账本饥饿/局内时钟，避免背景干扰
+	# 照模块测试的契约第 8 节构造玩家；关掉账本局内时钟，避免背景干扰
 	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED
 	yu = load("res://scenes/Yu.tscn").instantiate()
 	yu.zi_dong_yao_ji = false
@@ -126,7 +126,7 @@ func _ready() -> void:
 	yu.fang_xiang = Vector2.ZERO
 	_dui(fang_cheng, "神驹冲锋：释放成功")
 	qi_wang = yu.fan_wei_xiu_zheng(ZONG_YU._ban_jing_shen_wei(shen_ju, 1, yu), 1.5)
-	var lang := _zhao_fx(&"shen_ju")
+	var lang := _zhao_fx(&"jn_shen_ju_chong_feng")
 	_dui(lang != null and absf(wrapf(lang.rotation - PI, -PI, PI)) < 0.01, "神驹冲锋：蹄浪朝冲刺方向")
 	await _deng_miao(0.1)
 	_dui(lang != null and is_instance_valid(lang)
@@ -167,7 +167,7 @@ func _ready() -> void:
 	# 滑翔翼叠 1 层时窗口 2.5 秒、线速度按基础 2 秒算：总位移 = 线速度 × 实际窗口
 	qi_wang = yu._fu_chong_su_du * yu._fu_chong_sheng_yu
 	_dui(yu._fu_chong_sheng_yu > 2.0, "#11 破空俯冲：滑翔翼已叠层，窗口 > 基础 2 秒")
-	var chong := _zhao_fx(&"po_kong")
+	var chong := _zhao_fx(&"jn_po_kong_fu_chong")
 	_dui(chong != null and absf(wrapf(chong.rotation - 0.0, -PI, PI)) < 0.01,
 			"#11 破空俯冲：起跳特效朝俯冲方向")
 	await _deng(func() -> bool: return not yu._fu_chong_li_chang and yu._fu_chong_sheng_yu <= 0.0)

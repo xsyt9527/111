@@ -2,7 +2,7 @@ extends Node2D
 # 批次 3（2026-11-30）七条用户反馈回归：
 #   A 外海可游出九宫：yu.gd 新边界常量 + 夹取矩形放宽（行为断言在 ce_panding 6v3，这里钉源码与肉块夹取）
 #   B 外海背景装饰 vfx_wai_hai.gd：确定性排布（同参两次逐字段相等）、全在九宫外、半径内有界、z=-15、main 已挂载
-#   C 闪白内置 CD：同类来源 300ms 内第二次只压闪白（顿帧照给）、异类互不影响、空来源不限（旧行为）
+#   C 整套打击感内置 CD（批次 11）：咬击（chi）1.5s 内第二次连顿帧/微震一起拦；大招/被动仍只压闪白
 #   D 剧毒突刺空放可出手：射程/半角调大 + 空放 return true（进冷却播起手音）
 #   E 千眼齐射特效加大：宽吃玩家体长兜底 + 库内射线 260px/7 道
 #   F 全技能范围 ×1.25：JI_NENG_FAN_WEI_BEI 常量 + 四处落点源码钉死
@@ -58,9 +58,10 @@ func _pao() -> void:
 	var yuan_wai := FileAccess.get_file_as_string("res://vfx/all_119/vfx_wai_hai.gd")
 
 	# ---- A：外海可游出九宫 ----
-	_dui(yuan_yu.contains("const WAI_HAI_HUO_DONG_BAN_JING := 5000.0"), "yu：外海活动半径常量 5000px")
+	# 批次 68（玩家实测「某个方向一端走不下去」）：活动半径 5000 → 20000
+	_dui(yuan_yu.contains("const WAI_HAI_HUO_DONG_BAN_JING := 20000.0"), "yu：外海活动半径常量 20000px（批次 68 放宽）")
 	_dui(yuan_yu.contains("- WAI_HAI_HUO_DONG_BAN_JING") and yuan_yu.contains("+ WAI_HAI_HUO_DONG_BAN_JING"),
-			"yu：玩家夹取矩形向四向外海各放宽 5000px")
+			"yu：玩家夹取矩形向四向外海各放宽 20000px")
 	_dui(yuan_yu.count("WAI_HAI_HUO_DONG_BAN_JING") >= 9, "yu：常量在边界与肉块夹取多处落地")
 	_dui(yuan_npc.count("Yu.WAI_HAI_HUO_DONG_BAN_JING") >= 4, "yu_npc：两处掉肉夹取同口径放宽（咬肉 + 营养肉）")
 	_dui(yuan_yu.contains("TeXiaoKu.bian_jie(Vector2(signf("), "yu：边界警告照新边界算「朝外」方向")
@@ -98,6 +99,20 @@ func _pao() -> void:
 	_dui(not yuan_wai.contains("randi()") and not yuan_wai.contains("randf()"), "vfx_wai_hai：零全局随机")
 	_dui(yuan_main.contains("VfxWaiHai.new()") and yuan_main.contains("WaiHaiZhuangShi"), "main：无限海挂载外海装饰层")
 
+	# ---- B17：批次 17 背景改单张无缝平铺无限延伸 ----
+	_dui(yuan_main.contains('load("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png")'),
+			"main：背景换单张 2048 无缝海图（祖海 3×3 整图与视差包退役）")
+	_dui(yuan_main.contains("CanvasItem.TEXTURE_REPEAT_ENABLED")
+			and yuan_main.contains("region_enabled = true")
+			and yuan_main.contains("region_rect = Rect2(0, 0, WU_XIAN_DI_PAN_BAN_JING * 2.0, WU_XIAN_DI_PAN_BAN_JING * 2.0)"),
+			"main：Haodi 用 region+repeat 铺满 ±10 万 px（与底色盘同界）")
+	_dui(not yuan_main.contains("Parallax2D.new()") and not yuan_main.contains("assets/bizhi"),
+			"main：四层视差与旧贴图引用删干净（不透明海图下纯烧 overdraw）")
+	_dui(ResourceLoader.exists("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png"),
+			"平铺海图在工程内可加载")
+	var ping_tu := load("res://assets/sucai/shenhai_beijing/haidi_wuxian_2048x2048.png") as Texture2D
+	_dui(ping_tu != null and ping_tu.get_size() == Vector2(2048, 2048), "平铺海图原生 2048×2048")
+
 	# ---- C：闪白内置 CD（行为断言）----
 	VfxImpact._shan_nei_zhi.clear()
 	Engine.time_scale = 1.0
@@ -106,8 +121,8 @@ func _pao() -> void:
 	await _deng_liu_su_hui()
 	var dun_qian := VfxImpact.dun_zhen_sheng_yu
 	var shan_2 := VfxImpact.da_ji(self, 1, Vector2.RIGHT, &"chi")
-	_dui(shan_2 == null and not VfxImpact.fan_se_zhong(get_tree()), "同类 300ms 内第二次：只压闪白（返回 null）")
-	_dui(VfxImpact.dun_zhen_sheng_yu >= 1, "同类节流那一下：顿帧照给（打击感不缩水）")
+	_dui(shan_2 == null and not VfxImpact.fan_se_zhong(get_tree()), "咬击同类 1.5s 内第二次：整套拦截（闪白不亮，返回 null）")
+	_dui(VfxImpact.dun_zhen_sheng_yu == dun_qian, "咬击同类节流那一下：顿帧也拦（批次 11 整套打击感 1.5s 一次，连咬不再每口顿）")
 	await _deng_liu_su_hui()
 	_dui(dun_qian == 0 or VfxImpact.dun_zhen_sheng_yu == 0, "顿帧收尾：流速回正，不泄漏半速")
 	var shan_3 := VfxImpact.da_ji(self, 1, Vector2.RIGHT, &"ji_neng")
@@ -119,7 +134,7 @@ func _pao() -> void:
 	await _deng_liu_su_hui()
 	VfxImpact._shan_nei_zhi.clear()
 	var yuan_impact := FileAccess.get_file_as_string("res://vfx/all_119/vfx_impact.gd")
-	_dui(yuan_impact.contains("const SHAN_NEI_ZHI_CD := 300"), "vfx_impact：闪白内置 CD = 300ms")
+	_dui(yuan_impact.contains("const SHAN_NEI_ZHI_CD := 1500"), "vfx_impact：整套打击感内置 CD = 1.5s（批次 11：咬击顿帧/微震/闪白一起算）")
 	_dui(yuan_impact.contains("_man_fang_zhong"), "vfx_impact：大招慢放让位逻辑仍在（回归坑④）")
 
 	# ---- D：剧毒突刺空放可出手 ----
@@ -156,8 +171,8 @@ func _pao() -> void:
 
 	# ---- F3：批次 6 五连修（2026-11-30）----
 	_dui(yuan_yu.contains("const SHANG_HAI_TI_XING_JIA := 0.5")
-			and yuan_yu.contains("liang += ZhangBen.dang_qian_ti_xing * SHANG_HAI_TI_XING_JIA"),
-			"yu：专属技统一入口加「当前体型×0.5」级数伤害（纯控制技 liang<=0 不加）")
+			and yuan_yu.contains("liang += ZhangBen.ti_xing_shang_xian() * SHANG_HAI_TI_XING_JIA"),
+			"yu：专属技统一入口加「体型上限×0.5」级数伤害（批次25：基数=等级对应上限体型，纯控制技 liang<=0 不加）")
 	_dui(yuan_yu.contains("jia * bi") and yuan_yu.count("shou_dao_ji_neng\", jia") >= 1,
 			"yu：百分比直伤通道（水刀/空间裂缝）两条分支同款加成（首领减半）")
 	_dui(yuan_yu.contains("var qi := zui_jian_dian()  # 批次 6：水刃从嘴尖喷出")
@@ -168,9 +183,8 @@ func _pao() -> void:
 			and yuan_yu_qun.contains("const WU_XIAN_SHI_TI_SHANG_XIAN := 62"),
 			"yu_qun：鱼群密度上调（同屏 50 / 外海块 18 / 实体上限 62）")
 	_dui(yuan_yu_qun.contains("const ZUI_XIAO_JIAN_GE := 0.4")
-			and yuan_yu_qun.contains("const ZUI_DA_JIAN_GE := 1.2")
-			and yuan_yu_qun.contains("const ER_LIAO_MEI_FANG_SHU := 14"),
-			"yu_qun：刷新间隔 0.4~1.2s、饵料鱼每房 14 条（密度）")
+			and yuan_yu_qun.contains("const ZUI_DA_JIAN_GE := 1.2"),
+			"yu_qun：刷新间隔 0.4~1.2s（密度；批次 22 起饵料鱼层已删，ER_LIAO 常量不再存在）")
 	_dui(yuan_ku.contains("var ban := maxf(fan_wei * 0.5 - dan_kuan * 0.5, dan_kuan * 0.5)"),
 			"te_xiao_ku：圈周填充份中心内收半份宽，特效外缘贴齐技能判定圈（磁场不再大一圈）")
 

@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5050 Laptop GPU
+
+jie_tu D:/新游戏001/jie_tu/zhu_jie_mian.png cuo_wu=0
+jie_tu D:/新游戏001/jie_tu/jing_ying_chao.png cuo_wu=0
+jie_tu_wan_bi pian=4 dian=(1782.092, 1196.463)

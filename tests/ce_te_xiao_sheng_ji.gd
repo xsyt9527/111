@@ -84,10 +84,6 @@ func _ready() -> void:
 	yu = chang._yu
 	yu.zi_dong_yao_ji = false
 	zhu.yu_qun.ting_zhi_shua_xin()
-	for i in 600:
-		if not zhu.yan_chu_zhong:
-			break
-		await get_tree().process_frame
 	await get_tree().create_timer(0.5).timeout
 	_dui(not get_tree().paused and is_equal_approx(Engine.time_scale, 1.0), "夹具：开场演出结束后世界在跑、流速为 1")
 	var tan_zhen := _TanZhen.new()
@@ -274,8 +270,13 @@ func _ready() -> void:
 	await _deng_liu_su_hui()
 	_dui(is_equal_approx(Engine.time_scale, 1.0), "顿帧里又挨一下：只续帧，流速照样回得来")
 	VfxImpact.da_ji(zhu, 5, Vector2.UP)
+	# 批次 72：新增 da_ji=3「落大招」档（隐藏主动技专用）——chi_ji≥3 落 3 档（顿 6 帧）
+	_dui(VfxImpact.dun_zhen_sheng_yu == 6 and is_equal_approx(float((VfxImpact.fan_se_shan(get_tree(), 0.6).material as ShaderMaterial).get_shader_parameter(&"qiang_du")), 0.6),
+			"批次 72：3 档及以上按「落大招」档算：顿 6 帧（幅度 ×1.5）")
+	await _deng_liu_su_hui()
+	VfxImpact.da_ji(zhu, 2, Vector2.UP)
 	_dui(VfxImpact.dun_zhen_sheng_yu == 4 and is_equal_approx(float((VfxImpact.fan_se_shan(get_tree(), 0.6).material as ShaderMaterial).get_shader_parameter(&"qiang_du")), 0.6),
-			"2 档及以上按大招算：顿 4 帧、反色更强")
+			"2 档及以上按大招算：顿 4 帧、反色更强（批次 72 回归口径）")
 	await _deng_liu_su_hui()
 	get_tree().paused = true
 	VfxImpact.da_ji(zhu, 2, Vector2.RIGHT)
@@ -341,7 +342,9 @@ func _ready() -> void:
 	var ba := _zao_ba(20.0, yu.global_position + Vector2(70.0, 0.0))
 	while bool(zhu.get("_man_fang_zhong")):
 		await get_tree().process_frame  # 等大招慢放坡道走完：坡道期间只闪不顿，撞上必拍红（2026-11-30 加固）
-	await _deng_hao(320)  # 等 300ms 闪白内置 CD 过期：前面用例同源（咬击）会压掉反色闪，按墙钟拍红
+	var chi_deng := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - chi_deng < 4000 and VfxImpact.shan_cd_zai(&"chi"):
+		await get_tree().process_frame  # 等 1.5s 吃源内置 CD 真过期（批次 9 提到 1500）：采样期间环境鱼被自动咬会重置时间戳，固定等待不保险，轮询到过期再出手
 	yu._bo_shou_dong_ming_zhong(ba, "zhi_ming")
 	_dui(is_equal_approx(Engine.time_scale, VfxImpact.DUN_ZHEN_LIU_SU) and VfxImpact.fan_se_zhong(get_tree()),
 			"咬中致命区（暴击）：自动进 1 档打击感")
@@ -387,7 +390,7 @@ func _ready() -> void:
 	_dui(lie_feng != null and you, "空间裂缝（宽 300）：出手点出一圈折射波，半径 150、起步强度 0、像素块 6px")
 	var chi := VfxAmbientPool.qu(get_tree())
 	_dui(chi != null and chi.shu_liang() == 30, "同一刻喷出 22 颗余韵 + 8 颗气泡（%d）" % (chi.shu_liang() if chi != null else -1))
-	_dui(VfxAmbientPool.qu(get_tree()) == chi and chi.z_index == 6, "全局只有一个微粒池，压在特效上面")
+	_dui(VfxAmbientPool.qu(get_tree()) == chi and chi.z_index == 6, "全局只有一个微粒池，压在鱼（z=0）前飘余韵")
 	_dui(chi._guang.size() == 1, "瞬时染色光斑亮起 1 个")
 	var feng_du := 0.0
 	for i in 30:
@@ -409,6 +412,11 @@ func _ready() -> void:
 			zhe_hou += 1
 	# 2026-11-28 帮吃批：极速突进进加料表——出手多一圈折射波（多出来的那 1 个）
 	_dui(zhe_hou == zhe_qian2 + 1, "极速突进进了加料表：出手附带一圈折射波（%d → %d）" % [zhe_qian2, zhe_hou])
+	# 批次 78 门禁加固：用例 4 残留的顿帧/慢放若未按墙钟退净，会让下面 1.5 秒墙钟窗口
+	# 按残速推进必红（微粒不回收 → 池里旧电火花顶掉 _wei[0] → 气泡断言级联红）。
+	# 撒微粒前把夹具自带的减速副作用硬复位，与夹具开场基线（流速 1、无顿帧）对齐。
+	VfxImpact.dun_zhen_sheng_yu = 0
+	Engine.time_scale = 1.0
 	for i in 40:
 		VfxAmbientPool.pen(zhu, wei, VfxAmbientPool.WEI_DIAN_HUO, 5, Color(0.5, 0.95, 1.0))
 	_dui(chi.shu_liang() == VfxAmbientPool.SHANG_XIAN, "微粒池封顶 %d（超出的丢最老的）" % VfxAmbientPool.SHANG_XIAN)
@@ -462,6 +470,42 @@ func _ready() -> void:
 		if yi is PixelVfxNode:
 			zha_de += 1
 	_dui(zha_de == 0, "用例里的特效都清掉了（剩 %d）" % zha_de)
+
+	# ---------------------------------------------------------------- 用例 8：Ultra 具象加强（2026-11-30 Gemini 包合并）
+	print("用例 8：Ultra 具象加强——粒子爆发/收尾余烬/繁体字禁播被动/pose 驱动")
+	# 批次 8 卡顿排查：Ultra 加了同屏自适应降配（活跃爆发 3-5 降 22 颗 / ≥6 降 12 颗）。
+	# 用例 7 播过 127 条，静态计数可能尚有未归还残留——先归零测全量基线，再压到 6 测降配档。
+	PixelVfxNode._bao_fa_huo_yue = 0
+	var chao: PixelVfxNode = VfxManager.play_vfx(self, "chao_ya_shui_dao", wei)
+	_dui(chao != null and chao._burst_polys.size() == 36, "Ultra 多边形粒子爆发 36 颗（%d）" % (chao._burst_polys.size() if chao != null else -1))
+	_dui(chao != null and is_equal_approx(chao._tail_dur, 1.15), "收尾余韵 1.15s 待发")
+	if chao != null:
+		chao.elapsed = chao.duration * 0.79
+		await get_tree().process_frame
+		_dui(chao._tail_spawned and chao._tail_embers.size() == 24, "本体 78% 起收尾余烬 24 颗洒出")
+		chao.queue_free()
+	# 压力档：同屏活跃爆发 ≥6 → 12 颗 / 0.45s / 8 颗余烬（批次 8 群体化降配，播自身会先 +1 到 7）
+	PixelVfxNode._bao_fa_huo_yue = 6
+	var chao2: PixelVfxNode = VfxManager.play_vfx(self, "chao_ya_shui_dao", wei)
+	_dui(chao2 != null and chao2._burst_polys.size() == 12, "同屏活跃爆发 ≥6 降配 12 颗（%d）" % (chao2._burst_polys.size() if chao2 != null else -1))
+	_dui(chao2 != null and is_equal_approx(chao2._tail_dur, 0.45), "降配档收尾余韵 0.45s")
+	if chao2 != null:
+		chao2.elapsed = chao2.duration * 0.79
+		await get_tree().process_frame
+		_dui(chao2._tail_spawned and chao2._tail_embers.size() == 8, "降配档收尾余烬 8 颗")
+		chao2.queue_free()
+	PixelVfxNode._bao_fa_huo_yue = 0
+	var pei_dong: PixelVfxNode = VfxManager.play_vfx(self, "bd_bei_ci_zhi_jue", wei, 0.0, 1.0, 2.0, 0, Vector2.ZERO, &"", {"kanji": true})
+	_dui(pei_dong != null and pei_dong.enable_kanji_title == false, "被动即使传 kanji:true 也被强制拦截（繁体字禁播）")
+	if pei_dong != null:
+		pei_dong.queue_free()
+	var zhao: PixelVfxNode = VfxManager.play_vfx(self, "chao_ya_shui_dao", wei, 0.0, 1.0, 2.0, 0, Vector2.ZERO, &"", {"kanji": true})
+	_dui(zhao != null and zhao.enable_kanji_title and zhao._kanji_label != null, "主动大招传 kanji:true 才开繁体拼字")
+	if zhao != null:
+		zhao.queue_free()
+	var pose: Dictionary = VfxManager.get_fish_pose("liu_xing_yue", 0.5)
+	_dui(not pose.is_empty(), "get_fish_pose 驱动流星跃鱼体位移（返回 %d 键）" % pose.size())
+	await _zhen(3)
 
 	# 退出前停掉所有音频并等它释放：掐在音效 / BGM 还在播的时候退出，引擎会报「resources still in use」= 门禁红
 	get_tree().paused = true

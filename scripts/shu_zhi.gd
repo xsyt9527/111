@@ -18,19 +18,9 @@ const KUANG_BAO_JIAN_GE := 0.25  # 狂暴撕咬窗口内的咬击间隔（翻倍
 # ---- A4 致命区伤害 ----
 const ZHI_MING_SHANG_HAI_BEI := 3.0  # 咬中致命区 = 普通咬 ×3（一击必杀条件不变）
 
-# ---- A5 饥饿满值/消耗 ----
-const JI_E_SHANG_XIAN := 100.0  # 饥饿条上限
-const JI_E_XIA_JIANG_MEI_MIAO := 0.6  # 每秒下降 0.6：全程不吃约 166 秒饿空
-
-# ---- A6 饥饿惩罚 ----
-const E_SI_TI_XING_BI := 0.005  # 归零后每秒掉「自身体型」的 0.5%
-const E_SI_ZUI_DI_MEI_MIAO := 0.01  # 每秒保底扣血：指数衰减必须加绝对项才能真的饿死
-
 # ---- A7 进食回复 ----
-const TUN_YU_HUI_TI_XING_BI := 0.04  # 吞一条鱼：体型 +4%（按自身体型上限）
-const ROU_HUI_TI_XING_BI := 0.015  # 鱼肉块：体型 +1.5%（按自身体型上限）
-const TUN_YU_HUI_JI_E := 25.0  # 吞一条鱼：饥饿 +25
-const ROU_HUI_JI_E := 8.0  # 鱼肉块：饥饿 +8
+const TUN_YU_HUI_TI_XING_BI := 0.02  # 吞一条鱼：体型 +2%（按自身体型上限）# 2026-12-02 批次18：正常回血难度翻倍，进食回血 ×0.5
+const ROU_HUI_TI_XING_BI := 0.0075  # 鱼肉块：体型 +0.75%（按自身体型上限）# 2026-12-02 批次18：正常回血难度翻倍，进食回血 ×0.5
 
 # ---- A8 消化 ----
 const XIAO_HUA_SHI_CHANG := 3.0  # 消化一口 3 秒
@@ -79,24 +69,26 @@ const NPC_HU_CHI_BAN_JING := 140.0  # "相邻"判定半径（像素）
 
 # ---- 隐藏营养值系统（2026-11-20 设计提案·A 方案核心闭环）----
 # 每条 NPC 出生 roll 一个营养值，玩家吃鱼经验 = 基础经验 × 营养值（挑着吃的核心动机）
-# 注意：营养只管经验，不动体型成长/饥饿回复（两条收益线分开，防双乘算失控）
+# 注意：营养只管经验，不动体型成长（两条收益线分开，防双乘算失控）
 const YING_YANG_DANG_1 := Vector2(0.6, 0.9)  # 1 档（小型速生鱼种）营养区间
 const YING_YANG_DANG_2 := Vector2(0.8, 1.2)  # 2 档（中型鱼种）营养区间
 const YING_YANG_DANG_3 := Vector2(1.2, 1.6)  # 3 档（大型/顶级鱼种）营养区间
 const YING_YANG_XIA_XIAN := 0.6  # 营养值下限兜底：不会出现「白吃」
 const MAN_YANG_GE_LV := 0.03  # 满营养鱼概率 3%（提案②默认值：平均每屏 1~2 条微光鱼）
 const MAN_YANG_BEI := 1.33  # 满营养鱼营养值 = 档位上限 ×1.33（≈1.6~2.1，一口顶两条半）
-const MAN_YANG_CHENG_ZHANG_JIAN_GE := 20.0  # 满营养鱼静默成长节拍：每 20 秒 +0.5 级
-const MAN_YANG_CHENG_ZHANG_MEI_CI := 0.5  # 每拍成长量（级）
+const MAN_YANG_CHENG_ZHANG_JIAN_GE := 20.0  # 满营养鱼静默成长节拍：每 20 秒成长一拍
+# 批次22：NPC 最快成长 ×0.7（用户拍板：削弱 NPC 最快成长线）——
+# 满营养静默成长是普通 NPC 速率最高的成长线（0.5 级/20s，快于暗池 0.3 级/30s 与互吃期望速率），
+# 只对它 ×0.7：0.5 → 0.35 级/20s；暗池/互吃/吃肉等其他成长路径不动。
+const MAN_YANG_CHENG_ZHANG_MEI_CI := 0.35  # 每拍成长量（级）
 const MAN_YANG_DENG_JI_SHANG_XIAN := 6  # 满营养鱼成长绝对上限（初始 1 级 ×6）
 const MAN_YANG_DONG_JIE_SHI_JIAN := 120.0  # 开局保护：前 120 秒满营养鱼不成长（A12）
 const MAN_YANG_TONG_PING_SHANG_XIAN := 1  # 同屏满营养成长鱼上限（已有 1 条时新 roll 不生效）
 const GAO_YING_YANG_BI_LI := 1.0 / 3.0  # 高营养信号阈值：区间上 1/3 起体色更饱满发亮
 # ---- A 方案剩余机制（2026-11-20 提案 3.2/3.6/4A）----
-# 出生锁 1 级：刷新只定鱼种+营养，体型交给成长系统涌现；饵料鱼层是生态死锁防护（1 级互吃不过 1.1 门槛）
+# 出生锁 1 级：刷新只定鱼种+营养，体型交给成长系统涌现（批次 22：饵料鱼层生态死锁防护已整链删除）
 const CHU_SHENG_DENG_JI := 1  # 所有普通 NPC 出生隐藏等级/体型统一 1（鱼种 dengji 仅用于解锁进度与图鉴）
-const ER_LIAO_TI_XING := 0.4  # 饵料鱼（浮游小鱼）体型：远小于 1 级 NPC，1.0>=0.4×1.1 保证吃得动
-const ER_LIAO_JING_YAN := 1  # 吃一条饵料鱼给的隐藏经验（对应普通鱼 +0.2 级的成长来源，见升级表）
+# 批次 22：饵料鱼常量 ER_LIAO_TI_XING / ER_LIAO_JING_YAN 已随饵料鱼层整链删除（用户拍板）。
 const HU_CHI_CHENG_ZHANG_BEI := 0.5  # A14 互吃成长：吞掉对方等级 ×0.5（提案 3.2）
 # 暗池统计模拟（提案 3.6）：不存个体，只按区域登记表批量结算
 const AN_CHI_JIE_SUAN_JIAN_GE := 30.0  # 暗池批量结算节拍：每 30 秒推进一次
@@ -157,3 +149,25 @@ const LIAN_TUN_XI_SHEN := 2.5  # 触发时自动吸引身边鱼的范围（身�
 # 落点四处口径一致：yu.ji_neng_ban_jing / yu.miao_zhun_she_cheng（kong_jian+deng_li_zi 分支）/
 # yu._shi_fang_kong_jian / zong_yu._ban_jing_shen_wei / lan_yu._shi_fang_deng_li_zi
 const JI_NENG_FAN_WEI_BEI := 1.25
+
+# ---- 批次 31（2026-12-04）：技能系统三连改 ----
+# ① 控制/范围类技能追加固定伤害 = 玩家体型上限 ×0.2（用户拍板：无视敌人大小，boss/大鱼一样吃满，不折半不缩放）
+const KONG_FAN_GU_DING_SHANG_HAI_BEI := 0.2
+# ② 五类升级强化上限（升级 = 3选1里重复抽到同技能即升档/升层），每类强化封顶档数，防数值溢出
+const SHENG_JI_QIANG_HUA_SHANG_XIAN := 4
+# 伤害类：每档伤害 ×1.1（乘算）
+const SHENG_JI_SHANG_HAI_BEI := 1.1
+# 位移类：每档冷却 ×0.85，下限 = 基础CD ×0.4
+const SHENG_JI_WEI_YI_CD_BEI := 0.85
+const WEI_YI_CD_XIA_XIAN_BEI := 0.4
+# 辅助类：每档增益数值 ×1.15（只乘数值项，不乘时长）
+const SHENG_JI_FU_ZHU_BEI := 1.15
+# 范围类：每档 tick 间隔 ×0.8
+const FAN_WEI_PIN_LV_BEI := 0.8
+
+# 批次 31：功能五类清单（决定升级强化方向与固定伤害接入点；未归类技能无专属强化，卡面文案兜底）
+const KONG_ZHI_LEI: Array[StringName] = [&"fang_dian_ma_bi", &"shi_hua_zhi_tong", &"xuan_wo", &"lei_bao_zhao_huan", &"jin_shen_ji_ma"]
+const FAN_WEI_LEI: Array[StringName] = [&"jiu_tou_dian_wang", &"ci_chang_hu_bi", &"you_er_qi_pao", &"qiang_suan_pen_tu", &"tai_sui_ge_rou", &"gong_sheng_hai_kui"]
+const SHANG_HAI_LEI: Array[StringName] = [&"chang_mao_chuan_ci", &"yu_lei_chong_ci", &"chao_ya_shui_dao", &"ju_du_tu_ci", &"kong_jian_lie_feng", &"you_ling_qi_she", &"qian_yan_qi_she", &"deng_li_zi_qi_she", &"lin_guang_bao_shan", &"zu_zhou_bao_zi", &"kun_tun_tian_di", &"ying_ju_cheng_long", &"shen_ju_chong_feng"]
+const WEI_YI_LEI: Array[StringName] = [&"ji_su_tu_jin", &"qian_fu_tu_xi", &"ni_liu_shan_bi", &"luo_xuan_zuan_tu", &"po_kong_fu_chong", &"huan_feng", &"liu_xing_yue"]
+const FU_ZHU_LEI: Array[StringName] = [&"kuang_bao_si_yao", &"ying_ke_hu_ti", &"xue_xing_kuang_re", &"ruo_dian_dong_cha"]

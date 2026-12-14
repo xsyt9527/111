@@ -61,7 +61,7 @@ func _run() -> void:
 	# 推进人类战：机器船降临（顺带验证血条 1/5 缩放）
 	print("推进：人类战开始")
 	ZhangBen.kai_shi_ren_lei_zhan()
-	await _deng(9.0)  # 九图拼合演出
+	await _deng(9.0)  # 等机器船降临落定
 	await _pai("06_chuan_deng_chang")
 	await _deng(4.0)
 	await _pai("07_chuan_zhan_dou")

@@ -16,8 +16,6 @@ const SHAN_HU_XIAN_SHI_BI := 0.38  # 珊瑚输出帧 248×192 → 显示约 94×
 
 const HAI_CAO_JING_YAN := 1  # 海草：到处都是，收益低（等同一块鱼肉）
 const SHAN_HU_JING_YAN := 2  # 珊瑚：长在地貌区，收益高一点，值得绕路
-const HAI_CAO_JI_E := 8.0    # 海草回饥饿：和鱼肉一个档
-const SHAN_HU_JI_E := 12.0   # 珊瑚更顶饱：值得为它绕路
 const GE_KUAN := 1376.0      # 单格宽（九宫格 3×3，总图 4128×2304）；无限世界块同尺寸
 const GE_GAO := 768.0
 const BIAN_JU := 120.0       # 格内留边：别贴着格子边界长
@@ -128,12 +126,10 @@ func _zhong_yi_zhu_que_ding(wei_zhi: Vector2, yong_hai_cao: bool) -> Node2D:
 		dong.sprite_frames = HAI_CAO_DONG_HUA
 		zhu.xian_shi_bi = HAI_CAO_XIAN_SHI_BI
 		zhu.jing_yan = HAI_CAO_JING_YAN
-		zhu.ji_e = HAI_CAO_JI_E
 	else:
 		dong.sprite_frames = SHAN_HU_DONG_HUA
 		zhu.xian_shi_bi = SHAN_HU_XIAN_SHI_BI
 		zhu.jing_yan = SHAN_HU_JING_YAN
-		zhu.ji_e = SHAN_HU_JI_E
 	dong.animation = ZhiWu.DONG_HUA_MING
 	zhu.position = wei_zhi
 	add_child(zhu)
@@ -170,12 +166,10 @@ func _zhong_yi_zhu(wei_zhi: Vector2) -> void:
 		dong.sprite_frames = HAI_CAO_DONG_HUA
 		zhu.xian_shi_bi = HAI_CAO_XIAN_SHI_BI
 		zhu.jing_yan = HAI_CAO_JING_YAN
-		zhu.ji_e = HAI_CAO_JI_E
 	else:
 		dong.sprite_frames = SHAN_HU_DONG_HUA
 		zhu.xian_shi_bi = SHAN_HU_XIAN_SHI_BI
 		zhu.jing_yan = SHAN_HU_JING_YAN
-		zhu.ji_e = SHAN_HU_JI_E
 	dong.animation = ZhiWu.DONG_HUA_MING  # 只设名字；_ready 里统一 play，保证 4 帧从第 1 帧开始摆
 	zhu.position = wei_zhi
 	add_child(zhu)

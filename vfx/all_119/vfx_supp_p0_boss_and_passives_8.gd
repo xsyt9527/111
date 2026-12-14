@@ -1,11 +1,11 @@
 extends RefCounted
 class_name VfxSuppP0BossAndPassives8
 
-## 补充清单 P0：§1 机械船四招（4 条）+ §2 借用键被动专属化（4 条）= 8 条
+## 补充清单 P0：§1 机械船招（4+2 条：四招 + 批次 16 航母两招）+ §2 借用键被动专属化（4 条）= 10 条
 
 static func bind(node: PixelVfxNode, id: String) -> bool:
 	match id:
-		# §1 机械船四招 (4)
+		# §1 机械船招 (6)
 		"chuan_zha_dan":
 			node.setup(id, 1.0, false, 1.8, func(c): _zha_dan_n(node, c), func(c): _zha_dan_a(node, c))
 		"chuan_chuan_mao":
@@ -14,6 +14,10 @@ static func bind(node: PixelVfxNode, id: String) -> bool:
 			node.setup(id, 2.0, true, 1.8, func(_c): pass, func(c): _tan_zhao_a(node, c))
 		"chuan_yu_cha":
 			node.setup(id, 0.85, false, 1.8, func(c): _yu_cha_n(node, c), func(c): _yu_cha_a(node, c))
+		"chuan_ji_zai_ji":
+			node.setup(id, 1.4, false, 1.8, func(_c): pass, func(c): _ji_zai_ji_a(node, c))
+		"chuan_sheng_na":
+			node.setup(id, 1.2, false, 1.8, func(_c): pass, func(c): _sheng_na_a(node, c))
 		# §2 借用键被动 (4)
 		"dian_gan_shou_qi":
 			node.setup(id, 0.9, false, 1.3, func(_c): pass, func(c): _dian_gan_a(node, c))
@@ -158,3 +162,39 @@ static func _si_lie_a(n: PixelVfxNode, c: CanvasItem) -> void:
 		var off := Vector2(0, float(k) * 12.0)
 		c.draw_line(n.snap(Vector2(-36, 20) + off), n.snap(Vector2(36, -20) + off), Color(1.0, 0.24, 0.3, fade), 4.5)
 		c.draw_line(n.snap(Vector2(-36, 20) + off), n.snap(Vector2(36, -20) + off), Color.WHITE, 2.0)
+
+# --- §1b 批次 16 航母两招 ---
+static func _ji_zai_ji_a(n: PixelVfxNode, c: CanvasItem) -> void:
+	# 舰载机俯冲（朝 +X 飞，节点由调用方转角对准走廊）：机影掠过 + 扫射弹雨 + 音爆
+	var p := n.get_progress()
+	var fade := sin(p * PI)
+	var x: float = -110.0 + p * 220.0  # 机沿走廊推进
+	var ji_ying := Vector2(x, -6.0)
+	# 机身剪影：尖头 + 机腹深色 + 翼面横条
+	c.draw_colored_polygon(PackedVector2Array([n.snap(ji_ying + Vector2(34, 0)), n.snap(ji_ying + Vector2(-10, -9)),
+			n.snap(ji_ying + Vector2(-26, -6)), n.snap(ji_ying + Vector2(-26, 6)), n.snap(ji_ying + Vector2(-10, 9))]),
+			Color(0.10, 0.13, 0.20, fade * 0.9))
+	c.draw_line(n.snap(ji_ying + Vector2(-20, -16)), n.snap(ji_ying + Vector2(2, -16)), Color(0.10, 0.13, 0.20, fade * 0.75), 6.0)
+	c.draw_line(n.snap(ji_ying + Vector2(-20, 16)), n.snap(ji_ying + Vector2(2, 16)), Color(0.10, 0.13, 0.20, fade * 0.75), 6.0)
+	# 尾焰 + 音爆圈
+	n.px_dot(c, ji_ying + Vector2(-34, 0), 8.0 * fade, Color(0.72, 0.55, 1.0, fade))
+	n.px_ring(c, ji_ying + Vector2(-46, 0), 5.0 + p * 14.0, Color(0.85, 0.78, 1.0, fade * 0.8), 2.0, 8)
+	# 扫射弹雨：机腹撒斜下弹道短线
+	for i in 7:
+		var t := n.hrand(i)
+		var dan := ji_ying + Vector2(-18.0 + t * 40.0, 12.0 + p * 46.0)
+		c.draw_line(n.snap(dan), n.snap(dan + Vector2(-6, 14)), Color(1.0, 0.92, 0.55, fade * 0.85), 2.5)
+
+static func _sheng_na_a(n: PixelVfxNode, c: CanvasItem) -> void:
+	# 声呐爆波起手（船心）：三圈扩散声呐环 + 刻度短线 + 中心脉冲
+	var p := n.get_progress()
+	var fade := sin(p * PI)
+	var r0 := 8.0 + p * 92.0
+	n.px_ring(c, Vector2.ZERO, r0, Color(0.45, 1.0, 0.78, fade), 3.5)
+	n.px_ring(c, Vector2.ZERO, r0 * 0.62, Color(0.45, 1.0, 0.78, fade * 0.7), 2.5)
+	n.px_ring(c, Vector2.ZERO, r0 * 0.3, Color(0.85, 1.0, 0.95, fade * 0.8), 2.0, 8)
+	for i in 6:
+		var ang := TAU * float(i) / 6.0 + p * 0.9
+		var a := Vector2.from_angle(ang)
+		c.draw_line(n.snap(a * r0), n.snap(a * (r0 + 10.0)), Color(0.85, 1.0, 0.95, fade * 0.85), 2.5)
+	n.px_dot(c, Vector2.ZERO, 7.0 * fade, Color(0.85, 1.0, 0.95, fade))

@@ -1,10 +1,11 @@
 extends SceneTree
-# 帮吃 12 条技能可成长（2026-11-29）纯逻辑测试
+# 帮吃 11 条技能可成长（2026-11-29）纯逻辑测试
 # 运行方式：Godot --headless --path . --script tests/ce_bang_chi_cheng_zhang.gd
 # --script 模式不加载 Autoload：账本 load().new() 建独立实例，JinHua 用最小 mock 对齐形态
 # 纪律：全程禁用裸 assert()——失败只记账，收卷 quit() 用退出码说话
 # 设计口径：装备后每吞 12 条整鱼 +1 档（3 档封顶）；与三选一点卡共享档位（先到先得）；
-# 专属 10 条吞食是唯一通道，电感受器/饥饿耐受双通道并存
+# 批次31（2026-12-04）：帮吃名单收敛为专属 10 条（专属吞食是唯一通道），
+# 电感受器等通用技撤出吞食，唯一升档渠道回归三选一（升级项优先）
 
 var passed := 0
 var failed := 0
@@ -18,7 +19,7 @@ func _initialize() -> void:
 	# 常量经 load() 的脚本资源读：--script 模式下编译期直接引用 autoload 名（ZhangBen）
 	# 会把 zhang_ben.gd 拉进依赖编译链，此时 YinXiang 等后续 autoload 尚未注册而编译失败
 	var zb_lei: GDScript = load("res://scripts/zhang_ben.gd")
-	assert_eq(zb_lei.BANG_CHI_12.size(), 12, "帮吃清单应恰好 12 条")
+	assert_eq(zb_lei.BANG_CHI_12.size(), 10, "批次31：帮吃清单应恰好 10 条（电感受器已撤出）")
 	for bian_hao in zb_lei.BANG_CHI_12:
 		var neng := NengLiKu.zhao(bian_hao)
 		assert_eq(1 if neng != null else 0, 1, "帮吃技能必须注册: " + String(bian_hao))
@@ -28,7 +29,8 @@ func _initialize() -> void:
 	for bian_hao in zb_lei.BANG_CHI_12:
 		if NengLiKu.zhao(bian_hao).shi_zhuan_shu():
 			zhuan_shu_ci += 1
-	assert_eq(zhuan_shu_ci, 10, "帮吃 12 条 = 专属 10 条 + 通用 2 条（电感受器/饥饿耐受）")
+	assert_eq(zhuan_shu_ci, 10, "批次31：帮吃 10 条应全部专属（通用技走三选一）")
+	assert_eq(1 if NengLiKu.zhao(&"dian_gan_shou_qi") != null else 0, 1, "电感受器仍注册在库")
 
 	# ---- 用例 2：磁场护壁吞食升档全流程（装备初始化 → 11 条不升 → 12 条升 2 → 满 3 封顶）----
 	var zb: Node = load("res://scripts/zhang_ben.gd").new()
@@ -83,24 +85,6 @@ func _initialize() -> void:
 	assert_eq(cheng_zhang_ci, 1, "被动到档同样广播")
 	assert_eq(cheng_zhang_dang, 2, "被动到档档位应为 2")
 
-	# ---- 用例 5：双通道共享（饥饿耐受：三选一点 2 次到 3 层，吞 12 条补到满）----
-	var zb4: Node = load("res://scripts/zhang_ben.gd").new()
-	var ji_e: NengLi = NengLiKu.zhao(&"ji_e_nai_shou")
-	zb4.xuan_neng_li(ji_e)
-	zb4.xuan_neng_li(ji_e)
-	assert_eq(zb4.dang_qian_bei_dong_ceng(&"ji_e_nai_shou"), 2, "通用被动三选一点两次到 2 层")
-	assert_eq(int(zb4.bang_chi_tun.get(&"ji_e_nai_shou", -1)), 0, "选卡也初始化计数（幂等不重置）")
-	for i in 12:
-		zb4.ji_tun_chi()
-	assert_eq(zb4.dang_qian_bei_dong_ceng(&"ji_e_nai_shou"), 3, "吞 12 条补到 3 层（共享档位先到先得）")
-	var ke_xuan := NengLiChou.ke_xuan_chi(NengLiKu.tong_yong_chi(), {}, {&"ji_e_nai_shou": 3})
-	var han_ji_e := false
-	for neng in ke_xuan:
-		if neng.bian_hao == &"ji_e_nai_shou":
-			han_ji_e = true
-	assert_eq(1 if han_ji_e else 0, 0, "满层后三选一候选池应排除饥饿耐受")
-	zb4.free()
-
 	# ---- 用例 6：档位数值表（10 条新档键 1/2/3 档的准确值——yu.gd 读取点查的就是这些键）----
 	assert_float(NengLiKu.zhao(&"ci_chang_hu_bi").dang_zhi(&"fu_shu_zhi", 1), 4.0, "磁场拉速 1 档=基础 4 身位/s")
 	assert_float(NengLiKu.zhao(&"ci_chang_hu_bi").dang_zhi(&"fu_shu_zhi", 2), 5.0, "磁场拉速 2 档=5")
@@ -131,19 +115,19 @@ func _initialize() -> void:
 	zb.free()
 	zb3.free()
 
-	# ---- 用例 8：读档恢复（继续游戏：恢复的帮吃被动计数从 0 重攒）----
+	# ---- 用例 8：读档恢复 + 批次31 通用技吞食通道撤除（电感受器升层只能靠三选一）----
 	var zb5: Node = load("res://scripts/zhang_ben.gd").new()
 	var xing_tai := XingTai.new()
 	var ok: bool = zb5.zai_ru_zhong_tu({"yi_xuan": ["dian_gan_shou_qi"],
 			"bei_dong_ceng": {&"dian_gan_shou_qi": 2}}, xing_tai)
 	assert_eq(1 if ok else 0, 1, "读档恢复应成功（最小存档字典）")
 	assert_eq(zb5.dang_qian_bei_dong_ceng(&"dian_gan_shou_qi"), 2, "读档应恢复电感受器 2 层")
-	assert_eq(int(zb5.bang_chi_tun.get(&"dian_gan_shou_qi", -1)), 0, "读档应初始化计数 0（重新攒）")
-	for i in 11:
+	assert_eq(int(zb5.bang_chi_tun.get(&"dian_gan_shou_qi", -1)), -1,
+			"批次31：通用技装备不再初始化吞食计数")
+	for i in 30:
 		zb5.ji_tun_chi()
-	assert_eq(zb5.dang_qian_bei_dong_ceng(&"dian_gan_shou_qi"), 2, "读档后吞 11 条不升层")
-	zb5.ji_tun_chi()
-	assert_eq(zb5.dang_qian_bei_dong_ceng(&"dian_gan_shou_qi"), 3, "读档后吞满 12 条补到 3 层")
+	assert_eq(zb5.dang_qian_bei_dong_ceng(&"dian_gan_shou_qi"), 2,
+			"批次31：通用技吞食不升层（唯一升档渠道=三选一升级项）")
 	zb5.free()
 
 	# ---- 收卷：退出码是唯一门禁语言 ----

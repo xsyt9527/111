@@ -16,5 +16,8 @@ class_name YuZhong
 @export var fan_ying_shi_jian := 0.8  # 反应时间（秒）：被偷袭身体后要懵多久才转头（0 = 立即反应；正面咬嘴不吃这项）
 @export var gong_ji_yu_wang := true  # 攻击欲望：路人鱼设 false，其余鱼主动索敌（策划案 8.5）
 @export var neng_li: NengLi = null  # 鱼种能力：吃掉它后，升级三选一里可能出现（TASK-014）
+@export var qu_yu := -1  # 批次 41：所属海区 pian（0..8 行优先九宫格）；-1 = 全域通用（普通鱼种，只在该海区刷新）
+@export var te_xing := &""  # 批次 41：区域特性（qun_you 群游 / du_ci 毒刺反伤 / re_quan 热泉亲和 / mang_yan 盲眼警觉 / fa_guang 荧光）
+@export var cai_se := Color(1.0, 1.0, 1.0, 1.0)  # 批次 41：体表色调（复用现有图集管线，色调区分区域专属鱼）
 @export var shi_boss := false  # 首领：不参与普通鱼群刷新，被咬到残血才算击败（鲸鲨，TASK-017）
 @export var ying_yang_dang := 1  # 营养档 1/2/3（隐藏营养值系统）：按鱼种最终成体生态位定，1=小型速生 2=中型 3=大型/顶级

@@ -22,7 +22,7 @@ var quan_bu_neng_li: Array[NengLi] = []  # 能力池（用例 1 装载，用例 
 
 
 func _initialize() -> void:
-	# ---- 用例 1：能力池 85 个全过校验（31 通用 + 54 进化专属）----
+	# ---- 用例 1：能力池 84 个全过校验（30 通用 + 54 进化专属）----
 	var neng_wen_jian := DirAccess.get_files_at("res://data/nengli")
 	var neng_shu := 0  # .tres 实际个数（跳过杂项文件）
 	var bian_hao_ji := {}  # 能力 id 查重集合
@@ -35,13 +35,13 @@ func _initialize() -> void:
 		if neng != null:
 			bian_hao_ji[neng.bian_hao] = true
 			quan_bu_neng_li.append(neng)
-	assert_eq(neng_shu, 85, "能力池应恰好 85 个（31 通用/鱼种 + 54 进化专属）")
-	assert_eq(bian_hao_ji.size(), 85, "85 个能力的 bian_hao 应互不重复")
-	# 图标挂载契约（2026-11-17 精简后）：31 个通用能力 + 30 条进化专属主动 = 61 条有图；
+	assert_eq(neng_shu, 94, "能力池应恰好 94 个（30 通用/鱼种 + 54 进化专属 + 批次34 十隐藏技）")
+	assert_eq(bian_hao_ji.size(), 94, "94 个能力的 bian_hao 应互不重复")
+	# 图标挂载契约（2026-11-17 精简后）：30 个通用能力 + 30 条进化专属主动 = 60 条有图；
 	# 30 条进化专属被动的美术尚未交付，暂用纯文字卡面（图标随形态绑定，后续补齐）
 	var you_tu_biao := {
 		&"ruan_lin": true, &"ling_min_wei_qi": true, &"shen_shang_xian": true,
-		&"da_wei_wang": true, &"ji_e_nai_shou": true, &"yin_ni_qi_xi": true,
+		&"da_wei_wang": true, &"yin_ni_qi_xi": true,
 		&"si_lie_chi": true, &"lie_shou_zhi_jue": true, &"bao_shi_lian_suo": true,
 		&"tan_shi_hui_fu": true, &"dian_gan_shou_qi": true, &"ying_lin_fan_ji": true,
 		&"xuan_wo": true,
@@ -71,7 +71,7 @@ func _initialize() -> void:
 			continue
 		tu_biao_shu += 1
 		assert_guo("图标: " + String(neng.bian_hao), "" if neng.tu_biao != null else "缺少 tu_biao")
-	assert_eq(tu_biao_shu, 58, "图标应恰好挂到 58 条（31 通用 + 27 进化专属主动）")
+	assert_eq(tu_biao_shu, 57, "图标应恰好挂到 57 条（30 通用 + 27 进化专属主动）")
 
 	# ---- 用例 2：红测——已知坏数据必须被校验器抓到 ----
 	var huai: NengLi = load("res://tests/huai_neng_li.tres")  # 键合法、数值为负
@@ -129,7 +129,28 @@ func _initialize() -> void:
 			if yu_zhong.neng_li != null:
 				assert_string(String(yu_zhong.neng_li.bian_hao), String(qi_wang),
 						"鱼种 %s 的能力映射应为 %s" % [wen_jian, qi_wang])
-	assert_eq(yu_shu, 8, "鱼种表应恰好 8 行（6 旧种换皮 + 旗鱼/剑鱼）")
+	assert_eq(yu_shu, 22, "鱼种表应恰好 22 行（6 旧种换皮 + 旗鱼/剑鱼 + 大王乌贼 + 批次 41 十二种区域专属鱼 + 批次 47 深渊利维坦）")
+
+	# 批次 41：区域专属鱼契约——qu_yu 落在祖海九宫（0..8）或全域（-1），
+	# 特性键合法（qun_you/du_ci/re_quan/mang_yan/fa_guang），九个海区每区至少一条专属鱼
+	var he_fa_te_xing := {
+		&"qun_you": true, &"du_ci": true, &"re_quan": true,
+		&"mang_yan": true, &"fa_guang": true,
+	}
+	var qu_ji := {}
+	for ku_wen_jian in yu_wen_jian:
+		if not ku_wen_jian.ends_with(".tres"):
+			continue
+		var yz: YuZhong = load("res://data/yuzhong/" + ku_wen_jian)
+		if yz == null or yz.qu_yu < 0:
+			continue
+		assert_guo("区域鱼 %s 的 qu_yu 应在 0..8（实际 %d）" % [ku_wen_jian, yz.qu_yu],
+				"" if yz.qu_yu <= 8 else "qu_yu 越界")
+		if yz.te_xing != &"":
+			assert_eq(1 if he_fa_te_xing.has(yz.te_xing) else 0, 1,
+					"区域鱼 %s 的特性键 %s 应合法" % [ku_wen_jian, yz.te_xing])
+		qu_ji[yz.qu_yu] = true
+	assert_eq(qu_ji.size(), 9, "九个海区每区至少一条专属鱼（批次 41）")
 
 	# Lv.8 高级鱼模板：数值是玩法承诺（游速快 + 反应快 + 分值高），逐项锁死；
 	# 贴图是占位（顶玩家灯笼鱼现成资源），美术后补只换 tie_tu/dong_hua 两行
@@ -160,8 +181,8 @@ func _initialize() -> void:
 			assert_eq(1 if yz.gong_ji_dong_hua.get_frame_texture(&"gong", 0) != null else 0, 1,
 					"鱼种 %s 攻击帧有贴图" % wen_jian)
 	assert_eq(1 if ye_deng.gong_ji_dong_hua == null else 0, 1, "未配攻击帧的鱼种保持 null（回退游动帧）")
-	assert_eq(NengLiKu.quan_bu().size(), 85, "能力总表 85 个（39 主动 + 46 被动：含 54 进化专属）")
-	assert_eq(NengLiKu.tong_yong_chi().size(), 31, "通用池 31 个：专属技永不流入三选一/成就")
+	assert_eq(NengLiKu.quan_bu().size(), 94, "能力总表 94 个（44 主动 + 50 被动：含 54 进化专属 + 批次34 十隐藏技）")
+	assert_eq(NengLiKu.tong_yong_chi().size(), 30, "通用池 30 个：专属技与隐藏技永不流入三选一/成就")
 	var zhu_dong_shu := 0
 	var bei_dong_shu := 0
 	var zhuan_shu_shu := 0
@@ -172,8 +193,8 @@ func _initialize() -> void:
 			bei_dong_shu += 1
 		if neng.shi_zhuan_shu():
 			zhuan_shu_shu += 1
-	assert_eq(zhu_dong_shu, 39, "主动能力 39 个（12 通用 + 27 专属）")
-	assert_eq(bei_dong_shu, 46, "被动能力 46 个（19 通用 + 27 专属）")
+	assert_eq(zhu_dong_shu, 44, "主动能力 44 个（12 通用 + 27 专属 + 批次34 五隐藏主动）")
+	assert_eq(bei_dong_shu, 50, "被动能力 50 个（18 通用 + 27 专属 + 批次34 五隐藏被动）")
 	assert_eq(zhuan_shu_shu, 54, "进化专属能力 54 条（9 鱼种 × 3 分支 × 2）")
 
 	# ---- 用例 4：三选一算法（注入固定种子，可复现；档位版规则）----
@@ -181,7 +202,7 @@ func _initialize() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261030
 	var quan_bu: Array[NengLi] = NengLiChou.ke_xuan_chi(quan_bu_neng_li, {}, {})
-	assert_eq(quan_bu.size(), 31, "无装备时候选池 31 个（12 主动 + 19 被动；54 专属被过滤）")
+	assert_eq(quan_bu.size(), 30, "无装备时候选池 30 个（12 主动 + 18 被动；54 专属被过滤）")
 	# 进化专属：带归属形态、永不进三选一（P0 6 条 + G T1 24 条 + H 系列 36 条）
 	var zhuan_shu_id := [&"tai_sui_ge_rou", &"ning_jiao_tan_fu", &"qiang_suan_pen_tu",
 			&"ji_yin_she_lu", &"chao_ya_shui_dao", &"xie_ya_ji_dong",
@@ -222,11 +243,11 @@ func _initialize() -> void:
 			assert_eq(1 if zhuan.suoshu_xing_tai != &"" else 0, 1, "专属归属不能为空: " + String(id))
 			var qi_wang := 3 if bang_chi_10.has(id) else 1
 			assert_eq(zhuan.zui_da_dang, qi_wang, "专属技档位（帮吃 10 条可升 3 档，其余单档）: " + String(id))
-	assert_eq(quan_bu.size(), 31, "专属技不参与三选一（候选池不因专属 54 条而变大）")
+	assert_eq(quan_bu.size(), 30, "专属技不参与三选一（候选池不因专属 54 条而变大）")
 	# 满档排除：放电麻痹 1 档即满——装上就从候选池消失
 	var fang_dian := _zhao_neng(&"fang_dian_ma_bi")
 	var ke_xuan := NengLiChou.ke_xuan_chi(quan_bu, {&"fang_dian_ma_bi": 1}, {})
-	assert_eq(ke_xuan.size(), 30, "装满档主动（放电 1/1 档）后候选池剩 30")
+	assert_eq(ke_xuan.size(), 29, "装满档主动（放电 1/1 档）后候选池剩 29")
 	var han_dian := false
 	for neng in ke_xuan:
 		if neng.bian_hao == &"fang_dian_ma_bi":
@@ -234,20 +255,20 @@ func _initialize() -> void:
 	assert_eq(1 if han_dian else 0, 0, "候选池不应包含满档主动")
 	# 升档保留：漩涡 3 档上限——1 档未满仍在候选池，抽中即升档（不再简单排除）
 	var ke_sheng := NengLiChou.ke_xuan_chi(quan_bu, {&"xuan_wo": 1}, {})
-	assert_eq(ke_sheng.size(), 31, "装未满档主动（漩涡 1/3 档）不再排除：候选池仍 31 个")
+	assert_eq(ke_sheng.size(), 30, "装未满档主动（漩涡 1/3 档）不再排除：候选池仍 30 个")
 	var han_wo := false
 	for neng in ke_sheng:
 		if neng.bian_hao == &"xuan_wo":
 			han_wo = true
 	assert_eq(1 if han_wo else 0, 1, "未满档主动应留在候选池（可升档）")
-	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {&"xuan_wo": 3}, {}).size(), 30, "漩涡 3/3 满档：升无可升被排除")
+	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {&"xuan_wo": 3}, {}).size(), 29, "漩涡 3/3 满档：升无可升被排除")
 	# 被动层门：毒棘满层排除，未满层保留
-	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {}, {&"du_ji_hu_ti": 3}).size(), 30, "毒棘 3/3 满层：候选池剩 30")
-	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {}, {&"du_ji_hu_ti": 2}).size(), 31, "毒棘 2/3 未满层：仍在候选池可叠层")
+	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {}, {&"du_ji_hu_ti": 3}).size(), 29, "毒棘 3/3 满层：候选池剩 29")
+	assert_eq(NengLiChou.ke_xuan_chi(quan_bu, {}, {&"du_ji_hu_ti": 2}).size(), 30, "毒棘 2/3 未满层：仍在候选池可叠层")
 	# 3 个旧主动 1 档即满：装满只排除这 3 个——新主动还能入槽、被动还能叠层
 	var quan_zhuang_chi := NengLiChou.ke_xuan_chi(quan_bu,
 			{&"fang_dian_ma_bi": 1, &"ji_su_tu_jin": 1, &"qian_fu_tu_xi": 1}, {})
-	assert_eq(quan_zhuang_chi.size(), 28, "3 旧主动全满档：剩 28（9 新主动 + 19 被动，三选一不枯竭）")
+	assert_eq(quan_zhuang_chi.size(), 27, "3 旧主动全满档：剩 27（9 新主动 + 18 被动，三选一不枯竭）")
 	assert_eq(NengLiChou.chou_san_zhang(quan_zhuang_chi, &"", false, rng).size(), 3, "28 个候选时抽牌给满 3 张")
 
 	# 200 轮：恰 3 张、互不重复、每张都露过面
@@ -264,9 +285,9 @@ func _initialize() -> void:
 		if ben_lun.size() != 3:
 			wei_gui += 1
 	assert_eq(wei_gui, 0, "200 轮抽样每轮应恰 3 张且互不重复")
-	assert_eq(chu_xian.size(), 31, "200 轮后每个能力都该出现过（随机性覆盖）")
+	assert_eq(chu_xian.size(), 30, "200 轮后每个能力都该出现过（随机性覆盖）")
 
-	# 强制包含：31 个通用 id 逐个测
+	# 强制包含：30 个通用 id 逐个测
 	for neng in quan_bu:
 		var san := NengLiChou.chou_san_zhang(quan_bu, neng.bian_hao, true, rng)
 		var zhao_dao := false
@@ -636,7 +657,7 @@ func _initialize() -> void:
 	for neng in NengLiKu.ZHU_DONG:
 		if not TeXiaoKu.JI_NENG_KU.has(neng.bian_hao):
 			wei_zhu_ce.append(String(neng.bian_hao))
-	assert_eq(wei_zhu_ce.size(), 0, "39 个主动技都应有 v2 特效键，缺: %s" % ", ".join(wei_zhu_ce))
+	assert_eq(wei_zhu_ce.size(), 0, "%d 个主动技都应有 v2 特效键，缺: %s" % [NengLiKu.ZHU_DONG.size(), ", ".join(wei_zhu_ce)])
 
 	# 被动专属特效全覆盖（TASK-032）：所有「有可见触发点」的被动 id 都要在 BEI_DONG_KU 登记，
 	# 图鉴预览表的每个借用键都必须在资源表里——漏登记 = 被动触发时静默无表现
@@ -724,8 +745,9 @@ func jiao_yan_yu_zhong(yu_zhong: YuZhong) -> String:
 		return "游动动画至少 4 帧"
 	if yu_zhong.dong_hua.get_frame_texture(&"you", 0) == null:
 		return "游动动画首帧贴图为空"
-	if yu_zhong.dengji < 1 or yu_zhong.dengji > 10:
-		return "等级应在 1~10"
+	# 批次 47：boss 鱼种等级上限放宽到 12（乌贼 10 压线、利维坦 12——等级表意「解锁层级」非玩家等级）
+	if yu_zhong.dengji < 1 or yu_zhong.dengji > (12 if yu_zhong.shi_boss else 10):
+		return "等级应在 1~10（boss 上限 12）"
 	if yu_zhong.fenzhi < 1:
 		return "分值应 ≥1"
 	if yu_zhong.zui_ba <= 0.0:

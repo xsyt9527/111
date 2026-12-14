@@ -3,6 +3,7 @@ class_name YouErQiPao
 # 诱饵气泡：主动「诱饵气泡」吐出的常驻目标。
 # 本体只负责“活着、漂着、被咬破时演出”；吸引谁、谁去咬，由 YuNpc 的目标选择负责。
 const TE_XIAO := preload("res://scripts/te_xiao.gd")
+const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # 批次31：范围类固定伤害倍率入口
 const PIAO_SU := 8.0  # 上浮速度（像素/秒）：让气泡看起来是“活的”
 const PIAO_BAN_JING := 7.0  # 气泡半径（世界像素）
 
@@ -71,14 +72,18 @@ func bei_yao(yu) -> void:
 	if _po_le:
 		return
 	_po_le = true
-	# v2 金色气泡破裂：小尺寸固定，缺资源回退旧泡
-	if TeXiaoKu.bo_ming(&"jn_you_er", get_parent(), global_position, 70.0) == null:
-		TE_XIAO.you_er_qi_pao(get_parent(), global_position)
+	# v2 金色气泡破裂：小尺寸固定（批次 11：旧像素泡回退退役，全走新库）
+	TeXiaoKu.bo_ming(&"jn_you_er", get_parent(), global_position, 70.0)
 	if huan_ying_zhu != null and is_instance_valid(huan_ying_zhu) \
 			and huan_ying_zhu.has_method("_kong_que_ying_bei_yao"):
 		huan_ying_zhu._kong_que_ying_bei_yao(yu, huan_ying_du, huan_ying_diao_rou)
-	elif zha_yun and yu != null and is_instance_valid(yu) and yu.has_method("jia_du_yun"):
-		yu.jia_du_yun(ZhangBen.KONG_ZHI_SHANG_XIAN)
+	else:
+		# 批次31：范围类固定伤害——咬破气泡的鱼吃「体型上限×0.2」直伤（无视敌人大小，boss 一样吃满）。
+		# 幻影不算气泡：走上面真身统一结算，不在这里算；到期自爆（yu=null）也不算
+		if yu != null and is_instance_valid(yu) and yu.has_method("shou_zhi_jie_shang"):
+			yu.shou_zhi_jie_shang(ZhangBen.ti_xing_shang_xian() * SHU_ZHI.KONG_FAN_GU_DING_SHANG_HAI_BEI)
+		if zha_yun and yu != null and is_instance_valid(yu) and yu.has_method("jia_du_yun"):
+			yu.jia_du_yun(ZhangBen.KONG_ZHI_SHANG_XIAN)
 	queue_free()
 
 

@@ -15,9 +15,15 @@ func _ready() -> void:
 	YinXiang.bo_bgm()  # 启动第一站就开始放：之后所有场景无缝续曲
 	_shua_xin()
 	fan_hui.pressed.connect(_on_fan_hui_pressed)
-	if OS.is_debug_build() or OS.has_feature("ce_shi_ban"):  # 调试按钮：编辑器 + 测试版导出包
-		# 只在编辑器构建暴露调试按钮；导出包不出现
+	if _ce_shi_mo_shi():  # 批次 65：只在明确测试模式露出（原 debug 构建全显，编辑器跑就出现，太显眼）
 		_jian_diao_shi_an_niu()
+
+
+func _ce_shi_mo_shi() -> bool:
+	# 批次 65：明确测试模式 = 环境变量 CE_SHI_BAN=1 或 user args 含 --ce-shi-ban（与 neng_li_ui/shang_dian 同口径）
+	if OS.get_environment("CE_SHI_BAN") == "1":
+		return true
+	return OS.get_cmdline_user_args().has("--ce-shi-ban")
 
 
 func _shua_xin() -> void:

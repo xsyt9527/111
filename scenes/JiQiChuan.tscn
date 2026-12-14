@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ji_qi_chuan.gd" id="1_jiqichuan"]
-[ext_resource type="SpriteFrames" path="res://data/donghua/ji_qi_chuan_4zhen.tres" id="2_chuanti_frames"]
-[ext_resource type="SpriteFrames" path="res://data/donghua/chuan_zhao_4zhen.tres" id="4_zhaoti_frames"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/ji_qi_chuan_yu_cha.tres" id="2_chuanti_frames"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ruodian"]
 radius = 60.0
@@ -15,11 +14,7 @@ script = ExtResource("1_jiqichuan")
 
 [node name="ChuanTi" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("2_chuanti_frames")
-autoplay = "dong"
-
-[node name="ZhaoTi" type="AnimatedSprite2D" parent="."]
-visible = false
-sprite_frames = ExtResource("4_zhaoti_frames")
+autoplay = "dai_ji"
 
 [node name="SheDingQu" type="Area2D" parent="."]
 collision_layer = 2

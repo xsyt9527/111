@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== gui_huo boss 探针 开始 ===
+suoshu_xing_tai=you_ming_yin_lu_deng
+施放返回=true 冷却剩余=20.00
+施放后立即 has_meta=true 条目=1 [火有效=true 火位=(600.0, 400.0) 目标有效=true 目标位=(750.0, 400.0) 目标si_le=false] 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.10 has_meta=true 条目=1 [火有效=true 火位=(632.4902, 400.0) 目标有效=true 目标位=(750.0, 400.0) 目标si_le=false] 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.20 has_meta=true 条目=1 [火有效=true 火位=(664.9805, 400.0) 目标有效=true 目标位=(750.0, 400.0) 目标si_le=false] 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.30 has_meta=true 条目=1 [火有效=true 火位=(697.4707, 400.0) 目标有效=true 目标位=(750.0, 400.0) 目标si_le=false] 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.40 has_meta=true 条目=1 [火有效=true 火位=(729.9609, 400.0) 目标有效=true 目标位=(750.0, 400.0) 目标si_le=false] 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.50 has_meta=false 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.65 has_meta=false 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+t+0.80 has_meta=false 玩家位=(600.0, 400.0) boss位=(750.0, 400.0) si_le=false tixing=800.0
+=== gui_huo boss 探针 结束 ===

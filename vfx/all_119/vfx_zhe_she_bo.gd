@@ -33,7 +33,7 @@ static func bo_fang(parent: Node, wei: Vector2, ban_jing: float, se: Color, pixe
 	cai.set_shader_parameter(&"qiang_du", 0.0)
 	cai.set_shader_parameter(&"ban_jing", QI_SHI_BAN_JING)
 	bo.material = cai
-	bo.z_index = 30  # 盖过特效（5）和鱼（0），只折射世界与特效，不碰 HUD（HUD 在 CanvasLayer 上）
+	bo.z_index = 30  # 罩住整个世界（鱼与技能特效同层 z=0）：折射波是全屏演出，只折射世界与特效，不碰 HUD（HUD 在 CanvasLayer 上）
 	parent.add_child(bo)
 	return bo
 

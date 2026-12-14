@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: YinXiang: 未知音效名 mei_you_zhe_ge_yin
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] fang (res://scripts/yin_xiang.gd:99)
+       [1] _ready (res://tests/ce_panding.gd:38)
+FAIL: 血量归零即死亡（账本广播 si_wang）（期望 1，实际 0）
+Results: 1465 passed, 1 failed

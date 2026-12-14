@@ -33,6 +33,7 @@ extends CanvasLayer
 var dang_qian_san_zhang: Array[JinHua] = []  # 本次展示的 3 条分支（按钮回调按序号对应）
 
 @onready var shao_hou: Button = $ShaoHou  # 「稍后再选」：暂缓不打断战斗（策划案 v0.18 8.6）
+@onready var sui_ji_an_niu: Button = $SuiJiJinHuaAnNiu  # 批次69：随机进化入口（与升级弹窗共享每局 1 次）
 @onready var yan_chu_dingshi: Timer = $YanChuDingshi  # 进化演出计时：结束才让升级三选一补弹
 
 
@@ -46,7 +47,9 @@ func _ready() -> void:
 	for i in ming_cheng.size():
 		ming_cheng[i].pressed.connect(_on_fen_zhi_dian.bind(i))
 	shao_hou.pressed.connect(_on_shao_hou)
+	sui_ji_an_niu.pressed.connect(_on_sui_ji_dian)  # 批次69：面板内随机进化
 	yan_chu_dingshi.timeout.connect(_on_yan_chu_jie_shu)
+	_geng_xin_sui_ji_an_niu()  # 批次69：开场面刷新随机进化入口状态
 	# 继续游戏：账本可能已经是 Lv.6 且还没进化 → 进场景补弹一次（已暂缓则不自动打断）
 	if ZhangBen.ke_yi_jin_hua() and not ZhangBen.jin_hua_zan_huan:
 		_kai_shi.call_deferred()
@@ -97,6 +100,35 @@ func _kai_shi() -> void:
 	get_tree().paused = true  # 引擎级暂停：玩家/鱼群/Timer 全停
 	visible = true
 	YinXiang.fang(&"tan_chuang")  # 与升级三选一共用弹窗音
+	_geng_xin_sui_ji_an_niu()  # 批次69：每次打开刷新随机进化入口（次数可能已被升级弹窗用掉）
+
+
+func _geng_xin_sui_ji_an_niu() -> void:
+	# 批次69：随机进化入口状态——剩余次数从升级三选一弹窗读（同一计数同一收口）；
+	# 测试/独立场景找不到 NengLiDanChuang 兄弟时直接藏（真局里两者永远同在 Main 下）
+	var dan = get_parent().get_node_or_null("NengLiDanChuang") \
+			if get_parent() != null else null
+	if dan == null or not dan.has_method("sui_ji_jin_hua_jie_suan"):
+		sui_ji_an_niu.visible = false
+		return
+	sui_ji_an_niu.visible = true
+	var sheng_yu: int = dan.sui_ji_sheng_yu()
+	sui_ji_an_niu.text = "随机进化 · 赌一把（剩 %d 次）" % maxi(sheng_yu, 0)
+	sui_ji_an_niu.disabled = sheng_yu <= 0
+
+
+func _on_sui_ji_dian() -> void:
+	# 批次69：面板内随机进化——点它 = 与升级 3 选 1 弹窗共享同一计数与结算
+	# （NengLiDanChuang.sui_ji_jin_hua_jie_suan：扣次数 → 随机形态 + 随机双技 → 演出解冻）
+	# 结算里已先解冻再入账：本面板随后收起即可，不走 YanChuDingshi（演出由弹窗收口）
+	var dan = get_parent().get_node_or_null("NengLiDanChuang") \
+			if get_parent() != null else null
+	if dan == null or not dan.has_method("sui_ji_jin_hua_jie_suan"):
+		return
+	if dan.sui_ji_jin_hua_jie_suan():
+		visible = false  # 随机三件套接管：收起进化面板（不置暂缓——形态已入账）
+		dang_qian_san_zhang = []
+		YinXiang.fang(&"an_niu")
 
 
 func _on_shao_hou() -> void:

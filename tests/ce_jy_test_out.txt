@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CE_JING_YING_CHAO OK=1（共 499 断言，失败 0）
+Results: 499/499 断言通过（区域精英巢：巢配置/强化参数/掉落冷却/同区唯一/旧档兼容/成就发放/渲染徽标/精英显眼与光环）

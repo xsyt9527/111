@@ -48,34 +48,40 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Chuan" type="Button" parent="FenLei"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(160, 46)
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "抓鱼船"
 
 [node name="Yu" type="Button" parent="FenLei"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(160, 46)
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "鱼"
 
 [node name="JinHua" type="Button" parent="FenLei"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(160, 46)
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "进化"
 
 [node name="ZhuDong" type="Button" parent="FenLei"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(160, 46)
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "主动技能"
 
 [node name="BeiDong" type="Button" parent="FenLei"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(160, 46)
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "被动"
+
+[node name="YiWu" type="Button" parent="FenLei"]
+custom_minimum_size = Vector2(160, 46)
+theme_override_font_sizes/font_size = 22
+toggle_mode = true
+text = "深海异物"
 
 [node name="GunDong" type="ScrollContainer" parent="."]
 offset_left = 60.0

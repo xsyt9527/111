@@ -19,10 +19,14 @@ var yu: Yu  # 玩家：全局只造一个，用例间靠账本复位 + meta 清�
 
 func _ready() -> void:
 	var shu := get_tree()
-	# 关掉账本饥饿时钟：本测试要精确断言体型数值，不能被每秒 −0.6 掺进来
+	# 等场景 setup 彻底完成再跑用例：批次 11 特效层节点挂到 gen.get_parent()（场景外层），
+	# 同步跑会撞 "Parent node is busy setting up children"（add_child 失败→bo_ming 返回
+	# null→释放被拒），且墙钟 CD 抖动会让失败集漂移（2026-12-02 实测 10 条红）
+	await get_tree().process_frame
+	# 关掉账本局内时钟：本测试要精确断言体型数值，不能被 _process 掺进来
 	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED
-	# 隔离成就永久解锁：真实存档里的通用技能会改变受伤/速度等倍率，污染精确断言
-	CunDang.yong_jiu_neng_li.clear()
+	# 隔离成就商店买断：真实存档的买断形态会改变可选集，本段只认鲸鲨分支，直接清表
+	CunDang.yong_jiu_xing_tai.clear()
 	_ce_shu_ju()
 	_ce_jin_hua_cao()
 	# 构造玩家（契约第 8 节）：先设鲸鲨基础形态与 Lv.6，再进树让 _ready 应用形态数值
@@ -34,6 +38,13 @@ func _ready() -> void:
 	add_child(yu)
 	yu.zi_dong_yao_ji = false  # 关掉自动咬击：靶鱼要按用例布置，不能被顺手咬死
 	yu.scale = yu._ti_xing_vector()
+	# 批次 15 遗留修复：专属大招范围豁免通用封顶（用户定体长 ×4），普通技能不波及
+	assert_jin(yu.fan_wei_xiu_zheng(6.0 * yu._shen_wei(), 0.5, yu.ZHUAN_SHU_SHANG_BEI),
+			minf(6.0 * yu._shen_wei(), 4.0 * yu.ti_chang()),
+			"批次15遗留修复：专属大招上限体长 ×4（6 身位设计不再被 1.5 体长误杀）")
+	assert_jin(yu.fan_wei_xiu_zheng(6.0 * yu._shen_wei(), 0.5),
+			minf(6.0 * yu._shen_wei(), 1.5 * yu.ti_chang()),
+			"普通技能维持批次 5 封顶 1.5 体长（专属豁免不波及）")
 	_ce_xing_tai_bu_pi_pei()
 	_ce_kun_tun()
 	_ce_xuan_wo()
@@ -161,10 +172,12 @@ func _ce_kun_tun() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 0, "鲲吞天地：无目标空放返回 false")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"kun_tun_tian_di"), 0.0), 1, "空放不扣冷却")
 	var sw: float = yu._shen_wei()
-	var ke_chi := _zao_npc(5.0, yu.position + Vector2(sw * 4.0, 0.0))
+	# 专属上限体长 ×4：范围按 clamp 后实际值摆位（6 身位设计超出 4 体长时被夹到 4）
+	var kun_ban: float = yu.fan_wei_xiu_zheng(6.0 * sw, 0.5, yu.ZHUAN_SHU_SHANG_BEI)
+	var ke_chi := _zao_npc(5.0, yu.position + Vector2(kun_ban * 0.75, 0.0))
 	var jin_kou := _zao_npc(3.0, yu.position + Vector2(sw * 0.5, 0.0))
-	var da_yu := _zao_npc(9.0, yu.position + Vector2(sw * 3.0, 60.0))
-	var yuan_yu := _zao_npc(5.0, yu.position + Vector2(sw * 8.0, 0.0))
+	var da_yu := _zao_npc(9.0, yu.position + Vector2(kun_ban * 0.75, 60.0))
+	var yuan_yu := _zao_npc(5.0, yu.position + Vector2(kun_ban * 1.5, 0.0))
 	var boss := _zao_npc(3.0, yu.position + Vector2(sw * 2.0, 80.0), YU_ZHONG_FEN_YU)
 	assert_eq(1 if boss.shi_boss else 0, 1, "夹具：首领鲸鲨标记生效")
 	var boss_qian: Vector2 = boss.global_position
@@ -188,7 +201,7 @@ func _ce_kun_tun() -> void:
 	assert_eq(1 if ju_1 < ju_0 else 0, 1, "4 身位内的目标被拉向玩家")
 	# 非目标：体型 >7 / 6 身位外 / 首领
 	assert_eq(_xiang_deng(da_yu.global_position.x, da_qian.x), 1, "体型 9 的鱼不被鲲吞锁定")
-	assert_eq(_xiang_deng(yuan_yu.global_position.x, yuan_qian.x), 1, "6 身位外的鱼不被锁定")
+	assert_eq(_xiang_deng(yuan_yu.global_position.x, yuan_qian.x), 1, "吸水半径外的鱼不被锁定")
 	assert_eq(_xiang_deng(boss.global_position.x, boss_qian.x), 1, "首领不被鲲吞拉拽")
 	assert_eq(1 if boss.si_le else 0, 0, "首领不会被整吞")
 	# 再 0.5 秒：被拉到嘴边后整吞
@@ -209,8 +222,10 @@ func _ce_xuan_wo() -> void:
 		return
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 0, "深渊漩涡：无目标空放返回 false")
 	var sw: float = yu._shen_wei()
-	var npc := _zao_npc(8.0, yu.position + Vector2(sw * 5.0, 0.0))
-	var boss := _zao_npc(10.0, yu.position + Vector2(-sw * 6.0, 0.0), YU_ZHONG_FEN_YU)
+	# 专属上限体长 ×4：范围按 clamp 后实际值摆位（8 身位设计超出 4 体长时被夹到 4）
+	var xuan_ban: float = yu.fan_wei_xiu_zheng(8.0 * sw, 0.5, yu.ZHUAN_SHU_SHANG_BEI)
+	var npc := _zao_npc(8.0, yu.position + Vector2(xuan_ban * 0.6, 0.0))
+	var boss := _zao_npc(10.0, yu.position + Vector2(-xuan_ban * 0.75, 0.0), YU_ZHONG_FEN_YU)
 	var npc_ju_0: float = yu.global_position.distance_to(npc.global_position)
 	var boss_ju_0: float = yu.global_position.distance_to(boss.global_position)
 	var npc_wei_0: Vector2 = npc.global_position
@@ -218,7 +233,7 @@ func _ce_xuan_wo() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 1, "深渊漩涡释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"shen_yuan_xuan_wo"), 24.0), 1, "深渊漩涡冷却写入 24 秒")
 	assert_eq(_xiang_deng(float(yu.get_meta(FEN_YU.META_XUAN_WO_SHENG_YU, 0.0)), 5.0), 1, "漩涡持续 5 秒")
-	# 1 秒：5 身位 → 4 身位（1 身位/秒）。批次 4 起量「位移量」而非「中心距缩短」：
+	# 1 秒：半径内普通鱼被拉近 1 身位/秒。批次 4 起量「位移量」而非「中心距缩短」：
 	# 拉拽落点是嘴尖（不过中心），撕肉缩放还会带来亚像素偏移，中心距天然带几何尾差
 	ZHUAN_SHU.geng_xin(yu, 1.0)
 	assert_eq(_xiang_deng(float(yu.get_meta(FEN_YU.META_XUAN_WO_SHENG_YU, 0.0)), 4.0), 1, "漩涡窗口倒数")

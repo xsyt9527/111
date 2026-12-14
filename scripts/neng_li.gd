@@ -34,6 +34,8 @@ enum LeiXing { ZHU_DONG, BEI_DONG }  # 主动 / 被动
 @export var ke_xuan_wei := false  # true = 脱手选位技：按下先进瞄准态（世界时停，摇杆拖落点），松手才放
 # ---- 大招演出（批次 F，2026-11-27）----
 @export var yan_chu_shi_chang := 1.0  # 专属技出手后的慢放恢复时长（秒）：时间流速爬回正常 + 灰屏退净；只对非脱手专属技生效
+# ---- 隐藏技（批次 34，2026-12-04）----
+@export var jin_dui_sui_ji := false  # 隐藏技：仅「随机进化」按钮可达；注册进池但常规抽取/兑换路径全过滤
 
 
 func shi_zhu_dong() -> bool:

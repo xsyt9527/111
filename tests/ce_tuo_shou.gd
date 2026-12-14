@@ -11,6 +11,10 @@ var failed := 0
 
 
 func _ready() -> void:
+	# 批次61：皮肤序列条接线后，穿皮肤的存档会真换贴图，体型归一化因子随皮肤
+	# 内容宽变化 → 投掷初速度这类精确数值断言会飘。本冒烟按默认外观口径跑：
+	# 进门固定回默认皮肤（皮肤专属行为由 ce_shang_dian_kuo_pin_chang_jing 专测）
+	CunDang.dang_qian_pi_fu = &""
 	await _pao()
 	print("Results: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

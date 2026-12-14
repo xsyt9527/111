@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/wen_an_yi_zhi_test.gd" id="1_wen_an_yi_zhi"]
+
+[node name="WenAnYiZhiTest" type="Node2D"]
+script = ExtResource("1_wen_an_yi_zhi")

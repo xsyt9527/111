@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="YuZhong" load_steps=4 format=3]
+
+[ext_resource type="Script" uid="uid://coi0pm6q5sdc" path="res://scripts/yu_zhong.gd" id="1_yu_zhong"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/he_xin_xun_you_yu.png" id="2_tie_tu"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/he_xin_xun_you_yu_6zhen.tres" id="9_dong_hua"]
+
+[resource]
+script = ExtResource("1_yu_zhong")
+bian_hao = &"he_xin_xun_you_yu"
+ming_zi = "核心巡游鱼"
+ying_yang_dang = 2
+dengji = 4
+fan_ying_shi_jian = 0.7
+fenzhi = 6
+sudu_fanwei = Vector2(130, 170)
+tie_tu = ExtResource("2_tie_tu")
+dong_hua = ExtResource("9_dong_hua")
+qu_yu = 4

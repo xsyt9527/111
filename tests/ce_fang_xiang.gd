@@ -27,7 +27,7 @@ func _dui(a: bool, ming: String) -> void:
 
 
 func _zhao_fx(key: StringName) -> Node2D:
-	# 场上最新一条、没在收场的 key 特效
+	# 场上最新一条、没在收场的 key 特效（新库 PixelVfxNode / 旧 v2 逐帧动画节点都认）
 	var zhao: Node2D = null
 	for jie in get_tree().get_nodes_in_group(TeXiaoKu.ZU_V2):
 		if not is_instance_valid(jie) or jie.is_queued_for_deletion():
@@ -51,11 +51,22 @@ func _shu_fx(key: StringName) -> int:
 	return shu
 
 
+func _shi_xun_huan_pian(fx: Node) -> bool:
+	# 批次27：新库 PixelVfxNode 看 loop 属性；v2 逐帧贴图节点看 sprite_frames 里 bao 动画的循环
+	if fx is PixelVfxNode:
+		return bool(fx.get("loop"))
+	var dong: AnimatedSprite2D = fx as AnimatedSprite2D
+	return dong != null and dong.sprite_frames != null \
+			and dong.sprite_frames.has_animation(&"bao") and dong.sprite_frames.get_animation_loop(&"bao")
+
+
 func _qing_fx() -> void:
 	# 清场：把所有技能特效直接删掉，下一用例不会被上一发的节点干扰
 	for jie in get_tree().get_nodes_in_group(TeXiaoKu.ZU_V2):
 		if is_instance_valid(jie) and not jie.is_queued_for_deletion() and jie.has_meta(&"texiao_key"):
 			jie.queue_free()
+	# 批次 11：统一内置 CD——本文件测的是接线/朝向/跟随/填充，不是 CD；每个用例前清掉预热
+	TeXiaoKu._quan_ju_cd.clear()
 	await get_tree().process_frame
 
 
@@ -86,7 +97,7 @@ func _ready() -> void:
 	chang = load("res://scenes/LianXiChang.tscn").instantiate()
 	add_child(chang)
 	for i in 20:
-		await get_tree().process_frame  # 等 Main/稻草人/面板就绪
+		await get_tree().process_frame  # 等 Main/面板就绪
 	# 夹具：切到北冥巨鲲（长吻 rig）。嘴尖明显偏离鱼身中心，否则「起点=嘴尖」是句空话
 	chang._dian_ji_neng(chang._zhao_neng(&"kun_tun_tian_di"))
 	yu = chang._yu
@@ -116,14 +127,14 @@ func _ready() -> void:
 		yu._shi_fang_chong_zhuang(chang_mao)
 		_dui(absf(wrapf(yu.dang_qian_jiao - fang.angle(), -PI, PI)) < 0.001,
 				"#19 长矛穿刺/" + ming + "：朝向 = 摇杆方向")
-		_dui_fx(_zhao_fx(&"jn_chang_mao"), fang.angle(), yu.zui_jian_dian(), "#19 长矛穿刺/" + ming)
+		_dui_fx(_zhao_fx(&"jn_chang_mao_chuan_ci"), fang.angle(), yu.zui_jian_dian(), "#19 长矛穿刺/" + ming)
 		yu.fang_xiang = Vector2.ZERO
 		yu._qu_xiao_shi_fang()
 
 		await _qing_fx()
 		yu.fang_xiang = fang
 		yu._shi_fang_chong_zhuang(yu_lei)
-		_dui_fx(_zhao_fx(&"jn_yu_lei"), fang.angle(), yu.zui_jian_dian(), "#22 鱼雷冲刺/" + ming)
+		_dui_fx(_zhao_fx(&"jn_yu_lei_chong_ci"), fang.angle(), yu.zui_jian_dian(), "#22 鱼雷冲刺/" + ming)
 		yu.fang_xiang = Vector2.ZERO
 		yu._qu_xiao_shi_fang()
 
@@ -131,7 +142,7 @@ func _ready() -> void:
 		yu.fang_xiang = fang
 		yu._shi_fang_qiang_suan_pen_tu(qiang_suan, 1)
 		# 批次 4（用户反馈 #9）：酸柱真从嘴尖吐出来——起点贴嘴尖，不再隔空
-		_dui_fx(_zhao_fx(&"qiang_suan"), fang.angle(), yu.zui_jian_dian(), "#6 强酸喷吐/" + ming)
+		_dui_fx(_zhao_fx(&"jn_qiang_suan_pen_tu"), fang.angle(), yu.zui_jian_dian(), "#6 强酸喷吐/" + ming)
 		yu.fang_xiang = Vector2.ZERO
 
 	# ---- #5 幽灵齐射（批次 4 拖动版）：无表现层直放落点在前方 4 身位，
@@ -164,7 +175,7 @@ func _ready() -> void:
 			_dui(absf(wrapf(float(dan["jiao"]) - (qi_wang_dian - qi).angle(), -PI, PI)) < 0.001,
 					"#5 幽灵齐射/" + ming + "：第 %d 发弹道角 = 嘴尖→落点" % idx)
 			yu._bao_you_ling_dan(dan)
-			_dui_fx(_zhao_fx(&"you_ling"), float(dan["jiao"]), Vector2(dan["dian"]),
+			_dui_fx(_zhao_fx(&"jn_you_ling_qi_she"), float(dan["jiao"]), Vector2(dan["dian"]),
 					"#5 幽灵齐射/" + ming + "（弹道角 %.2f）" % float(dan["jiao"]))
 			idx -= 1
 	yu._you_ling_dan.clear()
@@ -183,7 +194,7 @@ func _ready() -> void:
 		var fang_cheng: bool = yu._shi_fang_shi_hua(shi_hua, 1)
 		yu.fang_xiang = Vector2.ZERO
 		_dui(fang_cheng, "#10a 石化之瞳/" + ming + "：扇形内有目标，释放成功")
-		var tong := _zhao_fx(&"shi_hua_tong")
+		var tong := _zhao_fx(&"jn_shi_hua_zhi_tong")
 		_dui_fx(tong, fang.angle(), yu.global_position, "#10a 石化之瞳前摇/" + ming)
 		# 前摇 0.6 秒里站桩但朝向跟手：拧到另一个角，瞳光要跟着转
 		var ning := fang.angle() + 0.7
@@ -223,18 +234,77 @@ func _ready() -> void:
 	if is_instance_valid(ba):
 		ba.queue_free()
 		ba = null
+
+	# ---- #23b 批次 8 跟随（2026-12-01）：鲸鲨三形态专属技特效贴着玩家走 ----
+	# 北冥巨鲲：鲲吞天地蓄力光 gen_sui 贴身（出生点=鱼身中心，偏移恒零，翻身不错位）
+	await _qing_fx()
+	ba = _zao_npc(3.0, yu.global_position + Vector2(sw * 2.0, 0.0))
+	var qian_cheng: bool = FEN_YU._shi_fang_kun_tun(yu, kun, 1)
+	_dui(qian_cheng, "#23b 鲲吞天地：附近有可吞的鱼，蓄力释放成功")
+	var qian_guang := _zhao_fx(&"jn_kun_tun_tian_di")  # 批次27：本体层换序列帧贴图键
+	_dui(qian_guang != null, "#23b 鲲吞天地：蓄力光特效存在")
+	yu.global_position += Vector2(120.0, 60.0)
+	await get_tree().process_frame
+	await get_tree().process_frame  # gen_sui 包壳每帧 _process 贴目标
+	_dui(qian_guang != null and is_instance_valid(qian_guang)
+			and qian_guang.global_position.distance_to(yu.global_position) < 8.0,
+			"#23b 鲲吞天地：蓄力 2 秒里玩家游走，蓄力光跟着鱼身走")
+	yu.set_meta(FEN_YU.META_KUN_QIAN_YAO, 0.0)
+	await _qing_fx()
+	# 原初利维坦：深渊漩涡涡心每帧贴嘴尖（fen_yu 模块直调，不吃形态门槛）
+	var xuan_wo: NengLi = load("res://data/nengli/shen_yuan_xuan_wo.tres")
+	var la_ba := _zao_npc(2.0, yu.global_position + Vector2(-sw * 3.0, 0.0))
+	var xw_cheng: bool = FEN_YU._shi_fang_xuan_wo(yu, xuan_wo, 1)
+	_dui(xw_cheng, "#23b 深渊漩涡：附近有鱼，释放成功")
+	var xw_tex := _zhao_fx(&"jn_shen_yuan_xuan_wo")
+	_dui(xw_tex != null and xw_tex.global_position.distance_to(yu.zui_jian_dian()) < 8.0,
+			"#23b 深渊漩涡：开窗瞬间涡心在嘴尖")
+	yu.global_position += Vector2(-140.0, 80.0)
+	FEN_YU._geng_xin_xuan_wo(yu, xuan_wo, 0.01)
+	_dui(xw_tex != null and is_instance_valid(xw_tex)
+			and xw_tex.global_position.distance_to(yu.zui_jian_dian()) < 8.0,
+			"#23b 深渊漩涡：玩家游走后涡心仍贴嘴尖（每帧更新）")
+	yu.set_meta(FEN_YU.META_XUAN_WO_SHENG_YU, 0.01)
+	FEN_YU._geng_xin_xuan_wo(yu, xuan_wo, 0.01)  # 剩余 0.01s 一口扣完：收窗顺带清 META_XUAN_WO_TEX
+	_dui(not yu.has_meta(FEN_YU.META_XUAN_WO_TEX), "#23b 深渊漩涡：收窗后特效 meta 清掉")
+	if is_instance_valid(la_ba):
+		la_ba.queue_free()
+	if is_instance_valid(ba):
+		ba.queue_free()
+		ba = null
+	await _qing_fx()
+	# 北冥巨鲲被动：仙山之背常驻脉冲 gen_sui 贴身（3 秒资源窗口里游走不掉队）
+	var xian: NengLi = load("res://data/nengli/xian_shan_zhi_bei.tres")
+	if yu.has_meta(&"texiao_aur_xian_shan_zhi_bei"):
+		yu.remove_meta(&"texiao_aur_xian_shan_zhi_bei")  # 清节流时间戳：本用例自己控触发时机
+	FEN_YU.geng_xin(yu, xian, 0.01)  # aur_ma_chong 首轮必触发
+	var shan_huan: Variant = yu.get_meta(&"dan_guang_huan_xian_shan_zhi_bei", null)
+	_dui(shan_huan != null and is_instance_valid(shan_huan),
+			"#23b 仙山之背：淡光环已挂（批次27 被动视觉简化为淡光环）")
+	yu.global_position += Vector2(90.0, -70.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_dui(shan_huan != null and is_instance_valid(shan_huan)
+			and (shan_huan as Node2D).global_position.distance_to(yu.global_position) < 8.0,
+			"#23b 仙山之背：玩家游走后淡光环仍贴着鱼身（挂在持有者身上随走）")
+	await _qing_fx()
+	if yu.has_meta(&"texiao_aur_xian_shan_zhi_bei"):
+		yu.remove_meta(&"texiao_aur_xian_shan_zhi_bei")  # 清节流时间戳，不影响别的用例
+	await get_tree().process_frame
 	await _qing_fx()
 
 	# ---- #4 孔雀幻影：连放不叠上一发的虹彩环 ----
 	yu._shi_fang_kong_que(kong_que, 1)
-	var huan_yi: Node2D = _zhao_fx(&"kong_que")
+	var huan_yi: Node2D = _zhao_fx(&"jn_kong_que_huan_ying")
 	_dui(huan_yi != null, "#4 孔雀幻影：首发生出虹彩环")
+	TeXiaoKu._quan_ju_cd.erase(&"jn_kong_que_huan_ying")  # 批次 11：本用例专门测同键二连放，清掉首发的 CD 预热
 	yu._shi_fang_kong_que(kong_que, 1)
-	var huan_er: Node2D = _zhao_fx(&"kong_que")
+	var huan_er: Node2D = _zhao_fx(&"jn_kong_que_huan_ying")
 	_dui(huan_yi != null and huan_er != null and huan_yi != huan_er, "#4 孔雀幻影：连放出的是新节点")
-	_dui(huan_yi != null and is_instance_valid(huan_yi) and huan_yi is PixelVfxNode
-			and huan_yi.stopping, "#4 孔雀幻影：连放时上一发被收掉（渐隐中）")
-	_dui(_shu_fx(&"kong_que") == 1, "#4 孔雀幻影：场上在播的虹彩环只有 1 条")
+	_dui(huan_yi != null and is_instance_valid(huan_yi)
+			and ((huan_yi is PixelVfxNode and huan_yi.stopping) or huan_yi.is_queued_for_deletion()),
+			"#4 孔雀幻影：连放时上一发被收掉（批次27 贴图节点直接回收）")
+	_dui(_shu_fx(&"jn_kong_que_huan_ying") == 1, "#4 孔雀幻影：场上在播的虹彩环只有 1 条")
 	_dui(yu._kong_que_ying.size() == 2, "#4 孔雀幻影：幻影节点 2 个，不累积")
 	yu._qu_xiao_shi_fang()
 	await _qing_fx()
@@ -257,7 +327,7 @@ func _ready() -> void:
 	var qy_cheng: bool = ZONG_YU._shi_fang_qian_yan_qi_she(yu, qian_yan, 1)
 	yu.fang_xiang = Vector2.ZERO
 	_dui(qy_cheng, "#2 千眼齐射：扇形内有靶，释放成功")
-	_dui(_shu_fx(&"qian_yan") == mu_shu,
+	_dui(_shu_fx(&"jn_qian_yan_qi_she") == mu_shu,
 			"#2 千眼齐射：铺满 %d 道电束（空道也照射）" % mu_shu)
 	for i in yan_wei.size():
 		var ba_i := yan_ba[i]
@@ -266,7 +336,7 @@ func _ready() -> void:
 		_dui(zhong == gai, "#2 千眼齐射：第 %d 只靶%s被电到（电麻 %.1f）"
 				% [i + 1, "" if gai else "不", ba_i.dian_ma])
 	for jie in get_tree().get_nodes_in_group(TeXiaoKu.ZU_V2):
-		if not is_instance_valid(jie) or jie.get_meta(&"texiao_key", &"") != &"qian_yan":
+		if not is_instance_valid(jie) or jie.get_meta(&"texiao_key", &"") != &"jn_qian_yan_qi_she":
 			continue
 		# 批次 4：电束沿束轴均匀排布（不再逐道转向玩家→目标）
 		var cha := 999.0
@@ -292,7 +362,7 @@ func _ready() -> void:
 				yu.ti_chang() * 3.0)  # 批次 5：刀长位移上限体长×3（与 _fang_shui_dao 同口径）
 		yu._fang_shui_dao()
 		yu.fang_xiang = Vector2.ZERO
-		_dui_fx(_zhao_fx(&"chao_ya"), fang.angle(), yu.zui_jian_dian() + fang * ju_li * 0.5,
+		_dui_fx(_zhao_fx(&"jn_chao_ya_shui_dao"), fang.angle(), yu.zui_jian_dian() + fang * ju_li * 0.5,
 				"#18 超压水刀/" + ming)  # 批次 6：刃从嘴尖喷出，特效中心 = 嘴尖 + 半射程
 
 		await _qing_fx()
@@ -301,12 +371,12 @@ func _ready() -> void:
 		yu.fang_xiang = Vector2.ZERO
 		var ju_kj: float = minf(yu._zhuan_shu_zhi(kong_jian, &"ban_jing", 1) * SHU_ZHI_CE.JI_NENG_FAN_WEI_BEI * yu._shen_wei(),
 				yu.ti_chang() * 3.0)  # 批次 3：释放端乘范围乘数；批次 5：位移上限体长×3
-		_dui_fx(_zhao_fx(&"kong_jian"), fang.angle(), yu.zui_jian_dian() + fang * ju_kj * 0.5,
+		_dui_fx(_zhao_fx(&"jn_kong_jian_lie_feng"), fang.angle(), yu.zui_jian_dian() + fang * ju_kj * 0.5,
 				"空间裂缝/" + ming)  # 批次 6：普通释放起点 = 嘴尖（_miao_zhun_qi_dian），中心 = 嘴尖 + 半射程
 	await _qing_fx()
 
-	# ---- A6 旧特效清仓（2026-11-27）：鲸鲨专属技与拼图演出不再直调旧 4 帧特效 ----
-	for lu in ["res://scripts/zhuan_shu_ku/fen_yu.gd", "res://scripts/di_tu_pin_jie_yan_chu.gd"]:
+	# ---- A6 旧特效清仓（2026-11-27）：鲸鲨专属技不再直调旧 4 帧特效 ----
+	for lu in ["res://scripts/zhuan_shu_ku/fen_yu.gd"]:
 		var jiao_ben: GDScript = load(lu)
 		_dui(jiao_ben.source_code.find("TE_XIAO") < 0,
 				"A6 清仓：%s 不再引用旧特效" % lu.get_file())
@@ -316,20 +386,21 @@ func _ready() -> void:
 	add_child(kuo)
 	var dan: Node = TeXiaoKu.bo_ming(&"kun_tun", kuo, Vector2.ZERO, 200.0, {"chi_xu": 5.0})
 	_dui(dan != null and not bool(dan.get("loop")), "时长：kun_tun 默认仍是单次片（老调用点语义不变）")
+	TeXiaoKu._quan_ju_cd.erase(&"kun_tun")  # 批次 11：同键二连（单次片→循环片改造验证），清首调预热
 	var xun: Node = TeXiaoKu.bo_ming(&"kun_tun", kuo, Vector2.ZERO, 200.0, {"chi_xu": 5.0, "xun_huan": true})
 	_dui(xun != null and bool(xun.get("loop")), "时长：xun_huan 把单次片改成循环")
-	await get_tree().create_timer(1.6).timeout  # 片长 1.3 秒：不循环的话这会儿已经自毁
-	_dui(dan == null or not is_instance_valid(dan), "时长：单次片 1.3 秒后已自毁")
+	await get_tree().create_timer(2.8).timeout  # Ultra 版 kun_tun_tian_di：本体 1.35 秒 + Ultra 余烬 1.15 秒 ≈ 2.5 秒才收掉
+	_dui(dan == null or not is_instance_valid(dan), "时长：单次片本体播完 + Ultra 余烬散尽（约 2.8 秒）后已自毁")
 	_dui(is_instance_valid(xun) and not xun.is_queued_for_deletion(), "时长：循环片过了片长仍在场")
 	if is_instance_valid(xun):
 		xun.queue_free()
 	# 技能层：窗口型技能的特效要循环到窗口结束
 	yu._shi_fang_kuang_bao(load("res://data/nengli/kuang_bao_si_yao.tres"), 1)
-	var bao: Node = _zhao_fx(&"jn_kuang_bao")
-	_dui(bao != null and bool(bao.get("loop")), "时长：狂暴撕咬怒气罩身是循环片")
+	var bao: Node = _zhao_fx(&"jn_kuang_bao_si_yao")
+	_dui(bao != null and _shi_xun_huan_pian(bao), "时长：狂暴撕咬怒气罩身是循环片")
 	yu._shi_fang_xue_xing(load("res://data/nengli/xue_xing_kuang_re.tres"), 1)
-	var wu: Node = _zhao_fx(&"jn_xue_xing")
-	_dui(wu != null and bool(wu.get("loop")), "时长：血腥狂热血雾是循环片")
+	var wu: Node = _zhao_fx(&"jn_xue_xing_kuang_re")
+	_dui(wu != null and _shi_xun_huan_pian(wu), "时长：血腥狂热血雾是循环片")
 	yu._kuang_bao_sheng_yu = 0.0
 	yu._xue_xing_sheng_yu = 0.0
 	await _qing_fx()

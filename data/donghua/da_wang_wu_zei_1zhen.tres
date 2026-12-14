@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://bv4niatnjmjab" path="res://assets/sucai/shenhai_yu/da_wang_wu_zei.png" id="1_lihui"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_0"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_1"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_2"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_3"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_4"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_you_5"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gong_0"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gong_1"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gong_2"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gong_3"]
+atlas = ExtResource("1_lihui")
+region = Rect2(0, 0, 1024, 1024)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_you_5")
+}],
+"loop": 1,
+"name": &"you",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gong_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gong_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gong_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gong_3")
+}],
+"loop": 0,
+"name": &"gong",
+"speed": 6.0
+}]

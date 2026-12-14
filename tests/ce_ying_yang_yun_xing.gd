@@ -81,13 +81,7 @@ func _ready() -> void:
 	chi_zhe.jia_deng_ji_zhi_jie(zeng_liang)
 	assert_eq(chi_zhe.deng_ji_nei, deng_qian_chi + 2, "互吃 4 级鱼 → 吃方隐藏等级 +2")
 
-	# ---- 用例 6：饵料鱼层节点可创建、被吃回调 +0.2 级 ----
-	var er: Node2D = load("res://scripts/er_liao_yu.gd").new()
-	gen.add_child(er)
-	assert_guo_c(er.is_in_group("er_liao_yu"), true, "饵料鱼进 er_liao_yu 组")
-	var er_qian_deng := chi_zhe._deng_ji_yu_liang
-	er.bei_chi(chi_zhe)
-	assert_jin(chi_zhe._deng_ji_yu_liang, er_qian_deng + 0.2, 0.001, "吃饵料鱼 → 成长余量 +0.2")
+	# ---- 用例 6：饵料鱼层用例整删（批次 22：er_liao_yu 已整链移除，不再测浮游饵料 +0.2 级）----
 
 	# ---- 用例 7：埋点三条接口可调用、计数正确 ----
 	var qian_jian := int(ZhangBen.mai_dian_tun_zong)

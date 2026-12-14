@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== A 连击机制 ===
+=== B 经验乘算（含商店加成组合） ===
+=== C 高连击珍珠小奖励 ===
+=== D 动态任务板 ===
+  ✗ 断言失败：连击任务完成即换新
+=== E 集成：连击吃口 → 任务板事件链 ===
+=== F HUD 显隐与源码接线钉死 ===
+CE_REN_WU_LIAN_JI OK=0（共 87 断言，失败 1）
+Results: 86/87 断言通过（动态任务板+连击系统）

@@ -185,14 +185,14 @@ func _zhao_fx(key: StringName) -> Node2D:
 			zhao = jie
 	return zhao
 
-func _zhao_zhu_ya() -> PixelVfxNode:
-	# 批次 4 特效叠加：剧毒突刺同 texiao_key 两层（主毒牙贴嘴尖 + 毒爆在目标处），
-	# 挑离玩家嘴尖最近的一层当主毒牙断言
-	var zhao: PixelVfxNode = null
+func _zhao_zhu_ya() -> AnimatedSprite2D:
+	# 批次27：主毒牙本体层换成序列帧贴图节点（jn_ju_du_tu_ci，AnimatedSprite2D），
+	# 场上同键多层（主毒牙贴嘴尖 + 目标处毒爆）——挑离玩家嘴尖最近的一层当主毒牙断言
+	var zhao: AnimatedSprite2D = null
 	var zui_ju := INF
 	for jie in get_tree().get_nodes_in_group(TeXiaoKu.ZU_V2):
-		var jz := jie as PixelVfxNode
-		if jz == null or jz.stopping or jz.get_meta(&"texiao_key", &"") != &"ju_du":
+		var jz := jie as AnimatedSprite2D
+		if jz == null or jz.is_queued_for_deletion() or jz.get_meta(&"texiao_key", &"") != &"jn_ju_du_tu_ci":
 			continue
 		var di := jz.global_position.distance_to(yu.zui_jian_dian())
 		if di < zui_ju:
@@ -202,7 +202,7 @@ func _zhao_zhu_ya() -> PixelVfxNode:
 
 
 func _qing_ba() -> void:
-	# 清场：把场上所有 NPC 鱼（含练习场稻草人）直接删掉——「空放」用例要保证射线里一个目标都没有
+	# 清场：把场上所有 NPC 鱼直接删掉——「空放」用例要保证射线里一个目标都没有
 	for n in get_tree().get_nodes_in_group(&"yu_npc"):
 		if is_instance_valid(n) and not n.is_queued_for_deletion():
 			n.free()
@@ -217,6 +217,8 @@ func _zhao_an_niu(ming: String) -> Button:
 
 
 func _ready() -> void:
+	# 批次 42：本测试装多件同系技能会自然凑出套装——显式关掉，保持旧批次精确数值口径
+	ZhangBen.tao_zhuang_qi_yong = false
 	chang = load("res://scenes/LianXiChang.tscn").instantiate()
 	add_child(chang)
 	for i in 20:
@@ -226,10 +228,6 @@ func _ready() -> void:
 	yao = zhu.yao_gan
 	yu.zi_dong_yao_ji = false
 	zhu.yu_qun.ting_zhi_shua_xin()  # 不再补鱼：用例里只留自己摆的靶鱼
-	for i in 600:
-		if not zhu.yan_chu_zhong:
-			break
-		await get_tree().process_frame
 	await get_tree().create_timer(0.5).timeout
 	_dui(not get_tree().paused, "夹具：开场演出结束后世界在跑")
 	var shi_kou: Vector2 = zhu.camera.get_viewport().get_visible_rect().size
@@ -390,10 +388,10 @@ func _ready() -> void:
 	yu.zhu_dong_yi_shi_fang.disconnect(shu_fang)
 	_dui(not yu.zai_miao_zhun(), "松手：退出瞄准态")
 	_dui(fang_ci[0] == 1, "松手：真正释放了一次")
-	_dui(absf((t0 - ba.tixing) - (t0 * 0.15 + ZhangBen.dang_qian_ti_xing * 0.5)) < t0 * 0.01 + 0.01,
+	_dui(absf((t0 - ba.tixing) - (t0 * 0.15 + ZhangBen.ti_xing_shang_xian() * 0.5)) < t0 * 0.01 + 0.01,
 			"落点处的靶鱼被砍掉 15%% 体型 + 级数伤害（%.2f → %.2f）" % [t0, ba.tixing])
 	_dui(yu.leng_que_sheng(neng.bian_hao) > 27.0, "释放后进冷却（%.1fs）" % yu.leng_que_sheng(neng.bian_hao))
-	var fx := _zhao_fx(&"kong_jian")
+	var fx := _zhao_fx(&"jn_kong_jian_lie_feng")
 	if fx == null:
 		_dui(false, "空间裂缝特效节点存在")
 	else:
@@ -472,7 +470,7 @@ func _ready() -> void:
 	_song()
 	await _zhen(2)
 	_dui(not yu.zai_miao_zhun(), "空放：退出瞄准态")
-	_dui(yu.leng_que_sheng(ling.bian_hao) <= 0.0 and _zhao_fx(&"deng_li_zi") == null, "空放：不放、不进冷却")
+	_dui(yu.leng_que_sheng(ling.bian_hao) <= 0.0 and _zhao_fx(&"jn_deng_li_zi_qi_she") == null, "空放：不放、不进冷却")
 	_dui(not get_tree().paused and not qi.visible, "空放后世界恢复、指示器收起")
 	_dui(not yu.shi_fang_zhu_dong(ling) or yu.zai_miao_zhun(), "夹具：再按重新进瞄准")
 	qi = zhu._miao_zhun_qi
@@ -490,7 +488,7 @@ func _ready() -> void:
 	_dui(absf((t1 - ba2.tixing) - 0.8) < 0.02, "等离子齐射出在落点上：靶鱼直扣 0.3 + 撕肉 0.5（%.2f → %.2f）" % [t1, ba2.tixing])
 	_dui(yu._ji_neng_tun_mian_jian.has(ba2.get_instance_id()), "等离子齐射：靶鱼登记 3 秒免门槛整吞")
 	_dui(yu.leng_que_sheng(ling.bian_hao) > 25.0, "命中后进冷却（%.1fs）" % yu.leng_que_sheng(ling.bian_hao))
-	var fx2 := _zhao_fx(&"deng_li_zi")
+	var fx2 := _zhao_fx(&"jn_deng_li_zi_qi_she")
 	if fx2 == null:
 		_dui(false, "等离子齐射特效节点存在")
 	else:
@@ -669,10 +667,6 @@ func _ready() -> void:
 	yu = chang._yu
 	var ju_neng: NengLi = chang._zhao_neng(&"ju_du_tu_ci")
 	_dui(ju_neng.suoshu_xing_tai != &"" and not ju_neng.ke_xuan_wei, "夹具：剧毒突刺是非脱手的专属技")
-	for i in 600:
-		if not chang._zhu.yan_chu_zhong:
-			break
-		await get_tree().process_frame
 	zhu = chang._zhu
 	yu = chang._yu
 	await _deng_jing_tou_hui_ji()  # 上一发（用例 10）的镜头滑回基准再出手
@@ -691,45 +685,56 @@ func _ready() -> void:
 		_dui(fx0.global_position.distance_to(yu.zui_jian_dian()) < 1.0, "特效起点 = 玩家嘴尖（%.1fpx）" % fx0.global_position.distance_to(yu.zui_jian_dian()))
 		_dui(absf(wrapf(fx0.rotation - (ba3.global_position - yu.global_position).angle(), -PI, PI)) < 1e-4,
 				"特效朝向 = 玩家 → 目标（%.3f rad）" % fx0.rotation)
-		_dui(absf(fx0.effect_scale - maxf(yu.ti_chang() * 0.8, TeXiaoKu.ti_kuan(ba3) * 1.2) / TeXiaoKu.XIN_KU_JI_ZHUN) < 1e-3
-				and fx0.effect_scale > TeXiaoKu.ti_kuan(ba3) * 1.2 / TeXiaoKu.XIN_KU_JI_ZHUN,
-				"尺寸吃玩家体长 %.0fpx，不再跟着 %.0fpx 的小目标缩（倍率 %.3f）" % [yu.ti_chang(), TeXiaoKu.ti_kuan(ba3), fx0.effect_scale])
+		# 批次27：主毒牙换序列帧贴图节点——缩放口径 = 目标宽 ÷ 图集可见内容宽（旧程序特效是 ÷150 基准）
+		var ya_jie: Dictionary = XiangSuTeXiao.qu_lu(String(TeXiaoKu.zi_yuan(&"jn_ju_du_tu_ci")["lu"]))
+		var ya_ji_zhun := XiangSuTeXiao.ke_jian_kuan(ya_jie)
+		_dui(absf(fx0.scale.x - maxf(yu.ti_chang() * 0.8, TeXiaoKu.ti_kuan(ba3) * 1.2) / ya_ji_zhun) < 1e-3
+				and fx0.scale.x > TeXiaoKu.ti_kuan(ba3) * 1.2 / ya_ji_zhun,
+				"尺寸吃玩家体长 %.0fpx，不再跟着 %.0fpx 的小目标缩（倍率 %.3f）" % [yu.ti_chang(), TeXiaoKu.ti_kuan(ba3), fx0.scale.x])
 		_dui(fx0.z_index > yu.z_index and fx0.get_parent() == yu.get_parent(),
-				"特效与玩家同层、层级盖在玩家上面（z %d > %d）" % [fx0.z_index, yu.z_index])
+				"特效盖在玩家上且同父节点（贴图节点 z %d > 玩家 z %d）" % [fx0.z_index, yu.z_index])
 		# 批次 4 特效叠加：目标处再压一层毒爆（同 key），主 + 爆两层同屏
 		var die_jia_shu := 0
 		for jie2 in get_tree().get_nodes_in_group(TeXiaoKu.ZU_V2):
 			var jz2 := jie2 as PixelVfxNode
 			if jz2 != null and jz2.get_meta(&"texiao_key", &"") == &"ju_du":
-				die_jia_shu += 1
+				die_jia_shu += 1  # 毒爆层仍走旧键程序特效
+			elif jz2 == null and is_instance_valid(jie2) \
+					and jie2.get_meta(&"texiao_key", &"") == &"jn_ju_du_tu_ci":
+				die_jia_shu += 1  # 批次27：主毒牙本体层换序列帧贴图节点（非 PixelVfxNode）也计入
 		_dui(die_jia_shu >= 2, "批次 4 特效叠加：主毒牙 + 毒爆两层同屏（实测 %d 层）" % die_jia_shu)
-	var jin0: float = fx0.elapsed if fx0 != null else -1.0
-	print("    （出手瞬间进度 %.4f，时长 %.2f，父节点 %s，can_process=%s）" % [jin0, fx0.duration if fx0 != null else -1.0,
+	# 批次27：贴图节点没有 elapsed/duration——进度代理 = 当前帧号 + 帧内进度（frame_progress 0~1）
+	var jin0: float = ((fx0.frame + fx0.frame_progress) if fx0 != null else -1.0)
+	print("    （出手瞬间帧进度 %.4f，帧 %d/%d，父节点 %s，can_process=%s）" % [jin0,
+			(fx0.frame if fx0 != null else -1),
+			(fx0.sprite_frames.get_frame_count(&"bao") if fx0 != null else -1),
 			fx0.get_parent().name if fx0 != null else "-", fx0.can_process() if fx0 != null else false])
 	await _deng_hao(500)
 	var fx1 := _zhao_zhu_ya()
-	_dui(fx1 != null and absf(fx1.elapsed - jin0) < 0.01,
-			"出手 0.5 秒：特效定格没走（进度 %.4f → %.4f）" % [jin0, fx1.elapsed if fx1 != null else -1.0])
+	_dui(fx1 != null and absf(fx1.frame + fx1.frame_progress - jin0) < 0.01,
+			"出手 0.5 秒：特效定格没走（进度 %.4f → %.4f）" % [jin0, (fx1.frame + fx1.frame_progress) if fx1 != null else -1.0])
 	await _deng_hao(750)
 	var fx5 := _zhao_zhu_ya()
-	_dui(fx5 != null and absf(fx5.elapsed - jin0) < 0.01 and get_tree().paused,
-			"出手 1.25 秒：镜头落定停顿里特效仍定格（进度 %.4f）" % (fx5.elapsed if fx5 != null else -1.0))
+	_dui(fx5 != null and absf(fx5.frame + fx5.frame_progress - jin0) < 0.01 and get_tree().paused,
+			"出手 1.25 秒：镜头落定停顿里特效仍定格（进度 %.4f）" % ((fx5.frame + fx5.frame_progress) if fx5 != null else -1.0))
 	var yong4 := await _deng_jie_dong()
 	yong4 += 1250.0  # 上面两段墙钟等待（500 + 750）是在解冻前等掉的，补回去
 	var fx3 := _zhao_zhu_ya()
 	# 阈值 1450→1400（2026-11-29，与上方大招 yong3 同例）：headless 帧率下 tween 的墙钟落点在
 	# ~1430–1470ms 抖，1450 属抖动红；真把时停改短（~1150ms）仍会打红，回归照抓
 	_dui(not get_tree().paused and yong4 >= 1400.0 and yong4 <= 3000.0, "定格 + 落定停顿后解冻（实测 %.0fms）" % yong4)
-	_dui(fx3 != null and absf(fx3.elapsed - jin0) < 0.01,
-			"解冻那一刻：特效进度还停在出手瞬间（%.4f，整段定格没偷跑）" % (fx3.elapsed if fx3 != null else -1.0))
+	_dui(fx3 != null and absf(fx3.frame + fx3.frame_progress - jin0) < 0.01,
+			"解冻那一刻：特效进度还停在出手瞬间（%.4f，整段定格没偷跑）" % ((fx3.frame + fx3.frame_progress) if fx3 != null else -1.0))
 	_dui(Engine.time_scale < 0.1 and zhu._man_fang_zhong, "解冻后时间从慢放起步（流速 %.3f）" % Engine.time_scale)
 	await _deng_hao(600)
 	var fx4 := _zhao_zhu_ya()
-	var p4: float = (fx4.elapsed / fx4.duration) if fx4 != null else -1.0
-	_dui(fx4 != null and p4 > 0.12 and p4 < 0.7,
+	var zhen_shu: int = (fx4.sprite_frames.get_frame_count(&"bao") if fx4 != null else 1)
+	var p4: float = ((fx4.frame + fx4.frame_progress) / float(zhen_shu)) if fx4 != null else -1.0
+	_dui(fx4 != null and fx4.is_playing() and p4 > 0.08 and p4 < 0.85,
 			"解冻 0.6 秒：特效在慢放里演到一半、还在场（进度 %.3f，流速 %.3f）" % [p4, Engine.time_scale])
-	await _deng_hao(900)
-	_dui(_zhao_fx(&"ju_du") == null, "解冻约 1.5 秒：特效播完自己收掉（不残留）")
+	await _deng_hao(2100)  # Ultra 尾焰（2026-11-30）：本体碎后余烬再散 1.15s，等它散尽才算收干净
+	_dui(_zhao_fx(&"ju_du") == null and _zhao_fx(&"jn_ju_du_tu_ci") == null,
+			"解冻约 2.7 秒：本体播完 + Ultra 余烬散尽后自己收掉（不残留）")
 	_dui(Engine.time_scale == 1.0 and not get_tree().paused, "用例收尾：流速 1.0、世界在跑")
 	if is_instance_valid(ba3):
 		ba3.free()

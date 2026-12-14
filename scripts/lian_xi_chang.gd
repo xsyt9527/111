@@ -1,23 +1,55 @@
 extends Node2D
 # 技能练习场（v0.3 配套调试场景，主菜单「练习场」进入）：
-# 真 Main 战斗场景 + 全技能装备面板 + 一个不还手的 NPC 鱼稻草人。
+# 真 Main 战斗场景 + 全技能装备面板。
 # - F1 / 左上角按钮开关技能面板；面板里点谁装谁：主动加槽（可升档）、被动叠层（可叠满）
 # - 点进化专属技自动切到对应鱼种 + 进化形态（专属技运行时归属校验的正规入口）
-# - 稻草人：站桩、不索敌、不还手；每 2 秒回满体型、打死自动重生
 # - 练习场专属规则：无敌、局内时钟冻结（不出机器船/不进人类战/不结算）、
-#   饥饿冻结、经验冻结（不弹升级三选一打断练手）
+#   经验冻结（不弹升级三选一打断练手）
 # 跑法：主菜单按钮，或 godot --path . res://scenes/LianXiChang.tscn
 
-const DAO_CAO_TI_XING := 3.0      # 稻草人体型：中等——大部分技能打得动，玩家也咬得动
-const HUI_FU_JIAN_GE := 2.0       # 稻草人体型回满周期（秒）
 const MIAN_BAN_KUAN := 560.0
 const MIAN_BAN_GAO := 640.0
 
+# —— 批次 71A（玩家实测：练习场状态继承到正常对局）：进练习场前的全量快照清单 ——
+# 账本：chong_zhi 会覆盖的字段全部入表（练习场 _kai_ju 会把它们改到练习场口径）
+const ZHANG_BEN_KUAI_ZHAO: Array[StringName] = [
+	&"deng_ji", &"jing_yan", &"dang_qian_ti_xing",
+	&"zhu_dong_zu", &"zhu_dong_dang", &"bei_dong_ceng", &"yi_xuan_neng_li",
+	&"chi_yu_ji_lu", &"zui_duo_bian_hao", &"_zui_duo_ci_shu",
+	&"bang_chi_tun", &"tao_zhuang_zhuang_tai", &"_tao_zhuang_hui_xue_ji",
+	&"dian_ma", &"du_yun", &"du_kang", &"_du_kang_ceng", &"_du_kang_shi_jian",
+	&"_du_kang_tui_ji", &"yun_xuan_ji_shi", &"kong_zhi_lei_xing",
+	&"ju_nei_shi_jian", &"sheng_cun_zhong", &"bin_si_yi_chu_fa", &"bin_si_sheng_yu",
+	&"jie_duan", &"jie_ju", &"yi_chen_chuan",
+	&"wu_jin_zhong", &"wu_jin_ceng", &"wu_jin_ji_sha_chuan", &"wu_jin_kai_shi_shi_chang",
+	&"sheng_li_bu_jiang_yi_fa", &"dang_qian_xing_tai", &"xing_tai_yi_ying_yong",
+	&"dang_qian_jin_hua", &"jin_hua_ti_xing_bei", &"jin_hua_zan_huan",
+	&"jin_hua_yan_chu_zhong", &"jin_hua_dong_jie", &"jin_hua_dan_chuang_zai_chang",
+	&"tao_zhuang_qi_yong",
+	&"ben_ju_tun_chi_shu", &"ben_ju_ji_sha_shu", &"ben_ju_diao_rou_liang",
+	&"ben_ju_tun_chi_yu_zhong", &"ben_ju_tun_chi_yu_zhong_ming",
+	&"mai_dian_ying_yang_qu_jian", &"mai_dian_tun_gao_ying", &"mai_dian_tun_zong",
+	&"mai_dian_man_yang_zhi_si",
+	&"ben_ju_sha_shou_ming", &"si_yu_shui", &"_zhi_ming_lai_yuan",
+	&"ben_ju_sha_shou_ti_xing", &"ben_ju_sha_shou_chu_shi", &"ben_ju_fan_sha_kou",
+	&"ben_ju_qiang_du",
+	&"zhen_zhu_jing_yan_bei", &"dai_ji_qi_yong", &"shuang_bei_qi_yong", &"fu_huo_yi_yong",
+]
+# 玩家实例：练习场会改的数值/状态（无敌、装备后冷却表、形态应用乘过的基准数值、持续态）
+const YU_KUAI_ZHAO: Array[StringName] = [
+	&"wudi", &"yidong_sudu", &"zui_ba", &"zhuanxiang_ji_su", &"dang_qian_su_du",
+	&"shi_jian_su_du_bei", &"shi_jian_jing_yan_bei",
+	&"zhu_dong_leng_que", &"zhu_dong_chong_neng", &"_nei_bu_leng_que",
+	&"_su_du_sheng_yu", &"_chong_zhuang_sheng_yu", &"_yin_shen_sheng_yu",
+	&"_ni_liu_sheng_yu", &"_xuan_wo_sheng_yu", &"_kuang_bao_sheng_yu",
+	&"_ying_ke_sheng_yu", &"_xue_xing_sheng_yu", &"_shui_dao_sheng_yu",
+	&"_zuan_tu_sheng_yu", &"_dian_wang_sheng_yu", &"_shi_hua_qian_yao",
+	&"_fu_chong_sheng_yu", &"_huan_feng_sheng_yu", &"_ji_guan_sheng_yu",
+	&"_kong_que_sheng_yu", &"_ci_chang_sheng_yu", &"_lei_bao_sheng_yu",
+]
+
 var _zhu: Node = null             # Main 场景实例
 var _yu: Yu = null                # 玩家鱼
-var _dao_cao: YuNpc = null        # 稻草人
-var _dao_cao_jia := Vector2.ZERO  # 稻草人钉扎点（玩家出生点侧前方）
-var _hui_fu_ji := 0.0             # 回满计时
 
 # —— 练习状态（重建账本用）：已选技能（顺序）、当前鱼种、当前专属形态 ——
 var _yi_xuan: Array[StringName] = []
@@ -34,11 +66,15 @@ var _ru_kou: Button = null  # 常驻小按钮：面板关了也能一键再开
 var _wu_leng_que := false   # 无冷却开关（训练营式）：开=主动冷却表每帧清空，技能随时可放
 var _wu_leng_btn: Button = null
 var _wan_jia_ke_yong_yuan := {}  # 专属形态 wan_jia_ke_yong 原值（练习场临时全开，退场还原）
+var _kuai_zhao := {}             # 账本快照：jian -> 进练习场前的值（容器深拷贝，退场还原）
+var _yu_kuai_zhao := {}          # 玩家实例快照：jian -> 进练习场前的值
+var _cun_dang_kuai_zhao := {}    # 进度档快照：tiao_shi_jie_suo_quan_bu / 开局扣票的写盘污染退场还原
 
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	_kuai_zhao_ru_kou()  # 批次 71A：第一件事快照，之后任何改动都能退场还原
 	CunDang.tiao_shi_jie_suo_quan_bu()  # 调试全解锁：形态/图鉴随便用
 	_shou_ji_neng_lie_biao()
 	_kai_ju()
@@ -48,16 +84,87 @@ func _ready() -> void:
 	# ke_yi_jin_hua()，先拉高会当场弹进化三选一并暂停全树
 	_la_deng_ji()
 	_yu = _zhu.yu
-	_yu.wudi = true  # 练习场专用：玩家不挨真伤害（技能反弹/误咬稻草人都不掉肉）
+	_yu_kuai_zhao_ru_kou()  # 批次 71A：玩家实例快照（改无敌/体型缩放之前）
+	_yu.wudi = true  # 练习场专用：玩家不挨真伤害（技能反弹不掉肉）
 	_yu.scale = _yu._ti_xing_vector()
-	_dao_cao_jia = _yu.position + Vector2(260.0, -60.0)
-	_bai_dao_cao()
 	_jian_mian_ban()
 	ZhangBen.neng_li_zhuang_bei.connect(func(_n: NengLi, _c: int) -> void: _shua_zhuang_tai())
-	_jie_shao_ti_shi("练习场就绪：F1 打开技能面板，点技能即装备；稻草人站桩不还手")
+	_jie_shao_ti_shi("练习场就绪：F1 打开技能面板，点技能即装备")
 
 
 func _exit_tree() -> void:
+	_huan_yuan()
+
+
+func _kuai_zhao_ru_kou() -> void:
+	# 批次 71A（玩家实测「练习场状态继承到正常对局」）：进练习场第一件事全量快照——
+	# 账本字段、进度档、专属可用门都在这存，退场 _huan_yuan 统一还原，别留两套还原逻辑。
+	for jian in ZHANG_BEN_KUAI_ZHAO:
+		var zhi = ZhangBen.get(jian)
+		_kuai_zhao[jian] = zhi.duplicate(true) if zhi is Dictionary or zhi is Array else zhi
+	_cun_dang_kuai_zhao[&"sheng_li_ci_shu"] = CunDang.sheng_li_ci_shu
+	_cun_dang_kuai_zhao[&"lei_ji_cheng_jiu_zhi"] = CunDang.lei_ji_cheng_jiu_zhi
+	_cun_dang_kuai_zhao[&"yi_kan_guang_gao"] = (CunDang.yi_kan_guang_gao as Array).duplicate(true)
+	_cun_dang_kuai_zhao[&"shang_dian_deng_ji"] = (CunDang.shang_dian_deng_ji as Dictionary).duplicate(true)
+
+
+func _yu_kuai_zhao_ru_kou() -> void:
+	if _yu == null or not is_instance_valid(_yu):
+		return
+	for jian in YU_KUAI_ZHAO:
+		var zhi = _yu.get(jian)
+		_yu_kuai_zhao[jian] = zhi.duplicate(true) if zhi is Dictionary or zhi is Array else zhi
+	_yu_kuai_zhao[&"scale"] = _yu.scale  # 开局体型缩放一并存（练习场会改 scale）
+
+
+func _fu_zhi_kuai(mu: Object, jian: StringName, zhi) -> void:
+	# 快照还原赋值：容器每次给独立副本（别让还原值再被练习场残留引用共享）；
+	# 类型化数组不能直接 set 普通 Array——按字段名重建同型容器。
+	if jian == &"zhu_dong_zu" or jian == &"yi_xuan_neng_li":
+		var lie: Array[NengLi] = []
+		lie.assign(zhi)
+		mu.set(jian, lie)
+	elif jian == &"ben_ju_tun_chi_yu_zhong":
+		var lie_sn: Array[StringName] = []
+		lie_sn.assign(zhi)
+		mu.set(jian, lie_sn)
+	elif jian == &"ben_ju_tun_chi_yu_zhong_ming":
+		var lie_s: Array[String] = []
+		lie_s.assign(zhi)
+		mu.set(jian, lie_s)
+	elif jian == &"yi_kan_guang_gao":
+		var lie_gg: Array[StringName] = []
+		lie_gg.assign(zhi)
+		mu.set(jian, lie_gg)
+	elif zhi is Dictionary or zhi is Array:
+		mu.set(jian, zhi.duplicate(true))
+	else:
+		mu.set(jian, zhi)
+
+
+func _huan_yuan() -> void:
+	# 批次 71A 退场统一还原（原「可用门还原」并入这里）：练习场的账本/进度/玩家/门
+	# 全部回到进练习场前口径——回主菜单开正常对局不带练习场残留；不写中途存档。
+	for jian in _kuai_zhao:
+		_fu_zhi_kuai(ZhangBen, jian, _kuai_zhao[jian])
+	# 进度档还原：tiao_shi_jie_suo_quan_bu 抬高的胜场/成就值/广告位、开局扣掉的商店票——
+	# 内存回快照值；有过变化才写回进度档（防止盘上污染跨启动回归），这不是中途存档写盘。
+	var sheng_yuan := int(_cun_dang_kuai_zhao.get(&"sheng_li_ci_shu", 0))
+	var lei_yuan := int(_cun_dang_kuai_zhao.get(&"lei_ji_cheng_jiu_zhi", 0))
+	var guang_yuan: Array = _cun_dang_kuai_zhao.get(&"yi_kan_guang_gao", [])
+	var dian_yuan: Dictionary = _cun_dang_kuai_zhao.get(&"shang_dian_deng_ji", {})
+	if CunDang.sheng_li_ci_shu != sheng_yuan or CunDang.lei_ji_cheng_jiu_zhi != lei_yuan \
+			or (CunDang.yi_kan_guang_gao as Array).hash() != guang_yuan.hash() \
+			or (CunDang.shang_dian_deng_ji as Dictionary).hash() != dian_yuan.hash():
+		CunDang.sheng_li_ci_shu = sheng_yuan
+		CunDang.lei_ji_cheng_jiu_zhi = lei_yuan
+		_fu_zhi_kuai(CunDang, &"yi_kan_guang_gao", guang_yuan)
+		_fu_zhi_kuai(CunDang, &"shang_dian_deng_ji", dian_yuan)
+		CunDang.bao_cun()
+	# 玩家实例还原（退场时 Main 子树尚未释放：字段写回进练习场前值）
+	if _yu != null and is_instance_valid(_yu):
+		for jian in _yu_kuai_zhao:
+			_fu_zhi_kuai(_yu, jian, _yu_kuai_zhao[jian])
 	# 练习场临时打开的「玩家可用」门要还原：别让试玩版门禁漏进正常对局
 	for ji in _wan_jia_ke_yong_yuan.values():
 		var form: JinHua = ji[0]
@@ -78,7 +185,7 @@ func _kai_ju() -> void:
 
 
 func _la_deng_ji() -> void:
-	# 练习场等级：够进化资格（Lv.6 门），体型上限也够大，多数技能打得动稻草人
+	# 练习场等级：够进化资格（Lv.6 门），体型上限也够大，技能测试不受体型门限制
 	ZhangBen.deng_ji = 8
 	ZhangBen.dang_qian_ti_xing = ZhangBen.ti_xing_shang_xian()
 
@@ -234,55 +341,16 @@ func _ti_xing_hui_man() -> void:
 	ZhangBen.ti_xing_bian_hua.emit(ZhangBen.dang_qian_ti_xing, ZhangBen.ti_xing_shang_xian())
 
 
-# ---------------------------------------------------------------- 稻草人
-
-func _bai_dao_cao() -> void:
-	var npc: YuNpc = load("res://scenes/YuNpc.tscn").instantiate()
-	npc.sudu = 0.0            # 站桩：直线巡游速度为零，钉在原地
-	npc.ai_kai_qi = false     # 关状态机：不索敌不还手（只直线巡游，被 sudu=0 钉死）
-	npc.jiao_xue_wu_shi = true  # 教学无视：保险丝，绝不把玩家当目标
-	npc.tixing = DAO_CAO_TI_XING
-	npc.position = _dao_cao_jia
-	add_child(npc)
-	npc._ying_she_ti_xing()
-	_dao_cao = npc
-	var pai := Label.new()
-	pai.text = "稻草人"
-	pai.add_theme_font_size_override(&"font_size", 16)
-	pai.add_theme_color_override(&"font_color", Color(1.0, 0.95, 0.7))
-	pai.position = Vector2(-30.0, -70.0)
-	npc.add_child(pai)
-
-
-func _yang_dao_cao(delta: float) -> void:
-	# 稻草人维护：被打死自动重生；每 2 秒回满体型并钉回原位（防止被击退推走）；
-	# 玩家游远了就把它挪到身边——稻草人永远够得着
-	if _dao_cao == null or not is_instance_valid(_dao_cao) or _dao_cao.si_le:
-		_dao_cao_jia = (_yu.position + Vector2(260.0, -60.0)) if _yu != null else _dao_cao_jia
-		_bai_dao_cao()
-		return
-	_hui_fu_ji += delta
-	if _hui_fu_ji >= HUI_FU_JIAN_GE:
-		_hui_fu_ji = 0.0
-		if _yu != null and _dao_cao.position.distance_to(_yu.position) > 1200.0:
-			_dao_cao_jia = _yu.position + Vector2(260.0, -60.0)
-		_dao_cao.position = _dao_cao_jia
-		_dao_cao.tixing = DAO_CAO_TI_XING
-		_dao_cao._ying_she_ti_xing()
-
-
 # ---------------------------------------------------------------- 练习场专属规则（每帧）
 
-func _process(delta: float) -> void:
-	# 冻结比赛流：时钟归零（不出机器船/不进人类战/不结算）、经验清零（不弹升级三选一）、
-	# 饥饿拉满（饿不死）；这些是练习场和真对局的唯一差别
+func _process(_delta: float) -> void:
+	# 冻结比赛流：时钟归零（不出机器船/不进人类战/不结算）、经验清零（不弹升级三选一）；
+	# 这些是练习场和真对局的唯一差别
 	ZhangBen.ju_nei_shi_jian = 0.0
 	ZhangBen.jing_yan = 0
-	ZhangBen.ji_e = ZhangBen.JI_E_SHANG_XIAN
 	# 无冷却（训练营式）：冷却表每帧清空——yu 每帧只对表内条目倒数，clear 即全部就绪
 	if _wu_leng_que and _yu != null and is_instance_valid(_yu):
 		_yu.zhu_dong_leng_que.clear()
-	_yang_dao_cao(delta)
 
 
 # ---------------------------------------------------------------- 面板 UI

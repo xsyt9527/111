@@ -1,0 +1,78 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== 批次 69 常景：任务可达性 / 图鉴深海异物 / 随机进化面板入口 ==
+---- A：任务板可达性 ----
+  [绿] 开局可达模板 chi_yu_yi_kou_qi 不带依赖键（开局即可推进）
+  [绿] 条件模板 wu_shang_sha_zei 依赖键合法：wu_zei
+  [绿] 条件模板 kai_bao_xiang 依赖键合法：bao_xiang
+  [绿] 条件模板 ji_sha_jing_sha 依赖键合法：jing_sha
+  [绿] 条件模板 ji_sha_wu_zei 依赖键合法：wu_zei
+  [绿] 条件模板 ji_sha_li_wei_tan 依赖键合法：li_wei_tan
+  [绿] 开局可达模板 lian_ji_da_dao 不带依赖键（开局即可推进）
+  [绿] 开局可达模板 shou_ji_zhen_zhu 不带依赖键（开局即可推进）
+  [绿] 条件模板 chen_ji_xie_chuan 依赖键合法：xie_chuan
+  [绿] zai_chang_bian(true) 放行依赖键
+  [绿] zai_chang_bian(false) 撤回依赖键
+  [绿] 开局任务 lian_ji_da_dao 开局可达（无实体依赖在场才抽到）
+  [绿] 开局任务 chi_yu_yi_kou_qi 开局可达（无实体依赖在场才抽到）
+  [绿] 开局任务 shou_ji_zhen_zhu 开局可达（无实体依赖在场才抽到）
+  [绿] 开局挂 3 条互不重复任务
+  [绿] 宝箱在场：Lv0 候选池可抽到「开宝箱」任务
+  [绿] 宝箱离场：候选池不再出「开宝箱」任务
+  [绿] 鲸鲨在场（开局常驻）：Lv0 可抽到「击杀鲸鲨」任务
+  [绿] 鲸鲨被击败撤回：不再抽「击杀鲸鲨」（防死局任务）
+  [绿] Lv30 无实体在场：机械船/乌贼/利维坦任务全部不上板
+  [绿] 机械船进场：候选池可抽到「击沉机械船」任务
+  [绿] 调度接线钉死：main.gd 含 zai_chang_bian(&"jing_sha", true
+  [绿] 调度接线钉死：main.gd 含 zai_chang_bian(&"jing_sha", false)
+  [绿] 调度接线钉死：main.gd 含 zai_chang_bian(&"xie_chuan", true
+  [绿] 调度接线钉死：main.gd 含 zai_chang_bian(&"xie_chuan", false)
+  [绿] 调度接线钉死：wu_zei_zao_yu.gd 含 zai_chang_bian(&"wu_zei", true
+  [绿] 调度接线钉死：wu_zei_zao_yu.gd 含 zai_chang_bian(&"wu_zei", false)
+  [绿] 调度接线钉死：sheng_dan_diao_du.gd 含 zai_chang_bian(&"li_wei_tan", true
+  [绿] 调度接线钉死：sheng_dan_diao_du.gd 含 zai_chang_bian(&"li_wei_tan", false)
+  [绿] 调度接线钉死：shi_jian_bao_xiang.gd 含 zai_chang_bian(&"bao_xiang", true
+  [绿] 调度接线钉死：shi_jian_bao_xiang.gd 含 zai_chang_bian(&"bao_xiang", false)
+  [绿] 调度接线钉死：sui_ji_shi_jian.gd 含 zai_chang_bian(&"bao_xiang", true
+  [绿] 调度接线钉死：sui_ji_shi_jian.gd 含 zai_chang_bian(&"bao_xiang", false)
+---- B：图鉴深海异物 ----
+  [绿] 图鉴脚本可加载
+  [绿] 深海异物页 >= 5 条（实际 5）
+  [绿] 异物卡「沉船宝箱」名称与介绍齐全
+  [绿] 异物卡「沉船宝箱」贴图键已登记（现有美术资源复用）
+  [绿] 异物卡「机械船」名称与介绍齐全
+  [绿] 异物卡「机械船」机械船动画帧非空
+  [绿] 异物卡「珍珠矿」名称与介绍齐全
+  [绿] 异物卡「珍珠矿」贴图键已登记（现有美术资源复用）
+  [绿] 异物卡「热泉喷口」名称与介绍齐全
+  [绿] 异物卡「热泉喷口」贴图键已登记（现有美术资源复用）
+  [绿] 异物卡「区域精英巢」名称与介绍齐全
+  [绿] 异物卡「区域精英巢」贴图键已登记（现有美术资源复用）
+  [绿] 鱼页卡数保持 22 张不动（批次 76 裁减后）（实际 22 / 期望 22）
+  [绿] 图鉴分类按钮 6 个（新增深海异物页签）（实际 6 / 期望 6）
+  [绿] 深海异物页渲染卡数 == 注册条数（5）（实际 5 / 期望 5）
+  [绿] 切回鱼页仍渲染 22 张卡（批次 76 裁减后）（实际 22 / 期望 22）
+---- C：随机进化面板入口 ----
+  [绿] 进化面板场景含 SuiJiJinHuaAnNiu 按钮
+  [绿] 进化面板含 _on_sui_ji_dian 回调
+  [绿] 进化面板含 _geng_xin_sui_ji_an_niu 状态刷新
+  [绿] 升级弹窗公开结算 sui_ji_jin_hua_jie_suan
+  [绿] 升级弹窗公开读数 sui_ji_sheng_yu
+  [绿] 双弹窗同父：面板随机进化入口可见可用（初始剩 1 次）
+  [绿] 进化面板打开（全场暂停）
+  [绿] 面板点击扣减升级弹窗同一计数（剩 0）（实际 0 / 期望 0）
+  [绿] 面板结算后收起（随机三件套接管）
+  [绿] 结算里先解冻（同弹窗口径，演出时间流动）
+  [绿] 随机三件套①——形态随机进化入账
+  [绿] 随机三件套②——随机主动技入账
+  [绿] 随机三件套③——随机被动入账
+  [绿] 走既有进化演出收口（演出中免伤冻结）
+  [绿] 升级弹窗按钮同步置灰（剩 0 文案）
+  [绿] 次数耗尽后升级弹窗点击无效（共享计数不重置）
+  [绿] 面板入口同步置灰（同一计数已耗尽）
+  [绿] 次数耗尽后面板点击无效（面板不关、不再入账）
+  [绿] 无升级弹窗兄弟时面板入口隐藏（测试/独立场景不炸）
+  [绿] 演出到点解冻（jie_shu_jin_hua_yan_chu 收口）
+批次69 汇总：69/69 绿
+Results: 69 passed, 0 failed
+全绿：批次 69 可以交付

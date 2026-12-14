@@ -45,9 +45,17 @@ func _ready() -> void:
 	ZhangBen.si_wang.connect(_on_si_wang)
 	jin_hua_ti_shi.visible = false  # 平时藏着：只有点了「稍后再选」才脉动提醒
 	jin_hua_ti_shi.pressed.connect(_on_jin_hua_ti_shi_pressed)
-	# 测试升级按钮：编辑器 / debug 导出 / PC 测试版（ce_shi_ban 特性）可见，其余隐藏
-	diao_shi_sheng_ji.visible = OS.is_debug_build() or OS.has_feature("ce_shi_ban")
+	# 测试升级按钮：只在明确测试模式显示（环境变量 CE_SHI_BAN=1 或 user args 含 --ce-shi-ban），
+	# 编辑器普通运行 / 普通 debug 构建（发布路径）默认隐藏（批次 62）
+	diao_shi_sheng_ji.visible = _ce_shi_mo_shi()
 	diao_shi_sheng_ji.pressed.connect(_on_diao_shi_sheng_ji_pressed)
+
+
+func _ce_shi_mo_shi() -> bool:
+	# 批次 62：明确测试模式判定——两个开关任一命中即算，纯函数可直接测试
+	if OS.get_environment("CE_SHI_BAN") == "1":
+		return true
+	return OS.get_cmdline_user_args().has("--ce-shi-ban")
 
 
 func _process(delta: float) -> void:
@@ -122,8 +130,8 @@ func _on_jin_hua_ti_shi_pressed() -> void:
 
 
 func _on_diao_shi_sheng_ji_pressed() -> void:
-	# 开发测试按钮：不可见构建里不响应；这里再挡一层，防误触发
-	if not (OS.is_debug_build() or OS.has_feature("ce_shi_ban")):
+	# 开发测试按钮：非明确测试模式不响应；这里再挡一层，防误触发（批次 62 同口径收窄）
+	if not _ce_shi_mo_shi():
 		return
 	ZhangBen.tiao_shi_sheng_yi_ji()
 

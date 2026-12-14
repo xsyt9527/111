@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== 咬区探针 开始 ===
+PROBE 船摆放后（相距200）: yao_qu mask=2 重叠数=1
+PROBE 船摆放后（相距200）   -> JiQiChuan (Node2D) layer=2 monitorable=true
+PROBE 玩家站船上: yao_qu mask=2 重叠数=2
+PROBE 玩家站船上   -> JiQiChuan (Node2D) layer=2 monitorable=true
+PROBE 玩家站船上   -> JiQiChuan (Node2D) layer=2 monitorable=true
+PROBE NPC叠加后: yao_qu mask=2 重叠数=2
+PROBE NPC叠加后   -> JiQiChuan (Node2D) layer=2 monitorable=true
+PROBE NPC叠加后   -> JiQiChuan (Node2D) layer=2 monitorable=true
+=== 咬区探针 结束 ===
+ERROR: 3 RID allocations of type 'P11GodotArea2D' were leaked at exit.
+ERROR: 2 RID allocations of type 'P12GodotShape2D' were leaked at exit.
+WARNING: 11 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -30,11 +30,11 @@ var yu: Yu
 
 func _ready() -> void:
 	var bao_cun: Array[StringName] = []
-	for id in CunDang.yong_jiu_neng_li:
+	for id in CunDang.yong_jiu_xing_tai:
 		bao_cun.append(id)
-	CunDang.yong_jiu_neng_li.clear()
+	CunDang.yong_jiu_xing_tai.clear()
 
-	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关饥饿：测试只关心技能本身
+	ZhangBen.process_mode = Node.PROCESS_MODE_DISABLED  # 关账本时钟：测试只关心技能本身
 	yu = YU_CHANG_JING.instantiate()
 	add_child(yu)
 	yu.set_process(false)  # 玩家不自己跑 _process：冷却与模块 tick 全部手动推进
@@ -54,7 +54,7 @@ func _ready() -> void:
 
 	_qing_chang()
 	ZhangBen.chong_zhi()
-	CunDang.yong_jiu_neng_li = bao_cun
+	CunDang.yong_jiu_xing_tai = bao_cun
 	print("Results: %d passed, %d failed" % [passed, failed])
 	# 技能释放会触发提示音：先掐掉所有声道，再按墙钟等一段（与 ce_panding 收尾同为 0.3 秒）。
 	# 被 stop() 掐断的流要等音频线程异步释放，等 0.1 秒在快机器上仍可能报引擎级
@@ -202,7 +202,12 @@ func _ce_ying_ju_cheng_long() -> void:
 	var zhu = yu.get_meta(&"zs_lan_yu_ying_ju_zhu") if yu.has_meta(&"zs_lan_yu_ying_ju_zhu") else null
 	assert_eq(1 if (zhu != null and is_instance_valid(zhu)) else 0, 1, "萤聚成龙：新库主体特效在场")
 	if zhu != null and is_instance_valid(zhu):
-		assert_eq(1 if bool(zhu.get("loop")) else 0, 1, "萤聚成龙：主体特效循环（撑满时长)")
+		# 批次27：主体特效换序列帧贴图节点（AnimatedSprite2D）——循环改看 sprite_frames 里 bao 动画的 loop
+		var dong27: AnimatedSprite2D = zhu as AnimatedSprite2D
+		var xun27: bool = dong27 != null and dong27.sprite_frames != null \
+				and dong27.sprite_frames.has_animation(&"bao") \
+				and dong27.sprite_frames.get_animation_loop(&"bao")
+		assert_eq(1 if xun27 else 0, 1, "萤聚成龙：主体特效循环（撑满时长)")
 		# 「主体特效跟着玩家走」要在真实帧里验，放在门禁内的 ce_fang_xiang（这里一跑真实帧夹具就会清场）
 	if lie.is_empty():
 		return
@@ -264,7 +269,7 @@ func _ce_zu_zhou_bao_zi() -> void:
 	assert_eq(1 if boss.shi_boss else 0, 1, "夹具：鲸鲨是首领")
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 0, "诅咒孢子：首领不吃孢子，空放")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"zu_zhou_bao_zi"), 0.0), 1, "诅咒孢子：boss 空放不扣冷却")
-	assert_eq(int(yu.get_meta(MK_BZ_MU, 0)), 0, "诅咒孢子：boss 不附着")
+	assert_eq((yu.get_meta(MK_BZ_MU, []) as Array).size(), 0, "诅咒孢子：boss 不附着")
 	_shan_yu(boss)
 	# 正常目标：附着 6 秒，每秒吸 0.15 级并回给玩家
 	var npc := _zao_yu(10.0)
@@ -272,7 +277,7 @@ func _ce_zu_zhou_bao_zi() -> void:
 	var ti0 := npc.tixing
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 1, "诅咒孢子：有目标释放成功")
 	assert_eq(_xiang_deng(yu.leng_que_sheng(&"zu_zhou_bao_zi"), 18.0), 1, "诅咒孢子：冷却写入 18 秒")
-	assert_eq(int(yu.get_meta(MK_BZ_MU, 0)), npc.get_instance_id(), "诅咒孢子：meta 记录目标实例 id")
+	assert_eq(1 if (yu.get_meta(MK_BZ_MU, []) as Array).has(npc.get_instance_id()) else 0, 1, "诅咒孢子：meta 记录目标实例 id（批次 8 群体数组）")
 	assert_eq(_jin_si(float(yu.get_meta(MK_BZ_SHENG, 0.0)), 6.0), 1, "诅咒孢子：持续 6 秒")
 	ZhangBen.dang_qian_ti_xing = 4.0
 	yu._geng_xin_zhu_dong(0.9)
@@ -285,7 +290,7 @@ func _ce_zu_zhou_bao_zi() -> void:
 	npc.bei_chi(false, null)
 	assert_eq(1 if npc.si_le else 0, 1, "夹具：靶鱼被整吞")
 	yu._geng_xin_zhu_dong(0.1)
-	assert_eq(int(yu.get_meta(MK_BZ_MU, 0)), 0, "诅咒孢子：目标死亡立即结束")
+	assert_eq((yu.get_meta(MK_BZ_MU, []) as Array).size(), 0, "诅咒孢子：目标死亡立即结束")
 	assert_eq((yu.get_meta(MK_YUN, []) as Array).size(), 0, "星传播散：普通死亡不留孢子云")
 
 
@@ -454,9 +459,10 @@ func _ce_ji_guang_gui_ji() -> void:
 	assert_eq(1 if yu.shi_fang_zhu_dong(neng) else 0, 1, "极光轨迹夹具：等离子齐射释放")
 	var qi: Vector2 = yu.get_meta(MK_GJ_QI, Vector2.ZERO)
 	var zhong: Vector2 = yu.get_meta(MK_GJ_ZHONG, Vector2.ZERO)
-	assert_eq(_jin_si(qi.distance_to(yu.position), 0.0), 1, "极光轨迹：meta 记录射线起点")
+	# 批次 6 起直线技起点=嘴尖（长吻形态鱼身中心起射线看着悬空）——本场景不在门禁清单，批次 6 时漏同步
+	assert_eq(_jin_si(qi.distance_to(yu.zui_jian_dian()), 0.0), 1, "极光轨迹：meta 记录射线起点（嘴尖）")
 	# 批次 3 起射程乘全技能范围乘数（与 yu.miao_zhun_she_cheng 同口径）：7 身位 × 1.25
-	var zhong_qi_wang: Vector2 = yu.position + Vector2(
+	var zhong_qi_wang: Vector2 = yu.zui_jian_dian() + Vector2(
 			yu.fan_wei_xiu_zheng(7.0 * SHU_ZHI.JI_NENG_FAN_WEI_BEI * sw, 1.5), 0.0)
 	assert_eq(_jin_si(zhong.distance_to(zhong_qi_wang), 0.0), 1,
 			"极光轨迹：meta 记录射线终点 7 身位（含范围乘数）")

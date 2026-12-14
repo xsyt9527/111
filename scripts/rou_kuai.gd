@@ -26,7 +26,6 @@ var ying_yang_rou := false  # 营养肉块（满营养鱼的遗产）：金色�
 
 func _ready() -> void:
 	add_to_group("rou_kuai")  # 测试/清场按组找，不靠节点名
-	ji_e = SHU_ZHI.ROU_HUI_JI_E  # A7：鱼肉回饥饿 8（原来硬编码 5）
 	$Sprite2D.texture = TIE_TU_ZU.pick_random()
 	# 随机方向漂出去：别让鱼肉叠在受伤者身上；脱手投掷的肉按 chu_su 定向飞
 	if chu_su != Vector2.ZERO:
@@ -57,8 +56,9 @@ func _process(delta: float) -> void:
 		modulate = Color(1.0 + 0.45 * mai, 0.7 + 0.25 * mai, 0.35 + 0.2 * mai, modulate.a)
 		# 位图星晕增强层（2026-11-30 素材包 batch4）：挂在肉身上跟着走，肉被吃/消失时随树一起没
 		if _xing_yun_ceng == null or not is_instance_valid(_xing_yun_ceng):
+			# 表现加强批：星晕 ×1.5，诱饵肉更显眼（纯视觉层，不改诱饵判定）
 			_xing_yun_ceng = TeXiaoZengQiang.bo(&"zq_tai_sui_halo", self, global_position,
-					TeXiaoKu.ti_kuan(self) * 1.2, {"gen_sui": true,
+					TeXiaoKu.ti_kuan(self) * 1.8, {"gen_sui": true,
 					"chi_xu": fu_rou_you_er_sheng_yu + 0.5})
 	elif ying_yang_rou:
 		# 营养肉块：淡金慢呼吸（比腐肉诱饵更冷静），提示「这块经验高」

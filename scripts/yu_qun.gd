@@ -9,9 +9,8 @@ const YU_NPC_CHANGJING := preload("res://scenes/YuNpc.tscn")  # NPC 鱼蓝图
 const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # A 核心数值表
 const SHENG_JI_BIAO := preload("res://data/shengji/sheng_ji_biao.tres")  # 隐藏成长升级曲线：与 YuNpc 同表
 const YING_YANG := preload("res://scripts/ying_yang.gd")  # 隐藏营养值系统纯逻辑层（2026-11-20）
-const ER_LIAO_CHANGJING := preload("res://scripts/er_liao_yu.gd")  # 饵料鱼层（A 方案生态死锁防护）
-const ER_LIAO_MEI_FANG_SHU := 14  # 每房常驻饵料鱼条数：1 级 NPC 的基础食物，被吃后持续补（批次 6：10→14）
-const ER_LIAO_BU_HUO_JIAN_GE := 1.5  # 饵料补充检查节拍（秒）：不用每帧扫组
+# 批次 22：饵料鱼层（er_liao_yu.gd 浮游小鱼）整链删除（用户拍板）——
+# 生态死锁防护改由暗池/互吃既有成长线承担；此处不再预载饵料鱼脚本与补充常量。
 const SHUA_XIN_JI_CHU := 2  # 第 0 档能刷到 2 级
 const SHUA_XIN_FENG_DING := 10  # 体型上限封顶 10 级（与鱼种表最高级一致）
 const DU_YU_ZUI_DI_DANG := 2  # 狮子鱼（cheng_yu）最低刷新档位：40 秒后（_dang>=2）才可抽到
@@ -21,6 +20,14 @@ const ZUI_DA_JIAN_GE := 1.2  # 最长刷新间隔（秒）（批次 6：1.8→1.
 const LU_REN_JIAN_SHUAI := 0.8  # 每过一档，最低等级鱼占比 ×0.8
 const LU_REN_ZUI_DI := 0.2  # 最低等级鱼占比下限：局末再凶，垫底档也得留口饭吃
 const DA_YU_QUAN_ZHONG_ZHI_SHU := 2.0  # 非小孩鱼的权重 =（体型 / 当前上限）^2
+# ---- 批次 68（玩家实测「开局刷新出来的鱼一些那么大？」）：开局发育保护 ----
+# 账本 Lv.≤KAI_JU_YA_DENG_JI 的前 KAI_JU_FANG_KAI_MIAO 秒，刷新等级上限压到「玩家开局可整吞的最大档」：
+# 开局统一 Lv.1 → 玩家初始体型 2.0（2 档），整吞门槛 = 体型 ÷ SHU_ZHI.TUN_CHI_BEI_LV(1.1) → floor(2.0/1.1) = 1 档；
+# 即开局 60 秒内只刷 1 档小孩鱼（全可一口咬），随存活时间线性放开（KAI_JU_FANG_KAI_MIAO 秒到点回原分布），
+# 之后 A12 前 2 分钟大鱼保护照旧兜底
+const KAI_JU_YA_DENG_JI := 2  # 账本等级 ≤2 算开局期
+const KAI_JU_WAN_JIA_TI_XING := 2.0  # 开局统一 Lv.1 的玩家初始体型（账本 kai_ju_xing_tai 口径）
+const KAI_JU_FANG_KAI_MIAO := 60.0  # 开局 60 秒内线性放开到原分布
 const FANG_JIAN_CHI_CUN := Vector2(1376.0, 768.0)  # 九宫格单格尺寸：记录坐标按它换算房号
 const JIU_FANG_SHU := 9  # 3×3 房间总数
 const FANG_JIAN_NEI_BIAN_JU := 40.0  # 记录初始落点与加载落点距房间四边的最小边距
@@ -35,8 +42,19 @@ const WAI_KUAI_CHUANG_JIAN_BAN_JING := 2  # 惰性建块半径（块，切比雪
 const WAI_KUAI_BAO_LIU_BAN_JING := 3  # 外海块保留半径：玩家走远整块丢弃（祖海九宫永不丢）
 const WU_XIAN_JIA_ZAI_BIAN_JU := 180.0  # 视野外扩这么多内的记录才建实体
 const WU_XIAN_HUI_SHOU_BIAN_JU := 420.0  # 实体游出视野外扩这么多就写回记录（迟滞带防抖）
+# ---- 批次 72（玩家实测「NPC 贴脸刷出」）：无限世界普通刷新出生带外移 ----
+# 根因：出生带在视口左右边缘外 0~60px（FANG_JIAN_WAI_BIAN_JU），鱼出生点离屏边仅 60~110px，
+# 玩家能看见「凭空冒鱼」。新口径：80% 走随机方向环带 [2200, 4400]（屏对角 1469 × 1.5~3），
+# 20% 仍走近带（视口外 120~240px）补密度防「屏太干净」。鱼潮 ±900 / 迁徙 ±900 / boss 演出各有一套，不动；
+# 九宫模式房边外移 240px 未拍板，本批不动（九宫维持原 0~60px 口径）。
+const SHUA_XIN_HUAN_JIN := 2200.0   # 刷新环带内半径 ≈ 屏幕对角 × 1.5
+const SHUA_XIN_HUAN_YUAN := 4400.0  # 刷新环带外半径 ≈ 屏幕对角 × 3
+const SHUA_XIN_JIN_DAI_GAI_LV := 0.2  # 近带补充概率（近带 = 视口外 120~240px）
+const SHUA_XIN_JIN_DAI_JIN := 120.0  # 近带内距（视口边缘外）
+const SHUA_XIN_JIN_DAI_YUAN := 240.0 # 近带外距
 const WU_XIAN_SHI_TI_SHANG_XIAN := 62  # 无限世界全场实体上限（批次 6：42→62，随同屏上限 50 抬）
 const WU_XIAN_JIE_PAI := 0.25  # 无限世界窗口管理节拍（秒）
+const QUN_YOU_TIAO_SHU := 4  # 批次 41：群游鱼一次落水的小队条数（成群刷新，单条经验低但群体密集）
 
 @export var zuida_shuliang := 50   # 同屏 NPC 鱼数量上限（批次 6 上调 35→50：用户反馈鱼太少不够爽；性能靠 0.3 秒思考节流扛）
 @export var yu_zhong_zu: Array[YuZhong]  # 鱼种注册表：检查器拖入 .tres——加新鱼不改代码
@@ -45,15 +63,13 @@ const WU_XIAN_JIE_PAI := 0.25  # 无限世界窗口管理节拍（秒）
 var _dang := 0  # 已过档数：由账本局内时钟 ÷ 20 秒换算（纯函数只认这个数）
 var shua_xin_ting_zhi := false  # 决战期停刷开关：机器船降临后置 true，只停新增/补鱼，不清存量 NPC（2026-11-02 拍板）
 var ya_li_xiu_zheng := 0  # E 隐藏压力修正（-2~+2）：Main 开战前从存档写回；负值=对玩家更宽松
+var shi_jian_mi_du_bei := 1.0  # 批次 36：随机事件密度倍率（鱼群迁徙 ×2，结束还原 1.0；多余鱼自然消化）
 var _da_yu_ji_shi := 0.0  # A11 大体型专刷计时器
 var _hu_chi_ji_shi := 0.0  # A14 NPC 互吃判定的全局节拍
 var fang_jian_qu := Rect2(0.0, 0.0, 4128.0, 2304.0)  # 当前房间矩形：默认整图，Main 会收窄
 var _fang_jian_yu_qun: Array = []  # 九房鱼群记录：每房一个 Dictionary 数组；未加载房只有记录、不建节点
 var _dang_qian_fang_jian := -1  # 当前房号 0..8；-1 表示还没接管过任何房间
 var _xu_ni_you_dong_ji_shi := 0.0  # 未加载房虚拟游动累计（每 0.25 秒推进一拍）
-# A 方案饵料鱼层：当前房维护一群浮游小鱼，被吃后按节拍补充
-var _er_liao_ceng: Node2D = null  # 饵料鱼容器（_ready 里建）
-var _er_liao_bu_huo_ji_shi := 0.0  # 补充检查累计（秒）
 var _an_chi_jie_suan_ji_shi := 0.0  # 暗池统计结算累计（每 30 秒推进一次区域平均等级）
 # 无限世界状态（2026-11-29）：默认关闭，九房记录制门禁行为不变；Main 注入玩家后开启
 var _wu_xian := false  # 无限世界模式开关
@@ -67,10 +83,6 @@ var _chuang_kou_ji_shi := 0.0  # 窗口管理累计（秒）
 
 func _ready() -> void:
 	dingshi.timeout.connect(_on_dingshi_timeout)
-	# A 方案饵料层容器：浮游小鱼是背景食物，单独一层，不进鱼群记录、不参与互吃/图鉴
-	_er_liao_ceng = Node2D.new()
-	_er_liao_ceng.name = "ErLiaoCeng"
-	add_child(_er_liao_ceng)
 	# 九房记录要等 Main 注入压力修正后，由首次 qie_huan_fang_jian 惰性初始化；
 	# 这里只排第一轮补鱼，不再 deferred 铺屏（开局与换房共用同一套记录加载）
 	_kai_xia_yi_lun()
@@ -110,7 +122,6 @@ func _process(delta: float) -> void:
 	_xu_ni_you_dong(delta)  # 未加载房后台虚拟游动（0.25 秒一拍）
 	_geng_xin_da_yu(delta)  # A11 加压期：高营养专线（满营养鱼靠成长成为威胁）
 	_geng_xin_hu_chi(delta)  # A14：每 20 秒一次全局 NPC 互吃判定
-	_geng_xin_er_liao(delta)  # A 方案：维持当前房饵料鱼层（1 级 NPC 的基础食物）
 	_geng_xin_an_chi(delta)  # A 方案：暗池每 30 秒批量结算区域平均等级（提案 3.6）
 
 
@@ -132,35 +143,6 @@ func _geng_xin_da_yu(delta: float) -> void:
 		if jian_ge <= 0.0:
 			_da_yu_ji_shi = 0.0
 			break
-
-
-func _geng_xin_er_liao(delta: float) -> void:
-	# A 方案饵料层维护：按节拍把当前房饵料补到 ER_LIAO_MEI_FANG_SHU 条。
-	# 只维护当前房（离屏房的饵料由暗池统计模拟覆盖，不实例化）；停刷期也停补（决战冻结世界）。
-	if _er_liao_ceng == null:
-		return
-	if shua_xin_ting_zhi:
-		return
-	_er_liao_bu_huo_ji_shi += delta
-	if _er_liao_bu_huo_ji_shi < ER_LIAO_BU_HUO_JIAN_GE:
-		return
-	_er_liao_bu_huo_ji_shi = 0.0
-	# 无限世界（2026-11-29）：玩家远走后，旧块残留的饵料鱼按距离回收，防止无限堆积
-	if _wu_xian:
-		var shi_wu := _shi_jiao_fan_wei().grow(800.0)
-		for er in _er_liao_ceng.get_children():
-			if er is Node2D and not shi_wu.has_point(er.position):
-				er.queue_free()
-	var xian_you := _er_liao_ceng.get_child_count()
-	var qu := fang_jian_qu
-	for i in range(maxi(0, ER_LIAO_MEI_FANG_SHU - xian_you)):
-		var er: Node2D = ER_LIAO_CHANGJING.new()
-		var gao := randf_range(qu.position.y + FANG_JIAN_WAI_BIAN_JU, qu.end.y - FANG_JIAN_WAI_BIAN_JU)
-		var tui := randf_range(0.0, qu.size.x - 120.0)
-		er.position = Vector2(qu.position.x + tui, gao)
-		er.set("fangxiang", 1.0 if randf() < 0.5 else -1.0)
-		er.set_meta("fang_jian_qu", qu)
-		_er_liao_ceng.add_child(er)
 
 
 func _geng_xin_an_chi(delta: float) -> void:
@@ -261,6 +243,20 @@ func shua_xin_zui_di(_dang: int) -> int:
 	# 刷新最小体型：恒为 1 级，低等级鱼全期可刷（2026-11-14 用户反馈「后期只剩高等级鱼」）
 	# 参数保留：旧调用与测试仍传档位，行为不再随档位变化
 	return 1
+
+
+func kai_ju_shang_xian_ya_zhi(shang_xian: int, deng: int, ju_miao: float) -> int:
+	# 批次 68 纯函数：开局发育保护——账本 Lv.≤KAI_JU_YA_DENG_JI 的开局期，
+	# 刷新等级上限锚定「玩家开局可整吞的最大档」：开局统一 Lv.1（玩家 2 档 / 体型 2.0），
+	# 整吞门槛 = 玩家体型 ÷ SHU_ZHI.TUN_CHI_BEI_LV(1.1) → floor(2.0 / 1.1) = 1 档小孩鱼；
+	# 随存活时间线性放开：t=0 全压 1 档，t=KAI_JU_FANG_KAI_MIAO 起完全回原分布。
+	# 开局期外原样返回（不影响中后期分布与大鱼专刷）
+	if deng > KAI_JU_YA_DENG_JI:
+		return shang_xian
+	var ke_tun_dang := int(floorf(KAI_JU_WAN_JIA_TI_XING / SHU_ZHI.TUN_CHI_BEI_LV))
+	var fang_kai := clampf(ju_miao / KAI_JU_FANG_KAI_MIAO, 0.0, 1.0)
+	var ya_shang := float(ke_tun_dang) + float(maxi(shang_xian - ke_tun_dang, 0)) * fang_kai
+	return mini(shang_xian, int(floorf(ya_shang)))
 
 
 func lu_ren_bi_li(dang: int) -> float:
@@ -446,7 +442,8 @@ func _chu_shi_hua_jiu_fang() -> void:
 		var ji_lu: Array = []
 		var qu := fang_jian_qu_an(pian)
 		for i in range(shang_xian):
-			var zhong: YuZhong = _chou_yu_zhong()
+			# 批次 41：按房间所属海区抽鱼——区域专属鱼只落在自己的海区
+			var zhong: YuZhong = _chou_yu_zhong(pian)
 			if zhong == null:
 				break
 			var wei := _sui_ji_fang_nei_dian(qu)
@@ -657,12 +654,18 @@ func _on_dingshi_timeout() -> void:
 func _kai_xia_yi_lun() -> void:
 	# 随机间隔：不给玩家“整点来一波”的机械感
 	# E3：压力正修正把间隔收紧（+2 → ×0.8），负修正放宽（-2 → ×1.2）
-	dingshi.start(randf_range(ZUI_XIAO_JIAN_GE, ZUI_DA_JIAN_GE) * shua_xin_jian_ge_bei())
+	# 批次 36：鱼群迁徙事件把间隔 ÷2（生成节奏 ×2，结束还原）
+	# 批次 46：每日挑战「鱼群涌潮」密度 ×1.5 → 间隔再 ÷1.5（非挑战局恒 1.0）
+	dingshi.start(randf_range(ZUI_XIAO_JIAN_GE, ZUI_DA_JIAN_GE) * shua_xin_jian_ge_bei()
+			/ shi_jian_mi_du_bei / MeiRiTiaoZhan.mi_du_bei())
 
 
 func dang_qian_shang_xian() -> int:
 	# E3：同屏数量也随压力微调（每档 ±5 条，保底 8 条）；0 压力时仍是 35
-	return maxi(8, zuida_shuliang + 5 * ya_li_xiu_zheng)
+	# 批次 36：鱼群迁徙事件把生成上限 ×2（结束还原，多余鱼自然消化）
+	# 批次 46：每日挑战「鱼群涌潮」同屏上限 ×1.5（非挑战局恒 1.0）
+	return maxi(8, int(round(float(zuida_shuliang + 5 * ya_li_xiu_zheng) * shi_jian_mi_du_bei
+			* MeiRiTiaoZhan.mi_du_bei())))
 
 
 func shua_xin_jian_ge_bei() -> float:
@@ -736,6 +739,17 @@ func _tong_ping_man_yang_shu() -> int:
 
 
 func _sheng_yu(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
+	# 生成入口（批次 41）：群游鱼（te_xing = qun_you）首条落水后立刻补足同种小队——
+	# 成群刷新、群体密集；上限/停刷兜底照常生效，补刷的鱼不带注入载荷
+	_sheng_yu_dan(zhong, zai_he)
+	if zhong != null and zhong.te_xing == &"qun_you" and not shua_xin_ting_zhi:
+		for _i in range(maxi(QUN_YOU_TIAO_SHU - 1, 0)):
+			if _dangqian_yu_shu() >= dang_qian_shang_xian():
+				return
+			_sheng_yu_dan(zhong, {})
+
+
+func _sheng_yu_dan(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
 	# 生成一条指定鱼种的 NPC：普通刷新与高营养专刷共用；生成后统一登记记录
 	# zai_he：生成前注入的字段载荷（如 A11 强制满营养），必须在 add_child 前写入供 _ready 读取
 	var xin_yu: YuNpc = YU_NPC_CHANGJING.instantiate()
@@ -756,14 +770,26 @@ func _sheng_yu(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
 			xin_yu.set(key, zai_he[key])
 		xin_yu.sudu = randf_range(zhong.sudu_fanwei.x, zhong.sudu_fanwei.y)
 		var shi := _shi_jiao_fan_wei()
-		var gao := randf_range(shi.position.y + FANG_JIAN_WAI_BIAN_JU, shi.end.y - FANG_JIAN_WAI_BIAN_JU)
-		var tui := randf_range(0.0, FANG_JIAN_WAI_BIAN_JU)
-		if randf() < 0.5:
-			xin_yu.fangxiang = 1.0
-			xin_yu.position = Vector2(shi.position.x - tui, gao)
+		# 批次 72：出生带外移——80% 随机方向环带 [2200, 4400]（从远处游进来，消除出生即贴脸），
+		# 20% 走视口外近带（120~240px，保持左右两侧进鱼口径）补密度
+		var zhong_xin := shi.get_center()
+		if _wu_xian_wan_jia != null and is_instance_valid(_wu_xian_wan_jia):
+			zhong_xin = _wu_xian_wan_jia.global_position
+		if randf() < SHUA_XIN_JIN_DAI_GAI_LV:
+			var gao := randf_range(shi.position.y + FANG_JIAN_WAI_BIAN_JU, shi.end.y - FANG_JIAN_WAI_BIAN_JU)
+			var tui := randf_range(SHUA_XIN_JIN_DAI_JIN, SHUA_XIN_JIN_DAI_YUAN)
+			if randf() < 0.5:
+				xin_yu.fangxiang = 1.0
+				xin_yu.position = Vector2(shi.position.x - tui, gao)
+			else:
+				xin_yu.fangxiang = -1.0
+				xin_yu.position = Vector2(shi.end.x + tui, gao)
 		else:
-			xin_yu.fangxiang = -1.0
-			xin_yu.position = Vector2(shi.end.x + tui, gao)
+			var huan_fang := Vector2.RIGHT.rotated(randf() * TAU)
+			var huan_ju := randf_range(SHUA_XIN_HUAN_JIN, SHUA_XIN_HUAN_YUAN)
+			xin_yu.position = zhong_xin + huan_fang * huan_ju
+			var ru_fang := zhong_xin - xin_yu.position
+			xin_yu.fangxiang = 1.0 if ru_fang.x > 0.0 else -1.0  # 贴图朝向玩家：从环带游进来
 		xin_yu.you_yu_qun_guan_li = true
 		add_child(xin_yu)
 		var rec := _xin_ji_lu(zhong, xin_yu.position, xin_yu.fangxiang, xin_yu.sudu)
@@ -812,6 +838,8 @@ func _chou_da_yu_zhong() -> YuZhong:
 			continue
 		if not _zai_chou_yu_pai(z, _dang):
 			continue  # A11 同样排除退池鱼种：否则 Lv.9 空档会抽到暗影剑鱼
+		if not _qu_yu_ke_shua(z, _dang_qian_qu_pian()):
+			continue  # 批次 41：区域专属鱼不进 A11 大鱼专线（只在所属海区普通刷新）
 		ke_xuan.append(z)
 		zong += float(z.dengji)
 	if ke_xuan.is_empty() or zong <= 0.0:
@@ -1051,7 +1079,8 @@ func _dang_ti_tao_tai_he_bu_di() -> void:
 
 func _tian_ji_lu_dang_qian(pian: int) -> bool:
 	# 从房边补一条当前档新记录：左/右边缘内 40px，朝向房内
-	var zhong: YuZhong = _chou_yu_zhong()
+	# 批次 41：这里补的是「pian 号海区」的记录，抽鱼必须按该海区的专属池走
+	var zhong: YuZhong = _chou_yu_zhong(pian)
 	if zhong == null:
 		return false
 	var qu := fang_jian_qu_an(pian)
@@ -1074,14 +1103,48 @@ func _zai_chou_yu_pai(zhong: YuZhong, dang: int) -> bool:
 	return true
 
 
-func _chou_yu_zhong() -> YuZhong:
+func _dang_qian_qu_pian() -> int:
+	# 批次 41：当前所在海区 pian（0..8 行优先九宫格）；外海/未接管返回 -1——
+	# 区域专属鱼是祖海九宫的土著，外海与未初始化状态一律抽不到
+	if _wu_xian:
+		if _shi_he_xin(_dang_qian_kuai):
+			return _dang_qian_kuai.y * 3 + _dang_qian_kuai.x
+		return -1
+	return _dang_qian_fang_jian
+
+
+func _qu_yu_ke_shua(zhong: YuZhong, pian: int) -> bool:
+	# 批次 41：区域专属鱼只在所属海区出现（qu_yu < 0 = 全域通用鱼种）
+	if zhong == null:
+		return false
+	if zhong.qu_yu < 0:
+		return true
+	return pian >= 0 and zhong.qu_yu == pian
+
+
+func _qu_yu_shua_yu_bei(zhong: YuZhong, pian: int) -> float:
+	# 批次 44：图鉴集齐该海区 → 本区专属鱼抽中权重 ×CunDang.HAI_QU_SHUA_YU_BEI（其余恒 1.0）
+	# 抽鱼路径（_chou_yu_zhong 加权与去加权两处）乘同一系数，概率分布才会真的偏斜
+	if zhong == null or pian < 0 or zhong.qu_yu != pian:
+		return 1.0
+	var cun := get_node_or_null("/root/CunDang")
+	if cun == null or not cun.yi_ling_hai_qu.has(pian):
+		return 1.0
+	return float(cun.HAI_QU_SHUA_YU_BEI)
+
+
+func _chou_yu_zhong(pian := -1) -> YuZhong:
 	# 按当前档位的概率表抽一条：同等级的鱼等分该等级的概率
+	# 批次 41：pian >= 0 = 为指定海区抽鱼（九房预置/记录补齐用）；-1 = 抽当前所在海区
 	# 某等级暂时没有鱼种（比如 Lv.8/9 还没做）时，那份概率自动摊给其它等级，不会崩、不会刷空
+	var mu_pian := _dang_qian_qu_pian() if pian < 0 else pian
 	var shang_xian := shua_xin_shang_xian(_dang)
 	var zui_di := shua_xin_zui_di(_dang)
 	# A12 前 2 分钟保护：不刷 ≥ 玩家 +3 级的大体型（上限压到玩家 +2）
 	if ZhangBen.ju_nei_shi_jian < SHU_ZHI.BAO_HU_SHI_JIAN:
 		shang_xian = mini(shang_xian, ZhangBen.deng_ji + SHU_ZHI.BAO_HU_CHA_JI - 1)
+	# 批次 68：开局发育保护——Lv.≤2 的前 60 秒把上限压到「开局可整吞的最大档（1 档）」，随存活时间线性放开
+	shang_xian = kai_ju_shang_xian_ya_zhi(shang_xian, ZhangBen.deng_ji, ZhangBen.ju_nei_shi_jian)
 	var biao := deng_ji_gai_lv(_dang)
 	var mei_ji_shu := {}  # 等级 → 该等级有几条鱼
 	for z in yu_zhong_zu:
@@ -1089,6 +1152,8 @@ func _chou_yu_zhong() -> YuZhong:
 			continue
 		if not _zai_chou_yu_pai(z, _dang):
 			continue
+		if not _qu_yu_ke_shua(z, mu_pian):
+			continue  # 区域专属鱼只进所属海区的抽鱼池
 		mei_ji_shu[z.dengji] = mei_ji_shu.get(z.dengji, 0) + 1
 	if mei_ji_shu.is_empty():
 		return null  # 数据表里没有够小的鱼：这一轮刷不出来
@@ -1098,7 +1163,9 @@ func _chou_yu_zhong() -> YuZhong:
 			continue
 		if not _zai_chou_yu_pai(z, _dang):
 			continue
-		zong += biao[z.dengji] / float(mei_ji_shu[z.dengji])
+		if not _qu_yu_ke_shua(z, mu_pian):
+			continue
+		zong += biao[z.dengji] / float(mei_ji_shu[z.dengji]) * _qu_yu_shua_yu_bei(z, mu_pian)
 	if zong <= 0.0:
 		return null
 	var dian := randf() * zong
@@ -1107,7 +1174,9 @@ func _chou_yu_zhong() -> YuZhong:
 			continue
 		if not _zai_chou_yu_pai(z, _dang):
 			continue
-		dian -= biao[z.dengji] / float(mei_ji_shu[z.dengji])
+		if not _qu_yu_ke_shua(z, mu_pian):
+			continue
+		dian -= biao[z.dengji] / float(mei_ji_shu[z.dengji]) * _qu_yu_shua_yu_bei(z, mu_pian)
 		if dian <= 0.0:
 			return z
 	return null
@@ -1209,7 +1278,6 @@ func _zou_wu_xian(delta: float, shang_yi_dang: int) -> void:
 		_geng_xin_da_yu(delta)  # A11 高营养专线只在祖海生态圈生效
 	_geng_xin_an_chi(delta)  # 暗池成长只推进祖海记录（外海成色是静态的）
 	_geng_xin_hu_chi(delta)  # 实体互吃：全场实体统一判定
-	_geng_xin_er_liao(delta)  # 饵料鱼跟着玩家当前块维护
 
 
 func _guan_li_chuang_kou() -> void:
@@ -1220,8 +1288,8 @@ func _guan_li_chuang_kou() -> void:
 	if _shi_he_xin(_dang_qian_kuai):
 		_dang_qian_fang_jian = _dang_qian_kuai.y * 3 + _dang_qian_kuai.x
 	else:
-		_dang_qian_fang_jian = -1  # XiaoDiTu 据此跳过祖海高亮
-	fang_jian_qu = kuai_rect(_dang_qian_kuai)  # 饵料鱼 / A 方案旧接口继续用当前块矩形
+		_dang_qian_fang_jian = -1  # 祖海外：无限世界，无房间高亮
+	fang_jian_qu = kuai_rect(_dang_qian_kuai)  # 批次 22：饵料鱼层已删，此字段保留给 A 方案旧接口用当前块矩形
 	var shi_jiao := _shi_jiao_fan_wei()
 	# 1) 惰性建块：玩家周围半径 2 的外海块按环数成色预置记录
 	for dy in range(-WAI_KUAI_CHUANG_JIAN_BAN_JING, WAI_KUAI_CHUANG_JIAN_BAN_JING + 1):
@@ -1243,7 +1311,7 @@ func _guan_li_chuang_kou() -> void:
 			var rec: Dictionary = ji_lu[i]
 			var yu = rec.get("node")
 			if typeof(yu) == TYPE_NIL:
-				if _dangqian_yu_shu() < WU_XIAN_SHI_TI_SHANG_XIAN \
+				if _dangqian_yu_shu() < int(WU_XIAN_SHI_TI_SHANG_XIAN * shi_jian_mi_du_bei) \
 						and jia_zai_qu.has_point(rec.get("wei", Vector2.INF)):
 					_shi_ti_hua(rec)
 				continue
@@ -1311,10 +1379,13 @@ func _chu_jian_wai_kuai(key: Vector2i) -> void:
 
 func _chou_wai_hai_zhong(zui_gao: int) -> YuZhong:
 	# 外海鱼种：从上限往下 4 级里抽，等级越高权重越大（远处是猛兽的领地）
+	# 批次 41：区域专属鱼是祖海九宫的土著，外海一律不出现
 	var ke_xuan: Array[YuZhong] = []
 	var zong := 0.0
 	for z in yu_zhong_zu:
 		if z == null or z.dengji > zui_gao or z.dengji < maxi(1, zui_gao - 4):
+			continue
+		if z.qu_yu >= 0:
 			continue
 		ke_xuan.append(z)
 		zong += pow(float(z.dengji), 1.5)

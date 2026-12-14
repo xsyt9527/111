@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c69picijing1"]
+
+[ext_resource type="Script" path="res://tests/ce_pi_ci69_chang_jing.gd" id="1"]
+
+[node name="CePiCi69" type="Node2D"]
+script = ExtResource("1")

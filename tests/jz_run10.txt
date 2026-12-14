@@ -1,0 +1,92 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== ce_ji_neng_ju_zhen：全技能×全目标释放矩阵 开始 ===
+主动技盘点：44 个（不含被动）；矩阵格子 = 44 × 3 目标类 = 132
+PASS: chang_mao_chuan_ci×npc 施放入口返回真
+PASS: chang_mao_chuan_ci×npc 目标受创/被控/被毒（效果落点写入）
+PASS: chang_mao_chuan_ci×npc 施放链路走完（冷却/充能已落账）
+PASS: gui_huo_yin_lu×npc 施放入口返回真
+PASS: gui_huo_yin_lu×npc 自身状态已置位（zs_gui_huo_yin_lu_huo）
+PASS: gui_huo_yin_lu×npc 施放链路走完（冷却/充能已落账）
+PASS: jiu_tou_dian_wang×npc 施放入口返回真
+PASS: jiu_tou_dian_wang×npc 目标受创/被控/被毒（效果落点写入）
+PASS: jiu_tou_dian_wang×npc 施放链路走完（冷却/充能已落账）
+PASS: lei_bao_zhao_huan×npc 施放入口返回真
+PASS: lei_bao_zhao_huan×npc 目标受创/被控/被毒（效果落点写入）
+PASS: lei_bao_zhao_huan×npc 施放链路走完（冷却/充能已落账）
+PASS: luo_xuan_zuan_tu×npc 施放入口返回真
+PASS: luo_xuan_zuan_tu×npc 目标受创/被控/被毒（效果落点写入）
+PASS: luo_xuan_zuan_tu×npc 施放链路走完（冷却/充能已落账）
+PASS: yu_lei_chong_ci×npc 施放入口返回真
+PASS: yu_lei_chong_ci×npc 目标受创/被控/被毒（效果落点写入）
+PASS: yu_lei_chong_ci×npc 施放链路走完（冷却/充能已落账）
+PASS: chang_mao_chuan_ci×boss 施放入口返回真
+PASS: chang_mao_chuan_ci×boss 目标受创/被控/被毒（效果落点写入）
+PASS: chang_mao_chuan_ci×boss 施放链路走完（冷却/充能已落账）
+PASS: gui_huo_yin_lu×boss 施放入口返回真
+FAIL: gui_huo_yin_lu×boss 自身状态已置位（zs_gui_huo_yin_lu_huo）
+PASS: gui_huo_yin_lu×boss 施放链路走完（冷却/充能已落账）
+PASS: jiu_tou_dian_wang×boss 施放入口返回真
+PASS: jiu_tou_dian_wang×boss 目标受创/被控/被毒（效果落点写入）
+PASS: jiu_tou_dian_wang×boss 施放链路走完（冷却/充能已落账）
+PASS: lei_bao_zhao_huan×boss 施放入口返回真
+PASS: lei_bao_zhao_huan×boss 目标受创/被控/被毒（效果落点写入）
+PASS: lei_bao_zhao_huan×boss 施放链路走完（冷却/充能已落账）
+PASS: luo_xuan_zuan_tu×boss 施放入口返回真
+PASS: luo_xuan_zuan_tu×boss 目标受创/被控/被毒（效果落点写入）
+PASS: luo_xuan_zuan_tu×boss 施放链路走完（冷却/充能已落账）
+PASS: yu_lei_chong_ci×boss 施放入口返回真
+PASS: yu_lei_chong_ci×boss 目标受创/被控/被毒（效果落点写入）
+PASS: yu_lei_chong_ci×boss 施放链路走完（冷却/充能已落账）
+PASS: chang_mao_chuan_ci×chuan 施放入口返回真
+PASS: chang_mao_chuan_ci×chuan 目标受创/被控/被毒（效果落点写入）
+PASS: chang_mao_chuan_ci×chuan 施放链路走完（冷却/充能已落账）
+PASS: gui_huo_yin_lu×chuan 施放入口返回真
+PASS: gui_huo_yin_lu×chuan 自身状态已置位（zs_gui_huo_yin_lu_huo）
+PASS: gui_huo_yin_lu×chuan 施放链路走完（冷却/充能已落账）
+PASS: jiu_tou_dian_wang×chuan 施放入口返回真
+PASS: jiu_tou_dian_wang×chuan 目标受创/被控/被毒（效果落点写入）
+PASS: jiu_tou_dian_wang×chuan 施放链路走完（冷却/充能已落账）
+PASS: lei_bao_zhao_huan×chuan 施放入口返回真
+PASS: lei_bao_zhao_huan×chuan 目标受创/被控/被毒（效果落点写入）
+PASS: lei_bao_zhao_huan×chuan 施放链路走完（冷却/充能已落账）
+PASS: luo_xuan_zuan_tu×chuan 施放入口返回真
+PASS: luo_xuan_zuan_tu×chuan 目标受创/被控/被毒（效果落点写入）
+PASS: luo_xuan_zuan_tu×chuan 施放链路走完（冷却/充能已落账）
+PASS: yu_lei_chong_ci×chuan 施放入口返回真
+PASS: yu_lei_chong_ci×chuan 目标受创/被控/被毒（效果落点写入）
+PASS: yu_lei_chong_ci×chuan 施放链路走完（冷却/充能已落账）
+--- 隐藏技能全屏色调层断言（任务②） ---
+PASS: 普通技能（放电麻痹）不生成全屏色层
+PASS: 隐藏技 qi_dian_tan_suo 施放生成全屏色层
+PASS: qi_dian_tan_suo 色层压 HUD 最顶（layer=100）
+PASS: qi_dian_tan_suo 色层不挡输入
+PASS: qi_dian_tan_suo 色层颜色=专属气质色（实得 (0.1, 0.04, 0.2, 0.3)）
+PASS: qi_dian_tan_suo 色层淡入到位（a=0.30 ≥ 0.27）
+PASS: qi_dian_tan_suo 色层按时长归零不残留（a=0.000）
+PASS: 隐藏技 wan_yu_chao_zong 施放生成全屏色层
+PASS: wan_yu_chao_zong 色层压 HUD 最顶（layer=100）
+PASS: wan_yu_chao_zong 色层不挡输入
+PASS: wan_yu_chao_zong 色层颜色=专属气质色（实得 (0.13, 0.6, 0.62, 0.22)）
+PASS: wan_yu_chao_zong 色层淡入到位（a=0.22 ≥ 0.20）
+PASS: wan_yu_chao_zong 色层按时长归零不残留（a=0.000）
+PASS: 隐藏技 shi_zhi_hui_you 施放生成全屏色层
+PASS: shi_zhi_hui_you 色层压 HUD 最顶（layer=100）
+PASS: shi_zhi_hui_you 色层不挡输入
+PASS: shi_zhi_hui_you 色层颜色=专属气质色（实得 (0.78, 0.92, 1.0, 0.2)）
+PASS: shi_zhi_hui_you 色层淡入到位（a=0.20 ≥ 0.18）
+PASS: shi_zhi_hui_you 色层按时长归零不残留（a=0.000）
+PASS: 隐藏技 shen_hai_ya_qiang 施放生成全屏色层
+PASS: shen_hai_ya_qiang 色层压 HUD 最顶（layer=100）
+PASS: shen_hai_ya_qiang 色层不挡输入
+PASS: shen_hai_ya_qiang 色层颜色=专属气质色（实得 (0.58, 0.08, 0.1, 0.26)）
+PASS: shen_hai_ya_qiang 色层淡入到位（a=0.26 ≥ 0.23）
+PASS: shen_hai_ya_qiang 色层按时长归零不残留（a=0.000）
+PASS: 隐藏技 yun_xing_hai_xiao 施放生成全屏色层
+PASS: yun_xing_hai_xiao 色层压 HUD 最顶（layer=100）
+PASS: yun_xing_hai_xiao 色层不挡输入
+PASS: yun_xing_hai_xiao 色层颜色=专属气质色（实得 (1.0, 0.36, 0.12, 0.3)）
+PASS: yun_xing_hai_xiao 色层淡入到位（a=0.30 ≥ 0.27）
+PASS: yun_xing_hai_xiao 色层按时长归零不残留（a=0.000）
+Results: 84 passed, 1 failed（矩阵格 132，断言 85 条）
+=== ce_ji_neng_ju_zhen 结束 ===

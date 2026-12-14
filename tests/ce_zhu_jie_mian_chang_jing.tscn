@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c2zhujie50"]
+
+[ext_resource type="Script" path="res://tests/ce_zhu_jie_mian_chang_jing.gd" id="1"]
+
+[node name="CeZhuJieMian" type="Node2D"]
+script = ExtResource("1")

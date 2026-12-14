@@ -1,0 +1,97 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  PASS: A1：普通海区解锁等级 = 25
+  PASS: A2：无尽层数门槛 = 8
+  PASS: A3：Lv.24 普通海区不可遇
+  PASS: A4：Lv.25 起普通海区可遇
+  PASS: A5：无尽 ≥8 层可遇（等级门槛豁免）
+  PASS: A6：无尽第 7 层不可遇
+  PASS: A7：判定窗 150~240 秒
+  PASS: A8：25% 概率区间（2000 窗采样 521 命中）
+  PASS: A9：血量公式基线（上限 100/Lv.25）= 6000
+  PASS: A10：等级档每级 +2%（Lv.30 = 6600）
+  PASS: A11：层数档每层 +5%（第 10 层 = 6600）
+  PASS: A12：低于门槛不加成（上限 50/Lv.20/3 层 = 3000）
+  PASS: A13：普通局判定间隔 150~240（倍率恒 1.0）
+  PASS: A14：挑战局「乌贼窥海」间隔 ×0.5
+  PASS: A15：图鉴 16 张（批次 76+78 裁减后）
+  PASS: A16：利维坦卡片登记且资源可加载
+  PASS: B1：判定命中 → 预警横幅「深渊传来低吼……」
+  PASS: B2：1.9 秒尚不生成
+  PASS: B3：2.1 秒生成并进入巡猎态
+  PASS: B4：巡猎态不索敌不追咬
+  PASS: B5：互斥标志已挂上
+  PASS: B6：巡猎点已注入（在几个海区之间游弋）
+  PASS: B7：屏外生成（距玩家 > 巡猎半径 900）
+  PASS: B8：玩家在巡猎半径外不激活
+  PASS: B9：玩家进入巡猎半径 → 激活开战（横幅现身）
+  PASS: C1：船战占用判定不计时（顺延）
+  PASS: C2：乌贼战占用判定不计时
+  PASS: C3：利维坦战占用判定不计时
+  PASS: C4：随机事件侧认利维坦战（互斥双向）
+  PASS: D1：出场血池 = 上限×60×等级档（99 级 = 14880）
+  PASS: D2：视觉体型 = 上限×2.6（260）
+  PASS: D3：咬一口 ≈30% 口径（3%×嘴2.0×5.0）
+  PASS: D4：碰撞伤倍率 2.0（≈12%/蹭）
+  PASS: D5：败退线 = 出场血池 25%
+  PASS: D6：鱼种登记齐全（boss 鱼种）
+  PASS: D7：boss 头顶血条已挂且绑定本体
+  PASS: D8：满血血条比例 = 1.0
+  PASS: D9：无伤判定起点（本体未命中过玩家）
+  PASS: E1：满血 = P1（巡游追咬+冲撞档）
+  PASS: E2：冲撞预警线已挂（0.8 秒）
+  PASS: E3：冲撞命中玩家（无伤判定破完美）
+  PASS: E4：冲撞伤害入账（24% 口径）
+  PASS: E5：冲撞击退位移
+  PASS: E6：复位满血仍 P1
+  PASS: E7：血量 55% → P2
+  PASS: E8：P2 召唤 3~5 条护卫（实际 3）
+  PASS: E9：血量回升阶段不降、护卫不重召（一次性）
+  PASS: E10：转阶段信号（P2=1）且横幅播报
+  PASS: E11：调度器播 P2 横幅「召唤了护卫」
+  PASS: E12：护卫为深渊小鱼（灯笼鱼种）
+  PASS: E13：尾扫扇外不中
+  PASS: E14：尾扫扇内命中（≈20% 口径）
+  PASS: E15：尾扫击退位移
+  PASS: E16：血量 25% → P3 狂暴
+  PASS: E17：狂暴移速 ×1.25
+  PASS: E18：转阶段信号（P3=2）且播报狂暴横幅
+  PASS: E19：吞噬涡流特效已挂
+  PASS: E20：玩家在涡流半径内
+  PASS: E21：涡流把玩家拉向本体
+  PASS: E22：涡流半径外不拉
+  PASS: E23：P3 攻击附带减速（0.75 倍速）
+  PASS: E24：减速持续 2 秒
+  PASS: E25：减速到点还原 1.0
+  PASS: E26：狂暴技能冷却 ÷1.4（0.7 秒实耗 1.0）
+  PASS: F1：利维坦失控时长 ×0.5（套装先算再减半）
+  PASS: F2：Boss 韧性常量 = 0.5
+  PASS: F3：普通 NPC 对照不减半（韧性是 boss 专属覆写口）
+  FAIL: G1：无伤击杀珍珠 30（20 基础 + 10 完美）+ 成就 18 一次入账
+  PASS: G2：成就「屠渊者」已发放
+  PASS: G3：大经验 ≈4 级（账本一次只升一级，余 3 倍旧阈值）
+  PASS: G4：击杀后 420 秒冷却
+  PASS: G5：击杀横幅带珍珠与完美猎杀播报
+  PASS: G6：破伤击杀 +20 珍珠（无完美加成）
+  PASS: G7：成就防重发（重复发放被拒）
+  PASS: H1：逃出巡猎区 3 秒 → 游走脱战（无冷却）
+  PASS: H2：脱战无奖励
+  PASS: H3：战中有护卫在场
+  PASS: H4：玩家死亡 → boss 消退收口
+  PASS: H5：消退时护卫清散
+  PASS: H6：脱战/消退/不见口径常量钉死（3 秒 / 1 秒 / 20 秒）
+  PASS: I1：main.gd 装配利维坦调度器
+  PASS: I2：sui_ji_shi_jian.gd 互斥认利维坦战
+  PASS: I3：cun_dang.gd 成就「屠渊者」+18 挂进批次 44 成就表
+  PASS: I4：zhen_zhu.gd 珍珠常量（20 基础 + 10 无伤）
+  PASS: I5：ren_wu_ban.gd 击杀钩子 + 任务模板
+  PASS: I6：tu_jian.gd 卡片登记
+  PASS: I7：任务板可用
+  PASS: I8：任务板钩子未启用时静默
+Results: 87 passed, 1 failed
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

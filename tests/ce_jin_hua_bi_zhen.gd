@@ -154,12 +154,14 @@ func _ready() -> void:
 	_dui(jing_tou.offset == Vector2.ZERO, "震屏：震完 offset 归零，不留残偏移")
 	var kong_que: NengLi = load("res://data/nengli/kong_que_huan_ying.tres")
 	var ban_kq := yu2.ji_neng_ban_jing(kong_que, 1)
+	# 批次 10：探索基准随等级拉远（×1.04/级），「装得下就不动」的不动点 = 基准 zoom 1/_shi_jiao_bei()，不再是恒 1.0
+	var ji_bei: float = 1.0 / zhu_ban._shi_jiao_bei()
 	var bei_kq := float(zhu_ban.zhuan_shu_jing_tou_bei(kong_que, Vector2(1280.0, 720.0)))
-	_dui(is_equal_approx(bei_kq, minf(1.0, 720.0 / (ban_kq * 4.0))),
-			"专属技镜头：倍率 = 短边 ÷（技能圆直径 × 2）（半径 %.1f → %.3f）" % [ban_kq, bei_kq])
+	_dui(is_equal_approx(bei_kq, minf(ji_bei, 720.0 / (ban_kq * 4.0))),
+			"专属技镜头：倍率 = min(基准, 短边 ÷（技能圆直径 × 2）)（半径 %.1f → %.3f）" % [ban_kq, bei_kq])
 	_dui(720.0 / bei_kq >= ban_kq * 4.0 - 0.01, "专属技镜头：拉远后画面短边 ≥ 技能圆直径 × 2")
 	var bei_da := float(zhu_ban.zhuan_shu_jing_tou_bei(kong_que, Vector2(99999.0, 99999.0)))
-	_dui(is_equal_approx(bei_da, 1.0), "专属技镜头：装得下就不动，只拉远不拉近（倍率 %.3f）" % bei_da)
+	_dui(is_equal_approx(bei_da, ji_bei), "专属技镜头：装得下就不动（保持探索基准），只拉远不拉近（倍率 %.3f）" % bei_da)
 	jing_tou.free()
 	zhu_ban.free()
 	zhuang.queue_free()

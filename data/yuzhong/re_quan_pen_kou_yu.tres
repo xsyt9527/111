@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="YuZhong" load_steps=4 format=3]
+
+[ext_resource type="Script" uid="uid://coi0pm6q5sdc" path="res://scripts/yu_zhong.gd" id="1_yu_zhong"]
+[ext_resource type="Texture2D" path="res://assets/sucai/shenhai_yu/re_quan_pen_kou_yu.png" id="2_tie_tu"]
+[ext_resource type="SpriteFrames" path="res://data/donghua/re_quan_pen_kou_yu_6zhen.tres" id="9_dong_hua"]
+
+[resource]
+script = ExtResource("1_yu_zhong")
+bian_hao = &"re_quan_pen_kou_yu"
+ming_zi = "热泉喷口鱼"
+ying_yang_dang = 1
+dengji = 3
+fan_ying_shi_jian = 0.6
+fenzhi = 5
+sudu_fanwei = Vector2(100, 140)
+tie_tu = ExtResource("2_tie_tu")
+dong_hua = ExtResource("9_dong_hua")
+te_xing = &"re_quan"
+qu_yu = 4

@@ -12,13 +12,13 @@ const ZUI_XIAO_TI_XING := 0.5  # 被咬到的最小体型：不会被咬成负�
 const ZHUI_GAN_JIA_SU := 1.15  # 追击/逃跑步频略快于巡游
 const CHI_YU_BEI_LV := 1.1  # 整吞门槛（与玩家 Yu.TUN_CHI_BEI_LV 同值）
 const BU_RE_DA_BEI_LV := 2.0  # NPC 不惹大太多：同类比它大 2 倍以上就不去复仇（鱼群磨不死鲸鲨）
+const CHOU_HEN_WAN_JIA_BEI_LV := 1.5  # 批次23：NPC 对玩家仇恨 ×1.5（用户拍板：仇恨比例变高）
 const DIAN_JI_JIAN_GE := 1.5  # 电鳗放电间隔（秒）
 const DIAN_JI_BAN_JING := 90.0  # 电鳗放电半径（世界像素）：身边的鱼和玩家一起被电
 const SHOU_HUI_YU_LIANG := 240.0  # 游出镜头多远才回收：留出“刚出生在一屏外排队进场”的纵深
 const BOOS_SHENG_JI_JIAN_GE := 30.0  # 首领每 30 秒长一次（想改成长节奏改这里）
 const BOOS_MEI_CI_JIA_DENG_JI := 2.0  # ★首领每次加多少等级（体型 +N）：想改成长速度就改这一行
-const BOOS_ZHUI_JI_SHI_CHANG := 8.0  # 首领看见玩家后追多久（秒）
-const BOOS_ZHUI_JI_LENG_QUE := 5.0  # 追完歇多久才能再次上头（秒）：给玩家脱战窗口
+# 批次25：首领追击限时/冷却已删（仇恨玩家持续优先，永远记得玩家）
 const BOOS_ZHUI_JI_SU_DU := 240.0  # 首领追击速度（像素/秒）：巡逻仍用鱼种表 sudu；比玩家 300 慢一点，但贴着身体咬时跑不掉
 const BOOS_YAO_SHANG_HAI_BEI := 15.0  # 首领“咬中”玩家的痛感倍率：A2 的 3% × 嘴巴 2.0 × 15 = 90%/口，一口几乎见底
 const BOOS_PENG_ZHUANG_HAI_BEI := 3.0  # 首领“身体蹭到”玩家的痛感倍率：保持旧版 18%/次，蹭一下很痛但不秒杀
@@ -42,21 +42,38 @@ const TUN_SHI_JIAN_GE := 0.3  # 首领吞食检查间隔（秒）：与思考间
 const SHENG_JI_BIAO := preload("res://data/shengji/sheng_ji_biao.tres")  # 升级曲线参数：与玩家同表，改表两边同步
 const ZHUAN_SHU := preload("res://scripts/zhuan_shu_ku.gd")  # 进化专属技模块分派（2026-11-09）：只问玩家侧被动
 const YING_YANG := preload("res://scripts/ying_yang.gd")  # 隐藏营养值系统纯逻辑层（2026-11-20）
+# ---- 批次 41：区域专属鱼特性常量 ----
+const DU_CI_FAN_SHANG := 1.5  # 毒刺鱼反伤：吞下毒刺鱼扎一口（吃一口扎一口，经验高是补偿）
+const RE_QUAN_BAN_JING := 300.0  # 热泉亲和判定半径（像素）：靠近喷口才算泡温泉
+const RE_QUAN_JIA_SU := 1.6  # 热泉鱼靠近喷口时的游速倍率
+const MANG_YAN_GAN_ZHI := 380.0  # 盲眼鱼警觉半径下限：无视觉，靠大感知半径快速索敌
+# ---- 批次 64：Boss 韧性通道（磨血 → 霸体减伤压迫 → 易伤爆发，三段循环拉长 TTK 至 60~90s）----
+# 参数实测口径：咬击 0.5s/口 × boss 血池 3%，基线 TTK ≈34s（对齐批次52 记录 20~40s）；
+# 本组常量经 tests/ce_ren_xing_tong_dao 模拟战核算：乌贼/利维坦均落 60~90s 区间
+const REN_XING_MAN_BI := 0.10  # 韧性阈值：出场血池 ×10% 的玩家伤害积满（百分比口径，随 boss 生成公式自动缩放）
+const BA_TI_MIAO := 15.0  # 霸体持续：15 秒固定压迫窗（到点自动破韧进易伤）
+const BA_TI_JIAN_SHANG := 1.0  # 批次 68（玩家实测「不要保护 boss」）：霸体阶段不再减伤，伤害 ×1.0；易伤 ×1.5 与霸体压迫（移速/冷却倍率）保留，韧性通道三段节奏仍在
+const YI_SHANG_MIAO := 3.0  # 易伤窗口：3 秒爆发期
+const YI_SHANG_JIA_CHENG := 1.5  # 易伤加成：玩家伤害 ×1.5（+50%）
+const BA_TI_SU_BEI := 1.3  # 霸体压迫：追击移速 ×1.3（只读倍率，不写 sudu 本体，避免与狂暴/热泉倍率互踩）
+const BA_TI_CD_BEI := 1.35  # 霸体压迫：技能冷却恢复 ×1.35（出招更频繁）
 
 enum ZhuangTai { YOU_DANG, ZHUI_ZHU, TAO_PAO }  # 巡游 / 追击 / 逃跑
 
 signal bei_ji_bai  # 首领被咬到残血：Main 据此触发「提前开战」奖励（普通鱼永不发）
+signal ren_xing_bian_hua(zhuang_tai: int)  # 批次 64：韧性通道切换（0 磨血 / 1 霸体 / 2 易伤），UI/表现层可挂
 
 var yu_zhong: YuZhong  # 鱼种数据（生成器在 add_child 前注入；_ready 里读它）
 var _neng_li: NengLi = null  # 鱼种能力（只读引用）：电鳗放电/蓑鲉反毒都从这里查数值
 var tixing := 1.0  # 体型=当前血量：被咬会变小，被吃归零
 var tixing_chu_shi := 1.0  # 出场时的体型（B2 击杀者「还剩 X%」的基准，只记不改）
+var ti_xing_shi_jue_bei := 1.0  # 批次55：视觉体型放大倍率（精英巢注入视觉下限用）——只放大视觉/碰撞体感，血量与伤害仍按 tixing 原口径
 var xing_xiang_bi := 1.0  # 体型归一化因子：同体型所有鱼「可见内容宽」等宽（见 TiXingGuiYi）
 var _ti_xing_nei_rong := TiXingGuiYi.HUI_TUI_KUAN_GAO  # you 动画的最大内容宽/高（体长/体高换算用）
 var jiao_xue_wu_shi := false  # C 首局教学：预排布 NPC 不看玩家、不索敌（黑影/被咬尾巴的大鱼）
 var deng_ji_nei := 1  # 隐藏等级（经验曲线索引，只涨不降）：被咬掉 tixing 不倒扣经验进度
 var jing_yan_nei := 0  # 隐藏经验条：玩家看不见；吃东西涨，涨满升级=体型 +1（v0.4 生态三件套）
-var _deng_ji_yu_liang := 0.0  # A 方案直接加级的小数余量（互吃 +对方×0.5 / 饵料 +0.2，满 1 级进位）
+var _deng_ji_yu_liang := 0.0  # A 方案直接加级的小数余量（互吃 +对方×0.5，满 1 级进位；批次 22 起饵料 +0.2 来源已随饵料鱼层删除）
 var sudu := 100.0  # 游速（像素/秒），由生成器写入
 var fangxiang := -1.0  # 1 向右，-1 向左，由生成器写入
 var bei_xi: Yu = null  # 吸附目标（玩家 ChiQu 打的标记）：非空 = 被吸中，朝它游
@@ -92,6 +109,8 @@ var xian_ding_qu := Rect2()  # 首领房限制矩形（世界坐标）：size=0 
 
 var _hong_guang: AnimatedSprite2D  # 红光层：玩家吃得下我时亮，提示“这个是猎物”
 var _wan_jia: Yu = null  # 玩家（靠 player 组找）：没有玩家（测试场景）就不亮
+var _ben_se := Color.WHITE  # 批次 41：体表本色（区域专属鱼按鱼种色调染色；状态染色还原回它）
+var _re_quan_yuan_su := 0.0  # 批次 41：热泉强化前的原速（0 = 当前未强化）
 var _guang_shi_jian := 0.0  # 红光呼吸相位（秒）
 var _si_kao_ji_shi := 0.0  # 距离下次思考的累计时间（_ready 里注入随机初相位，避免同屏鱼同一帧集体思考）
 var _yao_ji_leng_que := 0.0  # 咬击冷却剩余
@@ -99,9 +118,11 @@ var _tao_pao_ji_shi := 0.0  # 逃跑剩余时间
 var _tao_pao_lai_yuan = null  # 逃跑时背离的那个家伙
 var _mu_biao = null  # 当前目标（YuNpc 或 Yu）
 var _chou_hen = null  # 仇人：谁咬过我（复仇优先）
+var you_jun_sheng_yu := 0.0  # 批次34：友军窗口剩余秒（>0 = 玩家阵营：不索敌玩家、只咬玩家的目标；INF = 常驻友军）
 var _fan_ying_ji_shi := 0.0  # 反应延迟剩余（秒）：>0 时不记仇、不转头
 var _dai_chou_hen = null  # 反应延迟结束后才记账的偷袭者
 var _yan_se_tween: Tween  # 受击闪白补间：只写根节点 modulate，不碰子精灵的状态染色层
+var _shan_hong_cd := -1500  # 批次 10：受击闪白内置 CD 时间戳——连咬时鱼身每口过曝白闪太跳（用户实机复验）
 var _yun_xuan_ji_shi := 0.0  # 失控剩余时间（秒）：>0 时不动、不咬、不吃
 var _kong_zhi_shi_jian := 0.0  # 失控累计时间（驱动抽搐表现）
 var _dian_ji_ji_shi := 0.0  # 电鳗放电倒计时
@@ -118,8 +139,13 @@ var _chong_zhuang_ming_zhong := {}  # 冲撞去重：instance_id -> true
 var _yin_shen_sheng_yu := 0.0  # 潜伏突袭隐身剩余（秒）
 var _qian_fu_zhun_bei := false  # 潜伏下一口 ×2 已就绪
 var _boos_sheng_ji_ji_shi := 0.0  # 首领升级计时（秒）
-var _boos_zhu_ji_ji_shi := 0.0  # 首领追击剩余时间（秒）
-var _boos_leng_que_ji_shi := 0.0  # 首领追击冷却（秒）
+# ---- 批次 64：Boss 韧性通道状态层（只对启用 boss 生效）----
+var ren_xing := 0.0  # 当前韧性：磨血态积攒玩家伤害，积满即入霸体（霸体/易伤期间冻结）
+var ren_xing_zhuang_tai := 0  # 韧性通道状态：0 磨血 / 1 霸体 / 2 易伤
+var _ba_ti_sheng_yu := 0.0  # 霸体剩余秒
+var _yi_shang_sheng_yu := 0.0  # 易伤剩余秒
+var _ren_xing_tiao: Node2D = null  # 韧性条（程序绘制，启用 boss 在 _ready 挂载）
+# 批次25：首领追击剩余/冷却时钟已删（仇恨玩家持续优先）
 var _xun_luo_suo_yin := 0  # 当前巡逻目标下标
 var _xun_luo_ting_liu := 0.0  # 在巡逻点停留剩余（秒）
 var _gao_liang_sheng_yu := 0.0  # 声呐/猎手直觉高亮剩余（秒）：泛黄显示，纯表现
@@ -169,6 +195,8 @@ func _ready() -> void:
 		zui_ba = yu_zhong.zui_ba
 		shi_boss = yu_zhong.shi_boss
 		_neng_li = yu_zhong.neng_li
+	# 批次 46：每日挑战「湍流鱼汛」全体鱼游速 ×1.2——生成时一次写入（普通局/旧测试恒 1.0 不变）
+	sudu *= MeiRiTiaoZhan.yu_su_bei()
 	# 先装贴图再量内容：归一化因子只认最终贴图，顺序反了会读到旧帧
 	# A 方案出生锁 1 级：普通 NPC 体型/隐藏等级统一从 1 起跳，大小靠后续进食/互吃成长涌现。
 	# 鱼种 dengji 此后只保留给「解锁进度/图鉴」，不再决定出生体型；首领（shi_boss）维持原等级。
@@ -188,6 +216,10 @@ func _ready() -> void:
 	if ti.sprite_frames != null and ti.sprite_frames.has_animation(&"you"):
 		ti.play(&"you")  # 裸鱼（测试夹具没注入鱼种）没有帧资源：不播，避免 "you" 不存在报错
 	ti.flip_h = fangxiang < 0.0  # 贴图默认朝右，向左游时翻转
+	# 批次 41：区域专属鱼按鱼种色调染色（复用现有图集管线，外观靠色调区分海区主题）
+	if yu_zhong != null and yu_zhong.cai_se != Color.WHITE:
+		_ben_se = yu_zhong.cai_se
+		ti.modulate = _ben_se
 	_chong_suan_ti_xing_ji_zhun()
 	_ying_she_ti_xing()  # 与玩家共用同一条体型→像素曲线，再乘形态归一化因子
 	_geng_xin_bu_wei()  # 部位点跟着朝向翻：嘴永远在脸那一侧
@@ -221,9 +253,36 @@ func _ready() -> void:
 		geng_xin_ying_yang_xin_hao()  # 恢复鱼也按最终营养值刷新体色/微光信号
 	# TASK-026：换房恢复的鱼王身份（记录里 deng_ji_nei>=10）；载荷 ti 已含晋升 +2，不再加
 	_geng_xin_yu_wang_zhuang_tai()
+	_te_xing_chu_shi()  # 批次 41：区域特性收尾（盲眼警觉要在恢复重算感知之后补上）
 	# 性能优化：AI 思考初相位随机化，把同屏 45 条鱼的首拍从「同一帧」摊到 0.3 秒窗口内，
 	# 消除开局/换房瞬间 45 条鱼一起做组扫描和索敌造成的帧尖峰。测试直接调 _si_kao() 不受影响。
 	_si_kao_ji_shi = randf() * SI_KAO_JIAN_GE
+	if _ren_xing_qi_yong():
+		_jian_ren_xing_tiao()  # 批次 64：韧性条挂在启用 boss 身上——无 boss 战自然不显示
+
+
+func _te_xing_chu_shi() -> void:
+	# 批次 41：区域特性初始化（放在换房恢复重算感知之后，否则恢复会把盲眼警觉洗回公式值）
+	if yu_zhong != null and yu_zhong.te_xing == &"mang_yan":
+		gan_zhi = maxf(gan_zhi, MANG_YAN_GAN_ZHI)  # 盲眼警觉：感知半径下限兜底
+
+
+func _re_quan_qin_he() -> void:
+	# 批次 41 热泉亲和：靠近热泉喷口时游速 ×RE_QUAN_JIA_SU，离开还原（泡温泉的有劲）
+	if yu_zhong == null or yu_zhong.te_xing != &"re_quan":
+		return
+	var jin := false
+	for yan in get_tree().get_nodes_in_group(&"re_quan_yan"):
+		if yan is Node2D and global_position.distance_to((yan as Node2D).global_position) <= RE_QUAN_BAN_JING:
+			jin = true
+			break
+	if jin:
+		if _re_quan_yuan_su <= 0.0:
+			_re_quan_yuan_su = sudu
+			sudu = _re_quan_yuan_su * RE_QUAN_JIA_SU
+	elif _re_quan_yuan_su > 0.0:
+		sudu = _re_quan_yuan_su
+		_re_quan_yuan_su = 0.0
 
 
 func zai_ru_ti_xing(ti: float, nei_deng: int, nei_jing_yan: int,
@@ -314,6 +373,11 @@ func _process(delta: float) -> void:
 		return  # 场景切换时旧场景节点可能还会被 processing 一帧：不在树里不读视口
 	if ZhangBen.jin_hua_dong_jie:
 		return  # 进化时停（2026-11-27）：野鱼定在原地，不游不咬不成长
+	# 批次34：友军窗口倒数（万鱼朝宗限时收编 / 生态霸主常驻 INF 不倒数）
+	if you_jun_sheng_yu > 0.0 and you_jun_sheng_yu < 86400.0:
+		you_jun_sheng_yu = maxf(0.0, you_jun_sheng_yu - delta)
+		if you_jun_sheng_yu <= 0.0:
+			_mu_biao = null  # 窗口结束：下帧思考回到普通 AI
 	_yao_ji_leng_que = maxf(0.0, _yao_ji_leng_que - delta)
 	_zou_kong_zhi(delta)  # 控制条消退 / 失控倒数
 	_zou_zhuang_tai(delta)  # 六状态倒数（石化/疯狂/恐惧/魅惑/致盲/束缚）
@@ -321,6 +385,7 @@ func _process(delta: float) -> void:
 	_geng_xin_neng_li(delta)  # 能力冷却/突进/冲撞/潜伏倒数
 	if shi_boss:
 		zou_boos_sheng_ji(delta)  # 首领随时间成长：就算被电麻/毒晕也照长
+		_geng_ren_xing(delta)  # 批次 64：韧性通道节拍（霸体/易伤倒计时；未启用单位空转即回）
 	else:
 		_zou_fan_ying(delta)  # 普通鱼：反应延迟读秒（时间到了才记仇/逃跑）
 		_zou_man_yang_cheng_zhang(delta)  # 满营养鱼静默成长：独立于 AI 状态，照常推进
@@ -329,10 +394,10 @@ func _process(delta: float) -> void:
 		_geng_xin_bu_wei()
 		_geng_xin_hong_guang(delta)  # 失控时照样亮红光：玩家可以放心去吃
 		return
-	# 失控结束：恢复本色。性能优化——已是白色就不写，避免每帧触发 CanvasItem 属性更新。
+	# 失控结束：恢复本色。性能优化——已是本色就不写，避免每帧触发 CanvasItem 属性更新。
 	var jing_ling := $AnimatedSprite2D as AnimatedSprite2D
-	if jing_ling != null and not jing_ling.modulate.is_equal_approx(Color.WHITE):
-		jing_ling.modulate = Color.WHITE
+	if jing_ling != null and not jing_ling.modulate.is_equal_approx(_ben_se):
+		jing_ling.modulate = _ben_se  # 批次 41：区域鱼的「本色」是鱼种色调，不是纯白
 	# 石化 / 束缚：完全静止——不游、不咬、不吃（受击不打断，计时走完才动）
 	if you_zhuang_tai(&"shi_hua") or you_zhuang_tai(&"shu_fu"):
 		$AnimatedSprite2D.modulate = Color(0.62, 0.62, 0.7)  # 石化发灰 / 束缚泛暗
@@ -400,12 +465,20 @@ func _process(delta: float) -> void:
 
 
 func _si_kao() -> void:
+	# 批次 41：热泉亲和先算——游速变化与索敌解耦，两种状态互不干扰
+	_re_quan_qin_he()
 	# 选目标：先看逃不逃，再按“复仇 > 最大的小鱼 > 玩家”挑猎物（策划案 8.5）
 	# 反应延迟里：保持原目标/原路线——被偷袭的鱼还没意识到是谁咬的，不能立刻转头
 	if jiao_xue_wu_shi:
 		# C 首局教学专用：影子大鱼/被咬尾巴的猎物绝不索敌，玩家可安全观察与试咬
 		_mu_biao = null
 		zhuang_tai = ZhuangTai.YOU_DANG
+		return
+	# 批次34 隐藏技（万鱼朝宗/生态霸主）：友军鱼不索敌玩家/普通鱼，只咬玩家的当前目标；
+	# 玩家没咬住东西时就近挑一条敌鱼兜底；优先级压过逃跑/复仇/诱饵等一切常规索敌
+	if you_jun_sheng_yu > 0.0:
+		_mu_biao = _zhao_you_jun_mu_biao()
+		zhuang_tai = ZhuangTai.ZHUI_ZHU if _mu_biao != null else ZhuangTai.YOU_DANG
 		return
 	if _fan_ying_ji_shi > 0.0:
 		return
@@ -431,21 +504,17 @@ func _si_kao() -> void:
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
 		return
 	if not gong_ji_yu_wang:
-		# 路人鱼不主动索敌，但也不是饿死的：没高价值目标时啃身边的浮游饵料（世界成长主体）
-		var er_liao_lu := _zhao_er_liao_yu()
-		if er_liao_lu != null:
-			_mu_biao = er_liao_lu
-			zhuang_tai = ZhuangTai.ZHUI_ZHU
-		return
+		# 路人鱼不主动索敌（批次 22：饵料鱼层已删，路人鱼无啃食兜底，回巡游）
 		_mu_biao = null
 		zhuang_tai = ZhuangTai.YOU_DANG
 		return
 	# ① 复仇：咬过我的家伙，只要还在感知的 1.5 倍范围内就去找它
-	# 同类例外：不惹体型超过自己 2 倍的（小鱼围攻也啃不动鲸鲨）；玩家不设限——玩家可随意咬大鱼
+	# 批次25（用户拍板：NPC 也会反抗咬敌人）：玩家也算复仇目标——与 NPC 同一门槛：
+	# 仇人体型 > 自身×BU_RE_DA_BEI_LV（打不过）不反咬，被咬时走逃跑（见 _ji_zhang_chou_hen）
 	# 感知半径走 dang_qian_gan_zhi()：被淤泥雾罩住时复仇圈一起缩水
 	if is_instance_valid(_chou_hen) \
 			and not (_chou_hen is Yu and _chou_hen.yin_shen) \
-			and (_chou_hen is Yu or float(_chou_hen.tixing) <= tixing * BU_RE_DA_BEI_LV) \
+			and float(_chou_hen.tixing) <= tixing * BU_RE_DA_BEI_LV \
 			and global_position.distance_to(_chou_hen.global_position) <= dang_qian_gan_zhi() * 1.5:
 		_mu_biao = _chou_hen
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
@@ -466,21 +535,18 @@ func _si_kao() -> void:
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
 		return
 	# ③ 玩家：没有体型门槛——小鱼也敢咬大玩家（小挑战）；追不追得到是另一回事
+	# 批次23：NPC 对玩家仇恨 ×1.5（用户拍板：仇恨比例变高）——本作索敌无显式仇恨值，
+	# 替代口径：「选玩家当目标」的感知/锁定判定圈放大 1.5 倍；复仇链（①）与同类互追（②）口径不动
 	# 潜伏中的玩家看不见：不索敌（只影响感知，不影响玩家主动咬它）
 	# 看玩家用 _wan_jia_gan_zhi()：淤泥隐匿（档3）与隐匿气息被动都在这里打折
 	# 电感受器：一锁定玩家就通知一声——装了被动的玩家头顶亮"!"
 	var wan := _zhao_wan_jia()
-	if is_instance_valid(wan) and not wan.yin_shen and global_position.distance_to(wan.global_position) <= _wan_jia_gan_zhi():
+	if is_instance_valid(wan) and not wan.yin_shen and global_position.distance_to(wan.global_position) <= _wan_jia_gan_zhi() * CHOU_HEN_WAN_JIA_BEI_LV:
 		_mu_biao = wan
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
 		wan.shi_fang_yu_jing()
 		return
-	# A 方案饵料层兜底（攻击型鱼）：没有小鱼/玩家目标时啃浮游饵料，保证 1 级鱼有成长来源
-	var er_liao := _zhao_er_liao_yu()
-	if er_liao != null:
-		_mu_biao = er_liao
-		zhuang_tai = ZhuangTai.ZHUI_ZHU
-		return
+	# 批次 22：饵料层兜底已删（er_liao_yu 整链移除）——没小鱼/玩家目标就回巡游
 	_mu_biao = null
 	zhuang_tai = ZhuangTai.YOU_DANG
 
@@ -519,17 +585,7 @@ func _xing_dong(delta: float) -> void:
 			return
 		_xiang(cha_rou.normalized(), delta)
 		return
-	# A 方案饵料鱼：游到嘴边整吞，按「吃饵料 +0.2 级」直接成长（提案 3.2）
-	if _mu_biao is ErLiaoYu:
-		var er := _mu_biao as ErLiaoYu
-		var cha_er: Vector2 = er.global_position - global_position
-		if cha_er.length() <= _chi_yu_ju_li(er) and not er.bei_chi_le:
-			er.bei_chi(self)  # 内部回调 jia_deng_ji_zhi_jie(0.2)
-			_mu_biao = null
-			zhuang_tai = ZhuangTai.YOU_DANG
-			return
-		_xiang(cha_er.normalized(), delta)
-		return
+	# 批次 22：饵料鱼分支已删（er_liao_yu 整链移除），捕食目标只剩活鱼/腐肉/诱饵
 	if _chang_shi_neng_li():
 		return  # 旗鱼突进 / 剑鱼穿刺：本帧启动位移，交给专用分支
 	var cha: Vector2 = _mu_biao.global_position - global_position
@@ -767,6 +823,48 @@ func you_zhuang_tai(ming: StringName) -> bool:
 	return float(_zhuang_tai_sheng_yu.get(ming, 0.0)) > 0.0
 
 
+func she_you_jun(miao: float) -> void:
+	# 批次34：变友军——不索敌玩家/普通鱼，只咬玩家的当前目标（万鱼朝宗/生态霸主共用）。
+	# 收编瞬间清仇+放弃咬玩家的目标，不然转身就咬玩家；反应延迟一并清掉（收编同帧就能咬新目标）
+	if si_le:
+		return
+	you_jun_sheng_yu = maxf(you_jun_sheng_yu, miao)
+	_chou_hen = null
+	_dai_chou_hen = null
+	_fan_ying_ji_shi = 0.0
+	if _mu_biao is Yu:
+		_mu_biao = null
+
+
+func _shen_yuan_jian_su_bei() -> float:
+	# 批次34 隐藏被动：深渊凝视——标记内（玩家每帧刷新，400ms 自过期）速度 ×0.7
+	if has_meta(&"shen_yuan_jian_su") and Time.get_ticks_msec() <= int(get_meta(&"shen_yuan_jian_su")):
+		return 0.7
+	return 1.0
+
+
+func _zhao_you_jun_mu_biao():
+	# 友军的目标：优先玩家的咬击目标（万鱼朝宗/生态霸主「攻击你当前目标」）；
+	# 目标是船/是友军/玩家没咬住任何东西时，就近挑一条敌鱼兜底（感知 ×1.5 圈，不含首领）
+	var wan := _zhao_wan_jia()
+	if wan != null and is_instance_valid(wan) and wan.has_method("_yao_ji_mu_biao"):
+		var wan_mu = wan.call("_yao_ji_mu_biao")
+		if wan_mu != null and is_instance_valid(wan_mu) and wan_mu is YuNpc \
+				and wan_mu != self and not bool(wan_mu.get("si_le")) \
+				and not float(wan_mu.get("you_jun_sheng_yu") or 0.0) > 0.0:
+			return wan_mu
+	var zui_jin: Node2D = null
+	var zui_jin_ju := INF
+	for yu in _zhou_wei_yu():
+		if yu == self or float(yu.get("you_jun_sheng_yu") or 0.0) > 0.0 or bool(yu.get("shi_boss")):
+			continue
+		var ju := global_position.distance_to(yu.global_position)
+		if ju <= dang_qian_gan_zhi() * 1.5 and ju < zui_jin_ju:
+			zui_jin_ju = ju
+			zui_jin = yu
+	return zui_jin
+
+
 func zhuang_tai_sheng_yu(ming: StringName) -> float:
 	# 状态剩余秒数：0 = 不在该状态
 	return float(_zhuang_tai_sheng_yu.get(ming, 0.0))
@@ -837,8 +935,7 @@ func _zou_qiang_suan(delta: float) -> void:
 		if diao > 0.0:
 			tixing -= diao
 			_ying_she_ti_xing()
-			_shan_hong()
-			diao_rou(1, diao)  # 掉肉走现有流程：肉块会掉出来
+			diao_rou(1, diao)  # 掉肉走现有流程：肉块会掉出来（批次 12：连咬零特效，白闪已删）
 	if _qiang_suan_sheng_yu <= 0.0:
 		_qiang_suan_mei_miao = 0.0
 		_qiang_suan_ji_shi = 0.0
@@ -852,9 +949,8 @@ func shou_zhi_jie_shang(liang: float) -> void:
 		return
 	_jie_chu_yin_shen_npc()
 	tixing = maxf(ZUI_XIAO_TI_XING, tixing - liang)
-	_ying_she_ti_xing()
-	_shan_hong()
-	if shi_boss and tixing <= ZhangBen.BOOS_BAI_TI_XING:
+	_ying_she_ti_xing()  # 批次 12：连咬零特效，直伤白闪已删
+	if shi_boss and tixing <= _boos_bai_ti_xian():
 		_bei_ji_bai()
 	else:
 		_jian_cha_yu_wang_bai_tui(null)  # TASK-026：直伤也可能把鱼王打到残血
@@ -899,6 +995,21 @@ static func boos_yao_shang_hai(shou_ti: float, zui_ba: float, gong_ti := -1.0) -
 	return ZhanDou.yao_ji_shang_hai(0.0, you_xiao_ti_xing, zui_ba) * BOOS_YAO_SHANG_HAI_BEI
 
 
+func _boos_kou_shang(shou_ti: float) -> float:
+	# 首领咬玩家一口的倍率出口（批次 37 开口子）：鲸鲨沿用 ×15（90%/口）；乌贼覆写为 25%/口档
+	return boos_yao_shang_hai(shou_ti, zui_ba, tixing)
+
+
+func _boos_bai_ti_xian() -> float:
+	# 首领败退阈值（批次 37 开口子）：鲸鲨按绝对体型 2.0；血池型 boss（乌贼）覆写为血池比例
+	return ZhangBen.BOOS_BAI_TI_XING
+
+
+func peng_zhuang_shang_bei() -> float:
+	# 首领身体碰撞伤倍率出口（批次 37 开口子）：鲸鲨 18%/蹭；乌贼覆写为中档 9%/蹭
+	return BOOS_PENG_ZHUANG_HAI_BEI
+
+
 func _yao(mu) -> void:
 	if _yao_ji_leng_que > 0.0:
 		return
@@ -908,9 +1019,17 @@ func _yao(mu) -> void:
 	var shou_ti := float(mu.get("tixing")) if mu.get("tixing") != null else 0.0
 	var shang_hai := ZhanDou.yao_ji_shang_hai(tixing, shou_ti, zui_ba) if shou_ti > 0.0 \
 			else ZhanDou.jiu_yao_ji_shang_hai(tixing, zui_ba)
-	# 首领咬玩家走 boss 口径：×15 痛感（2026-11-10 难度修正：一口 90%，普通鱼保持 A2 的 3%）
+	# 批次22：NPC 伤害随体型等比成长（用户拍板）——A2 口径伤害只认「目标当前体型」，
+	# 大鱼小鱼咬人一样疼。这里在结算点乘「当前体型 / 出场基准体型(tixing_chu_shi)」，
+	# 同一条鱼长得越大咬得越疼；×0.5 封底防被咬瘦的幼鱼彻底打不出伤害。
+	# 基准表（ZhanDou / SHU_ZHI 的 3% 系数）不动，只乘结算比值；
+	# 批次25：boss 咬伤并入 NPC 口径——同样乘「当前体型/出场体型」比值（×0.5 封底，基准=出场体型），
+	# 不再豁免；突出项：boss 咬玩家保留 ×15 倍率（BOOS_YAO_SHANG_HAI_BEI）
+	shang_hai *= maxf(tixing / maxf(tixing_chu_shi, 0.0001), 0.5)
+	# 首领咬玩家走 boss 口径：突出项：×15 倍率（2026-11-10 难度修正：一口 90%，普通鱼保持 A2 的 3%）
 	if shi_boss and mu is Yu:
-		shang_hai = boos_yao_shang_hai(shou_ti, zui_ba, tixing)
+		shang_hai = _boos_kou_shang(shou_ti) \
+				* maxf(tixing / maxf(tixing_chu_shi, 0.0001), 0.5)
 	if _qian_fu_zhun_bei:
 		shang_hai *= _neng_li.shu_zhi  # 潜伏突袭：下一口 ×2
 		_jie_chu_yin_shen_npc()
@@ -967,13 +1086,13 @@ func _xiang(fang: Vector2, delta: float) -> void:
 	# 朝目标直线游；带 0.05 死区，纯上下追时不会反复转头
 	if fang == Vector2.ZERO:
 		return
-	position += fang * sudu * ZHUI_GAN_JIA_SU * _feng_xi_bei(fang) * delta
+	position += fang * sudu * ZHUI_GAN_JIA_SU * _feng_xi_bei(fang) * _shen_yuan_jian_su_bei() * delta
 	if absf(fang.x) > 0.05:
 		$AnimatedSprite2D.flip_h = fang.x < 0.0
 
 
 func _you_dang(delta: float) -> void:
-	position.x += fangxiang * sudu * _feng_xi_bei(Vector2(fangxiang, 0.0)) * delta
+	position.x += fangxiang * sudu * _feng_xi_bei(Vector2(fangxiang, 0.0)) * _shen_yuan_jian_su_bei() * delta
 	$AnimatedSprite2D.flip_h = fangxiang < 0.0  # 贴图默认朝右，向左游时翻转
 
 
@@ -1017,7 +1136,7 @@ func jia_jing_yan_nei(fen: int) -> void:
 
 func jia_deng_ji_zhi_jie(ji_shu: float) -> void:
 	# A 方案 NPC 成长（提案 3.2）：按「级」直接成长，不走 fenzhi 经验表。
-	# 互吃吞掉对方 +对方等级×0.5 级；吃饵料鱼 +0.2 级（小数累积，满 1 级进位）。
+	# 互吃吞掉对方 +对方等级×0.5 级（小数累积，满 1 级进位）；批次 22 起饵料 +0.2 来源已随饵料鱼层删除。
 	# 升级副作用（鱼王名额/晋升/感知/缩放/回写）与经验表口径一致，避免两套曲线。
 	if ji_shu <= 0.0 or shi_boss:
 		return
@@ -1073,6 +1192,20 @@ func _geng_xin_yu_wang_zhuang_tai() -> void:
 	if yu_wang or shi_boss or not YU_WANG_QI_YONG:
 		return
 	if deng_ji_nei < YU_WANG_DENG_JI:
+		return
+	yu_wang = true
+	add_to_group("yu_wang")
+	var tui := $BossPengZhuangQu as Area2D
+	if tui != null:
+		tui.monitoring = true
+
+
+func she_jing_ying_shen_fen() -> void:
+	# 批次 54（区域精英巢）：外部强化注入口——按鱼王晋升口径把这条鱼置为「区域精英」：
+	# 不可整吞（bei_chi/chi_diao 双闸）+ 被咬不逃跑锁仇反咬 + 残血败退（给肉给经验）。
+	# 只置身份位，不走晋升 +2：体型/游速等强化数值由巢穴经 zai_ru_ti_xing 载荷与 sudu 注入。
+	# 必须在 add_child 之后调用（需要 BossPengZhuangQu 就位）
+	if yu_wang or shi_boss or si_le:
 		return
 	yu_wang = true
 	add_to_group("yu_wang")
@@ -1137,6 +1270,76 @@ func zou_boos_sheng_ji(delta: float) -> void:
 		_ying_she_ti_xing()
 
 
+# ---------- 批次 64：Boss 韧性通道（磨血积攒 → 霸体减伤压迫 → 易伤爆发输出，循环直至击杀） ----------
+
+
+func _ren_xing_qi_yong() -> bool:
+	# 韧性通道启用口：只接大王乌贼/深渊利维坦（两个 boss 脚本覆写返回 true）；
+	# 鲸鲨/机械船/普通 NPC/鱼王一律不启用——韧性条与三段节奏只属于两场 boss 战
+	return false
+
+
+func ren_xing_man_zhi() -> float:
+	# 韧性阈值：出场血池 ×REN_XING_MAN_BI 的玩家伤害积满（百分比口径，boss 生成公式缩放自动生效）
+	return maxf(tixing_chu_shi, 1.0) * REN_XING_MAN_BI
+
+
+func ren_xing_su_bei() -> float:
+	# 霸体压迫：追击移速 ×BA_TI_SU_BEI（只读倍率，不写 sudu 本体，避免与狂暴/热泉存还原型倍率互踩）
+	return BA_TI_SU_BEI if ren_xing_zhuang_tai == 1 else 1.0
+
+
+func _ren_xing_cd_jia() -> float:
+	# 霸体压迫：技能冷却恢复 ×BA_TI_CD_BEI（乌贼三招/利维坦冲撞尾扫共用这一个加速口）
+	return BA_TI_CD_BEI if ren_xing_zhuang_tai == 1 else 1.0
+
+
+func _geng_ren_xing(delta: float) -> void:
+	# 韧性通道节拍：霸体/易伤倒计时（由 _process 的 shi_boss 分支驱动；未启用单位空转即回）
+	if not _ren_xing_qi_yong() or si_le:
+		return
+	if ren_xing_zhuang_tai == 1:
+		_ba_ti_sheng_yu = maxf(_ba_ti_sheng_yu - delta, 0.0)
+		if _ba_ti_sheng_yu <= 0.0:
+			_jin_ru_yi_shang()  # 霸体走完：自动破韧，开易伤爆发窗
+	elif ren_xing_zhuang_tai == 2:
+		_yi_shang_sheng_yu = maxf(_yi_shang_sheng_yu - delta, 0.0)
+		if _yi_shang_sheng_yu <= 0.0:
+			_jin_ru_mo_xue()  # 易伤走完：回磨血，韧性从零再攒
+
+
+func _jin_ru_ba_ti() -> void:
+	# 韧性积满：进霸体——减伤 70% + 追击提速 + 出招加速（压迫期，硬磨是亏的，节奏交给易伤窗口）
+	ren_xing_zhuang_tai = 1
+	_ba_ti_sheng_yu = BA_TI_MIAO
+	ren_xing = 0.0
+	ren_xing_bian_hua.emit(1)
+
+
+func _jin_ru_yi_shang() -> void:
+	# 霸体结束：进易伤——受伤 +50%，玩家有明确的爆发输出期
+	ren_xing_zhuang_tai = 2
+	_yi_shang_sheng_yu = YI_SHANG_MIAO
+	ren_xing_bian_hua.emit(2)
+
+
+func _jin_ru_mo_xue() -> void:
+	# 易伤结束：回磨血态，韧性清零重新积攒（三段节奏循环直至击杀）
+	ren_xing_zhuang_tai = 0
+	ren_xing = 0.0
+	ren_xing_bian_hua.emit(0)
+
+
+func _jian_ren_xing_tiao() -> void:
+	# 韧性条：程序绘制（风格对齐利维坦 BossXueTiao）；挂在启用 boss 身上——无 boss 战自然不显示
+	var tiao := RenXingTiao.new()
+	tiao.mu_biao = self
+	tiao.top_level = true  # 脱离体型缩放：boss 变大条不跟着糊
+	tiao.z_index = 95
+	_ren_xing_tiao = tiao
+	add_child(tiao)
+
+
 func _tui_kai_zhou_wei(delta: float) -> void:
 	# 首领推挤层：BossPengZhuangQu 只开在首领身上，把重叠的 NPC 沿远离方向挤出去
 	# NPC 是纯 Node2D、没有物理刚体——这里直接改对方位置，效果等价于“被大鲸鲨顶开”
@@ -1184,33 +1387,22 @@ func zai_xian_ding_qu(dian: Vector2) -> bool:
 
 
 func _boos_xing_dong(delta: float) -> void:
-	# 首领两态：看见玩家 → 优先追 8 秒；平时在 4 个巡逻点之间游荡
+	# 首领两态：玩家在感知/战斗范围内 → 持续优先追击；平时在 4 个巡逻点之间游荡
 	# 同食两态都吃（策划案：巡游路上碰到的小鱼照吞不误）
 	# TASK-021：只在本房间内索敌/追击——玩家不在首领房就安心巡逻，禁止跨房贴脸
+	# 批次25：仇恨玩家持续优先（用户拍板：boss 永远记得玩家）——「看见玩家追 8 秒 + 追后冷却」
+	# 整删；玩家离开房间/感知范围回巡逻，回来立刻续追，不设冷却、不重置目标
 	_tun_shen_bian_yu(delta)
 	var wan := _zhao_wan_jia()
 	if is_instance_valid(wan) and wan.yin_shen:
-		# 潜伏中的玩家：首领也看不见——立刻放弃追击回巡逻（潜伏是首领战的脱战手段）
-		_boos_zhu_ji_ji_shi = 0.0
+		# 潜伏中的玩家：首领也看不见——回巡逻（潜伏是首领战的脱战手段，破隐后立刻续追）
 		wan = null
 	var wan_zai_qu := is_instance_valid(wan) and zai_xian_ding_qu(wan.global_position)
-	if _boos_zhu_ji_ji_shi <= 0.0 and _boos_leng_que_ji_shi <= 0.0 and wan_zai_qu \
-			and global_position.distance_to(wan.global_position) <= _wan_jia_gan_zhi():
-		_boos_zhu_ji_ji_shi = BOOS_ZHUI_JI_SHI_CHANG  # 看见玩家：开始 8 秒追击
+	if wan_zai_qu and global_position.distance_to(wan.global_position) <= _wan_jia_gan_zhi():
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
-	# 追击中玩家跑出首领房：立即断追击并进冷却，回巡逻，不在房边干站
-	if _boos_zhu_ji_ji_shi > 0.0 and not wan_zai_qu:
-		_boos_zhu_ji_ji_shi = 0.0
-		_boos_leng_que_ji_shi = BOOS_ZHUI_JI_LENG_QUE
-		zhuang_tai = ZhuangTai.YOU_DANG
-	if _boos_zhu_ji_ji_shi > 0.0:
-		_boos_zhu_ji_ji_shi = maxf(0.0, _boos_zhu_ji_ji_shi - delta)
 		_boos_zhui_ji(wan, delta)
-		if _boos_zhu_ji_ji_shi <= 0.0:
-			_boos_leng_que_ji_shi = BOOS_ZHUI_JI_LENG_QUE  # 追累了：歇一会，给玩家脱战窗口
-			zhuang_tai = ZhuangTai.YOU_DANG
 		return
-	_boos_leng_que_ji_shi = maxf(0.0, _boos_leng_que_ji_shi - delta)
+	zhuang_tai = ZhuangTai.YOU_DANG  # 玩家不在房内/感知范围：回巡逻（目标不重置，回来立刻续追）
 	_boos_xun_luo(delta)
 
 
@@ -1220,7 +1412,7 @@ func _boos_zhui_ji(wan, delta: float) -> void:
 		return
 	var cha: Vector2 = wan.global_position - global_position
 	if cha.length() > 1.0:
-		position += cha.normalized() * BOOS_ZHUI_JI_SU_DU * delta
+		position += cha.normalized() * BOOS_ZHUI_JI_SU_DU * ren_xing_su_bei() * delta  # 批次 64：霸体压迫——追击提速 ×1.3
 		_chao_xiang(cha)
 	# TASK-021：追击位移夹在首领房内（四周留 8px），防止贴边抖动/越界
 	if xian_ding_qu.size != Vector2.ZERO:
@@ -1277,24 +1469,26 @@ func _tao_pao(delta: float) -> void:
 		zhuang_tai = ZhuangTai.YOU_DANG
 
 
-func jia_dian_ma(liang: float) -> void:
+func jia_dian_ma(liang: float, wan_jia_shi_jia := false) -> void:
 	# 被电到：叠电麻条，满 → 失控（策划案 8.6.3）；失控中不再叠，免得无限晕
+	# 批次 42：wan_jia_shi_jia = 玩家施加（鱼技/专属技/被动灌的条）→ 失控时长吃「冰渊之握」加成；
+	# NPC 自己放电（_fang_dian）不传，保持原 2 秒
 	if si_le or not is_inside_tree() or _yun_xuan_ji_shi > 0.0:
 		return
 	dian_ma = minf(ZhangBen.KONG_ZHI_SHANG_XIAN, dian_ma + liang)
 	if dian_ma >= ZhangBen.KONG_ZHI_SHANG_XIAN:
-		_chu_fa_yun_xuan()
-		_bo_kong_zhi_tu_biao(&"dian_ma")  # 满条被控制：头顶电麻图标（替代旧光环爆闪）
+		_chu_fa_yun_xuan(wan_jia_shi_jia)
+		_bo_kong_zhi_tu_biao(&"dian_ma", _yun_xuan_ji_shi)  # 满条被控制：头顶电麻图标（替代旧光环爆闪）
 
 
-func jia_du_yun(liang: float) -> void:
-	# 被毒到：叠毒晕条，规则与电麻完全一致
+func jia_du_yun(liang: float, wan_jia_shi_jia := false) -> void:
+	# 被毒到：叠毒晕条，规则与电麻完全一致（批次 42：玩家施加传 wan_jia_shi_jia）
 	if si_le or not is_inside_tree() or _yun_xuan_ji_shi > 0.0:
 		return
 	du_yun = minf(ZhangBen.KONG_ZHI_SHANG_XIAN, du_yun + liang)
 	if du_yun >= ZhangBen.KONG_ZHI_SHANG_XIAN:
-		_chu_fa_yun_xuan()
-		_bo_kong_zhi_tu_biao(&"du_yun")  # 满条被控制：头顶毒晕图标
+		_chu_fa_yun_xuan(wan_jia_shi_jia)
+		_bo_kong_zhi_tu_biao(&"du_yun", _yun_xuan_ji_shi)  # 满条被控制：头顶毒晕图标
 
 
 func zai_kong_zhi() -> bool:
@@ -1302,19 +1496,21 @@ func zai_kong_zhi() -> bool:
 	return _yun_xuan_ji_shi > 0.0
 
 
-func _bo_kong_zhi_tu_biao(ming: StringName) -> void:
+func _bo_kong_zhi_tu_biao(ming: StringName, sheng_yu := -1.0) -> void:
 	# 被控制（电麻/毒晕）状态图标：头顶一枚，寿命=失控时长；替代旧的光环爆闪
+	# 批次 42：寿命跟随实际失控时长（冰渊之握 2 件把失控拉长后图标不能提前消失）
 	var zi := ZhuangTaiTuBiao.new()
 	zi.texture = load("res://assets/sucai/zhuang_tai/%s.png" % String(ming))
 	zi.mu_biao = self
 	zi.gao_pian = ti_gao() * 0.62 + 30.0
-	zi.sheng_yu = ZhangBen.YUN_XUAN_SHI_CHANG
+	zi.sheng_yu = sheng_yu if sheng_yu > 0.0 else ZhangBen.kong_zhi_shi_chang(false)
 	get_parent().add_child(zi)
 
 
-func _chu_fa_yun_xuan() -> void:
-	# 任一条满：两条一起清零 + 失控 2 秒；顺手放弃当前目标（醒来自会重新思考）
-	_yun_xuan_ji_shi = ZhangBen.YUN_XUAN_SHI_CHANG
+func _chu_fa_yun_xuan(wan_jia_shi_jia := false) -> void:
+	# 任一条满：两条一起清零 + 失控（默认 2 秒）；顺手放弃当前目标（醒来自会重新思考）
+	# 批次 42：玩家施加的控制吃「冰渊之握」套装加成（ZhangBen.kong_zhi_shi_chang 统一算）
+	_yun_xuan_ji_shi = ZhangBen.kong_zhi_shi_chang(wan_jia_shi_jia)
 	dian_ma = 0.0
 	du_yun = 0.0
 	_kong_zhi_shi_jian = 0.0
@@ -1353,9 +1549,8 @@ func _fang_dian(delta: float) -> void:
 		return
 	_dian_ji_ji_shi = _neng_li.npc_jian_ge if _neng_li.npc_jian_ge > 0.0 else DIAN_JI_JIAN_GE
 	var ban_jing := _neng_li.ban_jing if _neng_li.ban_jing > 0.0 else DIAN_JI_BAN_JING
-	# 先亮电圈：玩家能看到“这一下从哪来”（A6 清仓，2026-11-27：走 v2 电圈，缺资源才回退旧帧）
-	if TeXiaoKu.bo_ming(&"jn_fang_dian", get_parent(), global_position, TeXiaoKu.ti_kuan(self)) == null:
-		TE_XIAO.fang_dian(get_parent(), global_position)
+	# 先亮电圈：玩家能看到“这一下从哪来”（批次 11：旧像素电圈回退退役，全走 v2 电圈）
+	TeXiaoKu.bo_ming(&"jn_fang_dian_ma_bi", get_parent(), global_position, TeXiaoKu.ti_kuan(self))  # 批次27：本体层换序列帧贴图
 	for yu in _zhou_wei_yu():
 		if global_position.distance_to(yu.global_position) <= ban_jing:
 			yu.jia_dian_ma(_neng_li.npc_zhi())
@@ -1376,23 +1571,47 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, bu := "shen") -> void:
 	if you_zhuang_tai(&"shi_hua") and lai_yuan != null and is_instance_valid(lai_yuan) \
 			and lai_yuan.is_in_group("player"):
 		shang_hai *= shi_hua_shou_shang_bei
+	# 批次 42（冰渊之握 3 件接入点）：失控中（电麻/毒晕满条）受玩家伤害 +25%（石化自带加成另算）
+	if _yun_xuan_ji_shi > 0.0 and lai_yuan != null and is_instance_valid(lai_yuan) \
+			and lai_yuan.is_in_group("player"):
+		shang_hai *= ZhangBen.tao_zhuang_kong_zhi_shou_shang_bei()
 	if _qiang_suan_sheng_yu > 0.0 and _qiang_suan_bei_yao:
 		shang_hai *= 2.0  # 酸蚀期间被咬掉肉 ×2（强酸喷吐的配套弱点；共生毒雾不触发）
+	# 批次 34 隐藏被动：深渊凝视——标记内（玩家每帧刷新，400ms 自过期）受玩家伤害 +50%，
+	# 咬击与技能伤害同一通道（_zhuan_shu_shang_npc 全走 shou_dao_yao_ji）
+	if lai_yuan != null and is_instance_valid(lai_yuan) and lai_yuan.is_in_group("player") \
+			and has_meta(&"shen_yuan_jian_su") \
+			and Time.get_ticks_msec() <= int(get_meta(&"shen_yuan_jian_su")):
+		shang_hai *= 1.5
+	# 批次 64：Boss 韧性通道——霸体减伤/易伤加成只认玩家伤害（乌贼/利维坦启用）；
+	# 调度结算（lai_yuan=null）、船招与 NPC 互咬不经此通道，既有击杀钩子全量无感
+	if shi_boss and _ren_xing_qi_yong() and lai_yuan != null and is_instance_valid(lai_yuan) \
+			and lai_yuan.is_in_group("player"):
+		if ren_xing_zhuang_tai == 1:
+			shang_hai *= BA_TI_JIAN_SHANG  # 霸体减伤 70%
+		elif ren_xing_zhuang_tai == 2:
+			shang_hai *= YI_SHANG_JIA_CHENG  # 易伤爆发 +50%
 	tixing = maxf(ZUI_XIAO_TI_XING, tixing - shang_hai)
 	_ying_she_ti_xing()
-	_shan_hong()
-	TeXiaoKu.bo_fan_kui(&"shou_ji", get_parent(), global_position, self)  # v2 受击红闪：宽度=目标当前体长
+	# 批次 64：韧性只在磨血态积攒（霸体/易伤期间冻结），积满立即进霸体压迫期
+	if shi_boss and _ren_xing_qi_yong() and ren_xing_zhuang_tai == 0 \
+			and lai_yuan != null and is_instance_valid(lai_yuan) \
+			and lai_yuan.is_in_group("player"):
+		ren_xing = minf(ren_xing + shang_hai, ren_xing_man_zhi())
+		if ren_xing >= ren_xing_man_zhi():
+			_jin_ru_ba_ti()
+	# 批次 12（2026-12-02）用户实测「连咬一直闪」：受击白闪（per-fish CD，多鱼轮着闪=元凶）
+	# 与 shou_ji 红闪反馈整删——连咬零特效，安静吃鱼
 	# 蓑鲉反毒：谁咬我，谁就叠毒晕条（被咬也中毒，逼玩家换目标或速战速决）
 	# 能力表 bian_hao = du_ji_hu_ti；NPC 用 npc_zhi()（没覆写就是 45）
 	if _neng_li != null and _neng_li.bian_hao == &"du_ji_hu_ti" and _neng_li.npc_zhi() > 0.0 \
 			and lai_yuan != null and is_instance_valid(lai_yuan) and lai_yuan.has_method("jia_du_yun"):
 		lai_yuan.jia_du_yun(_neng_li.npc_zhi())
-		# 毒雾喷在蓑鲉身上：咬人者中毒的反馈（A6 清仓，2026-11-27：走 v2 毒洼，缺资源才回退旧帧）
-		if TeXiaoKu.bo_ming(&"jn_du_puddle", get_parent(), global_position,
-				TeXiaoKu.ti_kuan(self) * 0.8, {"chi_xu": 0.8}) == null:
-			TE_XIAO.zhong_du(get_parent(), global_position)
+		# 毒雾喷在蓑鲉身上：咬人者中毒的反馈（批次 11：旧像素毒雾回退退役，全走 v2 毒洼）
+		TeXiaoKu.bo_ming_yuan_su(&"jn_du_puddle", get_parent(), global_position,
+				TeXiaoKu.ti_kuan(self) * 0.8, {"chi_xu": 0.8})
 	# 首领被咬到残血 = 击败：不是被吞，而是“打服了”——发信号给 Main 触发提前开战
-	if shi_boss and tixing <= ZhangBen.BOOS_BAI_TI_XING:
+	if shi_boss and tixing <= _boos_bai_ti_xian():
 		_bei_ji_bai()
 		return
 	if yu_wang:
@@ -1400,11 +1619,8 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, bu := "shen") -> void:
 		_jian_cha_yu_wang_bai_tui(lai_yuan)
 		return
 	if shi_boss:
-		# 被玩家咬就回头：歇战窗口只在“玩家也停手”时成立，不能站着白挨 5 秒
-		# 只认玩家（NPC 互咬不会给玩家创造白嫖窗口）
-		if lai_yuan != null and is_instance_valid(lai_yuan) and lai_yuan.is_in_group("player"):
-			_boos_leng_que_ji_shi = 0.0
-			_boos_zhu_ji_ji_shi = BOOS_ZHUI_JI_SHI_CHANG
+		# 批次25：boss 永远记得玩家——被咬不再摆弄追击窗口（8 秒限时/冷却已删），
+		# 索敌每帧跑 _boos_xing_dong：玩家在感知/战斗范围内就持续优先追
 		return  # 首领不逃跑：站着挨咬才打得动
 	# 反应时间：偷袭身体/头 → 先懵一会儿；正面咬嘴（zui）算当面咬，立刻反应
 	# 延迟中再挨咬不刷新计时——否则玩家连咬就能把鱼永远定住
@@ -1421,20 +1637,44 @@ func shou_dao_yao_ji(shang_hai: float, lai_yuan = null, bu := "shen") -> void:
 
 
 func _ji_zhang_chou_hen(lai_yuan) -> void:
-	# 记仇：咬我的是同级或更大的 → 逃 2 秒（策划案 8.6.3 受击反应）
+	# 记仇：批次25（用户拍板：NPC 也会反抗咬敌人）——统一门槛「攻击者体型 > 自身×BU_RE_DA_BEI_LV」
+	# 才逃跑不反咬；打得过的（含玩家）当场记仇，由 _si_kao 复仇链转头反击。
+	# 船没有「被咬通道」（咬不还口），不作为复仇目标——被船招打中时改记玩家或感知内最近 NPC。
 	if lai_yuan == null or not is_instance_valid(lai_yuan):
 		return
-	_chou_hen = lai_yuan
+	var chou = lai_yuan
+	if not (chou is Yu) and not (chou is YuNpc):
+		chou = _fu_chou_ti_dai()
+		if chou == null:
+			return  # 周围没有可咬的目标：白挨这招，不进复仇
+	_chou_hen = chou
 	if yu_wang:
 		# TASK-026：鱼王不逃跑：锁死仇人继续追打（它是第二梯队挑战，不是猎物）
-		_mu_biao = lai_yuan
+		_mu_biao = chou
 		zhuang_tai = ZhuangTai.ZHUI_ZHU
 		return
-	if float(lai_yuan.tixing) >= tixing:
-		_tao_pao_lai_yuan = lai_yuan
+	if float(chou.tixing) > tixing * BU_RE_DA_BEI_LV:
+		_tao_pao_lai_yuan = chou
 		_tao_pao_ji_shi = TAO_PAO_SHI_CHANG
 		_mu_biao = null
 		zhuang_tai = ZhuangTai.TAO_PAO
+
+
+func _fu_chou_ti_dai():
+	# 批次25：船招命中 NPC 时的替代记仇目标——优先玩家（在感知内且没潜伏），
+	# 否则感知内最近一条 NPC；都没有就不记仇（船本身咬不到，不当仇人挂账）
+	var wan := _zhao_wan_jia()
+	if is_instance_valid(wan) and not wan.yin_shen \
+			and global_position.distance_to(wan.global_position) <= dang_qian_gan_zhi():
+		return wan
+	var zui_jin = null
+	var zui_jin_ju := INF
+	for yu in _zhou_wei_yu():
+		var ju := global_position.distance_to(yu.global_position)
+		if ju <= dang_qian_gan_zhi() and ju < zui_jin_ju:
+			zui_jin_ju = ju
+			zui_jin = yu
+	return zui_jin
 
 
 func _zou_fan_ying(delta: float) -> void:
@@ -1473,7 +1713,9 @@ func _chong_suan_ti_xing_ji_zhun() -> void:
 
 func _ying_she_ti_xing() -> void:
 	# 体型变了，贴图大小跟着变：玩家能一眼看出“这条鱼被我咬小了”
-	scale = Vector2.ONE * ZhangBen.ti_xing_dao_chi_du(tixing) * xing_xiang_bi
+	# 批次55：乘 ti_xing_shi_jue_bei 视觉放大层——精英巢的「显眼下限」只改这一层，
+	# tixing（血量/咬伤/败退阈值）不动，精英战力仍是批次54「区等级+2」口径
+	scale = Vector2.ONE * ZhangBen.ti_xing_dao_chi_du(tixing) * xing_xiang_bi * ti_xing_shi_jue_bei
 
 
 func ti_chang() -> float:
@@ -1491,6 +1733,16 @@ func _shan_hong() -> void:
 	# 受击闪白：过曝白——modulate 分量 >1，彩色贴图被乘法推向白色，比淡红染色更显眼
 	# 只染根节点 modulate：石化发灰/声呐泛黄/潜伏半透明等状态色染在子精灵 $AnimatedSprite2D.modulate，
 	# 根与子精灵是两层乘法染色、互不覆盖；若把白闪改到子精灵上，就会盖掉状态染色
+	# 批次 10：内置 CD 1.5s——v2 红闪/爆点已同口径，鱼身白闪是最后漏网（连咬时每口都在闪）
+	var xian_zai := Time.get_ticks_msec()
+	if xian_zai - _shan_hong_cd < 1500:
+		return
+	_shan_hong_cd = xian_zai
+	_shan_hong_he()
+
+
+func _shan_hong_he() -> void:
+	# 闪白核心（无 CD）：di_kang_fan_kui 等低频高价值反馈直接走这里，不被咬击 CD 吞掉
 	if _yan_se_tween != null and _yan_se_tween.is_valid():
 		_yan_se_tween.kill()  # 连续受击：先杀旧 Tween，后一下重新起闪，不叠成多份补间
 	modulate = Color(2.8, 2.8, 2.8, 1.0)  # 过曝白起手：2.8 倍亮度，彩色贴图被推向纯白
@@ -1565,25 +1817,6 @@ func _zhao_fu_rou_you_er() -> RouKuai:
 		if ju <= rou.xi_yin_ban_jing and ju < zui_jin_ju:
 			zui_jin_ju = ju
 			zui_jin = rou
-	return zui_jin
-
-
-func _zhao_er_liao_yu() -> ErLiaoYu:
-	# A 方案饵料层：找感知范围内最近的一条浮游饵料鱼；1 级 NPC 也吃得动（0.4×1.1 < 1.0）
-	# 放在腐肉之后、活鱼/玩家索敌之前调用：优先吃高价值目标，没肉没小鱼才啃浮游。
-	var zui_jin: ErLiaoYu = null
-	var zui_jin_ju := INF
-	var fan := dang_qian_gan_zhi()
-	for node in get_tree().get_nodes_in_group("er_liao_yu"):
-		var er := node as ErLiaoYu
-		if er == null or not is_instance_valid(er) or er.bei_chi_le:
-			continue
-		if tixing < er.tixing * CHI_YU_BEI_LV:
-			continue  # 吃不动（极小概率：被咬瘦到 0.4 以下）
-		var ju := global_position.distance_to(er.global_position)
-		if ju <= fan and ju < zui_jin_ju:
-			zui_jin_ju = ju
-			zui_jin = er
 	return zui_jin
 
 
@@ -1667,10 +1900,18 @@ func bei_chi(ji_yu_jiang_li := true, chi_zhe = null) -> void:
 			chi_zhe.chi_du_yu(_neng_li.npc_zhi())
 		elif chi_zhe.has_method("jia_du_yun"):
 			chi_zhe.jia_du_yun(_neng_li.npc_zhi())
+	# 批次 41 毒刺鱼：吞下毒刺鱼受少量反伤（吃一口扎一口，经验高是补偿）；
+	# NPC 走直伤通道（不触发反甲/记仇），玩家走标准受伤流程（毒刺扎嘴）
+	if yu_zhong != null and yu_zhong.te_xing == &"du_ci" and chi_zhe != null \
+			and is_instance_valid(chi_zhe) and chi_zhe.get("si_le") != true:
+		if chi_zhe.has_method("shou_zhi_jie_shang"):
+			chi_zhe.shou_zhi_jie_shang(DU_CI_FAN_SHANG)
+		elif chi_zhe.has_method("shou_dao_yao_ji"):
+			chi_zhe.shou_dao_yao_ji(DU_CI_FAN_SHANG, null, "du_ci")
 	if ji_yu_jiang_li and yu_zhong != null:
 		ZhangBen.jia_jing_yan(int(yu_zhong.fenzhi))  # 吃兜底鱼不给经验
 	# 营养肉块（提案 3.5）：满营养鱼死亡掉 1 块，经验 = 基础分值 × 该鱼营养值
-	# 体型/饥饿按普通鱼肉块结算（A7）；营养不转移给 NPC 捕食者——NPC 吃掉即消失（提案③默认）
+	# 体型按普通鱼肉块结算（A7）；营养不转移给 NPC 捕食者——NPC 吃掉即消失（提案③默认）
 	if man_yang_pin and yu_zhong != null:
 		_diao_ying_yang_rou()
 	queue_free()
@@ -1681,7 +1922,7 @@ func _diao_ying_yang_rou() -> void:
 	var rou: RouKuai = ROU_KUAI_CHANGJING.instantiate()
 	rou.ying_yang_rou = true
 	rou.jing_yan = YING_YANG.jing_yan_cheng_shu(int(yu_zhong.fenzhi), ying_yang_zhi)
-	rou.ti_xing_liang = MEI_KUAI_ROU_TI_XING  # 体型/饥饿按普通鱼肉块（A7）
+	rou.ti_xing_liang = MEI_KUAI_ROU_TI_XING  # 体型按普通鱼肉块（A7）
 	var jiao := randf_range(0.0, TAU)
 	rou.position = position + Vector2(cos(jiao), sin(jiao)) * randf_range(46.0, 58.0)
 	rou.position.x = clampf(rou.position.x, 40.0 - Yu.WAI_HAI_HUO_DONG_BAN_JING, Yu.DI_TU_DA_XIAO.x - 40.0 + Yu.WAI_HAI_HUO_DONG_BAN_JING)
@@ -1701,3 +1942,52 @@ func _shi_jiao_fan_wei() -> Rect2:
 	if shi_jiao != null:
 		return Rect2(shi_jiao.get_screen_center_position() - pingmu * 0.5, pingmu)
 	return Rect2(Vector2.ZERO, pingmu)
+
+
+class RenXingTiao extends Node2D:
+	# 批次 64：boss 韧性条（程序绘制，画法口径对齐利维坦 BossXueTiao：底槽 + 填充 + 描边 + fallback 字）：
+	# 磨血态 = 橙色进度（韧性积攒进度）；霸体态 = 整条紫 + 「霸体 · 减伤」；易伤态 = 整条金 + 「易伤 · 爆发」。
+	# 节点只挂启用韧性通道的 boss——无 boss 战时不存在，天然不显示；boss 死亡/离树自动隐藏。
+	const KUAN := 160.0
+	const GAO := 10.0
+	const PAO_YI := 86.0  # 头顶偏移基数：血条族统一 0.62×scale×100 公式，再 +46 让出利维坦头顶血条高度
+	var mu_biao = null  # 绑定的 boss（弱类型：读韧性通道字段；节点随 boss 一起释放）
+
+	func _process(_delta: float) -> void:
+		if mu_biao == null or not is_instance_valid(mu_biao) or bool(mu_biao.get("si_le")):
+			visible = false
+			queue_redraw()
+			return
+		visible = true
+		var jie := mu_biao as Node2D
+		global_position = jie.global_position + Vector2(0.0, -(jie.scale.y * 100.0 * 0.62 + PAO_YI))
+		queue_redraw()
+
+	func _draw() -> void:
+		if mu_biao == null or not is_instance_valid(mu_biao):
+			return
+		var zhuang := int(mu_biao.get("ren_xing_zhuang_tai"))
+		var bili := 0.0
+		var se := Color(0.92, 0.56, 0.15, 0.9)  # 磨血橙：韧性积攒进度
+		if zhuang == 1:
+			bili = 1.0
+			se = Color(0.58, 0.32, 0.88, 0.95)  # 霸体紫
+		elif zhuang == 2:
+			bili = 1.0
+			se = Color(1.0, 0.84, 0.25, 0.95)  # 易伤金
+		else:
+			var man := float(mu_biao.call("ren_xing_man_zhi"))
+			bili = clampf(float(mu_biao.get("ren_xing")) / maxf(man, 0.001), 0.0, 1.0)
+		draw_rect(Rect2(-KUAN * 0.5, 0.0, KUAN, GAO), Color(0.02, 0.06, 0.12, 0.75))  # 底槽
+		if bili > 0.0:
+			draw_rect(Rect2(-KUAN * 0.5, 0.0, KUAN * bili, GAO), se)
+		draw_rect(Rect2(-KUAN * 0.5, 0.0, KUAN, GAO), Color(0.45, 0.72, 0.92, 0.65), false, 2.0)  # 描边
+		var wen := "韧性"
+		if zhuang == 1:
+			wen = "霸体 · 狂暴"  # 批次 68：霸体不再减伤（用户口径），文案从「减伤」改「狂暴」
+		elif zhuang == 2:
+			wen = "易伤 · 爆发"
+		var zi_ti := ThemeDB.fallback_font
+		if zi_ti != null:
+			draw_string(zi_ti, Vector2(-KUAN * 0.5, GAO + 15.0), wen,
+					HORIZONTAL_ALIGNMENT_LEFT, KUAN, 13, Color(1.0, 0.92, 0.72, 0.95))

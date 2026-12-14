@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: 4 身位内的目标被拉向玩家（期望 1，实际 0）
+FAIL: 拉入 1 身位后整吞成功（期望 1，实际 0）
+FAIL: 鲲吞的整吞计入本局吞噬数（期望 1，实际 0）
+FAIL: 深渊漩涡释放成功（期望 1，实际 0）
+FAIL: 深渊漩涡冷却写入 24 秒（期望 1，实际 0）
+FAIL: 漩涡持续 5 秒（期望 1，实际 0）
+FAIL: 漩涡窗口倒数（期望 1，实际 0）
+FAIL: 普通鱼被拉近 1 身位/秒（期望 120.095，实际 0.000）
+FAIL: 首领也被拉近 1 身位/秒（期望 120.095，实际 0.000）
+FAIL: 普通鱼中心距确实缩短（期望 1，实际 0）
+Results: 237 passed, 10 failed
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.

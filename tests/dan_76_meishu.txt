@@ -1,0 +1,189 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== 批次 71 常景：序列帧美术接入（13 鱼种 / boss 换自有 8 帧 / 5 特效注册 / 图鉴口径） ==
+---- A：13 鱼种 SpriteFrames 接线 ----
+  [绿] wei_guang_qun_yu dong_hua 含 you 动画（接线到位）
+  [绿] wei_guang_qun_yu you 帧数（实际 6 / 期望 6）
+  [绿] wei_guang_qun_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] wei_guang_qun_yu you 循环播放
+  [绿] wei_guang_qun_yu 6 帧横排切帧落位（region 递进 + 源图 wei_guang_qun_yu_6zhen.png）
+  [绿] wei_guang_qun_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] mao_lian_ti_dao_yu dong_hua 含 you 动画（接线到位）
+  [绿] mao_lian_ti_dao_yu you 帧数（实际 6 / 期望 6）
+  [绿] mao_lian_ti_dao_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] mao_lian_ti_dao_yu you 循环播放
+  [绿] mao_lian_ti_dao_yu 6 帧横排切帧落位（region 递进 + 源图 mao_lian_ti_dao_yu_6zhen.png）
+  [绿] mao_lian_ti_dao_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] zhong_lou_deng_yu dong_hua 含 you 动画（接线到位）
+  [绿] zhong_lou_deng_yu you 帧数（实际 6 / 期望 6）
+  [绿] zhong_lou_deng_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] zhong_lou_deng_yu you 循环播放
+  [绿] zhong_lou_deng_yu 6 帧横排切帧落位（region 递进 + 源图 zhong_lou_deng_yu_6zhen.png）
+  [绿] zhong_lou_deng_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] ying_guang_dong_nian dong_hua 含 you 动画（接线到位）
+  [绿] ying_guang_dong_nian you 帧数（实际 6 / 期望 6）
+  [绿] ying_guang_dong_nian you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] ying_guang_dong_nian you 循环播放
+  [绿] ying_guang_dong_nian 6 帧横排切帧落位（region 递进 + 源图 ying_guang_dong_nian_6zhen.png）
+  [绿] ying_guang_dong_nian tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] ying_guang_sen_lin_yu dong_hua 含 you 动画（接线到位）
+  [绿] ying_guang_sen_lin_yu you 帧数（实际 6 / 期望 6）
+  [绿] ying_guang_sen_lin_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] ying_guang_sen_lin_yu you 循环播放
+  [绿] ying_guang_sen_lin_yu 6 帧横排切帧落位（region 递进 + 源图 ying_guang_sen_lin_yu_6zhen.png）
+  [绿] ying_guang_sen_lin_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] shan_hu_du_wei_yu dong_hua 含 you 动画（接线到位）
+  [绿] shan_hu_du_wei_yu you 帧数（实际 6 / 期望 6）
+  [绿] shan_hu_du_wei_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] shan_hu_du_wei_yu you 循环播放
+  [绿] shan_hu_du_wei_yu 6 帧横排切帧落位（region 递进 + 源图 shan_hu_du_wei_yu_6zhen.png）
+  [绿] shan_hu_du_wei_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] jing_ci_du_wei_yu dong_hua 含 you 动画（接线到位）
+  [绿] jing_ci_du_wei_yu you 帧数（实际 6 / 期望 6）
+  [绿] jing_ci_du_wei_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] jing_ci_du_wei_yu you 循环播放
+  [绿] jing_ci_du_wei_yu 6 帧横排切帧落位（region 递进 + 源图 jing_ci_du_wei_yu_6zhen.png）
+  [绿] jing_ci_du_wei_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] mang_yan_ji_yu dong_hua 含 you 动画（接线到位）
+  [绿] mang_yan_ji_yu you 帧数（实际 6 / 期望 6）
+  [绿] mang_yan_ji_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] mang_yan_ji_yu you 循环播放
+  [绿] mang_yan_ji_yu 6 帧横排切帧落位（region 递进 + 源图 mang_yan_ji_yu_6zhen.png）
+  [绿] mang_yan_ji_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] re_quan_pen_kou_yu dong_hua 含 you 动画（接线到位）
+  [绿] re_quan_pen_kou_yu you 帧数（实际 6 / 期望 6）
+  [绿] re_quan_pen_kou_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] re_quan_pen_kou_yu you 循环播放
+  [绿] re_quan_pen_kou_yu 6 帧横排切帧落位（region 递进 + 源图 re_quan_pen_kou_yu_6zhen.png）
+  [绿] re_quan_pen_kou_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] he_xin_xun_you_yu dong_hua 含 you 动画（接线到位）
+  [绿] he_xin_xun_you_yu you 帧数（实际 6 / 期望 6）
+  [绿] he_xin_xun_you_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] he_xin_xun_you_yu you 循环播放
+  [绿] he_xin_xun_you_yu 6 帧横排切帧落位（region 递进 + 源图 he_xin_xun_you_yu_6zhen.png）
+  [绿] he_xin_xun_you_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] bao_ku_shou_wei_yu dong_hua 含 you 动画（接线到位）
+  [绿] bao_ku_shou_wei_yu you 帧数（实际 6 / 期望 6）
+  [绿] bao_ku_shou_wei_yu you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] bao_ku_shou_wei_yu you 循环播放
+  [绿] bao_ku_shou_wei_yu 6 帧横排切帧落位（region 递进 + 源图 bao_ku_shou_wei_yu_6zhen.png）
+  [绿] bao_ku_shou_wei_yu tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] da_wang_wu_zei dong_hua 含 you 动画（接线到位）
+  [绿] da_wang_wu_zei you 帧数（实际 8 / 期望 8）
+  [绿] da_wang_wu_zei you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] da_wang_wu_zei you 循环播放
+  [绿] da_wang_wu_zei 8 帧横排切帧落位（region 递进 + 源图 da_wang_wu_zei_8zhen.png）
+  [绿] da_wang_wu_zei tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] da_wang_wu_zei 含 gong 攻击动画（咬中临时替换口径）
+  [绿] da_wang_wu_zei gong 4 帧（0.4s 对齐 _bo_gong_ji 回切）（实际 4 / 期望 4）
+  [绿] da_wang_wu_zei gong 非循环
+  [绿] shen_yuan_li_wei_tan dong_hua 含 you 动画（接线到位）
+  [绿] shen_yuan_li_wei_tan you 帧数（实际 8 / 期望 8）
+  [绿] shen_yuan_li_wei_tan you 速度 10fps（manifest 口径）（实际 10.0 / 期望 10.0）
+  [绿] shen_yuan_li_wei_tan you 循环播放
+  [绿] shen_yuan_li_wei_tan 8 帧横排切帧落位（region 递进 + 源图 shen_yuan_li_wei_tan_8zhen.png）
+  [绿] shen_yuan_li_wei_tan tie_tu 仍指向本鱼 id 命名贴图（批次59 契约不动）
+  [绿] shen_yuan_li_wei_tan 含 gong 攻击动画（咬中临时替换口径）
+  [绿] shen_yuan_li_wei_tan gong 4 帧（0.4s 对齐 _bo_gong_ji 回切）（实际 4 / 期望 4）
+  [绿] shen_yuan_li_wei_tan gong 非循环
+---- B：boss 换自有 8 帧 / 特效注册 ----
+  [绿] 利维坦 you 首帧源图 = 自有 8zhen（运行断言）
+  [绿] 利维坦动画帧不再来自旗鱼（运行断言）
+  [绿] 利维坦 tres 源码钉死：无 qi_yu 借帧接线点
+  [绿] 利维坦 tres 源码钉死：dong_hua/gong_ji_dong_hua 指向自有 8zhen
+  [绿] 大王乌贼 tres 接线升到自有 8zhen
+  [绿] 特效 jn_da_zhao_chong_ji_bo 已注册进 ZI_YUAN（you 查询可用）
+  [绿] 特效 jn_da_zhao_chong_ji_bo 注册行 lu 路径对齐命名规范
+  [绿] 特效 jn_da_zhao_chong_ji_bo JSON 解析成功（图集可 load）
+  [绿] 特效 jn_da_zhao_chong_ji_bo 帧数（实际 4 / 期望 4）
+  [绿] 特效 jn_da_zhao_chong_ji_bo fps（manifest 口径）（实际 14.0 / 期望 14.0）
+  [绿] 特效 jn_da_zhao_chong_ji_bo 循环口径 false
+  [绿] 特效 jn_da_zhao_chong_ji_bo 切帧首帧尺寸 960x128（渲染无错）
+  [绿] 特效 jn_da_zhao_chong_ji_bo bo_ming 可播（返回 AnimatedSprite2D）
+  [绿] 特效 jn_da_zhao_chong_ji_bo 播放中且动画名对齐（bao）
+  [绿] 特效 jn_da_zhao_chong_ji_bo meta texiao_key 链路对齐
+  [绿] 特效 jn_da_zhao_chong_ji_bo 实例帧纹理非空
+  [绿] 特效 jn_da_zhao_chong_ji_bo 实例非循环（播完 animation_finished 自毁）
+  [绿] 特效 tx_yun_xing_wei_yan 已注册进 ZI_YUAN（you 查询可用）
+  [绿] 特效 tx_yun_xing_wei_yan 注册行 lu 路径对齐命名规范
+  [绿] 特效 tx_yun_xing_wei_yan JSON 解析成功（图集可 load）
+  [绿] 特效 tx_yun_xing_wei_yan 帧数（实际 6 / 期望 6）
+  [绿] 特效 tx_yun_xing_wei_yan fps（manifest 口径）（实际 12.0 / 期望 12.0）
+  [绿] 特效 tx_yun_xing_wei_yan 循环口径 true
+  [绿] 特效 tx_yun_xing_wei_yan 切帧首帧尺寸 256x256（渲染无错）
+  [绿] 特效 tx_yun_xing_wei_yan bo_ming 可播（返回 AnimatedSprite2D）
+  [绿] 特效 tx_yun_xing_wei_yan 播放中且动画名对齐（bao）
+  [绿] 特效 tx_yun_xing_wei_yan meta texiao_key 链路对齐
+  [绿] 特效 tx_yun_xing_wei_yan 实例帧纹理非空
+  [绿] 特效 tx_yun_xing_wei_yan 实例循环口径（chi_xu=2.0 兜底收口）
+  [绿] 特效 tx_hai_xiao_pao_mo 已注册进 ZI_YUAN（you 查询可用）
+  [绿] 特效 tx_hai_xiao_pao_mo 注册行 lu 路径对齐命名规范
+  [绿] 特效 tx_hai_xiao_pao_mo JSON 解析成功（图集可 load）
+  [绿] 特效 tx_hai_xiao_pao_mo 帧数（实际 6 / 期望 6）
+  [绿] 特效 tx_hai_xiao_pao_mo fps（manifest 口径）（实际 12.0 / 期望 12.0）
+  [绿] 特效 tx_hai_xiao_pao_mo 循环口径 true
+  [绿] 特效 tx_hai_xiao_pao_mo 切帧首帧尺寸 256x256（渲染无错）
+  [绿] 特效 tx_hai_xiao_pao_mo bo_ming 可播（返回 AnimatedSprite2D）
+  [绿] 特效 tx_hai_xiao_pao_mo 播放中且动画名对齐（bao）
+  [绿] 特效 tx_hai_xiao_pao_mo meta texiao_key 链路对齐
+  [绿] 特效 tx_hai_xiao_pao_mo 实例帧纹理非空
+  [绿] 特效 tx_hai_xiao_pao_mo 实例循环口径（chi_xu=2.0 兜底收口）
+  [绿] 特效 tx_hei_dong_xi_ji 已注册进 ZI_YUAN（you 查询可用）
+  [绿] 特效 tx_hei_dong_xi_ji 注册行 lu 路径对齐命名规范
+  [绿] 特效 tx_hei_dong_xi_ji JSON 解析成功（图集可 load）
+  [绿] 特效 tx_hei_dong_xi_ji 帧数（实际 6 / 期望 6）
+  [绿] 特效 tx_hei_dong_xi_ji fps（manifest 口径）（实际 12.0 / 期望 12.0）
+  [绿] 特效 tx_hei_dong_xi_ji 循环口径 true
+  [绿] 特效 tx_hei_dong_xi_ji 切帧首帧尺寸 256x256（渲染无错）
+  [绿] 特效 tx_hei_dong_xi_ji bo_ming 可播（返回 AnimatedSprite2D）
+  [绿] 特效 tx_hei_dong_xi_ji 播放中且动画名对齐（bao）
+  [绿] 特效 tx_hei_dong_xi_ji meta texiao_key 链路对齐
+  [绿] 特效 tx_hei_dong_xi_ji 实例帧纹理非空
+  [绿] 特效 tx_hei_dong_xi_ji 实例循环口径（chi_xu=2.0 兜底收口）
+  [绿] 特效 tx_shou_bian_guang_huan 已注册进 ZI_YUAN（you 查询可用）
+  [绿] 特效 tx_shou_bian_guang_huan 注册行 lu 路径对齐命名规范
+  [绿] 特效 tx_shou_bian_guang_huan JSON 解析成功（图集可 load）
+  [绿] 特效 tx_shou_bian_guang_huan 帧数（实际 6 / 期望 6）
+  [绿] 特效 tx_shou_bian_guang_huan fps（manifest 口径）（实际 12.0 / 期望 12.0）
+  [绿] 特效 tx_shou_bian_guang_huan 循环口径 true
+  [绿] 特效 tx_shou_bian_guang_huan 切帧首帧尺寸 256x256（渲染无错）
+  [绿] 特效 tx_shou_bian_guang_huan bo_ming 可播（返回 AnimatedSprite2D）
+  [绿] 特效 tx_shou_bian_guang_huan 播放中且动画名对齐（bao）
+  [绿] 特效 tx_shou_bian_guang_huan meta texiao_key 链路对齐
+  [绿] 特效 tx_shou_bian_guang_huan 实例帧纹理非空
+  [绿] 特效 tx_shou_bian_guang_huan 实例循环口径（chi_xu=2.0 兜底收口）
+  [绿] 5 特效未接进 JI_NENG_KU（本批次只注册，接线留批次 72）
+  [绿] 5 特效未接进 BEI_DONG_KU（本批次只注册，接线留批次 72）
+---- C：图鉴 13 鱼卡口径 ----
+  [绿] tu_jian.gd 源码钉死：鱼卡面 dong_hua 首帧优先（对齐机械船卡口径）
+  [绿] 微光群游鱼成群版卡面特殊位保留（批次59 设计不动）
+  [绿] 图鉴注册表含 wei_guang_qun_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 wei_guang_qun_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 mao_lian_ti_dao_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 mao_lian_ti_dao_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 zhong_lou_deng_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 zhong_lou_deng_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 ying_guang_dong_nian 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 ying_guang_dong_nian 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 ying_guang_sen_lin_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 ying_guang_sen_lin_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 shan_hu_du_wei_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 shan_hu_du_wei_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 jing_ci_du_wei_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 jing_ci_du_wei_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 mang_yan_ji_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 mang_yan_ji_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 re_quan_pen_kou_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 re_quan_pen_kou_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 he_xin_xun_you_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 he_xin_xun_you_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 bao_ku_shou_wei_yu 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 bao_ku_shou_wei_yu 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 da_wang_wu_zei 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 da_wang_wu_zei 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 图鉴注册表含 shen_yuan_li_wei_tan 卡（path 指向 yuzhong tres）
+  [绿] 图鉴卡 shen_yuan_li_wei_tan 首帧源可用（换贴图后图鉴自动跟随）
+  [绿] 鱼页实例化渲染 22 张卡无错（含批次 71 新图卡面；批次 76 裁掉幽光晶蝶鱼后 23→22）（实际 22 / 期望 22）
+批次71 汇总：180/180 绿
+Results: 180 passed, 0 failed
+全绿：批次 71 可以交付

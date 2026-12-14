@@ -11,12 +11,10 @@ var _ben_mian_zan_ting := false  # 暂停是否本面板所设：三选一弹窗
 # 数据全部来自账本：主动读 zhu_dong_zu，被动读 bei_dong_ceng，NengLi 资源按 id 反查
 # 例外：上帝视角是开局常驻规则，固定展示且不占被动层数，不读 bei_dong_ceng
 var _jiao_se_an_niu: Button = null  # 设置主菜单里的「角色」入口
+var _jie_shu_wu_jin_an_niu: Button = null  # 批次 38：无尽进行中才显示的「结束无尽」入口
 var _jiao_se_fu_ceng: Control = null  # 全屏遮罩层：挡住背后设置按钮，关掉后回到设置
 var _jiao_se_guan_bi: Button = null  # 能力一览的关闭按钮
 var _jiao_se_nei_lie: VBoxContainer = null  # 可滚动内容列：每次打开清空重建
-var _di_tu_tou_ming_hang: HBoxContainer = null  # 「地图透明度」整行（代码建在设置主菜单里）
-var _di_tu_tou_ming_hua: HSlider = null  # 透明度滑条：0.3~1.0，步进 0.05
-var _di_tu_tou_ming_zhi: Label = null  # 百分比读数（「85%」这种）
 
 @onready var she_zhi_an_niu: Button = $SheZhiAnNiu
 @onready var mian_ban: PanelContainer = $SheZhiMianBan
@@ -28,15 +26,28 @@ var _di_tu_tou_ming_zhi: Label = null  # 百分比读数（「85%」这种）
 
 func _ready() -> void:
 	mian_ban.visible = false  # 平时藏着：点"设置"才现身
-	mian_ban.offset_top = -200.0  # 「角色」+「地图透明度」两行：面板再加高，避免新行被裁掉
+	mian_ban.offset_top = -200.0  # 「角色」行：面板再加高，避免内容被裁掉
 	mian_ban.offset_bottom = 200.0
 	she_zhi_an_niu.pressed.connect(_on_she_zhi_an_niu)
 	zan_ting.pressed.connect(_on_zan_ting_an_niu)
 	ji_xu.pressed.connect(_on_ji_xu_an_niu)
 	fan_hui.pressed.connect(_on_fan_hui_an_niu)
 	_jian_jiao_se_ru_kou()
-	_jian_di_tu_tou_ming_hang()
+	_jian_jie_shu_wu_jin_ru_kou()
 	_jian_jiao_se_mian_ban()
+
+
+func _jian_jie_shu_wu_jin_ru_kou() -> void:
+	# 批次 38：无尽进行中才亮出的「结束无尽」——排在「角色」之后、返回之前。
+	# 点击 → Main.jie_shu_wu_jin()：拆船停潮、回普通结局画面（最高层数已入档，不掉数据）
+	_jie_shu_wu_jin_an_niu = Button.new()
+	_jie_shu_wu_jin_an_niu.name = "JieShuWuJin"
+	_jie_shu_wu_jin_an_niu.text = "结束无尽"
+	_jie_shu_wu_jin_an_niu.custom_minimum_size = Vector2(0, 46)
+	_jie_shu_wu_jin_an_niu.add_theme_font_size_override("font_size", 18)
+	_jie_shu_wu_jin_an_niu.pressed.connect(_on_jie_shu_wu_jin_an_niu)
+	mian_ban_lie.add_child(_jie_shu_wu_jin_an_niu)
+	_jie_shu_wu_jin_an_niu.visible = false  # 默认藏：每次打开面板按账本刷新显隐
 
 
 func _jian_jiao_se_ru_kou() -> void:
@@ -49,84 +60,6 @@ func _jian_jiao_se_ru_kou() -> void:
 	_jiao_se_an_niu.pressed.connect(_on_jiao_se_an_niu)
 	mian_ban_lie.add_child(_jiao_se_an_niu)
 	mian_ban_lie.move_child(_jiao_se_an_niu, fan_hui.get_index())  # 排在返回之前
-
-
-func _jian_di_tu_tou_ming_hang() -> void:
-	# 「地图透明度」行：代码建（不改 SheZhi.tscn），插在「角色」之后、「返回主界面并保存」之前
-	_di_tu_tou_ming_hang = HBoxContainer.new()
-	_di_tu_tou_ming_hang.name = "DiTuTouMingLie"
-	_di_tu_tou_ming_hang.add_theme_constant_override("separation", 10)
-
-	var biao_ti := Label.new()
-	biao_ti.name = "DiTuTouMingLabel"
-	biao_ti.text = "地图透明度"
-	biao_ti.add_theme_font_size_override("font_size", 16)
-	biao_ti.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_di_tu_tou_ming_hang.add_child(biao_ti)
-
-	_di_tu_tou_ming_hua = HSlider.new()
-	_di_tu_tou_ming_hua.name = "DiTuTouMingHua"
-	_di_tu_tou_ming_hua.min_value = 0.3
-	_di_tu_tou_ming_hua.max_value = 1.0
-	_di_tu_tou_ming_hua.step = 0.05
-	_di_tu_tou_ming_hua.value = 0.85  # 与 CunDang 默认一致；打开面板时再按读档值同步
-	_di_tu_tou_ming_hua.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_di_tu_tou_ming_hua.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # HBox 里纵向居中
-	_di_tu_tou_ming_hua.value_changed.connect(_on_di_tu_tou_ming_bian)
-	_di_tu_tou_ming_hua.drag_ended.connect(_on_di_tu_tou_ming_tuo_dong_jie_shu)
-	_di_tu_tou_ming_hang.add_child(_di_tu_tou_ming_hua)
-
-	_di_tu_tou_ming_zhi = Label.new()
-	_di_tu_tou_ming_zhi.name = "DiTuTouMingZhi"
-	_di_tu_tou_ming_zhi.custom_minimum_size = Vector2(52, 0)
-	_di_tu_tou_ming_zhi.text = "85%"
-	_di_tu_tou_ming_zhi.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_di_tu_tou_ming_zhi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_di_tu_tou_ming_zhi.add_theme_font_size_override("font_size", 16)
-	_di_tu_tou_ming_hang.add_child(_di_tu_tou_ming_zhi)
-
-	mian_ban_lie.add_child(_di_tu_tou_ming_hang)
-	# 此时「角色」已在「返回」之前：再插到返回的序号上，顺序即 角色 → 地图透明度 → 返回
-	mian_ban_lie.move_child(_di_tu_tou_ming_hang, fan_hui.get_index())
-
-
-func _tong_bu_di_tu_tou_ming() -> void:
-	# 打开面板：从 /root/CunDang 同步上次保存的透明度；set_value_no_signal 不反触发 value_changed
-	if _di_tu_tou_ming_hua == null:
-		return
-	var cun_dang := get_node_or_null("/root/CunDang")
-	if cun_dang == null:
-		return
-	var zhi := clampf(float(cun_dang.get("xiao_di_tu_tou_ming")), 0.3, 1.0)
-	_di_tu_tou_ming_hua.set_value_no_signal(zhi)
-	_shua_xin_di_tu_tou_ming_wen_zi(zhi)
-
-
-func _on_di_tu_tou_ming_bian(zhi: float) -> void:
-	# 拖动即时生效：写设置缓存 + 刷新百分比，再把新值推给当前 Main 的小地图
-	_shua_xin_di_tu_tou_ming_wen_zi(zhi)
-	var cun_dang := get_node_or_null("/root/CunDang")
-	if cun_dang != null:
-		cun_dang.set("xiao_di_tu_tou_ming", clampf(zhi, 0.3, 1.0))
-	var fu_qin := get_parent()
-	if fu_qin == null:
-		return  # 独立测试场景/未入树：没有 Main，安静跳过即时应用
-	var xiao_di_tu = fu_qin.get_node_or_null("XiaoDiTuUI/XiaoDiTu")
-	if xiao_di_tu != null and xiao_di_tu.has_method("she_tou_ming_du"):
-		xiao_di_tu.she_tou_ming_du(zhi)
-
-
-func _on_di_tu_tou_ming_tuo_dong_jie_shu(_gai_dong: bool) -> void:
-	# 松手才落盘：拖动过程连发 value_changed，不能每格都写文件
-	var cun_dang := get_node_or_null("/root/CunDang")
-	if cun_dang != null:
-		cun_dang.call("xie_she_zhi")
-
-
-func _shua_xin_di_tu_tou_ming_wen_zi(zhi: float) -> void:
-	# 百分比读数：0.3~1.0 → 30%~100%（步进 0.05，四舍五入到整百分比）
-	if _di_tu_tou_ming_zhi != null:
-		_di_tu_tou_ming_zhi.text = "%d%%" % int(round(zhi * 100.0))
 
 
 func _jian_jiao_se_mian_ban() -> void:
@@ -200,9 +133,20 @@ func _on_she_zhi_an_niu() -> void:
 	_ben_mian_zan_ting = not get_tree().paused  # 打开前没暂停 → 这份暂停是本面板设的
 	get_tree().paused = true
 	mian_ban.visible = true
-	_tong_bu_di_tu_tou_ming()  # 打开时同步上次保存的透明度与百分比
+	if _jie_shu_wu_jin_an_niu != null:
+		_jie_shu_wu_jin_an_niu.visible = ZhangBen.wu_jin_zhong  # 批次 38：无尽中才亮「结束无尽」
 	if _jiao_se_fu_ceng != null:
 		_jiao_se_fu_ceng.visible = false  # 每次从主设置进入都先收回能力页
+
+
+func _on_jie_shu_wu_jin_an_niu() -> void:
+	# 批次 38：「结束无尽」→ Main 收口（拆船/停调度/回普通结局画面）；面板收尾由 Main 统一做
+	YinXiang.fang(&"an_niu")
+	var zhu := get_tree().current_scene
+	if zhu != null and zhu.has_method("jie_shu_wu_jin"):
+		zhu.call("jie_shu_wu_jin")
+	else:
+		_on_ji_xu_an_niu()  # 找不到主场景收口（异常环境）：至少把面板收好别卡死
 
 
 func _on_jiao_se_an_niu() -> void:

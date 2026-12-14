@@ -39,7 +39,7 @@ const M_LIU_WEI := &"zs_liu_xing_yue_wei_ji"             # 批次 4：流星拖�
 const M_SHEN_SHENG := &"zs_shen_ju_chong_feng_sheng_yu"  # 剩余冲刺秒
 const M_SHEN_FANG := &"zs_shen_ju_chong_feng_fang"       # 冲刺方向
 const M_SHEN_SU := &"zs_shen_ju_chong_feng_su_du"        # 冲刺速度（像素/秒）
-const M_SHEN_MING := &"zs_shen_ju_chong_feng_ming_zhong" # 本次冲刺是否已命中
+const M_SHEN_MING := &"zs_shen_ju_chong_feng_ming_zhong" # 本次冲刺已命中的目标实例 id 集合（批次 8 群体去重）
 # meta 键：雷眼锁定
 const M_LEI_MU := &"zs_lei_yan_suo_ding_mu"              # 锁定目标 instance_id（0=未锁）
 const M_LEI_LENG := &"zs_lei_yan_suo_ding_leng_que"      # 重锁冷却剩余秒
@@ -82,7 +82,7 @@ static func geng_xin(yu, neng: NengLi, delta: float) -> void:
 		&"shun_feng_yi":
 			# 顺风翼（被动）：白青顺风线常驻脉冲（TASK-032）：7 秒一轮，资源窗口 1.6 秒
 			if TeXiaoKu.aur_ma_chong(yu, &"shun_feng_yi", 7.0):
-				TeXiaoKu.bo_bei_dong(&"shun_feng_yi", yu)
+				TeXiaoKu.bo_dan_guang_huan(yu, &"shun_feng_yi", 7.6)  # 批次27：被动视觉简化为淡光环（用户拍板：减性能消耗）；旧 bd_shun_feng_yi 资源与注册保留
 
 
 static func shi_jian(yu, neng: NengLi, jian: StringName, shu_ju: Dictionary = {}) -> bool:
@@ -125,15 +125,15 @@ static func _shi_fang_liu_xing_yue(yu, neng: NengLi, dang: int) -> bool:
 	if absf(fang.x) > 0.05:
 		yu.get_node("AnimatedSprite2D").flip_h = fang.x < 0.0
 	_kai_wu_di(yu, chi_xu)
-	# v2 流星跃起跳：青色脱离水面的滑翔尾迹，尺寸随体长；缺资源回退旧逆流
+	# v2 流星跃起跳：青色脱离水面的滑翔尾迹，尺寸随体长；批次 11：旧像素逆流回退退役
 	# gen_sui + jiao：尾迹贴身跟着鱼、朝跃进方向——鱼真跳出去后它就是「空中拖尾」
-	if TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.3, {"gen_sui": yu, "jiao": fang.angle(), "xun_huan": true, "chi_xu": chi_xu}) == null:  # 尾迹循环到落地（2026-11-27）
-		TE_XIAO.ni_liu(yu.get_parent(), yu.global_position, 1.2)
+	TeXiaoKu.bo_ming(&"jn_liu_xing_yue", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 1.3, {"gen_sui": yu, "jiao": fang.angle(), "xun_huan": true, "chi_xu": chi_xu})  # 批次27：本体层换序列帧贴图；亮光并行层走旧键保留
 	# 批次 4（2026-11-30）：鱼光并行——主尾迹之外再叠一层贴身小号亮光（暖白），流星感翻倍
+	# （批次 11：同一次跃起的组成层，带 mian_cd 跳过统一 CD）
 	TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
 			TeXiaoKu.ti_kuan(yu) * 0.8, {"gen_sui": yu, "jiao": fang.angle(),
-			"xun_huan": true, "chi_xu": chi_xu, "tint": Color(1.0, 0.9, 0.6)})
+			"xun_huan": true, "chi_xu": chi_xu, "tint": Color(1.0, 0.9, 0.6), &"mian_cd": true})
 	yu.set_meta(M_LIU_WEI, 0.0)
 	return true
 
@@ -214,13 +214,13 @@ static func _luo_di_liu_xing_yue(yu, neng: NengLi) -> void:
 	yu.set_meta(M_LIU_YAO, LIU_XING_YAO_MIAO)
 	TeXiaoZengQiang.bo(&"zq_liu_xing_wei", yu.get_parent(), yu.global_position,
 			ban_jing * 2.0)  # 位图增强层：流星跃落地环（程序特效打底）
-	# v2 流星跃落地：砸地冲击波盖住判定圈；缺资源回退旧漩涡
-	if TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
-			ban_jing * 2.0) == null:
-		TE_XIAO.xuan_wo(yu.get_parent(), yu.global_position, 1.5)
+	# v2 流星跃落地：砸地冲击波盖住判定圈；批次 11：旧像素漩涡回退退役
+	TeXiaoKu.bo_ming(&"jn_liu_xing_yue", yu.get_parent(), yu.global_position,
+			ban_jing * 2.0)  # 批次27：本体层（落地主爆）换序列帧贴图；暖白小号层走旧键保留
 	# 批次 4 特效叠加：落地再压一层暖白小号冲击波 + 打击顿帧
+	# （批次 11：同一次落地的组成层，带 mian_cd 跳过统一 CD）
 	TeXiaoKu.bo_ming(&"liu_xing", yu.get_parent(), yu.global_position,
-			ban_jing * 1.2, {"tint": Color(1.0, 0.9, 0.6)})
+			ban_jing * 1.2, {"tint": Color(1.0, 0.9, 0.6), &"mian_cd": true})
 	VfxImpact.da_ji(yu, 1, Vector2.RIGHT.rotated(float(yu.get_meta(M_LIU_FANG, Vector2.RIGHT).angle())), &"ji_neng")
 	_guan_wu_di(yu)
 
@@ -244,18 +244,17 @@ static func _shi_fang_shen_ju_chong_feng(yu, neng: NengLi, dang: int) -> bool:
 	yu.set_meta(M_SHEN_SHENG, chi_xu)
 	yu.set_meta(M_SHEN_FANG, fang)
 	yu.set_meta(M_SHEN_SU, ju_li / chi_xu)
-	yu.set_meta(M_SHEN_MING, false)
+	yu.set_meta(M_SHEN_MING, [])
 	_kai_wu_di(yu, chi_xu)
-	# v2 神驹冲锋：蹄下青色冲刺浪，尺寸随体长；缺资源回退旧水花
+	# v2 神驹冲锋：蹄下青色冲刺浪，尺寸随体长；批次 11：旧像素水花回退退役
 	# gen_sui + jiao（批次 C，2026-11-27）：浪花贴着鱼、朝冲刺方向，不再钉在起跑点
-	if TeXiaoKu.bo_ming(&"shen_ju", yu.get_parent(), yu.global_position,
-			TeXiaoKu.ti_kuan(yu) * 1.4, {"gen_sui": yu, "jiao": fang.angle()}) == null:
-		TE_XIAO.yu_lei(yu.get_parent(), yu.global_position, 1.1)
+	TeXiaoKu.bo_ming(&"jn_shen_ju_chong_feng", yu.get_parent(), yu.global_position,
+			TeXiaoKu.ti_kuan(yu) * 1.4, {"gen_sui": yu, "jiao": fang.angle()})
 	return true
 
 
 static func _geng_xin_shen_ju_chong_feng(yu, neng: NengLi, delta: float) -> void:
-	# 冲刺推进：按本帧线段做“首目标”扫描，撞到就停；窗口用尽自动结束
+	# 冲刺推进：按本帧线段扫描，路径上「每个」目标各结算一次（批次 8 群体——不再撞头一个就停）；窗口用尽自动结束
 	var sheng := float(yu.get_meta(M_SHEN_SHENG, 0.0))
 	if sheng <= 0.0:
 		return
@@ -267,14 +266,17 @@ static func _geng_xin_shen_ju_chong_feng(yu, neng: NengLi, delta: float) -> void
 	yu.position += fang * su * bu
 	yu._xian_zhi_zai_di_tu_nei()
 	mo = yu.global_position  # 出界被拉回：线段扫描终点以实际位移为准，避免隔墙命中
-	# 线段扫描：本次位移路径上先撞到谁，就停在哪里
-	var mu := _sao_miao_shou_mu_biao(yu, qi, mo)
-	if mu != null:
+	# 线段扫描：本次位移路径上的全部命中逐个结算；M_SHEN_MING 改记本次冲刺已命中实例 id 集合（去重）
+	var yi_ji: Array = yu.get_meta(M_SHEN_MING, [])
+	if not (yi_ji is Array):
+		yi_ji = []
+	for mu in _sao_miao_quan_mu_biao(yu, qi, mo):
+		var id: int = mu.get_instance_id()
+		if yi_ji.has(id):
+			continue
+		yi_ji.append(id)
 		_ming_zhong_shen_ju_chong_feng(yu, neng, mu)
-		yu.set_meta(M_SHEN_SHENG, 0.0)
-		yu.set_meta(M_SHEN_MING, true)
-		_guan_wu_di(yu)
-		return
+	yu.set_meta(M_SHEN_MING, yi_ji)
 	sheng = maxf(0.0, sheng - bu)
 	yu.set_meta(M_SHEN_SHENG, sheng)
 	if sheng <= 0.0:
@@ -293,10 +295,9 @@ static func _ming_zhong_shen_ju_chong_feng(yu, neng: NengLi, mu: Node2D) -> void
 		mu.call("shou_dao_yao_ji", shang_hai, yu)
 	if shu_fu_miao > 0.0 and _ke_yong_mu_biao(mu) and mu.has_method("jia_zhuang_tai"):
 		mu.call("jia_zhuang_tai", &"shu_fu", shu_fu_miao)
-	# v2 神驹冲锋命中：金色撞击火花，尺寸随目标体长；缺资源回退旧鳞闪
-	if TeXiaoKu.bo_ming(&"shen_ju", yu.get_parent(), mu.global_position,
-			TeXiaoKu.ti_kuan(mu) * 1.0) == null:
-		TE_XIAO.ying_lin(yu.get_parent(), mu.global_position, 1.0)
+	# v2 神驹冲锋命中：金色撞击火花，尺寸随目标体长（批次 11：旧像素鳞闪回退退役；走统一内置 CD）
+	TeXiaoKu.bo_ming(&"jn_shen_ju_chong_feng", yu.get_parent(), mu.global_position,
+			TeXiaoKu.ti_kuan(mu) * 1.0)
 
 
 # ---- 千眼齐射（qian_yan_lei_po_yu）----
@@ -356,10 +357,10 @@ static func _shi_fang_qian_yan_qi_she(yu, neng: NengLi, dang: int) -> bool:
 		# jiao（#2 千眼齐射，批次 D，2026-11-27）：电束是横着画的条状素材，不转就永远横躺；
 		# 转到「玩家→目标」方向，看着才是从玩家这边劈过去
 		# 批次 3（2026-11-30）：宽吃玩家体长兜底——以前跟目标体长走，目标小整条电束就几十像素
-		if TeXiaoKu.bo_ming(&"qian_yan", yu.get_parent(), zhong,
+		# （批次 11：旧像素电圈回退退役；齐射多束连发是弹幕机制表现，带 mian_cd 不被统一 CD 压掉）
+		TeXiaoKu.bo_ming(&"jn_qian_yan_qi_she", yu.get_parent(), zhong,
 				maxf(TeXiaoKu.ti_kuan(yu), TeXiaoKu.ti_kuan(mu) if mu != null else 0.0),
-				{"jiao": jiao}) == null:
-			TE_XIAO.fang_dian(yu.get_parent(), zhong, 0.6)
+				{"jiao": jiao, &"mian_cd": true})
 		TeXiaoZengQiang.bo(&"zq_qian_yan_sao", yu.get_parent(), zhong,
 				maxf(TeXiaoKu.ti_kuan(yu), TeXiaoKu.ti_kuan(mu) if mu != null else 0.0) * 1.2,
 				{"jiao": jiao})  # 位图增强层：扇形扫描弧（程序特效打底）
@@ -406,11 +407,10 @@ static func _fan_shang_gu_zhi_zhong_jia(yu, neng: NengLi, shu_ju: Dictionary) ->
 	var wei: Vector2 = yu.global_position
 	if lai_yuan is Node2D:
 		wei = (lai_yuan as Node2D).global_position
-	# 骨质重甲（被动专属，TASK-032）：骨白火花在咬击者身上亮起；缺资源回退旧弹片/鳞闪
+	# 骨质重甲（被动专属，TASK-032）：骨白火花在咬击者身上亮起；批次 11：旧像素弹片回退退役
 	if TeXiaoKu.bo_bei_dong(&"gu_zhi_zhong_jia", yu, lai_yuan) == null:
-		if TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), wei,
-				TeXiaoKu.ti_kuan(lai_yuan) * 0.8) == null:
-			TE_XIAO.ying_lin(yu.get_parent(), wei, 0.8)
+		TeXiaoKu.bo_ming(&"fb_fan_shang", yu.get_parent(), wei,
+				TeXiaoKu.ti_kuan(lai_yuan) * 0.8)
 	return false  # 不吃掉事件：玩家的减伤/扣血照常走完
 
 
@@ -576,3 +576,26 @@ static func _sao_miao_shou_mu_biao(yu, qi: Vector2, mo: Vector2) -> Node2D:
 			zui_t = t
 			zui = npc
 	return zui
+
+
+static func _sao_miao_quan_mu_biao(yu, qi: Vector2, mo: Vector2) -> Array:
+	# 批次 8 群体（2026-12-01）：线段（本帧冲刺路径）上的「全部」目标（按离起点近先算）；机械船也可被撞
+	var ban := maxf(float(yu.yao_ji_ban_jing()), SHEN_JU_SAO_MIAO_BI * _shen_wei(yu))
+	var fang := mo - qi
+	var chang_kuan := fang.length_squared()
+	var lie := []
+	for n in _di_ren(yu):
+		var npc := n as Node2D
+		if not _ke_yong_mu_biao(npc):
+			continue
+		var cha: Vector2 = npc.global_position - qi
+		var t := 0.0 if chang_kuan <= 0.0001 else clampf(cha.dot(fang) / chang_kuan, 0.0, 1.0)
+		var dian: Vector2 = qi + fang * t
+		if dian.distance_to(npc.global_position) > ban:
+			continue
+		lie.append([t, npc])
+	lie.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var jie := []
+	for xiang in lie:
+		jie.append(xiang[1])
+	return jie

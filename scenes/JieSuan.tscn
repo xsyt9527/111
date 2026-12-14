@@ -100,6 +100,14 @@ offset_bottom = 665.0
 theme_override_font_sizes/font_size = 22
 text = "换形态"
 
+[node name="ShangDian" type="Button" parent="."]
+offset_left = 160.0
+offset_top = 610.0
+offset_right = 360.0
+offset_bottom = 665.0
+theme_override_font_sizes/font_size = 22
+text = "珍珠商店"
+
 [node name="ChengJiuZhi" type="Label" parent="."]
 offset_left = 40.0
 offset_top = 32.0

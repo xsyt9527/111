@@ -1,9 +1,9 @@
 extends Node2D
 # 冒烟测试：技能练习场（2026-11-27 批次）
-# 1) 稻草人：站桩不游动、不索敌、体型会回满
+# 1) 练习场无稻草人（2026-11-29 批次：稻草人整体删除，场上无 NPC 鱼且不再重生）
 # 2) 通用技装备：主动入槽、被动叠层
 # 3) 专属技：点它自动换鱼种+进化形态，且已装的通用技保留
-# 4) 练习场冻结：局内时钟/经验归零、饥饿拉满
+# 4) 练习场冻结：局内时钟/经验归零
 # 5) 清空：回初始、专属卸下
 # 纪律：退出码是唯一门禁语言
 
@@ -48,20 +48,24 @@ func _ready() -> void:
 	var chang: Node2D = load("res://scenes/LianXiChang.tscn").instantiate()
 	add_child(chang)
 	for i in 20:
-		await get_tree().process_frame  # 等 Main/稻草人/面板就绪
+		await get_tree().process_frame  # 等 Main/面板就绪
 
-	# ---- 用例 1：稻草人站桩 ----
-	var cao: YuNpc = chang._dao_cao
-	_dui(cao != null and is_instance_valid(cao), "稻草人已摆放")
-	_dui(not cao.ai_kai_qi and cao.jiao_xue_wu_shi, "稻草人：AI 关闭 + 教学无视（不还手）")
-	var wei_qian := cao.position
+	# ---- 用例 1：练习场无稻草人（2026-11-29 用户需求：稻草人整体删除）----
+	var yuan_lxc := FileAccess.get_file_as_string("res://scripts/lian_xi_chang.gd")
+	_dui(not yuan_lxc.contains("DAO_CAO") and not yuan_lxc.contains("_bai_dao_cao")
+			and not yuan_lxc.contains("稻草人"), "练习场：稻草人生成/维护逻辑已整体删除")
+	var zhao_dao_cao := func() -> bool:  # 场上有没有带「稻草人」名牌的 NPC（批次 22 起无自带饵料鱼干扰）
+		for n in get_tree().get_nodes_in_group(&"yu_npc"):
+			if not is_instance_valid(n):
+				continue
+			for zi in n.get_children():
+				if zi is Label and zi.text == "稻草人":
+					return true
+		return false
+	_dui(not zhao_dao_cao.call(), "练习场开局：场上无稻草人鱼")
 	for i in 45:
-		await get_tree().process_frame
-	_dui(cao.position.distance_to(wei_qian) < 8.0, "稻草人站桩：1 秒内位移 < 8px")
-	# 打掉一半体型 → 等 2.5 秒 → 回满
-	cao.tixing = 1.0
-	await get_tree().create_timer(2.5).timeout
-	_dui(absf(cao.tixing - chang.DAO_CAO_TI_XING) < 0.01, "稻草人体型自动回满（%.1f）" % cao.tixing)
+		await get_tree().process_frame  # 等过原稻草人回满周期，确认不会冒出来
+	_dui(not zhao_dao_cao.call(), "练习场：持续无稻草人（不重生不摆桩）")
 
 	# ---- 用例 2：通用技装备 ----
 	var kuang: NengLi = chang._zhao_neng(&"kuang_bao_si_yao")
@@ -89,7 +93,6 @@ func _ready() -> void:
 	chang._process(0.016)
 	_dui(ZhangBen.ju_nei_shi_jian == 0.0, "局内时钟冻结（不出机器船/不结算）")
 	_dui(ZhangBen.jing_yan == 0, "经验冻结（不弹升级三选一）")
-	_dui(ZhangBen.ji_e == ZhangBen.JI_E_SHANG_XIAN, "饥饿冻结拉满")
 	_dui(chang._yu != null and chang._yu.wudi, "玩家无敌开启")
 
 	# ---- 用例 5：无冷却开关（训练营式）----
@@ -148,6 +151,86 @@ func _ready() -> void:
 	chang._qing_kong()
 	_dui(absf(yu.yidong_sudu - ZhangBen.MO_REN_XING_TAI.yi_dong_su_du) < 0.01,
 			"#3 清空后速度 = 初始形态基准（进化倍率不再残留）")
+
+	# ---- 用例 8：批次 71A 快照还原（玩家实测：练习场状态不继承到正常对局） ----
+	# 先拆掉用例 1 的练习场实例（触发退场统一还原），回到干净账本再造「正常局」基线
+	remove_child(chang)
+	chang.free()
+	await get_tree().process_frame
+	# 进度档换临时路径：练习场进出会 bao_cun（调试解锁 / 开局扣票 / 还原回填），本用例的
+	# 基线数字绝不能写进真档——user:// 进度档跨测试共享，基线清零写盘会让后续门禁步骤
+	# 读档缩池判红（19:33 事故复盘）；临时档用后即弃，真档口径不受本测试影响
+	var yuan_lu := CunDang.lu_jing
+	CunDang.lu_jing = "user://ce_lian_xi_chang_linshi_cundang.json"
+	CunDang.zai_ru()  # 临时档默认值起步
+	var sheng_ji_xing_tai: XingTai = ZhangBen.MO_REN_XING_TAI
+	ZhangBen.chong_zhi()
+	ZhangBen.kai_ju_xing_tai(sheng_ji_xing_tai)  # 对齐 XingTaiXuanZe 开局口径
+	ZhangBen.deng_ji = 3
+	ZhangBen.jing_yan = 7
+	ZhangBen.dang_qian_ti_xing = 2.5
+	ZhangBen.zhu_dong_dang[&"kuang_bao_si_yao"] = 1  # 模拟正常局装过的主动档
+	ZhangBen.chi_yu_ji_lu[&"lv_yu"] = 4
+	CunDang.sheng_li_ci_shu = 0  # 进度档基线清零：练习场调试解锁一抬高就能看出污染退场回填
+	CunDang.lei_ji_cheng_jiu_zhi = 0
+	CunDang.yi_kan_guang_gao.clear()
+	CunDang.shang_dian_deng_ji[&"dai_ji"] = 5  # 囤 5 张开局携带票：练习场开局不该烧票
+	var men_form: JinHua = null
+	for form2 in JinHuaKu.quan_bu():
+		if form2.zhuan_shu_zhu_dong != null:
+			men_form = form2
+			break
+	var men_yuan: bool = men_form.wan_jia_ke_yong if men_form != null else false
+	# 进练习场（新实例：_ready 全量快照 + 全量改动）
+	var chang2: Node2D = load("res://scenes/LianXiChang.tscn").instantiate()
+	add_child(chang2)
+	for i in 20:
+		await get_tree().process_frame
+	# 前诀：练习场内改动生效（账本侧确定发生）
+	_dui(ZhangBen.deng_ji == 8, "练习场内：等级被拉到 8（改动生效）")
+	chang2._dian_ji_neng(chang2._zhao_neng(&"kuang_bao_si_yao"))
+	chang2._dian_ji_neng(chang2._zhao_neng(&"kuang_bao_si_yao"))
+	chang2._dian_ji_neng(chang2._zhao_neng(&"du_xian"))
+	chang2._dian_ji_neng(chang2._zhao_neng(&"po_kong_fu_chong"))  # 专属 → 自动进化
+	chang2._yu.zhu_dong_leng_que[&"kuang_bao_si_yao"] = 5.0
+	_dui(ZhangBen.dang_qian_jin_hua != null, "练习场内：专属已进化（账本被改）")
+	_dui(int(ZhangBen.zhu_dong_dang.get(&"kuang_bao_si_yao", 0)) == 2, "练习场内：狂暴撕咬 2 档（账本被改）")
+	_dui(chang2._yu.wudi, "练习场内：玩家无敌开启")
+	_dui(not chang2._yu.zhu_dong_leng_que.is_empty(), "练习场内：玩家冷却表被写入")
+	_dui(int(CunDang.shang_dian_deng_ji.get(&"dai_ji", 0)) < 5,
+			"练习场内：开局装配烧掉携带票（进度档写盘污染生效，退场须回填）")
+	# 退场：remove_child 触发 _exit_tree 全量还原（同步完成，本帧内直接断）
+	remove_child(chang2)
+	_dui(ZhangBen.deng_ji == 3, "退场还原：等级回进练习场前值")
+	_dui(ZhangBen.jing_yan == 7, "退场还原：经验回进练习场前值")
+	_dui(absf(ZhangBen.dang_qian_ti_xing - 2.5) < 0.001, "退场还原：体型回进练习场前值")
+	_dui(ZhangBen.dang_qian_jin_hua == null, "退场还原：进化形态卸下（正常局未进化口径）")
+	_dui(int(ZhangBen.zhu_dong_dang.get(&"kuang_bao_si_yao", 0)) == 1, "退场还原：主动档回正常局的 1 档")
+	_dui(ZhangBen.dang_qian_bei_dong_ceng(&"du_xian") == 0, "退场还原：被动层数清回基线")
+	_dui(int(ZhangBen.chi_yu_ji_lu.get(&"lv_yu", 0)) == 4, "退场还原：食谱回正常局计数")
+	_dui(ZhangBen.zhu_dong_zu.is_empty(), "退场还原：主动组回基线（练习场装配不残留）")
+	_dui(CunDang.sheng_li_ci_shu == 0, "退场还原：胜场回基线（调试解锁不漏进正常对局）")
+	_dui(CunDang.lei_ji_cheng_jiu_zhi == 0, "退场还原：累计成就值回基线")
+	_dui(CunDang.yi_kan_guang_gao.is_empty(), "退场还原：广告位解锁记录回基线")
+	_dui(int(CunDang.shang_dian_deng_ji.get(&"dai_ji", 0)) == 5, "退场还原：携带票不被练习场开局烧掉")
+	if men_form != null:
+		_dui(men_form.wan_jia_ke_yong == men_yuan, "退场还原：专属可用门回原值（统一快照口径）")
+	_dui(chang2._yu != null and is_instance_valid(chang2._yu) and not chang2._yu.wudi,
+			"退场还原：玩家无敌标记回进练习场前值")
+	_dui(chang2._yu.zhu_dong_leng_que.is_empty(), "退场还原：玩家冷却表回基线（空表）")
+	_dui(chang2._yu.scale.is_equal_approx(chang2._yu_kuai_zhao[&"scale"]),
+			"退场还原：玩家体型缩放回快照值")
+	_dui(absf(chang2._yu.yidong_sudu - float(chang2._yu_kuai_zhao[&"yidong_sudu"])) < 0.01,
+			"退场还原：玩家速度回快照值（形态应用乘算不残留）")
+	chang2.free()
+	# 「练习场 → 开新局」链路：对齐 XingTaiXuanZe 口径（chong_zhi + kai_ju_xing_tai），普通局初始一致
+	ZhangBen.chong_zhi()
+	ZhangBen.kai_ju_xing_tai(sheng_ji_xing_tai)
+	_dui(ZhangBen.deng_ji == sheng_ji_xing_tai.kai_ju_deng_ji, "开新局链路：等级 = 形态开局口径")
+	_dui(ZhangBen.dang_qian_jin_hua == null, "开新局链路：无进化残留")
+	_dui(not ZhangBen.zhuang_lei(&"kuang_bao_si_yao"), "开新局链路：练习场装的主动不残留")
+	_dui(ZhangBen.ju_nei_shi_jian == 0.0 and ZhangBen.sheng_cun_zhong, "开新局链路：局内时钟归零复走")
+	CunDang.lu_jing = yuan_lu  # 临时档到此为止：真档不受本测试任何写盘影响
 
 	print("Results: %d passed, %d failed" % [passed, failed])
 	# 掐断的流要墙钟时间才被音频线程释放引用——直接 quit 会报
