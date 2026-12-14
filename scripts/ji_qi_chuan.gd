@@ -347,6 +347,22 @@ func _chao_zu() -> Array[StringName]:
 	return zu
 
 
+# ---- 状态管家（批次 82 分权）：技能兼容管线实现在 ji_qi_chuan_zhuang_tai_ku.gd ----
+# RefCounted 成员声明即 new；反向引用由 _init 或门面 _jie 幂等注入（set_script 夹具安全）
+var zhuang_tai := JiQiChuanZhuangTaiKu.new()
+
+
+func _init() -> void:
+	zhuang_tai.chuan = self
+
+
+func _jie(bu_jian: RefCounted) -> RefCounted:
+	# 惰性注入：set_script 装配的测试夹具不跑 _init，门面调用先补齐反向引用（幂等）
+	if bu_jian.get("chuan") == null:
+		bu_jian.set("chuan", self)
+	return bu_jian
+
+
 func _ready() -> void:
 	_chuan_ti = $ChuanTi
 	# 批次 29：按船型挂本体序列帧（单帧 384×312 与判定原样兼容），待机循环播放
@@ -474,228 +490,77 @@ func ji_neng_dui_bi_ti_xing() -> float:
 	return 9.0
 
 
+# ---- 船体状态管线（批次 82 分权）：实现在 ji_qi_chuan_zhuang_tai_ku.gd，这里留门面 ----
+# 外部调用面：玩家技能/被动（ce_ji_neng_ju_zhen 全矩阵）经鸭子契约打这三类入口；
+# 控制条/失控/抗性等状态仍在船成员上（AI 出招与 _draw 每帧读），组件经反向引用读写。
+
 func shou_dao_ji_neng(liang: float, lai_yuan = null) -> void:
-	# 主动/被动技能的统一等级伤害入口：liang=「掉几级体型」，1 级 ≈ JI_NENG_MEI_JI_HP HP
-	if si_le or liang <= 0.0:
-		return
-	_kou_xue_ji_neng(liang * JI_NENG_MEI_JI_HP, lai_yuan)
+	_jie(zhuang_tai).shou_dao_ji_neng(liang, lai_yuan)
 
 
 func shou_dao_ji_neng_bai_fen(bai_fen: float, lai_yuan = null) -> void:
-	# 百分比直伤入口：按当前最大血量换算；船是首领，固定减半，绝不使用 tixing*百分比
-	if si_le or bai_fen <= 0.0:
-		return
-	_kou_xue_ji_neng(maxf(zui_da_xue, 1.0) * bai_fen / 100.0 * 0.5, lai_yuan)
+	_jie(zhuang_tai).shou_dao_ji_neng_bai_fen(bai_fen, lai_yuan)
 
 
 func shou_dao_ji_neng_hp(shang_hai: float, lai_yuan = null) -> void:
-	# 已换算成船体 HP 的入口：咬击联动（撕裂齿/腐肉诱饵）按实际 HP 再折算少量伤害
-	if si_le or shang_hai <= 0.0:
-		return
-	_kou_xue_ji_neng(shang_hai, lai_yuan)
-
-
-func _kou_xue_ji_neng(shang_hai: float, _lai_yuan) -> void:
-	# 技能伤害不触发「1.5 秒 3 次」连击保护：否则多个 DoT 会逼船一直出控制招
-	if si_le or shang_hai <= 0.0:
-		return
-	xue = maxf(0.0, xue - shang_hai)
-	_shan_guang()
-	if xue <= 0.0:
-		_chen_mo()
+	_jie(zhuang_tai).shou_dao_ji_neng_hp(shang_hai, lai_yuan)
 
 
 func shou_zhi_jie_shang(liang: float, lai_yuan = null) -> void:
-	# 兼容 YuNpc 的「无视防御直伤」：调用方给的是「级」，这里换 HP；不经过护甲/反甲/记仇
-	if si_le or liang <= 0.0:
-		return
-	_kou_xue_ji_neng(liang * JI_NENG_MEI_JI_HP, lai_yuan)
+	_jie(zhuang_tai).shou_zhi_jie_shang(liang, lai_yuan)
 
 
 func jia_dian_ma(liang: float, _wan_jia_shi_jia := false) -> void:
-	# 兼容 YuNpc：电麻条 0~100；满条进入短失控（不是永久麻痹）
-	# 第二参与 YuNpc.jia_dian_ma 签名对齐（批次42 玩家施加控制走双参 call）；机械船不吃「冰渊之握」时长加成，忽略
-	if si_le or not is_inside_tree() or liang <= 0.0 or _yun_xuan_sheng_yu > 0.0:
-		return
-	dian_ma = minf(100.0, dian_ma + liang)
-	if dian_ma >= 100.0:
-		# 满条被控制：头顶电麻状态图标（替代旧光环爆闪）；不显形也不影响判定
-		_bo_kong_zhi_tu_biao(&"dian_ma")
-		_chu_fa_yun_xuan()
+	_jie(zhuang_tai).jia_dian_ma(liang, _wan_jia_shi_jia)
 
 
 func jia_du_yun(liang: float, _wan_jia_shi_jia := false) -> void:
-	# 兼容 YuNpc：毒晕条 0~100；满条进入短失控
-	# 第二参与 YuNpc.jia_du_yun 签名对齐（批次73 矩阵盘点：批次42 玩家施加控制走双参 call
-	# ——毒系技能/被动打机械船时旧 1 参签名脚本报错中断链路）；机械船不吃时长加成，忽略
-	if si_le or not is_inside_tree() or liang <= 0.0 or _yun_xuan_sheng_yu > 0.0:
-		return
-	du_yun = minf(100.0, du_yun + liang)
-	if du_yun >= 100.0:
-		# 满条被控制：头顶毒晕状态图标
-		_bo_kong_zhi_tu_biao(&"du_yun")
-		_chu_fa_yun_xuan()
-
-
-func _chu_fa_yun_xuan() -> void:
-	# 电麻/毒晕统一失控：清零两条、单次限时、并写入内部抗性
-	var shi := _suan_kong_zhi_shi_chang(YUN_XUAN_SHI_CHANG)
-	_yun_xuan_sheng_yu = maxf(_yun_xuan_sheng_yu, shi)
-	dian_ma = 0.0
-	du_yun = 0.0
-	_kong_zhi_kang_xing_sheng_yu = KONG_ZHI_KANG_XING_SHI_CHANG
-
-
-func _suan_kong_zhi_shi_chang(shi_chang: float) -> float:
-	# 硬控单次上限 + 抗性窗口折扣：防止电麻流/定身流无限锁船
-	var shi := minf(shi_chang, KONG_ZHI_DAN_CI_SHANG_XIAN)
-	if _kong_zhi_kang_xing_sheng_yu > 0.0:
-		shi *= KONG_ZHI_KANG_XING_XI_SHU
-	return maxf(0.0, shi)
-
-
-func _bo_kong_zhi_tu_biao(ming: StringName) -> void:
-	# 被控制（电麻/毒晕）状态图标：船头顶一枚，寿命=失控时长；替代旧的光环爆闪
-	var zi := ZhuangTaiTuBiao.new()
-	zi.texture = load("res://assets/sucai/zhuang_tai/%s.png" % String(ming))
-	zi.mu_biao = self
-	zi.gao_pian = chuan_ti_ban_jing() * 0.62 + 40.0
-	zi.sheng_yu = YUN_XUAN_SHI_CHANG
-	get_parent().add_child(zi)
+	_jie(zhuang_tai).jia_du_yun(liang, _wan_jia_shi_jia)
 
 
 func ding_zhu(shi_chang: float) -> void:
-	# 兼容 YuNpc 的定身：只拉长出招反应，不阻止玩家拉开距离；同样受单次上限/抗性约束
-	if si_le or not is_inside_tree() or shi_chang <= 0.0:
-		return
-	var shi := _suan_kong_zhi_shi_chang(shi_chang)
-	if shi <= 0.0:
-		return
-	_ding_zhu_sheng_yu = maxf(_ding_zhu_sheng_yu, shi)
-	_kong_zhi_kang_xing_sheng_yu = KONG_ZHI_KANG_XING_SHI_CHANG
+	_jie(zhuang_tai).ding_zhu(shi_chang)
 
 
 func jia_zhuang_tai(ming: StringName, shi_chang: float, mu_dian := Vector2.ZERO) -> bool:
-	# 兼容 YuNpc 的六状态白名单；船不免疫状态，但每个状态都限时，并共享硬控抗性
-	if si_le or not is_inside_tree() or shi_chang <= 0.0 or not ZHUANG_TAI_MING.has(ming):
-		return false
-	var shi := _suan_kong_zhi_shi_chang(shi_chang)
-	if shi <= 0.0:
-		return false
-	_zhuang_tai_sheng_yu[ming] = maxf(float(_zhuang_tai_sheng_yu.get(ming, 0.0)), shi)
-	# v2 状态光环：和 YuNpc 同一套六色头顶标记（石化/魅惑/恐惧/疯狂等）；船无 ti_chang 按默认尺度
-	TeXiaoKu.gua_zhuang_tai(ming, self, 1.2, {"chi_xu": shi})
-	if ming == &"mei_huo":
-		_mei_huo_dian = mu_dian  # 鬼火引路要记录魅惑点（与 YuNpc 契约一致）
-	_kong_zhi_kang_xing_sheng_yu = KONG_ZHI_KANG_XING_SHI_CHANG
-	return true
+	return _jie(zhuang_tai).jia_zhuang_tai(ming, shi_chang, mu_dian)
 
 
 func you_zhuang_tai(ming: StringName) -> bool:
-	return float(_zhuang_tai_sheng_yu.get(ming, 0.0)) > 0.0
+	return _jie(zhuang_tai).you_zhuang_tai(ming)
 
 
 func zhuang_tai_sheng_yu(ming: StringName) -> float:
-	if ming == &"ding_zhu":
-		return _ding_zhu_sheng_yu
-	return float(_zhuang_tai_sheng_yu.get(ming, 0.0))
+	return _jie(zhuang_tai).zhuang_tai_sheng_yu(ming)
 
 
 func zai_kong_zhi() -> bool:
-	# 硬控口径：失控/定身/石化/疯狂/恐惧/麻痹视觉；魅惑/致盲只停攻击，不拦跟随
-	return _yun_xuan_sheng_yu > 0.0 or _ding_zhu_sheng_yu > 0.0 \
-		or you_zhuang_tai(&"shi_hua") or you_zhuang_tai(&"feng_kuang") \
-		or you_zhuang_tai(&"kong_ju") or you_zhuang_tai(&"shu_fu")
+	return _jie(zhuang_tai).zai_kong_zhi()
 
 
 func jia_qiang_suan(shi_chang: float, mei_miao: float, bei_yao := true) -> bool:
-	# 兼容 YuNpc：酸蚀不掉「级」，按每秒折算船体 HP；总时长仍受调用方控制
-	if si_le or not is_inside_tree() or shi_chang <= 0.0 or mei_miao <= 0.0:
-		return false
-	_qiang_suan_sheng_yu = maxf(_qiang_suan_sheng_yu, shi_chang)
-	_qiang_suan_mei_miao = maxf(_qiang_suan_mei_miao, mei_miao)
-	_qiang_suan_bei_yao = bool(_qiang_suan_bei_yao) or bei_yao
-	return true
+	return _jie(zhuang_tai).jia_qiang_suan(shi_chang, mei_miao, bei_yao)
 
 
 func diao_rou(shu: int, mei_kuai_ti_xing := 0.3, _fu_rou_sheng_yu := 0.0, _xi_yin_ban_jing := 0.0) -> void:
-	# 兼容 YuNpc 掉肉：船不掉肉块，把「块数 × 每块等级」折算成少量 HP，保证被动有实际输出
-	if si_le or shu <= 0 or mei_kuai_ti_xing <= 0.0:
-		return
-	shou_dao_ji_neng(float(shu) * mei_kuai_ti_xing, null)
+	_jie(zhuang_tai).diao_rou(shu, mei_kuai_ti_xing, _fu_rou_sheng_yu, _xi_yin_ban_jing)
 
 
 func tui_kai(fang: Vector2, ju_li: float) -> void:
-	# 兼容 YuNpc 击退：机械船太大，只吃「极轻位移」（每次最多 3px，约等于漩涡 10px/秒），
-	# 不会被单次技能推飞/推出战场；方向由调用方给，零向量忽略。
-	if si_le or ju_li <= 0.0 or fang.length_squared() < 0.0001:
-		return
-	position += fang.normalized() * minf(ju_li * 0.1, 3.0)
+	_jie(zhuang_tai).tui_kai(fang, ju_li)
 
 
 func bei_chi(_ji_yu_jiang_li := true, _chi_zhe = null) -> void:
-	# 兼容 YuNpc 吞噬：船体不可整吞；留空实现让模块鸭子调用不报错
-	pass
+	_jie(zhuang_tai).bei_chi(_ji_yu_jiang_li, _chi_zhe)
 
 
 func shi_fang_gao_liang(shi_chang: float) -> void:
-	# 兼容 YuNpc 标记：本体画一圈黄环，告诉玩家技能已选中船
-	if si_le or shi_chang <= 0.0:
-		return
-	_gao_liang_sheng_yu = maxf(_gao_liang_sheng_yu, shi_chang)
-	queue_redraw()
+	_jie(zhuang_tai).shi_fang_gao_liang(shi_chang)
 
 
 func xian_shi_deng_ji(shi_chang: float) -> void:
-	# 兼容 YuNpc：头顶显示 Lv.99，配合弱点洞察/声呐的「选最大体型」反馈
-	if si_le or shi_chang <= 0.0:
-		return
-	_deng_ji_sheng_yu = maxf(_deng_ji_sheng_yu, shi_chang)
-	if _deng_ji_biao == null or not is_instance_valid(_deng_ji_biao):
-		_deng_ji_biao = Label.new()
-		_deng_ji_biao.position = Vector2(-26.0, -180.0)
-		_deng_ji_biao.z_index = 5
-		add_child(_deng_ji_biao)
-	_deng_ji_biao.text = "Lv.%d" % int(round(tixing))
-	_deng_ji_biao.visible = true
+	_jie(zhuang_tai).xian_shi_deng_ji(shi_chang)
 
-
-func _geng_xin_zhuang_tai(delta: float) -> void:
-	# 所有技能状态与 DoT 的独立时钟：抗性先减，再减各控制/标记
-	_kong_zhi_kang_xing_sheng_yu = maxf(0.0, _kong_zhi_kang_xing_sheng_yu - delta)
-	_yun_xuan_sheng_yu = maxf(0.0, _yun_xuan_sheng_yu - delta)
-	_ding_zhu_sheng_yu = maxf(0.0, _ding_zhu_sheng_yu - delta)
-	var guo_qi: Array = []
-	for ming in _zhuang_tai_sheng_yu.keys():
-		var sheng := float(_zhuang_tai_sheng_yu[ming]) - delta
-		if sheng <= 0.0:
-			guo_qi.append(ming)
-		else:
-			_zhuang_tai_sheng_yu[ming] = sheng
-	for ming in guo_qi:
-		_zhuang_tai_sheng_yu.erase(ming)
-		TeXiaoKu.xia_zhuang_tai(ming, self)  # 状态到期：同名光环同步释放
-	# 电麻/毒晕条缓慢回落：不让一次没打满的积累永久挂账
-	if _yun_xuan_sheng_yu <= 0.0:
-		dian_ma = maxf(0.0, dian_ma - 15.0 * delta)
-		du_yun = maxf(0.0, du_yun - 15.0 * delta)
-	if _qiang_suan_sheng_yu > 0.0 and not si_le:
-		_qiang_suan_sheng_yu = maxf(0.0, _qiang_suan_sheng_yu - delta)
-		_qiang_suan_ji_shi += delta
-		while _qiang_suan_ji_shi >= 1.0 and not si_le:
-			_qiang_suan_ji_shi -= 1.0
-			_kou_xue_ji_neng(_qiang_suan_mei_miao * JI_NENG_MEI_JI_HP, null)
-		if _qiang_suan_sheng_yu <= 0.0:
-			_qiang_suan_mei_miao = 0.0
-			_qiang_suan_ji_shi = 0.0
-			_qiang_suan_bei_yao = false
-	if _gao_liang_sheng_yu > 0.0:
-		_gao_liang_sheng_yu = maxf(0.0, _gao_liang_sheng_yu - delta)
-		queue_redraw()
-	if _deng_ji_sheng_yu > 0.0:
-		_deng_ji_sheng_yu = maxf(0.0, _deng_ji_sheng_yu - delta)
-		if _deng_ji_sheng_yu <= 0.0 and _deng_ji_biao != null and is_instance_valid(_deng_ji_biao):
-			_deng_ji_biao.visible = false
 
 
 func shou_dao_yao_ji(shang_hai: float, _lai_yuan = null, bu := "shen") -> void:
@@ -1838,3 +1703,7 @@ func _hua_shan_xing(nei: float, wai: float, jiao_du: float, yan_se: Color) -> vo
 		var a := ji - ban + deg_to_rad(jiao_du) * float(i) / float(fen)
 		dian.append(Vector2.RIGHT.rotated(a) * nei)
 	draw_colored_polygon(dian, yan_se)
+
+
+func _geng_xin_zhuang_tai(delta: float) -> void:
+	_jie(zhuang_tai)._geng_xin_zhuang_tai(delta)
