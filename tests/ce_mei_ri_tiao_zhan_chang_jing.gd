@@ -398,8 +398,8 @@ func _du_ce_shi() -> void:
 			"zhang_ben：chong_zhi 自动复位挑战（普通局隔离）")
 	_du(_yuan_wen_han("res://scripts/yu.gd", "MeiRiTiaoZhan.wan_jia_su_bei()"),
 			"yu：玩家移速接「疾速尾流」")
-	_du(_yuan_wen_han("res://scripts/yu.gd", "MeiRiTiaoZhan.shang_hai_bei()"),
-			"yu：伤害接「软甲之躯」")
+	_du(_yuan_wen_han("res://scripts/yu_qiang_hua_ku.gd", "MeiRiTiaoZhan.shang_hai_bei()"),
+			"yu：伤害接「软甲之躯」（批次85 实现搬 yu_qiang_hua_ku.gd）")
 	_du(_yuan_wen_han("res://scripts/yu_npc.gd", "MeiRiTiaoZhan.yu_su_bei()"),
 			"yu_npc：鱼速接「湍流鱼汛」")
 	_du(_yuan_wen_han("res://scripts/yu_qun.gd", "MeiRiTiaoZhan.mi_du_bei()"),
