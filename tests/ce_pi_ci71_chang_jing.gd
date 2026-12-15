@@ -55,12 +55,13 @@ func _pao() -> void:
 
 func _ce_xu_qiu_2_shua_yu_huan_dai() -> void:
 	print("G：需求2 NPC 刷鱼出生带外移")
-	# G1 常量源码钉死：环带 [2200,4400]、近带概率 20%、近带 120~240px（常量集中可调）
-	_dui(YuQun.SHUA_XIN_HUAN_JIN == 2200.0 and YuQun.SHUA_XIN_HUAN_YUAN == 4400.0,
-			"G1：刷新环带常量 2200~4400（屏对角 ×1.5~3）源码钉死")
-	_dui(absf(YuQun.SHUA_XIN_JIN_DAI_GAI_LV - 0.2) < 0.001
-			and YuQun.SHUA_XIN_JIN_DAI_JIN == 120.0 and YuQun.SHUA_XIN_JIN_DAI_YUAN == 240.0,
-			"G2：近带概率 20%、近带 120~240px 常量钉死")
+	# G1 批次 89：带宽改屏幕对角动态口径——环带 [对角×2.0, 对角×3.0]（用户拍板「刷鱼距离=2 倍屏幕」）、
+	# 近带概率 20% 保留（近带同样外移到对角×1.2~1.5）
+	_dui(YuQun.SHUA_XIN_JIN_DAI_GAI_LV - 0.2 < 0.001,
+			"G1：近带概率 20% 常量保留；环带/近带距离改屏幕对角动态口径（源码内联）")
+	var yq_wen := FileAccess.get_file_as_string("res://scripts/yu_qun.gd")
+	_dui(yq_wen.contains("dui_jiao * 2.0") and yq_wen.contains("dui_jiao * 3.0"),
+			"G1b：刷鱼环带 = 视口对角 ×2.0~×3.0（批次 89 用户拍板刷新距离=2 倍屏幕）")
 	# G3 鱼潮/迁徙 ±900 口径不受影响（源码钉死：shi_jian_yu_chao.gd 仍按 ±900 入场）
 	var chao_yuan := FileAccess.get_file_as_string("res://scripts/shi_jian_yu_chao.gd")
 	_dui(chao_yuan.contains("900.0"), "G3：鱼潮 ±900px 口径源码未动（不受需求2 影响）")

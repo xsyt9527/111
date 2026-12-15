@@ -355,24 +355,13 @@ func _pao() -> void:
 			"对照：穿刺者嘴尖离身体中心 %.0f，嘴圈半径只有 %.0f（中心不在嘴圈里）" % [zui.distance_to(shen), zui_ban])
 	_dui(yu.zui_qu.global_position.distance_to(zui) < 0.5, "嘴圈就在嘴尖上（拉到嘴尖 = 进嘴圈）")
 
-	# H1 磁吸：压在身体里的小鱼朝嘴尖游并被吞下（旧行为：停在身体中心，永远进不了嘴圈）
+	# H1 批次 89：磁吸退役——圈内打得过的小鱼改为恐惧逃离（bei_xi 跟随机制整套删除）
 	var ci := _zao_yu(2.0, shen + Vector2(-60.0, 40.0))
-	ci.sudu = 3000.0
-	ci.bei_xi = yu
-	for i in 30:
-		await get_tree().process_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	yu._chi_zui_bian()
-	_dui(_mei_le(ci), "磁吸：身体里的小鱼被吸到嘴尖吞下，不再卡在身体里")
-	# 吞不下的小鱼（5 > 4.8 吸、5 < 4.8×1.1 吞不下）会一直吸着走：它停在哪，落点就在哪
-	var ci2 := _zao_yu(4.8, shen + Vector2(-60.0, 40.0))
-	ci2.sudu = 3000.0
-	ci2.bei_xi = yu
-	for i in 30:
-		await get_tree().process_frame
-	_dui(not _mei_le(ci2) and ci2.global_position.distance_to(zui) < 5.0,
-			"磁吸：吞不下的小鱼停在嘴尖（%.0f），不钻进身体中心" % ci2.global_position.distance_to(zui))
+	yu._on_chi_qu_entered(ci.get_node("PandingQu"))
+	_dui(ci._tao_pao_lai_yuan == yu and ci._tao_pao_ji_shi > 0.0,
+			"批次 89：圈内打得过的小鱼触发恐惧逃离（不再磁吸跟随）")
 
 	# H2 唤风：位移正对嘴尖（正对身体中心的方向完全不同，能分辨出来）
 	var feng_yu := _zao_yu(2.0, shen + Vector2(60.0, 50.0))
@@ -685,8 +674,8 @@ func _pao() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_dui(d_yu.bei_xi == yu, "电感受器：3 层时 1.4 倍旧半径外的鱼也被磁吸圈吸住")
-	d_yu.bei_xi = null
+	_dui(d_yu._tao_pao_lai_yuan == yu, "电感受器：3 层时 1.4 倍旧半径外的鱼也触发恐惧（批次 89 磁吸退役→恐惧）")
+	d_yu._tao_pao_lai_yuan = null
 	d_yu.queue_free()
 	await get_tree().process_frame
 	ZhangBen.chong_zhi()
@@ -698,7 +687,7 @@ func _pao() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_dui(jin_dui.call(yu.chi_qu.scale.x, 1.0), "电感受器：对照——卸掉后磁吸圈回到 ×1")
-	_dui(d_yu2.bei_xi == null, "电感受器：对照——没装时同一个位置吸不到")
+	_dui(d_yu2._tao_pao_lai_yuan == null, "电感受器：对照——没装时同一个位置不触发恐惧（半径 ×1 覆盖不到）")
 	# 段末还原真档商店倍率口径（后续用例继续按真档跑）
 	if ci_shi_deng_ji >= 1:
 		CunDang.shang_dian_deng_ji[&"shi_qu_ci_shi"] = ci_shi_deng_ji

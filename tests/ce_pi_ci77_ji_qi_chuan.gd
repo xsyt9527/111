@@ -141,6 +141,8 @@ func _zu_b_jing_tou() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var ti_xing_bei: float = float(zhu_chang.call("_shi_jiao_bei"))
 	var qi_wang_zoom: float = 1.0 / maxf(0.001, ti_xing_bei)
+	# 批次 89：船在场时战斗取景 ×2 拉远（zoom = 1/(体型倍率×2)），仍恒定不随船位/距离呼吸
+	var zhan_dou_zoom: float = 1.0 / maxf(0.001, ti_xing_bei * 2.0)
 	_dui(absf(zhu_jing.zoom.x - qi_wang_zoom) < 0.02,
 			"B2 探索基线：zoom %.3f = 1/体型倍率 %.3f（与探索同源）" % [zhu_jing.zoom.x, qi_wang_zoom])
 	# 注入机械船：直接挂 Main（真实降临同款结构），AI 钉住（位置由测试手动摆，时序无关）
@@ -152,17 +154,17 @@ func _zu_b_jing_tou() -> void:
 	zhu_chang.add_child(chuan)
 	zhu_chang.set("ji_qi_chuan", chuan)
 	await get_tree().create_timer(2.0).timeout
-	_dui(absf(zhu_jing.zoom.x - qi_wang_zoom) < 0.02,
-			"B3 船战取景激活：zoom %.3f 仍=玩家体型口径（旧口径会按船体/距离拉远）" % zhu_jing.zoom.x)
+	_dui(absf(zhu_jing.zoom.x - zhan_dou_zoom) < 0.02,
+			"B3 船战取景激活：zoom %.3f = 玩家口径×2 拉远（批次 89 战斗取景；不按船体/距离变化）" % zhu_jing.zoom.x)
 	# 船游走极值泵动检查：拉开极值/贴脸/正上方——旧口径 zoom 随分离距离每帧变化，新口径恒定
 	var ji_zhi := [Vector2(620.0, -480.0), Vector2(-620.0, -480.0), Vector2(60.0, -60.0), Vector2(0.0, -480.0)]
 	var beng_dong := false
 	for pian: Vector2 in ji_zhi:
 		chuan.position = zhu_yu.global_position + pian
 		await get_tree().create_timer(0.6).timeout
-		if absf(zhu_jing.zoom.x - qi_wang_zoom) >= 0.02:
+		if absf(zhu_jing.zoom.x - zhan_dou_zoom) >= 0.02:
 			beng_dong = true
-	_dui(not beng_dong, "B4 船摆 4 个游走极值位：zoom 全程恒定（镜头不再随船呼吸式缩放）")
+	_dui(not beng_dong, "B4 船摆 4 个游走极值位：zoom 全程恒定 = 战斗口径×2（不随船呼吸式缩放）")
 	# 咬船：船摆到玩家咬击区可及位，走真实手动咬击入口——链路走完即 PASS。
 	# 咬击窗口短促开启船体物理（PROCESS_MODE_DISABLED 下 Area2D 不进重叠对账，
 	# yao_qu.get_overlapping_areas() 拿不到船）；船 AI 出招要 1 秒，0.13 秒窗口内无副作用。
@@ -170,9 +172,17 @@ func _zu_b_jing_tou() -> void:
 	chuan._you_zou_fang = -1.0  # 批次 87：钉住换边方向——船 AI 朝玩家侧收，防随机外漂出小体型咬圈（scale 0.42 时咬圈仅 36）
 	chuan.process_mode = Node.PROCESS_MODE_INHERIT
 	for i in 8:
+		# 批次 89：逐帧钉回船位（悬浮 y 每帧吸附到玩家上方 260，x 钉在侧近位）——
+		# 保证「最近可咬目标」确定性是船（随机游近的小鱼在恐惧机制下会主动远离玩家）
+		chuan.position = zhu_yu.global_position + Vector2(60.0, 0.0)
 		await get_tree().physics_frame
 	var xue_qian: float = chuan.xue
 	var ti_qian: float = float(ZhangBen.dang_qian_ti_xing)
+	# 批次 89：清掉玩家近旁的竞争目标（真局随机鱼会抢「最近可咬」导致咬中鱼不咬船）
+	for mu in get_tree().get_nodes_in_group(&"yu_npc"):
+		if mu is Node2D and mu.global_position.distance_to(zhu_yu.global_position) < 600.0:
+			mu.queue_free()
+	await get_tree().physics_frame
 	var yao_zhong: bool = bool(zhu_yu._chang_shi_yao_ji(true))
 	chuan.process_mode = Node.PROCESS_MODE_DISABLED
 	chuan.position = zhu_yu.global_position + Vector2(150.0, 0.0)
@@ -181,19 +191,21 @@ func _zu_b_jing_tou() -> void:
 	await get_tree().create_timer(1.5).timeout
 	_dui(_xiang_deng(float(ZhangBen.dang_qian_ti_xing), ti_qian),
 			"B6 参考体型不变：咬船前后账本体型 %.1f 未被船污染" % float(ZhangBen.dang_qian_ti_xing))
-	_dui(absf(zhu_jing.zoom.x - qi_wang_zoom) < 0.02,
-			"B7 咬船后 zoom 恒定：%.3f 与咬前同值（镜头不再奇怪改变）" % zhu_jing.zoom.x)
+	_dui(absf(zhu_jing.zoom.x - zhan_dou_zoom) < 0.02,
+			"B7 咬船后 zoom 恒定：%.3f 与咬前同值（批次 89 战斗取景 ×2 恒定）" % zhu_jing.zoom.x)
 	var dui_jiao: float = zhu_jing.global_position.distance_to(zhu_yu.global_position)
 	_dui(dui_jiao < 60.0, "B8 批次 87：镜头恒玩家居中（中点取景已退役，不再偏向船侧；偏差 %.0fpx）" % dui_jiao)
 	# zoom 只由玩家体型决定：体型顶格 → zoom 跟着探索口径走；还原后回到体型口径
 	ZhangBen.dang_qian_ti_xing = 100.0
 	await get_tree().create_timer(2.0).timeout
-	_dui(absf(zhu_jing.zoom.x - 0.4) < 0.02,
-			"B9 体型口径联动：体型 100 → zoom %.3f = 0.4（船战/探索同源）" % zhu_jing.zoom.x)
+	var zhan_ding: float = 1.0 / maxf(0.001, float(zhu_chang.call("_shi_jiao_bei")) * 2.0)
+	_dui(absf(zhu_jing.zoom.x - zhan_ding) < 0.02,
+			"B9 体型口径联动：体型 100 → 战斗取景 zoom %.3f = 体型口径×2 拉远（批次 89 同源）" % zhu_jing.zoom.x)
 	ZhangBen.dang_qian_ti_xing = 1.0
 	await get_tree().create_timer(2.0).timeout
-	_dui(absf(zhu_jing.zoom.x - qi_wang_zoom) < 0.02,
-			"B10 体型还原：zoom %.3f 回到体型口径（全程无船体/距离污染）" % zhu_jing.zoom.x)
+	var zhan_huan: float = 1.0 / maxf(0.001, float(zhu_chang.call("_shi_jiao_bei")) * 2.0)
+	_dui(absf(zhu_jing.zoom.x - zhan_huan) < 0.02,
+			"B10 体型还原：zoom %.3f 回到战斗口径（全程无船体/距离污染）" % zhu_jing.zoom.x)
 	# 收卷：摘船引用再销毁真局，还原真档路径重读盘（临时档用完即弃，真档不落笔）
 	zhu_chang.set("ji_qi_chuan", null)
 	zhu_chang.queue_free()

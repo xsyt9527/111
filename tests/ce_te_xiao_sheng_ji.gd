@@ -346,10 +346,9 @@ func _ready() -> void:
 	while Time.get_ticks_msec() - chi_deng < 4000 and VfxImpact.shan_cd_zai(&"chi"):
 		await get_tree().process_frame  # 等 1.5s 吃源内置 CD 真过期（批次 9 提到 1500）：采样期间环境鱼被自动咬会重置时间戳，固定等待不保险，轮询到过期再出手
 	yu._bo_shou_dong_ming_zhong(ba, "zhi_ming")
-	_dui(is_equal_approx(Engine.time_scale, VfxImpact.DUN_ZHEN_LIU_SU) and VfxImpact.fan_se_zhong(get_tree()),
-			"咬中致命区（暴击）：自动进 1 档打击感")
-	_dui(zhu.xiang_ji._fang_zhen_fang.distance_to((ba.qu_dian("zhi_ming") - yu.global_position).normalized()) < 0.001,
-			"微震方向 = 玩家指向命中点（致命区）（%s）" % zhu.xiang_ji._fang_zhen_fang)
+	_dui(is_equal_approx(Engine.time_scale, 1.0) and not VfxImpact.fan_se_zhong(get_tree())
+			and zhu.xiang_ji._fang_zhen_sheng_yu == 0.0,
+			"批次 89：致命区暴击不再顿帧/全屏反色/微震（暴击反馈 = 目标金色爆点 + CRIT 数字）")
 	await _deng_liu_su_hui()
 	await _zhen(2)
 	yu._bo_shou_dong_ming_zhong(ba, "zui")

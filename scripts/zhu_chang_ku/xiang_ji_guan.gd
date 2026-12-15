@@ -65,7 +65,11 @@ func geng_xin(delta: float, yan_chu: YanChuGuan) -> void:
 	if not yan_chu._man_fang_zhong and not yan_chu.jing_tou_yan_chu_zhong():
 		# 批次 10：lerp 平滑收敛到基准——船战取景（zoom 0.85）退出、升级拉远都不再瞬跳
 		#（用户反馈「打完机械船视角被拉小」：0.85 直接拍回 1.0，视野瞬间缩一截）
-		camera.zoom = camera.zoom.lerp(Vector2.ONE / shi_jiao_bei(), 0.08)
+		# 批次 89（用户拍板）：机械船在场且未沉 → 可见范围 ×2 拉远（战斗取景），战后滑回体型口径
+		var zhan_dou: bool = is_instance_valid(zhu_chang.ji_qi_chuan) \
+				and not zhu_chang.ji_qi_chuan.si_le
+		var bei := shi_jiao_bei() * (2.0 if zhan_dou else 1.0)
+		camera.zoom = camera.zoom.lerp(Vector2.ONE / bei, 0.08)
 	zou_zhen_ping(delta)  # 震屏（2026-11-27）：在上面把 offset 归零之后再抖，否则每帧被冲掉
 	zou_fang_xiang_zhen_ping(delta)  # 定向微震（2026-11-28）：同理，叠在随机震屏之后
 

@@ -43,15 +43,10 @@ const WAI_KUAI_BAO_LIU_BAN_JING := 3  # 外海块保留半径：玩家走远整�
 const WU_XIAN_JIA_ZAI_BIAN_JU := 180.0  # 视野外扩这么多内的记录才建实体
 const WU_XIAN_HUI_SHOU_BIAN_JU := 420.0  # 实体游出视野外扩这么多就写回记录（迟滞带防抖）
 # ---- 批次 72（玩家实测「NPC 贴脸刷出」）：无限世界普通刷新出生带外移 ----
-# 根因：出生带在视口左右边缘外 0~60px（FANG_JIAN_WAI_BIAN_JU），鱼出生点离屏边仅 60~110px，
-# 玩家能看见「凭空冒鱼」。新口径：80% 走随机方向环带 [2200, 4400]（屏对角 1469 × 1.5~3），
-# 20% 仍走近带（视口外 120~240px）补密度防「屏太干净」。鱼潮 ±900 / 迁徙 ±900 / boss 演出各有一套，不动；
-# 九宫模式房边外移 240px 未拍板，本批不动（九宫维持原 0~60px 口径）。
-const SHUA_XIN_HUAN_JIN := 2200.0   # 刷新环带内半径 ≈ 屏幕对角 × 1.5
-const SHUA_XIN_HUAN_YUAN := 4400.0  # 刷新环带外半径 ≈ 屏幕对角 × 3
-const SHUA_XIN_JIN_DAI_GAI_LV := 0.2  # 近带补充概率（近带 = 视口外 120~240px）
-const SHUA_XIN_JIN_DAI_JIN := 120.0  # 近带内距（视口边缘外）
-const SHUA_XIN_JIN_DAI_YUAN := 240.0 # 近带外距
+# 批次 89（用户拍板「鱼的刷新距离调到屏幕大小 2 倍」）：带宽改屏幕对角动态口径（内联在刷鱼处）——
+# 80% 环带 [对角×2.0, 对角×3.0]（旧常量 2200/4400 = 对角 1469 ×1.5~3，现按任意分辨率/缩放自适应），
+# 20% 近带 [对角×1.2, 对角×1.5]（视口外补密度，不进屏）。鱼潮 ±900 / 迁徙 ±900 / boss 演出各有一套，不动。
+const SHUA_XIN_JIN_DAI_GAI_LV := 0.2  # 近带补充概率（近带 = 视口对角 ×1.2~1.5 外）
 const WU_XIAN_SHI_TI_SHANG_XIAN := 62  # 无限世界全场实体上限（批次 6：42→62，随同屏上限 50 抬）
 const WU_XIAN_JIE_PAI := 0.25  # 无限世界窗口管理节拍（秒）
 const QUN_YOU_TIAO_SHU := 4  # 批次 41：群游鱼一次落水的小队条数（成群刷新，单条经验低但群体密集）
@@ -784,14 +779,15 @@ func _sheng_yu_dan(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
 			xin_yu.set(key, zai_he[key])
 		xin_yu.sudu = randf_range(zhong.sudu_fanwei.x, zhong.sudu_fanwei.y)
 		var shi := _shi_jiao_fan_wei()
-		# 批次 72：出生带外移——80% 随机方向环带 [2200, 4400]（从远处游进来，消除出生即贴脸），
-		# 20% 走视口外近带（120~240px，保持左右两侧进鱼口径）补密度
+		# 批次 89（用户拍板「鱼的刷新距离调到屏幕大小 2 倍」）：带宽改屏幕对角动态口径——
+		# 80% 环带 [对角×2.0, 对角×3.0]，20% 近带 [对角×1.2, 对角×1.5]（视口外补密度，不进屏）
+		var dui_jiao := shi.size.length()
 		var zhong_xin := shi.get_center()
 		if _wu_xian_wan_jia != null and is_instance_valid(_wu_xian_wan_jia):
 			zhong_xin = _wu_xian_wan_jia.global_position
 		if randf() < SHUA_XIN_JIN_DAI_GAI_LV:
 			var gao := randf_range(shi.position.y + FANG_JIAN_WAI_BIAN_JU, shi.end.y - FANG_JIAN_WAI_BIAN_JU)
-			var tui := randf_range(SHUA_XIN_JIN_DAI_JIN, SHUA_XIN_JIN_DAI_YUAN)
+			var tui := randf_range(dui_jiao * 1.2, dui_jiao * 1.5)
 			if randf() < 0.5:
 				xin_yu.fangxiang = 1.0
 				xin_yu.position = Vector2(shi.position.x - tui, gao)
@@ -800,7 +796,7 @@ func _sheng_yu_dan(zhong: YuZhong, zai_he: Dictionary = {}) -> void:
 				xin_yu.position = Vector2(shi.end.x + tui, gao)
 		else:
 			var huan_fang := Vector2.RIGHT.rotated(randf() * TAU)
-			var huan_ju := randf_range(SHUA_XIN_HUAN_JIN, SHUA_XIN_HUAN_YUAN)
+			var huan_ju := randf_range(dui_jiao * 2.0, dui_jiao * 3.0)
 			xin_yu.position = zhong_xin + huan_fang * huan_ju
 			var ru_fang := zhong_xin - xin_yu.position
 			xin_yu.fangxiang = 1.0 if ru_fang.x > 0.0 else -1.0  # 贴图朝向玩家：从环带游进来

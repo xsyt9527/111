@@ -158,8 +158,8 @@ func _bo_shou_dong_ming_zhong(mu_biao: Node2D, bu: String) -> void:
 	if bu == "zhi_ming" and mu_biao is YuNpc:
 		TeXiaoKu.bo_fan_kui(&"zhi_ming", gen, wei, mu_biao, 1.0, {"shi_zhe": yu})  # 金色暴击爆点
 		TeXiaoKu.bo_fan_kui(&"zhi_ming_shu", gen, wei, mu_biao)  # CRIT! 数字浮在致命区上方
-		# 打击感中枢 1 档（2026-11-28）：致命区暴击那一下 2 帧顿帧 + 1 帧反色闪 + 朝目标的阻尼微震
-		VfxImpact.da_ji(yu, 1, wei - yu.global_position, &"chi")
+		# 批次 89（用户拍板「不想要暴击咬全屏的机制」）：致命区暴击的顿帧/全屏反色闪/微震
+		# 整套移除——暴击反馈只保留目标身上的金色爆点 + CRIT 数字（不遮全屏）
 
 
 func _ji_suan_yao_shang_jing_yan(mu_biao: YuNpc, mu_ti_xing: float) -> void:

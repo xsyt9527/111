@@ -25,6 +25,7 @@ func sheng_cheng_jing_sha() -> void:
 	# 四处巡逻、不随鱼群刷新、不被出屏回收——玩家得在地图上找它（或等它巡过来）
 	var jing_sha: YuNpc = YU_NPC_CHANGJING.instantiate()
 	jing_sha.yu_zhong = FEN_YU
+	jing_sha.zai_ru_ti_xing(25.0, 20, 0, -1.0, false)  # 批次 89（用户拍板「鲸鲨太小太弱」）：Boss 化强化——体型 25/隐藏等级 20（鱼种表 dengji=10 只作图鉴/轮换口径）
 	jing_sha.position = BOOS_CHU_SHENG_DIAN
 	jing_sha.xun_luo_dian.assign(BOOS_XUN_LUO_DIAN)  # 四个巡逻点：注入给首领 AI
 	jing_sha.sudu = 60.0  # 巡逻游得慢：玩家能绕到它侧面；追击速度另算（YuNpc 常量）

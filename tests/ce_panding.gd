@@ -1128,7 +1128,7 @@ func _ready() -> void:
 	yu.set_process(true)
 	shi_zi.shou_dao_yao_ji(0.1, yu)  # 玩家咬它一口：蓑鲉反毒
 	assert_eq(_xiang_deng(ZhangBen.du_yun, 45.0), 1, "咬蓑鲉一口：毒晕条 +45")
-	shi_zi.bei_xi = null  # 清掉可能残留的漩涡吸力：本用例只测直线巡游
+
 	var shi_zhi := shi_zi.position
 	shi_zi.sudu = 50.0
 	shi_zi.fangxiang = 1.0
@@ -2014,8 +2014,9 @@ func _ready() -> void:
 	assert_eq(1 if yuan_xj.contains("const SHI_JIAO_TI_XING_DING_GE := 100.0")
 			and yuan_xj.contains("const SHI_JIAO_TI_XING_XI_SHU := 1.5")
 			and yuan_xj.contains("const SHI_JIAO_FENG_DING := 3.0")
-			and yuan_xj.contains("camera.zoom = camera.zoom.lerp(Vector2.ONE / shi_jiao_bei(), 0.08)") else 0, 1,
-			"main：视野改体型口径（批次 68：×1.5 系数/封顶 3.0）+ 探索链 zoom lerp 平滑（船战退出不瞬跳）——批次80 实现在 xiang_ji_guan.gd")
+			and yuan_xj.contains("camera.zoom = camera.zoom.lerp(Vector2.ONE / bei, 0.08)")
+			and yuan_xj.contains("shi_jiao_bei() * (2.0 if zhan_dou else 1.0)") else 0, 1,
+			"main：视野改体型口径（批次 68：×1.5 系数/封顶 3.0）+ zoom lerp 平滑 + 批次 89 船战取景 ×2 拉远——实现在 xiang_ji_guan.gd")
 	# ③ 批次 17：背景换单张无缝平铺，四层视差包整个退役（不透明海图(-10)下纯烧 overdraw）
 	assert_eq(1 if not yuan_main.contains("repeat_times") and not yuan_main.contains("Parallax2D") else 0, 1,
 			"main：批次 17 视差层退役（repeat_times / Parallax2D 零残留）")
@@ -2062,14 +2063,14 @@ func _ready() -> void:
 			"yu_npc：受击白闪 1.5s 内置 CD + 核心拆分（控制技免疫反馈走 _shan_hong_he 不被吞）")
 	# ⑧ 批次 12（2026-12-02）连咬零特效：自动咬路径特效全删——
 	#    目标侧受击白闪只留控制技免疫反馈一处调用；shou_ji 红闪反馈整删；
-	#    玩家侧自动咬 da_ji 打击感删（da_ji chi 只剩手动命中一处，技能吞白闪保留）
+	#    玩家侧自动咬 da_ji 打击感删；批次 89：暴击咬全屏机制（手动致命区 da_ji）亦整体移除
 	assert_eq(1 if yuan_npc.count("_shan_hong()") == 2
 			and not yuan_npc.contains('TeXiaoKu.bo_fan_kui(&"shou_ji"') else 0, 1,
 			"yu_npc：连咬零特效——_shan_hong 全文只剩函数定义+控制技免疫反馈调用各 1（受击/腐蚀/直伤三处已删），shou_ji 红闪反馈整删（批次 12）")
 	var yuan_yao := FileAccess.get_file_as_string("res://scripts/yu_yao_ji_ku.gd")
-	assert_eq(1 if yuan_yao.count("VfxImpact.da_ji(yu, 1, wei - yu.global_position, &\"chi\")") == 1
+	assert_eq(1 if yuan_yao.count("VfxImpact.da_ji(yu, 1, wei - yu.global_position, &\"chi\")") == 0
 			and not yuan_yao.contains("mu_biao.global_position - global_position, &\"chi\"") else 0, 1,
-			"yu：连咬零特效——自动咬 da_ji 打击感已删，da_ji chi 只剩手动命中一处（批次 12，批次85 实现搬 yu_yao_ji_ku.gd）")
+			"yu：连咬零特效——批次 89 暴击全屏机制（da_ji chi）整体移除，咬击反馈只留金色爆点+CRIT 数字")
 	lian_ba.queue_free()
 	yu._ruo_dian_sheng_yu = 0.0
 	yu._ruo_dian_mu_biao = null
@@ -2893,26 +2894,12 @@ func _ready() -> void:
 			1, "能力页标题为「当前角色」")
 	assert_eq(1 if mian_ban.get_node("JiaoSeFuCeng/JiaoSeMianBan/WaiLie/GunDong/NeiLie").get_child_count() > 0 else 0,
 			1, "能力页打开后必须有内容（能力卡或空状态提示）")
-	# TASK-022：上帝视角从地图标题移到玩家面板，固定卡不占被动层数；空账本也照样显示
+	# 批次 89（用户要求）：上帝视角永久卡删除——能力页不再有固定卡；空账本仍有分区与空状态提示
 	var nei_lie: VBoxContainer = mian_ban.get_node("JiaoSeFuCeng/JiaoSeMianBan/WaiLie/GunDong/NeiLie")
-	var shang_di_ka: Control = nei_lie.get_node_or_null("ShangDiShiJiaoKa")
-	assert_eq(1 if shang_di_ka != null else 0, 1, "角色面板被动区固定显示「上帝视角」永久卡")
-	if shang_di_ka != null:
-		var ka_ming: Label = shang_di_ka.find_child("MingZi", true, false) as Label
-		var ka_lei: Label = shang_di_ka.find_child("LeiXing", true, false) as Label
-		var ka_miao: Label = shang_di_ka.find_child("MiaoShu", true, false) as Label
-		assert_eq(1 if ka_ming != null else 0, 1, "永久卡有名称 Label")
-		if ka_ming != null:
-			assert_eq_ming(ka_ming.text, "上帝视角", "永久卡名称")
-		assert_eq(1 if ka_lei != null else 0, 1, "永久卡有类型 Label")
-		if ka_lei != null:
-			assert_eq_ming(ka_lei.text, "永久被动", "永久卡类型为「永久被动」")
-		assert_eq(1 if ka_miao != null else 0, 1, "永久卡有描述 Label")
-		if ka_miao != null:
-			assert_eq(1 if "九宫格海图" in ka_miao.text and "实时标记" in ka_miao.text else 0, 1,
-					"永久卡描述说明九宫格海图与实时标记")
-	assert_eq(1 if nei_lie.get_child_count() >= 5 else 0, 1,
-			"空账本下仍有主动/被动分区、永久卡与空状态提示")
+	assert_eq(1 if nei_lie.get_node_or_null("ShangDiShiJiaoKa") == null else 0, 1,
+			"批次 89：角色面板「上帝视角」永久卡已删除")
+	assert_eq(1 if nei_lie.get_child_count() >= 4 else 0, 1,
+			"空账本下仍有主动/被动分区与空状态提示")
 	mian_ban._on_jiao_se_guan_bi()
 	assert_eq(1 if mian_ban.get_node("JiaoSeFuCeng").visible else 0, 0, "关闭能力页只收这一层")
 	assert_eq(1 if shu.paused else 0, 1, "关闭能力页不解除暂停（设置面板仍在）")

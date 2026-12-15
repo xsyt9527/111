@@ -9,7 +9,6 @@ var _ben_mian_zan_ting := false  # 暂停是否本面板所设：三选一弹窗
 
 # 「角色」能力一览：入口按钮与整块面板都用代码建，场景文件只保留原设置项
 # 数据全部来自账本：主动读 zhu_dong_zu，被动读 bei_dong_ceng，NengLi 资源按 id 反查
-# 例外：上帝视角是开局常驻规则，固定展示且不占被动层数，不读 bei_dong_ceng
 var _jiao_se_an_niu: Button = null  # 设置主菜单里的「角色」入口
 var _jie_shu_wu_jin_an_niu: Button = null  # 批次 38：无尽进行中才显示的「结束无尽」入口
 var _jiao_se_fu_ceng: Control = null  # 全屏遮罩层：挡住背后设置按钮，关掉后回到设置
@@ -192,10 +191,10 @@ func _shua_xin_jiao_se() -> void:
 				lei_xing += " · %d/%d 档" % [dang, neng.zui_da_dang]
 			_jiao_se_nei_lie.add_child(_zuo_neng_li_ka(neng, lei_xing, false))
 
-	# 被动区：上帝视角卡片固定第一张（常驻规则，不占层数）；其余被动照旧从账本反查
-	# 即使本局一个主动/被动都没有，也必须显示这张卡和被动分区，不能走空状态提前返回
+	# 被动区：其余被动照旧从账本反查（批次 89：上帝视角固定卡已删除）
+	# 即使本局一个主动/被动都没有，也必须显示被动分区，不能走空状态提前返回
+	# 批次 89：「上帝视角（永久被动）」固定卡按用户要求删除（不再常驻展示）
 	_jiao_se_nei_lie.add_child(_zuo_fen_qu_biao_ti("被动能力"))
-	_jiao_se_nei_lie.add_child(_zuo_shang_di_shi_jiao_ka())
 	if bei_dong_shu == 0:
 		_jiao_se_nei_lie.add_child(_zuo_kong_wen_an("暂无其他被动能力"))
 	else:
@@ -323,84 +322,6 @@ func _zuo_tu_biao_kuai(neng: NengLi) -> Control:
 		zhan.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		di.add_child(zhan)
 	return kuang
-
-
-func _zuo_shang_di_shi_jiao_ka() -> Control:
-	# 「上帝视角（永久被动）」固定卡：常驻规则，不读 ZhangBen.bei_dong_ceng、不占被动层数
-	# 排版沿用 _zuo_neng_li_ka：左图标块 + 右名称/类型/描述，青色底配金色点缀
-	var ka := PanelContainer.new()
-	ka.name = "ShangDiShiJiaoKa"
-	ka.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var ka_shi := StyleBoxFlat.new()
-	ka_shi.bg_color = Color(0.06, 0.16, 0.2, 0.95)          # 深青底：和普通被动卡区分
-	ka_shi.border_color = Color(1.0, 0.78, 0.16, 0.55)      # 金色细描边
-	ka_shi.set_border_width_all(1)
-	ka_shi.set_corner_radius_all(8)
-	ka.add_theme_stylebox_override("panel", ka_shi)
-
-	var heng := HBoxContainer.new()
-	heng.add_theme_constant_override("separation", 14)
-	ka.add_child(heng)
-
-	# 左图标块：没有专属美术，用「图」字占位（青色字 + 金色描边）
-	var kuang := Control.new()
-	kuang.name = "TuBiaoKuai"
-	kuang.custom_minimum_size = Vector2(96, 96)
-	kuang.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	heng.add_child(kuang)
-	var tu_di := PanelContainer.new()
-	tu_di.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tu_di.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var tu_shi := StyleBoxFlat.new()
-	tu_shi.bg_color = Color(0.05, 0.24, 0.28, 0.95)
-	tu_shi.border_color = Color(1.0, 0.78, 0.16, 0.45)
-	tu_shi.set_border_width_all(1)
-	tu_shi.set_corner_radius_all(8)
-	tu_di.add_theme_stylebox_override("panel", tu_shi)
-	kuang.add_child(tu_di)
-	var tu := Label.new()
-	tu.text = "图"
-	tu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tu.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tu.add_theme_font_size_override("font_size", 34)
-	tu.add_theme_color_override("font_color", Color(0.55, 0.95, 1, 1))
-	tu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tu_di.add_child(tu)
-
-	# 右侧文字列：名称 + 类型 + 长期生效的规则描述
-	var wen_zi := VBoxContainer.new()
-	wen_zi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	wen_zi.add_theme_constant_override("separation", 6)
-	heng.add_child(wen_zi)
-
-	var tou := HBoxContainer.new()
-	tou.add_theme_constant_override("separation", 10)
-	wen_zi.add_child(tou)
-	var ming := Label.new()
-	ming.name = "MingZi"
-	ming.text = "上帝视角"
-	ming.add_theme_font_size_override("font_size", 24)
-	ming.add_theme_color_override("font_color", Color(0.93, 0.97, 1, 1))
-	ming.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tou.add_child(ming)
-	var lei := Label.new()
-	lei.name = "LeiXing"
-	lei.text = "永久被动"
-	lei.add_theme_font_size_override("font_size", 16)
-	lei.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35, 0.95))  # 金色类型标
-	lei.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tou.add_child(lei)
-
-	var miao := Label.new()
-	miao.name = "MiaoShu"
-	miao.text = "九宫格海图 · 实时标记首领/鱼/植物/自己"
-	miao.add_theme_font_size_override("font_size", 16)
-	miao.add_theme_color_override("font_color", Color(0.82, 0.87, 0.93, 0.95))
-	miao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	miao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	wen_zi.add_child(miao)
-	return ka
-
 
 func _zuo_fen_qu_biao_ti(wen: String) -> Label:
 	# 分区标题：主动/被动各一行，和卡面浅蓝文字同一视觉语言

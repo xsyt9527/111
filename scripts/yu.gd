@@ -560,10 +560,19 @@ func _process(delta: float) -> void:
 	_geng_xin_beidong_aur(delta)  # 被动常驻光环脉冲（TASK-032）：肾上腺 / 隐匿气息
 	_geng_xin_pan_ding_qu()  # 判定区跟随进化外观：嘴区挪到嘴尖、被吃区套住躯干
 	_geng_xin_chi_qu_ban_jing()  # 磁吸圈半径跟着电感受器层数走（升级三选一后当帧生效）
-	# 控制条满（电麻/毒晕）：任人宰割——不能游、不能咬、不能吃，只能挨打
+	# 控制条满（电麻/毒晕）：不能游、不能主动施放——但已开的「狂暴撕咬」伤害窗不掐
+	# （批次 89 用户拍板：持续多段伤害技能控制期不哑火；实现=快照狂暴窗、清完其余效果后回填，
+	#  直接调 _qu_xiao_shi_fang（切换主动）仍会正常取消狂暴，互斥设计不变）
 	if ZhangBen.zai_kong_zhi():
-		_qu_xiao_shi_fang()  # 失控打断极速/冲撞/隐身：醒来重新按键
+		var bao_liu := _kuang_bao_sheng_yu
+		var bao_bei := _kuang_bao_bei_lv
+		_qu_xiao_shi_fang()  # 失控打断极速/冲撞/隐身/诱饵等：醒来重新按键
+		_kuang_bao_sheng_yu = bao_liu
+		_kuang_bao_bei_lv = bao_bei
 		_kong_zhi_zhong(delta)
+		if _kuang_bao_sheng_yu > 0.0 and zi_dong_yao_ji and _yao_ji_leng_que <= 0.0 \
+				and _chong_zhuang_sheng_yu <= 0.0 and not _fu_chong_li_chang:
+			_chang_shi_yao_ji()  # 狂暴撕咬：失控中照常自动咬（多段伤害不哑火）
 		return
 	$AnimatedSprite2D.modulate = Color.WHITE  # 失控结束：恢复本色
 	if _dian_ma_biao_xian > 0.0:
@@ -1981,17 +1990,17 @@ func _on_shang_qu_entered(qu: Area2D) -> void:
 
 
 func _on_chi_qu_entered(qu: Area2D) -> void:
-	# 小鱼游进吸附大圈：只给它打标记，路让它自己走（设计决策 1A：NPC 自决）
+	# 小鱼游进吸附大圈：批次 89（用户拍板「小鱼应该害怕我，不是被吸引」）——打得过的小鱼
+	# 进圈即触发恐惧（背离玩家逃跑 2 秒），磁吸跟随（bei_xi）机制整套退役
 	var yu_npc := qu.get_parent() as YuNpc
 	if yu_npc != null and tixing > yu_npc.tixing:
-		yu_npc.bei_xi = self  # 打得过的小鱼才吸；大鱼不吸
+		yu_npc._tao_pao_lai_yuan = self
+		yu_npc._tao_pao_ji_shi = YuNpc.TAO_PAO_SHI_CHANG
 
 
 func _on_chi_qu_exited(qu: Area2D) -> void:
-	# 游出吸附圈：放手（不吸一辈子）
-	var yu_npc := qu.get_parent() as YuNpc
-	if yu_npc != null:
-		yu_npc.bei_xi = null
+	# 游出吸附圈：恐惧状态由逃跑计时自然收尾，无需额外清理
+	pass
 
 
 # ---- 承伤/控制/死亡管线（批次 81 分权）：实现在 yu_cheng_shang_ku.gd，这里留门面 ----

@@ -76,7 +76,7 @@ var jing_yan_nei := 0  # 隐藏经验条：玩家看不见；吃东西涨，涨�
 var _deng_ji_yu_liang := 0.0  # A 方案直接加级的小数余量（互吃 +对方×0.5，满 1 级进位；批次 22 起饵料 +0.2 来源已随饵料鱼层删除）
 var sudu := 100.0  # 游速（像素/秒），由生成器写入
 var fangxiang := -1.0  # 1 向右，-1 向左，由生成器写入
-var bei_xi: Yu = null  # 吸附目标（玩家 ChiQu 打的标记）：非空 = 被吸中，朝它游
+var bei_xi: Yu = null  # （批次 89 磁吸退役：字段保留兼容旧存档/测试残引，运行时不再写入/读取）
 var ai_kai_qi := true  # 状态机总闸：测试夹具关掉它，鱼就只直线巡游
 var gan_zhi := 260.0  # 感知半径（像素），数据表可调
 var fan_ying_shi_jian := 0.8  # 反应时间（秒）：被偷袭身体后要懵多久才转头（鱼种表 fan_ying_shi_jian）
@@ -448,15 +448,6 @@ func _process(delta: float) -> void:
 		_geng_xin_bu_wei()
 		_geng_xin_hong_guang(delta)
 		return
-	if bei_xi != null:
-		# 被吸中：朝玩家游（吸力略快于自身游速）；路自己走（设计决策 1A：NPC 自决）
-		# 落点 = 玩家嘴尖（2026-11-28）：进化形态的嘴不在身体中心，吸到身体中心的鱼卡在身体里进不了嘴圈
-		var xi_dian: Vector2 = bei_xi.global_position
-		if bei_xi.has_method("zui_jian_dian"):
-			xi_dian = bei_xi.call("zui_jian_dian")
-		var cha_xi: Vector2 = xi_dian - global_position
-		position = position.move_toward(xi_dian, sudu * 1.2 * delta)
-		_chao_xiang(cha_xi)
 	elif not ai_kai_qi:
 		_you_dang(delta)  # 测试/演示用：关 AI 就是一条直线巡游的鱼
 	elif shi_boss:
