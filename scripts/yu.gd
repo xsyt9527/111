@@ -1762,6 +1762,7 @@ func _chi_zui_bian() -> void:
 	# monitoring 关着时直接返回：get_overlapping_areas 在关侦测时会报引擎错
 	if _chong_zhuang_sheng_yu > 0.0 or not zui_qu.monitoring:
 		return
+	var yi_chi := {}  # 批次 89：本帧已吞实例去重（嘴圈与贴脸补吞两个扫描不重复结算）
 	for qu in zui_qu.get_overlapping_areas():
 		var yu_npc := qu.get_parent() as YuNpc
 		if yu_npc == null or not is_instance_valid(yu_npc) or yu_npc.si_le:
@@ -1774,11 +1775,31 @@ func _chi_zui_bian() -> void:
 			continue  # TASK-026：鱼王只能打到残血败退，禁止整吞
 		if _tun_de_xia(yu_npc):
 			_chi_diao(yu_npc)
+			yi_chi[yu_npc.get_instance_id()] = true
 			_tun_chi_maichong()  # 吞吃反馈：玩家轻弹一下
 		elif _ke_ji_neng_tun(yu_npc) and (_fang_dian_tun_chuang > 0.0 and yu_npc.zai_kong_zhi()
 				or float(_ji_neng_tun_mian_jian.get(yu_npc.get_instance_id(), 0.0)) > 0.0):
 			# 帮吃（2026-11-28）：放电窗口里被电软的鱼 / 鬼火引路带进嘴的鱼，免门槛整吞
 			ji_neng_tun(yu_npc)
+			yi_chi[yu_npc.get_instance_id()] = true
+	# 批次 89：贴脸补吞——磁吸退役后，被咬小/恐惧折返的小鱼会停在玩家身上（进化形态
+	# 嘴圈在嘴尖，身体中心扫不到）：吃得下的、贴到身上（半个体长内）的直接整吞，
+	# 不再出现「小鱼糊在脸上却吃不掉」；圈外的鱼照旧触发恐惧逃离
+	for qu in chi_qu.get_overlapping_areas():
+		var tie_yu := qu.get_parent() as YuNpc
+		if tie_yu == null or not is_instance_valid(tie_yu) or tie_yu.si_le:
+			continue
+		if yi_chi.has(tie_yu.get_instance_id()):
+			continue  # 本帧已从嘴圈吃掉：不重复结算
+		if tie_yu.you_jun_sheng_yu > 0.0 or bool(tie_yu.get("shi_boss")) or bool(tie_yu.get("yu_wang")):
+			continue
+		if not _tun_de_xia(tie_yu):
+			continue  # 吞不下的不在此列（咬小后自然进嘴圈吃）
+		if global_position.distance_to(tie_yu.global_position) > ti_chang() * 0.5:
+			continue  # 只吞贴在身上的；圈外远距离的保持恐惧逃离
+		_chi_diao(tie_yu)
+		yi_chi[tie_yu.get_instance_id()] = true
+		_tun_chi_maichong()
 	_ji_su_tie_shen_tun()
 
 
