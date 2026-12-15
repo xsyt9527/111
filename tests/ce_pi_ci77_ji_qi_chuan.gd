@@ -6,7 +6,7 @@ extends Node2D
 #   B 打机械船镜头只由玩家体型决定：决战取景 zoom 旧口径把船体直径/玩家与船的
 #     实时分离距离算进需求——玩家贴近船、船一游走，zoom 目标每帧泵动（视角奇怪改变）。
 #     改为 1/_shi_jiao_bei（与探索同源）：船摆极值位、咬船前后、参考体型全程恒定，
-#     镜头不切对焦目标（中点取景不变）
+#     批次 87：镜头恒玩家居中（中点取景退役）
 # 运行：Godot --headless --path . res://tests/ce_pi_ci77_ji_qi_chuan_chang_jing.tscn --quit-after 12000
 # 纪律：禁用裸 assert()；玩家临时档用 CunDang.lu_jing 隔离（批次 71A 口径），收卷还原真档；
 #       行为断言断「链路走完」；不入树节点 quit 前 free()
@@ -93,7 +93,7 @@ func _zu_a_chuan_bu_duo() -> void:
 	_dui(tie_wei_chi, "A4 贴脸逼近 3 秒：间距全程 ≤ 巡航侧偏+25（最多 %.0f，绝不 620）" % tie_zui_da)
 	# 悬浮口径不变：高度吊在玩家上方 480（批次 20/22 巡航规格原样保留）
 	var xuan_fu: float = absf(chuan.global_position.y - (yu_wan.global_position.y - JiQiChuan.XUAN_FU_GAO_DU))
-	_dui(xuan_fu < 2.0, "A5 悬浮口径不变：高度仍吊玩家上方 480（偏差 %.1f）" % xuan_fu)
+	_dui(xuan_fu < 2.0, "A5 悬浮口径不变：高度仍吊玩家上方 260（批次 87 进可咬圈；偏差 %.1f）" % xuan_fu)
 	# 源码钉死：拉开窗口/拉开身位常量与剩余秒变量整体移除
 	var yuan_ma := FileAccess.get_file_as_string("res://scripts/ji_qi_chuan.gd")
 	_dui(not yuan_ma.contains("const LA_KAI_SHI_CHANG")
@@ -167,6 +167,7 @@ func _zu_b_jing_tou() -> void:
 	# 咬击窗口短促开启船体物理（PROCESS_MODE_DISABLED 下 Area2D 不进重叠对账，
 	# yao_qu.get_overlapping_areas() 拿不到船）；船 AI 出招要 1 秒，0.13 秒窗口内无副作用。
 	chuan.position = zhu_yu.global_position + Vector2(150.0, 0.0)
+	chuan._you_zou_fang = -1.0  # 批次 87：钉住换边方向——船 AI 朝玩家侧收，防随机外漂出小体型咬圈（scale 0.42 时咬圈仅 36）
 	chuan.process_mode = Node.PROCESS_MODE_INHERIT
 	for i in 8:
 		await get_tree().physics_frame
@@ -182,9 +183,8 @@ func _zu_b_jing_tou() -> void:
 			"B6 参考体型不变：咬船前后账本体型 %.1f 未被船污染" % float(ZhangBen.dang_qian_ti_xing))
 	_dui(absf(zhu_jing.zoom.x - qi_wang_zoom) < 0.02,
 			"B7 咬船后 zoom 恒定：%.3f 与咬前同值（镜头不再奇怪改变）" % zhu_jing.zoom.x)
-	var zhong_dian: Vector2 = (zhu_yu.global_position + chuan.global_position) * 0.5
-	var dui_jiao: float = zhu_jing.global_position.distance_to(zhong_dian)
-	_dui(dui_jiao < 60.0, "B8 不切对焦目标：镜头仍取玩家与船中点（偏差 %.0fpx）" % dui_jiao)
+	var dui_jiao: float = zhu_jing.global_position.distance_to(zhu_yu.global_position)
+	_dui(dui_jiao < 60.0, "B8 批次 87：镜头恒玩家居中（中点取景已退役，不再偏向船侧；偏差 %.0fpx）" % dui_jiao)
 	# zoom 只由玩家体型决定：体型顶格 → zoom 跟着探索口径走；还原后回到体型口径
 	ZhangBen.dang_qian_ti_xing = 100.0
 	await get_tree().create_timer(2.0).timeout

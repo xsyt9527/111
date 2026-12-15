@@ -29,7 +29,6 @@ const MIAO_ZHUN_BIAN_JU := YanChuGuan.MIAO_ZHUN_BIAN_JU
 # ---- 地图常量：实现在 HaiTu，再导出供旧读数口径（镜头/区域换算统一走 HaiTu）----
 const DI_TU_MEI_GE := HaiTu.DI_TU_MEI_GE
 const DI_TU_CHI_CUN := HaiTu.DI_TU_CHI_CUN
-const QUAN_TU_LIMIT := HaiTu.QUAN_TU_LIMIT
 const WAI_HAI_MING := HaiTu.WAI_HAI_MING
 const DI_TU_MING := HaiTu.DI_TU_MING
 
@@ -238,18 +237,6 @@ func _shi_jiao_bei() -> float:
 	return XiangJiGuan.shi_jiao_bei()
 
 
-func _zai_ren_lei_zhan() -> bool:
-	return _jie(xiang_ji)._zai_ren_lei_zhan()
-
-
-func _zhan_qu() -> Rect2:
-	return _jie(xiang_ji).zhan_qu()
-
-
-func _suo_zhan_qu() -> void:
-	_jie(xiang_ji).suo_zhan_qu()
-
-
 func _jie_chu_limit() -> void:
 	_jie(xiang_ji).jie_chu_limit()
 
@@ -380,12 +367,6 @@ func wai_hai_ceng_ming(weizhi: Vector2) -> String:
 
 func wai_hai_huan_shu(weizhi: Vector2) -> int:
 	return HaiTu.wai_hai_huan_shu(weizhi)
-
-
-func ren_lei_qu_zhuang(wan_jia_wei: Vector2, chuan_wei: Vector2, wan_jia_ti_xing_bei: float,
-		shi_kou_chi_cun: Vector2, di_tu_qu: Rect2 = HaiTu.QUAN_TU_LIMIT) -> Dictionary:
-	# 人类战取景纯函数（无头测试直调；几何实现在 HaiTu）
-	return HaiTu.ren_lei_qu_zhuang(wan_jia_wei, chuan_wei, wan_jia_ti_xing_bei, shi_kou_chi_cun, di_tu_qu)
 
 
 # ================= 门面：遭遇编排（实现：ZaoYuBianPai） =================

@@ -25,7 +25,7 @@ const SHU_ZHI := preload("res://scripts/shu_zhi.gd")  # A 核心数值表
 const ZUI_DA_XUE := SHU_ZHI.CHUAN_XUE_GU_DING  # 固定 400（11-23 A13 拍板）：编辑器/测试兜底，Main 也读同一个入口
 const RUO_DIAN_BEI_LV := 3.0      # 弱点（玻璃舱）伤害倍率
 const GEN_SUI_SU_DU := 110.0      # 横向跟随玩家的速度（px/秒）：慢到玩家能绕到侧面
-const XUAN_FU_GAO_DU := 480.0     # 悬停在玩家上方多高（TASK-022 船体 ×0.8 后由 600 同步降到 480）
+const XUAN_FU_GAO_DU := 260.0     # 悬停在玩家上方多高（批次 87 用户拍板：260 进可咬圈——玻璃舱距离 212 ≤ 咬击可达 229，开阔水直接咬到弱点；旧 480 在开阔水完全咬不到，逼玩家贴地图上边界才能近身）
 const GONG_JI_JIAN_GE := 1.0      # 两次攻击的间隔（秒）：高频压迫，靠规则限制连段
 const CHUAN_TI_BEI_LV := 2.4      # 整船视觉倍率（TASK-022 用户反馈船太大：3.0 ×0.8 = 2.4）
 const GONG_JI_FAN_WEI_BEI_LV := 2.0  # 所有攻击范围倍率（用户 2026-11-03：范围 ×2）
@@ -453,7 +453,9 @@ func _process(delta: float) -> void:
 		_huan_wei_sheng_yu = randf_range(HUAN_WEI_ZHOU_QI_MIN, HUAN_WEI_ZHOU_QI_MAX)
 	position.x = move_toward(position.x,
 			wan_jia.position.x + _you_zou_fang * CHANG_TAI_CE_PIAN, GEN_SUI_SU_DU * delta)
-	position.y = clampf(wan_jia.position.y - XUAN_FU_GAO_DU, 90.0, 2150.0)
+	# 批次 87：y 夹取（旧 90~2150）退役——无限世界四向外海随便游，夹取会强制玩家贴地图
+	# 上边界才能咬到船；现在船永远吊玩家上方 260（可咬圈内），任何位置都够得着
+	position.y = wan_jia.position.y - XUAN_FU_GAO_DU
 
 
 func _geng_xin_leng_que(delta: float) -> void:

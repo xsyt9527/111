@@ -113,20 +113,26 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(fang_zhu.fang_jian_qu(8).end.y, 2304.0), 1, "Boss 房下边界 2304")
 	# 换房硬参数已随无限世界上线退役（无换房/无黑场/无房间夹取）；
 	# 换房免伤纯函数 xu_yao_huan_fang_wu_di 随批次 80 死代码清理一并删除（用例 0b3 撤销）。
-	# 无限世界（2026-11-29）：探索不设 limit；_jie_chu_limit 写入 ±10^7，_suo_zhan_qu 战区取景
+	# 无限世界（2026-11-29）：探索不设 limit；_jie_chu_limit 写入 ±10^7。
+	# 批次 87：船战决战取景退役——探索/船战统一恒玩家居中 + 无 limit（战区取景函数已删）
 	var jia_xiang_ji := Camera2D.new()
 	fang_zhu.camera = jia_xiang_ji
 	fang_zhu._jie_chu_limit()
 	assert_eq(jia_xiang_ji.limit_left, -10000000, "探索解除 limit 左")
 	assert_eq(jia_xiang_ji.limit_right, 10000000, "探索解除 limit 右")
-	# 战区取景：玩家在祖海内 → 全图 limit
-	fang_zhu._suo_zhan_qu()
-	assert_eq(jia_xiang_ji.limit_left, 0, "祖海内战区 limit 左 0")
-	assert_eq(jia_xiang_ji.limit_top, 0, "祖海内战区 limit 上 0")
-	assert_eq(jia_xiang_ji.limit_right, 4128, "祖海内战区 limit 右 4128")
-	assert_eq(jia_xiang_ji.limit_bottom, 2304, "祖海内战区 limit 下 2304")
 	jia_xiang_ji.free()
 	fang_zhu.free()
+	# 批次 87：船战镜头并入探索口径的源码钉（中点取景/战区夹取已整体退役，移干净口径）
+	var xj_wen := FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/xiang_ji_guan.gd")
+	assert_eq(1 if xj_wen.contains("camera.global_position = yu.global_position") \
+			and xj_wen.contains("jie_chu_limit()") \
+			and not xj_wen.contains("ren_lei_qu_zhuang") \
+			and not xj_wen.contains("suo_zhan_qu") else 0, 1,
+			"批次87：船战镜头恒玩家居中 + 无 limit（决战中点取景已退役）")
+	assert_eq(1 if xj_wen.contains("shi_jiao_bei()") else 0, 1,
+			"批次87：zoom 仍只由玩家体型决定（shi_jiao_bei 与探索同源）")
+	assert_eq(1 if not FileAccess.get_file_as_string("res://scripts/zhu_chang_ku/hai_tu.gd").contains("ren_lei_qu_zhuang") else 0, 1,
+			"批次87：hai_tu 取景纯函数已随决战取景退役（移干净）")
 	# ---- 用例 0b3：受击闪白 / 换房安全入场（纯函数）----
 	# ---- TASK-022：30 个进化专属被动必须都有图标，且两套画风目录同名资源都在 ----
 	var neng_mu := DirAccess.open("res://data/nengli")
@@ -151,68 +157,8 @@ func _ready() -> void:
 			wen_jian = neng_mu.get_next()
 		neng_mu.list_dir_end()
 	assert_eq(jin_hua_bei_dong_shu, 27, "进化专属被动共 27 个，全部已接入图标")
-	var xtu_zhu: Node2D = load("res://scripts/main.gd").new()
-	# 批次 77 决战取景纯函数：zoom 只由玩家体型决定（1/体型倍率，与探索同源），
-	# 与船的位置/体型无关；中心仍取玩家与船的中点并按可见矩形夹在地图内（不露灰区）
-	var shi_kou := Vector2(1280.0, 720.0)
-	var qu_mid: Dictionary = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 1152), Vector2(2064, 672), 1.0, shi_kou)
-	var zhong_mid: Vector2 = qu_mid["zhong_xin"]
-	var zoom_mid: float = qu_mid["zoom"]
-	assert_eq(_xiang_deng(zhong_mid.x, 2064.0), 1, "决战取景：水平居中在玩家与船中点")
-	assert_eq(_xiang_deng(zhong_mid.y, 912.0), 1, "决战取景：纵向取玩家与船中点（不固定上移）")
-	assert_eq(_xiang_deng(zoom_mid, 1.0), 1, "决战取景：体型 1 → zoom 1.0（只由玩家体型决定）")
-	var ke_mid := Rect2(zhong_mid - shi_kou / (2.0 * zoom_mid), shi_kou / zoom_mid)
-	assert_eq(1 if ke_mid.position.x >= -0.01 and ke_mid.position.y >= -0.01 \
-			and ke_mid.end.x <= 4128.0 + 0.01 and ke_mid.end.y <= 2304.0 + 0.01 else 0, 1,
-			"决战取景：中部可见矩形不越出地图")
-	# 批次 77：船挪到任何位置（拉开极值/贴脸/悬停极值）zoom 都恒定——镜头与船无关
-	var zoom_yuan: float = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 1152), Vector2(2064 + 620.0, 1152 - 480.0), 1.0, shi_kou)["zoom"]
-	var zoom_tie: float = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 1152), Vector2(2064 + 60.0, 1152 - 60.0), 1.0, shi_kou)["zoom"]
-	assert_eq(_xiang_deng(zoom_yuan, 1.0), 1, "决战取景：船在极远位 zoom 仍=体型口径 1.0")
-	assert_eq(_xiang_deng(zoom_tie, 1.0), 1, "决战取景：船贴脸 zoom 仍=体型口径（不随分离距离泵动）")
-	# 顶格体型：zoom 0.4 同探索口径（批次 68 相机体型拉远同源）
-	var zoom_ding: float = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 1152), Vector2(2064, 672), 2.5, shi_kou)["zoom"]
-	assert_eq(_xiang_deng(zoom_ding, 0.4), 1, "决战取景：体型顶格 2.5 倍 → zoom 0.4（与探索同源）")
-	# 地图上边缘：船被夹在 y=90，中心必须下压到可见矩形上缘=0，不能露背景外灰区
-	var qu_shang: Dictionary = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 20), Vector2(2064, 90), 1.0, shi_kou)
-	var zhong_shang: Vector2 = qu_shang["zhong_xin"]
-	var zoom_shang: float = qu_shang["zoom"]
-	var ke_shang := Rect2(zhong_shang - shi_kou / (2.0 * zoom_shang), shi_kou / zoom_shang)
-	assert_eq(1 if ke_shang.position.y >= -0.01 else 0, 1,
-			"决战向上：可见矩形上缘不越过地图 0（修复上方灰区）")
-	assert_eq(1 if ke_shang.end.y <= 2304.0 + 0.01 and ke_shang.position.x >= -0.01 \
-			and ke_shang.end.x <= 4128.0 + 0.01 else 0, 1, "决战向上：整块可见矩形都在地图内")
-	# 地图下边缘：鱼游到底时镜头必须跟着下压到 2304，而不是卡在上方房间
-	var qu_xia: Dictionary = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 2284), Vector2(2064, 1804), 1.0, shi_kou)
-	var zhong_xia: Vector2 = qu_xia["zhong_xin"]
-	var zoom_xia: float = qu_xia["zoom"]
-	var ke_xia := Rect2(zhong_xia - shi_kou / (2.0 * zoom_xia), shi_kou / zoom_xia)
-	assert_eq(1 if ke_xia.end.y <= 2304.0 + 0.01 else 0, 1, "决战向下：可见矩形下缘不越过地图 2304")
-	assert_eq(1 if ke_xia.end.y >= 2304.0 - 1.0 else 0, 1,
-			"决战向下：镜头压到地图底边（鱼到底时视角不再卡在上面）")
-	# 左右边缘 + 超大玩家体型：仍然不露灰区；体型倍率封顶 3.0 → zoom 0.333 仍在灰区下限之上
-	var qu_zuo: Dictionary = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(20, 1152), Vector2(20, 672), 1.0, shi_kou)
-	var zhong_zuo: Vector2 = qu_zuo["zhong_xin"]
-	var zoom_zuo: float = qu_zuo["zoom"]
-	var ke_zuo := Rect2(zhong_zuo - shi_kou / (2.0 * zoom_zuo), shi_kou / zoom_zuo)
-	assert_eq(1 if ke_zuo.position.x >= -0.01 else 0, 1, "决战靠左：可见矩形左缘不越过地图 0")
-	var qu_da: Dictionary = xtu_zhu.ren_lei_qu_zhuang(
-			Vector2(2064, 1152), Vector2(2064, 672), 3.0, shi_kou)
-	var zhong_da: Vector2 = qu_da["zhong_xin"]
-	var zoom_da: float = qu_da["zoom"]
-	var ke_da := Rect2(zhong_da - shi_kou / (2.0 * zoom_da), shi_kou / zoom_da)
-	assert_eq(_xiang_deng(zoom_da, 1.0 / 3.0), 1, "决战超大玩家：体型倍率封顶 3.0 → zoom 0.333")
-	assert_eq(1 if ke_da.position.x >= -0.01 and ke_da.position.y >= -0.01 \
-			and ke_da.end.x <= 4128.0 + 0.01 and ke_da.end.y <= 2304.0 + 0.01 else 0, 1,
-			"决战超大玩家：可见矩形仍在地图内（不露灰区）")
-	xtu_zhu.free()
+	# ---- 批次 87：决战取景电池已撤销（ren_lei_qu_zhuang 中点取景/边界夹取随系统退役，
+	#      新口径钉见上方「船战镜头恒玩家居中」段；zoom 数学由 shi_jiao_bei 与探索分支同源保留）----
 	# 受击闪白：所有鱼共用同一入口；2.8 倍过曝白保证在彩色贴图/状态染色上都看得见
 	var shan_yu := _zao_yu(1)
 	shan_yu._shan_hong()
@@ -1274,7 +1220,7 @@ func _ready() -> void:
 	assert_eq(_xiang_deng(she_ding.shape.radius, 144.0), 1, "弱点判定半径 ×2.4（60 → 144）")
 	assert_eq(_xiang_deng(chuan_qu.shape.radius, 360.0), 1, "船体判定半径 ×2.4（150 → 360）")
 	assert_eq(_xiang_deng(JiQiChuan.CHUAN_TI_BEI_LV, 2.4), 1, "船体视觉/判定倍率 2.4")
-	assert_eq(_xiang_deng(JiQiChuan.XUAN_FU_GAO_DU, 480.0), 1, "船悬停高度 480（600 ×0.8）")
+	assert_eq(_xiang_deng(JiQiChuan.XUAN_FU_GAO_DU, 260.0), 1, "船悬停高度 260（批次 87：进可咬圈，开阔水直接咬到玻璃舱弱点；旧 480 咬不到船）")
 	assert_eq(_xiang_deng(JiQiChuan.GONG_JI_FAN_WEI_BEI_LV, 2.0), 1, "技能范围倍率保持 2.0 不变")
 	# 批次 14：旧像素整船帧动画（ZhaoTi）退役，出招演出全走 v2 程序特效
 	var yuan_chuan := FileAccess.get_file_as_string("res://scripts/ji_qi_chuan.gd")

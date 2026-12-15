@@ -1,7 +1,10 @@
 class_name XiangJiGuan
 extends RefCounted
 # 相机管家（批次 80，2026-12-14 从 main.gd 分权）：镜头跟随、体型口径取景、
-# 人类战战区 limit、震屏/定向微震，全部镜头行为归这里。
+# 震屏/定向微震，全部镜头行为归这里。
+# 批次 87（2026-12-15 用户拍板）：船战专用决战取景退役——旧口径中心取玩家与船中点
+# + 按地图可见矩形夹取 + 战区 limit，船吊玩家上方时玩家恒偏画面下方、贴边更甚。
+# 无限世界的无限平铺海图下不存在灰区，探索/船战统一同口径：玩家恒居中、四向外海随便游。
 # RefCounted 组件：main 声明成员即实例化（裸测试实例也自带），_init 由 main 注入 zhu_chang；
 # 节点引用一律读 zhu_chang.camera / zhu_chang.yu / zhu_chang.ji_qi_chuan，组件自己不持有节点。
 
@@ -41,48 +44,28 @@ func kai_ju_dui_jing() -> void:
 	camera.zoom = Vector2.ONE / shi_jiao_bei()  # 首帧就按开局等级取景，避免 Lv.1 电鳗镜头跳变
 
 
-func _zai_ren_lei_zhan() -> bool:
-	# 船已生成且未沉：人类战相机特例；结算前 1.2 秒船已沉，会回到普通取景
-	# （直接对成员 is_instance_valid：船 queue_free 后引用残留，类型化赋值会报 freed 错）
-	return is_instance_valid(zhu_chang.ji_qi_chuan) and not zhu_chang.ji_qi_chuan.si_le
-
-
 func geng_xin(delta: float, yan_chu: YanChuGuan) -> void:
-	# 每帧镜头行为（main._process 编排进来）：按人类战/探索分支取景，最后叠震屏
+	# 每帧镜头行为（main._process 编排进来）：恒玩家居中 + 无 limit，最后叠震屏。
+	# 批次 87：探索/船战统一同口径（旧船战中点取景 + 战区 limit 已整体退役，见头注释）。
 	var camera: Camera2D = zhu_chang.camera
 	var yu: Yu = zhu_chang.yu
-	if _zai_ren_lei_zhan():
-		# 决战取景：先恢复战区 limit，再彻底清零 offset。
-		# 旧版固定 offset=(0,-260) 会让 Camera2D 绕过 limit 上移画面，向上游就看到背景外灰区；
-		# 现在中心由纯函数按地图可见矩形夹取，offset 必须保持 0。
-		suo_zhan_qu()
-		camera.offset = Vector2.ZERO
-		# 批次 22：船战取景平滑化（用户反馈「打着打着，游到某些地方视角会切一下」）。
-		# 根因：旧版关 smoothing + 每帧直拍中心/zoom——玩家跨祖海边界时 _zhan_qu() 从
-		# 全图 QUAN_TU_LIMIT 切到以玩家为中心的虚拟区，clamp 出的中心一帧最多跳半图宽，
-		# 直拍让这个跳变原样上屏。改法：与探索分支同口径——保持平滑开启只写目标位置，
-		# zoom 走同系数 lerp 收敛；目标点瞬跳被平滑拉成连续运镜，船战全程无突变，
-		# 也不在战斗中 reset_smoothing（_on_jie_duan_gai_bian 的瞬拍已一并移除）。
-		camera.position_smoothing_enabled = true
-		_ying_yong_ren_lei_qu_zhuang()
-	else:
-		camera.global_position = yu.global_position
-		camera.offset = Vector2.ZERO
-		# 普通探索（含船沉后的收尾）解除全部 limit：把人类战借用的战区取景归还给无限世界
-		jie_chu_limit()
-		camera.position_smoothing_enabled = true
-		# 跟随速度随移速自适应（2026-12-06，用户反馈「走着走着人物不在画面中心」）：
-		# 场景里固定 position_smoothing_speed=8，快游时相机拖尾，人物甩向移动方向前方；
-		# 滞后距离 ≈ 速度 ÷ 平滑速度，按当前速度把平滑速度抬到 v÷40，保证滞后 ≤40px。
-		# 静止时回到 8 的原手感；船战分支不走这里（保留连续运镜的刻意平滑）。
-		camera.position_smoothing_speed = clampf(yu.dang_qian_su_du / 40.0, 8.0, 30.0)
-		# 镜头拉远：体型越大看得越远（批次 68：1 档 1.0× → 顶格 2.5×，3.0 封顶，单鱼 ≤ 屏高 1/4）
-		# Camera2D.zoom 是放大倍数，>1 看得更少；范围 ×N 等价于 zoom ÷N
-		# 专属技演出镜头（拉远/停留/滑回）在跑、或大招慢放恢复中时不抢 zoom：否则解冻当帧就被拍回基准，停留和滑回全白做（批次 F 修）
-		if not yan_chu._man_fang_zhong and not yan_chu.jing_tou_yan_chu_zhong():
-			# 批次 10：lerp 平滑收敛到基准——船战取景（zoom 0.85）退出、升级拉远都不再瞬跳
-			#（用户反馈「打完机械船视角被拉小」：0.85 直接拍回 1.0，视野瞬间缩一截）
-			camera.zoom = camera.zoom.lerp(Vector2.ONE / shi_jiao_bei(), 0.08)
+	camera.global_position = yu.global_position
+	camera.offset = Vector2.ZERO
+	# 无限世界（2026-11-29）：不设任何 limit——四向外海随便游，无限平铺海图不露灰区
+	jie_chu_limit()
+	camera.position_smoothing_enabled = true
+	# 跟随速度随移速自适应（2026-12-06，用户反馈「走着走着人物不在画面中心」）：
+	# 场景里固定 position_smoothing_speed=8，快游时相机拖尾，人物甩向移动方向前方；
+	# 滞后距离 ≈ 速度 ÷ 平滑速度，按当前速度把平滑速度抬到 v÷40，保证滞后 ≤40px。
+	# 静止时回到 8 的原手感。
+	camera.position_smoothing_speed = clampf(yu.dang_qian_su_du / 40.0, 8.0, 30.0)
+	# 镜头拉远：体型越大看得越远（批次 68：1 档 1.0× → 顶格 2.5×，3.0 封顶，单鱼 ≤ 屏高 1/4）
+	# Camera2D.zoom 是放大倍数，>1 看得更少；范围 ×N 等价于 zoom ÷N
+	# 专属技演出镜头（拉远/停留/滑回）在跑、或大招慢放恢复中时不抢 zoom：否则解冻当帧就被拍回基准，停留和滑回全白做（批次 F 修）
+	if not yan_chu._man_fang_zhong and not yan_chu.jing_tou_yan_chu_zhong():
+		# 批次 10：lerp 平滑收敛到基准——船战取景（zoom 0.85）退出、升级拉远都不再瞬跳
+		#（用户反馈「打完机械船视角被拉小」：0.85 直接拍回 1.0，视野瞬间缩一截）
+		camera.zoom = camera.zoom.lerp(Vector2.ONE / shi_jiao_bei(), 0.08)
 	zou_zhen_ping(delta)  # 震屏（2026-11-27）：在上面把 offset 归零之后再抖，否则每帧被冲掉
 	zou_fang_xiang_zhen_ping(delta)  # 定向微震（2026-11-28）：同理，叠在随机震屏之后
 
@@ -130,50 +113,6 @@ func jie_chu_limit() -> void:
 	camera.limit_top = -10000000
 	camera.limit_right = 10000000
 	camera.limit_bottom = 10000000
-
-
-func suo_zhan_qu() -> void:
-	# 人类战战区 limit：玩家在祖海内用全图；在外海时以玩家为中心虚拟一块同尺寸战区
-	var qu := zhan_qu()
-	var camera: Camera2D = zhu_chang.camera
-	camera.limit_left = int(qu.position.x)
-	camera.limit_top = int(qu.position.y)
-	camera.limit_right = int(qu.end.x)
-	camera.limit_bottom = int(qu.end.y)
-
-
-func zhan_qu() -> Rect2:
-	# 战区矩形（纯读）：外海开战时战区跟着玩家走，演出/取景同源，不会露灰区
-	var yu: Yu = zhu_chang.yu
-	if yu == null or not zhu_chang.is_inside_tree():
-		return HaiTu.QUAN_TU_LIMIT
-	var wei := yu.global_position
-	if wei.x >= 0.0 and wei.x <= HaiTu.DI_TU_CHI_CUN.x and wei.y >= 0.0 and wei.y <= HaiTu.DI_TU_CHI_CUN.y:
-		return HaiTu.QUAN_TU_LIMIT
-	return Rect2(wei - HaiTu.DI_TU_CHI_CUN * 0.5, HaiTu.DI_TU_CHI_CUN)
-
-
-func _ying_yong_ren_lei_qu_zhuang() -> void:
-	# 运行时胶水：读玩家/船/视口，调用纯函数并落到 Camera2D；船未生成时先以玩家为中心。
-	# 批次 22：平滑落地——位置交给 Camera2D 内部平滑追目标，zoom 用与探索分支同系数
-	# 的 lerp 收敛；战斗全程连续运镜，目标点被 limit/战区切换跳变时也不再瞬切。
-	# 批次 77：zoom 只由玩家体型决定（_shi_jiao_bei）——咬船/船游走都不再泵动镜头；
-	# 震屏仍由 VfxImpact.da_ji 走偏移抖动，与缩放互不相干。
-	var yu: Yu = zhu_chang.yu
-	var chuan = zhu_chang.ji_qi_chuan  # 无类型接：freed 守卫口径与原实现一致
-	var wan_jia_wei := yu.global_position
-	var chuan_wei := wan_jia_wei
-	if is_instance_valid(chuan):
-		chuan_wei = chuan.global_position
-	var shi_kou := zhu_chang.get_viewport_rect().size
-	if shi_kou.x <= 0.0 or shi_kou.y <= 0.0:
-		shi_kou = Vector2(1280.0, 720.0)  # 无头/尚未布局时的兜底视口
-	var qu_zhuang := HaiTu.ren_lei_qu_zhuang(wan_jia_wei, chuan_wei, shi_jiao_bei(),
-			shi_kou, zhan_qu())
-	var zhong_xin: Vector2 = qu_zhuang["zhong_xin"]
-	var zoom: float = qu_zhuang["zoom"]
-	zhu_chang.camera.global_position = zhong_xin
-	zhu_chang.camera.zoom = zhu_chang.camera.zoom.lerp(Vector2.ONE * zoom, 0.08)  # 与探索分支 0.08 同口径（批次 22）
 
 
 func zhong_zhi_pinghua() -> void:
