@@ -185,10 +185,13 @@ func _exit_tree() -> void:
 # ---- 状态管家（批次 82 第二刀分权）：六状态层/酸蚀/直伤实现在 yu_npc_zhuang_tai_ku.gd ----
 # RefCounted 成员声明即 new；反向引用由 _init 或门面 _jie 幂等注入（set_script 夹具安全）
 var zhuang_tai_ku := YuNpcZhuangTaiKu.new()
+# 韧性通道管家（批次 86 分权）：三段循环节拍与切换实现在 yu_ren_xing_ku.gd，状态与信号留鱼体
+var ren_xing_ku := YuRenXingKu.new()
 
 
 func _init() -> void:
 	zhuang_tai_ku.npc = self
+	ren_xing_ku.npc = self
 
 
 func _jie(bu_jian: RefCounted) -> RefCounted:
@@ -1227,61 +1230,40 @@ func zou_boos_sheng_ji(delta: float) -> void:
 # ---------- 批次 64：Boss 韧性通道（磨血积攒 → 霸体减伤压迫 → 易伤爆发输出，循环直至击杀） ----------
 
 
+# —— 韧性通道三段节拍/切换（批次 86）：实现搬入 yu_ren_xing_ku.gd（ren_xing_ku 门面），
+#    状态（ren_xing/ren_xing_zhuang_tai/_ba_ti_sheng_yu/_yi_shang_sheng_yu）、
+#    ren_xing_bian_hua 信号与韧性条挂载留鱼体；启用口门面保虚覆写（boss 脚本覆写鱼体方法） ——
+
 func _ren_xing_qi_yong() -> bool:
-	# 韧性通道启用口：只接大王乌贼/深渊利维坦（两个 boss 脚本覆写返回 true）；
-	# 鲸鲨/机械船/普通 NPC/鱼王一律不启用——韧性条与三段节奏只属于两场 boss 战
-	return false
+	return _jie(ren_xing_ku)._ren_xing_qi_yong()
 
 
 func ren_xing_man_zhi() -> float:
-	# 韧性阈值：出场血池 ×REN_XING_MAN_BI 的玩家伤害积满（百分比口径，boss 生成公式缩放自动生效）
-	return maxf(tixing_chu_shi, 1.0) * REN_XING_MAN_BI
+	return _jie(ren_xing_ku).ren_xing_man_zhi()
 
 
 func ren_xing_su_bei() -> float:
-	# 霸体压迫：追击移速 ×BA_TI_SU_BEI（只读倍率，不写 sudu 本体，避免与狂暴/热泉存还原型倍率互踩）
-	return BA_TI_SU_BEI if ren_xing_zhuang_tai == 1 else 1.0
+	return _jie(ren_xing_ku).ren_xing_su_bei()
 
 
 func _ren_xing_cd_jia() -> float:
-	# 霸体压迫：技能冷却恢复 ×BA_TI_CD_BEI（乌贼三招/利维坦冲撞尾扫共用这一个加速口）
-	return BA_TI_CD_BEI if ren_xing_zhuang_tai == 1 else 1.0
+	return _jie(ren_xing_ku)._ren_xing_cd_jia()
 
 
 func _geng_ren_xing(delta: float) -> void:
-	# 韧性通道节拍：霸体/易伤倒计时（由 _process 的 shi_boss 分支驱动；未启用单位空转即回）
-	if not _ren_xing_qi_yong() or si_le:
-		return
-	if ren_xing_zhuang_tai == 1:
-		_ba_ti_sheng_yu = maxf(_ba_ti_sheng_yu - delta, 0.0)
-		if _ba_ti_sheng_yu <= 0.0:
-			_jin_ru_yi_shang()  # 霸体走完：自动破韧，开易伤爆发窗
-	elif ren_xing_zhuang_tai == 2:
-		_yi_shang_sheng_yu = maxf(_yi_shang_sheng_yu - delta, 0.0)
-		if _yi_shang_sheng_yu <= 0.0:
-			_jin_ru_mo_xue()  # 易伤走完：回磨血，韧性从零再攒
+	_jie(ren_xing_ku)._geng_ren_xing(delta)
 
 
 func _jin_ru_ba_ti() -> void:
-	# 韧性积满：进霸体——减伤 70% + 追击提速 + 出招加速（压迫期，硬磨是亏的，节奏交给易伤窗口）
-	ren_xing_zhuang_tai = 1
-	_ba_ti_sheng_yu = BA_TI_MIAO
-	ren_xing = 0.0
-	ren_xing_bian_hua.emit(1)
+	_jie(ren_xing_ku)._jin_ru_ba_ti()
 
 
 func _jin_ru_yi_shang() -> void:
-	# 霸体结束：进易伤——受伤 +50%，玩家有明确的爆发输出期
-	ren_xing_zhuang_tai = 2
-	_yi_shang_sheng_yu = YI_SHANG_MIAO
-	ren_xing_bian_hua.emit(2)
+	_jie(ren_xing_ku)._jin_ru_yi_shang()
 
 
 func _jin_ru_mo_xue() -> void:
-	# 易伤结束：回磨血态，韧性清零重新积攒（三段节奏循环直至击杀）
-	ren_xing_zhuang_tai = 0
-	ren_xing = 0.0
-	ren_xing_bian_hua.emit(0)
+	_jie(ren_xing_ku)._jin_ru_mo_xue()
 
 
 func _jian_ren_xing_tiao() -> void:

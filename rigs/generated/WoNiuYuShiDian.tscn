@@ -350,14 +350,14 @@ _data = {
 &"you_yong": SubResource("Animation_0tdor")
 }
 
-[node name="WoNiuYuShiDian" type="Node2D" unique_id=1922806560]
+[node name="WoNiuYuShiDian" type="Node2D" unique_id=553601496]
 texture_filter = 2
 metadata/ai_rig_source_json = "res://rigs/wo_niu_yu_shidian.json"
 metadata/ai_rig_schema_version = "1.0"
 
-[node name="Visuals" type="Node2D" parent="." unique_id=1199889989]
+[node name="Visuals" type="Node2D" parent="." unique_id=313067821]
 
-[node name="BodyMesh" type="Polygon2D" parent="Visuals" unique_id=1600429610]
+[node name="BodyMesh" type="Polygon2D" parent="Visuals" unique_id=1099599185]
 texture = ExtResource("1_q45fk")
 skeleton = NodePath("../../Skeleton2D")
 polygon = PackedVector2Array(0, 0, 20, 0, 40, 0, 60, 0, 80, 0, 100, 0, 120, 0, 140, 0, 160, 0, 0, 12, 20, 12, 40, 12, 60, 12, 80, 12, 100, 12, 120, 12, 140, 12, 160, 12, 0, 24, 20, 24, 40, 24, 60, 24, 80, 24, 100, 24, 120, 24, 140, 24, 160, 24, 0, 36, 20, 36, 40, 36, 60, 36, 80, 36, 100, 36, 120, 36, 140, 36, 160, 36, 0, 48, 20, 48, 40, 48, 60, 48, 80, 48, 100, 48, 120, 48, 140, 48, 160, 48, 0, 60, 20, 60, 40, 60, 60, 60, 80, 60, 100, 60, 120, 60, 140, 60, 160, 60, 0, 72, 20, 72, 40, 72, 60, 72, 80, 72, 100, 72, 120, 72, 140, 72, 160, 72, 0, 84, 20, 84, 40, 84, 60, 84, 80, 84, 100, 84, 120, 84, 140, 84, 160, 84, 0, 96, 20, 96, 40, 96, 60, 96, 80, 96, 100, 96, 120, 96, 140, 96, 160, 96)
@@ -365,49 +365,49 @@ uv = PackedVector2Array(0, 0, 20, 0, 40, 0, 60, 0, 80, 0, 100, 0, 120, 0, 140, 0
 polygons = Array[PackedInt32Array]([PackedInt32Array(3, 4, 13), PackedInt32Array(3, 13, 12), PackedInt32Array(4, 5, 14), PackedInt32Array(4, 14, 13), PackedInt32Array(5, 6, 15), PackedInt32Array(5, 15, 14), PackedInt32Array(6, 7, 16), PackedInt32Array(6, 16, 15), PackedInt32Array(7, 8, 17), PackedInt32Array(7, 17, 16), PackedInt32Array(11, 12, 21), PackedInt32Array(11, 21, 20), PackedInt32Array(12, 13, 22), PackedInt32Array(12, 22, 21), PackedInt32Array(13, 14, 23), PackedInt32Array(13, 23, 22), PackedInt32Array(14, 15, 24), PackedInt32Array(14, 24, 23), PackedInt32Array(15, 16, 25), PackedInt32Array(15, 25, 24), PackedInt32Array(16, 17, 26), PackedInt32Array(16, 26, 25), PackedInt32Array(19, 20, 29), PackedInt32Array(19, 29, 28), PackedInt32Array(20, 21, 30), PackedInt32Array(20, 30, 29), PackedInt32Array(21, 22, 31), PackedInt32Array(21, 31, 30), PackedInt32Array(22, 23, 32), PackedInt32Array(22, 32, 31), PackedInt32Array(23, 24, 33), PackedInt32Array(23, 33, 32), PackedInt32Array(24, 25, 34), PackedInt32Array(24, 34, 33), PackedInt32Array(25, 26, 35), PackedInt32Array(25, 35, 34), PackedInt32Array(27, 28, 37), PackedInt32Array(27, 37, 36), PackedInt32Array(28, 29, 38), PackedInt32Array(28, 38, 37), PackedInt32Array(29, 30, 39), PackedInt32Array(29, 39, 38), PackedInt32Array(30, 31, 40), PackedInt32Array(30, 40, 39), PackedInt32Array(31, 32, 41), PackedInt32Array(31, 41, 40), PackedInt32Array(32, 33, 42), PackedInt32Array(32, 42, 41), PackedInt32Array(33, 34, 43), PackedInt32Array(33, 43, 42), PackedInt32Array(34, 35, 44), PackedInt32Array(34, 44, 43), PackedInt32Array(36, 37, 46), PackedInt32Array(36, 46, 45), PackedInt32Array(37, 38, 47), PackedInt32Array(37, 47, 46), PackedInt32Array(38, 39, 48), PackedInt32Array(38, 48, 47), PackedInt32Array(39, 40, 49), PackedInt32Array(39, 49, 48), PackedInt32Array(40, 41, 50), PackedInt32Array(40, 50, 49), PackedInt32Array(41, 42, 51), PackedInt32Array(41, 51, 50), PackedInt32Array(42, 43, 52), PackedInt32Array(42, 52, 51), PackedInt32Array(43, 44, 53), PackedInt32Array(43, 53, 52), PackedInt32Array(45, 46, 55), PackedInt32Array(45, 55, 54), PackedInt32Array(46, 47, 56), PackedInt32Array(46, 56, 55), PackedInt32Array(47, 48, 57), PackedInt32Array(47, 57, 56), PackedInt32Array(48, 49, 58), PackedInt32Array(48, 58, 57), PackedInt32Array(49, 50, 59), PackedInt32Array(49, 59, 58), PackedInt32Array(50, 51, 60), PackedInt32Array(50, 60, 59), PackedInt32Array(51, 52, 61), PackedInt32Array(51, 61, 60), PackedInt32Array(52, 53, 62), PackedInt32Array(52, 62, 61), PackedInt32Array(55, 56, 65), PackedInt32Array(55, 65, 64), PackedInt32Array(56, 57, 66), PackedInt32Array(56, 66, 65), PackedInt32Array(57, 58, 67), PackedInt32Array(57, 67, 66), PackedInt32Array(58, 59, 68), PackedInt32Array(58, 68, 67), PackedInt32Array(59, 60, 69), PackedInt32Array(59, 69, 68), PackedInt32Array(60, 61, 70), PackedInt32Array(60, 70, 69), PackedInt32Array(61, 62, 71), PackedInt32Array(61, 71, 70), PackedInt32Array(65, 66, 75), PackedInt32Array(65, 75, 74), PackedInt32Array(66, 67, 76), PackedInt32Array(66, 76, 75), PackedInt32Array(67, 68, 77), PackedInt32Array(67, 77, 76), PackedInt32Array(68, 69, 78), PackedInt32Array(68, 78, 77), PackedInt32Array(69, 70, 79), PackedInt32Array(69, 79, 78)])
 bones = ["root", PackedFloat32Array(0.20182477, 0.23645742, 0.3174904, 0.39590746, 0.28860915, 0.04167048, 0.116235055, 0.3435257, 0.3723895, 0.14613302, 0.16664344, 0.24078281, 0.3779895, 0.31162193, 0.010655946, 0.16001497, 0.3882041, 0.3478671, 0.09225561, 0.09496538, 0.14614789, 0.30955923, 0.33556762, 0.0015371382, 0.33811566, 0.41392994, 0.27140716, 0.047523048, 0.03632366, 0.054484636, 0.16975118, 0.45019907, 0.18656851, 0.46483013, 0.33252802, 0.1185917, 0.021108301, 0.0037682354, 0.004741346, 0.019027658, 0.5787426, 0.9661584, 0.74479294, 0.016084922, 0.0014645183, 0.021108309, 0.0037682464, 0.004741356, 0.019027658, 0.5716393, 0.96722585, 0.8953061, 0.47575545, 0.07555126, 0.04752307, 0.036323693, 0.054484665, 0.16975118, 0.41785038, 0.17487745, 0.66416085, 0.59916955, 0.29141986, 0.09225565, 0.094965436, 0.14614794, 0.2864997, 0.15965712, 0.09163834, 0.5269043, 0.5786503, 0.41932747, 0.14613307, 0.1666435, 0.24078286, 0.27945486, 0.042279273, 0.14039995, 0.46505207, 0.5473123, 0.47050998), "root/tou_bu", PackedFloat32Array(0, 0, 0, 0, 0.13526744, 0.0267564, 0.101693384, 0.32355052, 0.4706538, 0, 0, 0, 0, 0, 0.0059284335, 0.14501096, 0.39790294, 0.557174, 0, 0, 0, 0, 0, 0.0006254516, 0.32169732, 0.50305116, 0.6876972, 0, 0, 0, 0, 0, 0.034842208, 0.45590833, 0.64988154, 0.8721268, 0, 0, 0, 0, 0, 0.015201534, 0.25055107, 0.98375344, 0.99846596, 0, 0, 0, 0, 0, 0.013181334, 0.10021058, 0.5205064, 0.92141473, 0, 0, 0, 0, 0, 0.023666538, 0.25650603, 0.37828496, 0.6923216, 0, 0, 0, 0, 0, 0.02613647, 0.26835135, 0.3596148, 0.5433321, 0, 0, 0, 0, 0, 0.056183837, 0.26587215, 0.34794986, 0.4674237), "root/wei_ba", PackedFloat32Array(0.36430785, 0.3970398, 0.36988458, 0.29167238, 0, 0, 0, 0, 0, 0.3556782, 0.42285416, 0.41229397, 0.36121863, 0.13895692, 0, 0, 0, 0, 0.31647602, 0.43331078, 0.4659602, 0.47337934, 0.15428586, 0, 0, 0, 0, 0.22973692, 0.3798078, 0.52492577, 0.671014, 0.22052236, 0, 0, 0, 0, 0.12909293, 0.10230383, 0.6473628, 0.95737046, 0.3135517, 0, 0, 0, 0, 0.12909298, 0.10230408, 0.6473621, 0.95737046, 0.30970326, 0, 0, 0, 0, 0.22973703, 0.3798079, 0.52492553, 0.671014, 0.20467691, 0, 0, 0, 0, 0.31647602, 0.43331078, 0.46596006, 0.4381166, 0.07340648, 0, 0, 0, 0, 0.3556782, 0.42285413, 0.41229388, 0.26705584, 0.018852966, 0, 0, 0, 0), "root/wei_ba/wei_qi", PackedFloat32Array(0.43386737, 0.3665028, 0.31262505, 0, 0, 0, 0, 0, 0, 0.49818876, 0.4105024, 0.3469232, 0, 0, 0, 0, 0, 0, 0.59126836, 0.47172382, 0.3878919, 0.21706142, 0, 0, 0, 0, 0, 0.72274005, 0.5838685, 0.42058957, 0.15923478, 0, 0, 0, 0, 0, 0.84979874, 0.89392793, 0.34789583, 0.023601905, 0, 0, 0, 0, 0, 0.8497987, 0.8939277, 0.34789655, 0.023601905, 0, 0, 0, 0, 0, 0.72273993, 0.5838684, 0.4205898, 0.15923478, 0, 0, 0, 0, 0, 0.5912683, 0.4717238, 0.387892, 0, 0, 0, 0, 0, 0, 0.49818873, 0.41050237, 0.34692326, 0, 0, 0, 0, 0, 0), "root/bei_qi", PackedFloat32Array(0, 0, 0, 0.31242016, 0.5761234, 0.9315731, 0.7820716, 0.33292377, 0.15695672, 0, 0, 0, 0.26079187, 0.54942113, 0.9834156, 0.69497406, 0.21389298, 0.09495891, 0, 0, 0, 0, 0.5101465, 0.9978374, 0.340187, 0.08301891, 0.040895645, 0, 0, 0, 0, 0.3292786, 0.77858925, 0.07926154, 0.017590439, 0.009281461, 0, 0, 0, 0, 0.107705675, 0.018640084, 0.0046560033, 0.00016163793, 6.952596e-05, 0, 0, 0, 0, 0, 0, 0, 0, 0.0030340266, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), "root/fu_qi", PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.11865741, 0.019592822, 0.004483298, 0.003738168, 0, 0, 0, 0, 0, 0.3774727, 0.80145603, 0.079333104, 0.02254548, 0.016258541, 0, 0, 0, 0.27538368, 0.7669364, 0.8822252, 0.20474437, 0.0617349, 0.037340436, 0, 0, 0, 0.4534893, 0.93886775, 0.8034162, 0.26907578, 0.10473783, 0.062066305)]
 
-[node name="Skeleton2D" type="Skeleton2D" parent="." unique_id=1381079300]
+[node name="Skeleton2D" type="Skeleton2D" parent="." unique_id=1840642165]
 
-[node name="root" type="Bone2D" parent="Skeleton2D" unique_id=696223049]
+[node name="root" type="Bone2D" parent="Skeleton2D" unique_id=1608552122]
 position = Vector2(100, 54)
 rest = Transform2D(1, 0, 0, 1, 100, 54)
 auto_calculate_length_and_angle = false
 length = 30.0
 bone_angle = 0.0
 
-[node name="tou_bu" type="Bone2D" parent="Skeleton2D/root" unique_id=957890996]
+[node name="tou_bu" type="Bone2D" parent="Skeleton2D/root" unique_id=1808885753]
 position = Vector2(28, -4)
 rest = Transform2D(1, 0, 0, 1, 28, -4)
 auto_calculate_length_and_angle = false
 length = 40.0
 bone_angle = 0.0
 
-[node name="wei_ba" type="Bone2D" parent="Skeleton2D/root" unique_id=362367534]
+[node name="wei_ba" type="Bone2D" parent="Skeleton2D/root" unique_id=1748867807]
 position = Vector2(-38, 0)
 rest = Transform2D(1, 0, 0, 1, -38, 0)
 auto_calculate_length_and_angle = false
 length = 28.0
 bone_angle = 180.0
 
-[node name="wei_qi" type="Bone2D" parent="Skeleton2D/root/wei_ba" unique_id=1209519185]
+[node name="wei_qi" type="Bone2D" parent="Skeleton2D/root/wei_ba" unique_id=520721006]
 position = Vector2(-26, 0)
 rest = Transform2D(1, 0, 0, 1, -26, 0)
 auto_calculate_length_and_angle = false
 length = 22.0
 bone_angle = 180.0
 
-[node name="bei_qi" type="Bone2D" parent="Skeleton2D/root" unique_id=1723466551]
+[node name="bei_qi" type="Bone2D" parent="Skeleton2D/root" unique_id=4279716]
 position = Vector2(-2, -24)
 rest = Transform2D(1, 0, 0, 1, -2, -24)
 auto_calculate_length_and_angle = false
 length = 24.0
 bone_angle = -69.99999
 
-[node name="fu_qi" type="Bone2D" parent="Skeleton2D/root" unique_id=1546780636]
+[node name="fu_qi" type="Bone2D" parent="Skeleton2D/root" unique_id=1724846636]
 position = Vector2(-4, 22)
 rest = Transform2D(1, 0, 0, 1, -4, 22)
 auto_calculate_length_and_angle = false
 length = 20.0
 bone_angle = 115.0
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1390996165]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=35004110]
 libraries/ = SubResource("AnimationLibrary_vig5x")
