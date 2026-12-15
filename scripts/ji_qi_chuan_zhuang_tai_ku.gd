@@ -219,7 +219,12 @@ func _geng_xin_zhuang_tai(delta: float) -> void:
 		chuan._qiang_suan_ji_shi += delta
 		while chuan._qiang_suan_ji_shi >= 1.0 and not chuan.si_le:
 			chuan._qiang_suan_ji_shi -= 1.0
-			_kou_xue_ji_neng(chuan._qiang_suan_mei_miao * chuan.JI_NENG_MEI_JI_HP, null)
+			# 批次 88：酸蚀对船按船血池口径放大——mei_miao 数值按「鱼的体型池」调的
+			# （0.25 级/秒 = 鱼 5% 血池/秒），直换 8HP 只有 2HP/秒（对 1500 血船 0.13%/秒，
+			# 用户实测「持续伤害打到了没有掉血」）。口径：×10 再按血池/600 归一，各船档
+			# 体感一致（0.25 级 ≈ 3.3% 血池/秒，贴近鱼的 5%/秒）。
+			_kou_xue_ji_neng(chuan._qiang_suan_mei_miao * chuan.JI_NENG_MEI_JI_HP * 10.0
+					* (chuan.zui_da_xue / 600.0), null)
 		if chuan._qiang_suan_sheng_yu <= 0.0:
 			chuan._qiang_suan_mei_miao = 0.0
 			chuan._qiang_suan_ji_shi = 0.0

@@ -49,6 +49,7 @@ func _ready() -> void:
 	_ji_she_pi_fu_an_niu()  # 批次 45：主菜单一键循环切换已购皮肤
 	_ji_she_mei_ri_an_niu()  # 批次 46：每日挑战入口（今日种子/词缀预告/个人最高分）
 	_gua_gao_liang_yang_shi()
+	_geng_xin_an_niu_bu_ju()  # 批次 88：按钮列自适应收纳（继续游戏在场时不溢屏）
 	_pin_zhuang_fen_wei_ceng()  # 批次 50：主界面分件拼装（背景之上、按钮之下的氛围层）
 
 
@@ -251,6 +252,33 @@ func _an_niu_zhen_yang(di_tu: Texture2D, zhen: int) -> StyleBoxTexture:
 	return yang
 
 
+func _geng_xin_an_niu_bu_ju() -> void:
+	# 批次 88：按钮列自适应收纳——「继续游戏」按存档在场时列高 512px 超出锚区(0.64×屏高
+	# ≈460.8@720p)，底部按钮直接推出屏（用户实测）。按可见颗数动态进紧凑布局：
+	# 分隔 8→2、逐颗 min 高按锚区实际高均分（下限 36），任何分辨率都收得进锚区。
+	var an_niu_lie: Array[Button] = [kai_shi, ji_xu, she_zhi, tu_jian, cheng_jiu,
+			zhen_zhu_shang_dian, lian_xi_chang, _pi_fu_an_niu, _mei_ri_an_niu, tui_chu]
+	var ke_jian := 0
+	for an: Button in an_niu_lie:
+		if an != null and an.visible:
+			ke_jian += 1
+	if ke_jian == 0:
+		return
+	var qu_yu_gao: float = an_niu_zu.size.y
+	if qu_yu_gao <= 0.0:
+		qu_yu_gao = get_viewport().get_visible_rect().size.y * (0.94 - 0.3)  # 锚区高 0.64 屏
+	var fen_ge := 8.0
+	var mei_ke := 44.0
+	var xu_yao := ke_jian * 44.0 + (ke_jian - 1) * 8.0
+	if xu_yao > qu_yu_gao:
+		fen_ge = 2.0
+		mei_ke = clampf((qu_yu_gao - (ke_jian - 1) * fen_ge) / float(ke_jian), 36.0, 44.0)
+	an_niu_zu.add_theme_constant_override("separation", int(fen_ge))
+	for an: Button in an_niu_lie:
+		if an != null:
+			an.custom_minimum_size = Vector2(0, mei_ke)
+
+
 func _on_kai_shi_pressed() -> void:
 	# 开始游戏 = 开新局：进形态选择页前先清中途存档（生命周期规则②：新局不留旧档）
 	YinXiang.fang(&"an_niu")
@@ -264,12 +292,14 @@ func _on_ji_xu_pressed() -> void:
 	var shu_ju := CunDang.du_zhong_tu()
 	if shu_ju.is_empty():
 		ji_xu.visible = false  # 档在列目录后被删/损坏：按钮当场藏掉，别给玩家一个空点击
+		_geng_xin_an_niu_bu_ju()  # 批次 88：藏掉后列变 9 颗，恢复标准布局
 		return
 	var xing_tai := CunDang.an_bian_hao_zhao_xing_tai(StringName(String(shu_ju.get("xing_tai", ""))))
 	if xing_tai == null:
 		# 形态 id 认不出来（版本改动/数据缺失）：档作废，回退到"没有存档"的状态
 		CunDang.qing_chu_zhong_tu()
 		ji_xu.visible = false
+		_geng_xin_an_niu_bu_ju()  # 批次 88：藏掉后列变 9 颗，恢复标准布局
 		return
 	if not ZhangBen.zai_ru_zhong_tu(shu_ju, xing_tai):
 		return

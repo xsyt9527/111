@@ -1279,11 +1279,13 @@ func _ready() -> void:
 	chuan._kong_zhi_kang_xing_sheng_yu = 0.0
 	var xue_you := chuan.xue
 	chuan.jia_qiang_suan(2.0, 2.0)
+	var suan_yu_qi: float = 2.0 * JiQiChuan.JI_NENG_MEI_JI_HP * 10.0 * (chuan.zui_da_xue / 600.0)
 	chuan._geng_xin_zhuang_tai(1.0)
-	assert_eq(_xiang_deng(xue_you - chuan.xue, 16.0), 1,
-			"酸蚀每秒 2『级』= 16 船体 HP（第一跳）")
+	assert_eq(_xiang_deng(xue_you - chuan.xue, suan_yu_qi), 1,
+			"酸蚀第一跳 = 2 级 × 8HP × 10 × 血池/600 = %.0f HP（批次 88：DoT 对船按血池口径放大）" % suan_yu_qi)
 	chuan._geng_xin_zhuang_tai(1.0)
-	assert_eq(_xiang_deng(xue_you - chuan.xue, 32.0), 1, "酸蚀 2 秒共 32 HP")
+	assert_eq(_xiang_deng(xue_you - chuan.xue, suan_yu_qi * 2.0), 1,
+			"酸蚀 2 秒共 %.0f HP（批次 88 放大口径）" % (suan_yu_qi * 2.0))
 	var chuan_wei := chuan.position
 	chuan.tui_kai(Vector2.RIGHT, 1000.0)
 	assert_eq(_xiang_deng(chuan.position.x - chuan_wei.x, 3.0), 1,
