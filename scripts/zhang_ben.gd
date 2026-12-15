@@ -70,6 +70,7 @@ var ju_nei_shi_jian := 0.0  # 局内时钟（秒）：只统计活着且未结�
 var bin_si_yi_chu_fa := false  # 每局已用标记：chong_zhi 才复位，中途回血也不再给第二次
 var bin_si_sheng_yu := 0.0  # 剩余秒数（秒）；>0 即爆发窗口生效中
 var yi_chen_chuan := 0  # 已击沉机械船数 0~4：遭遇门槛/结局判定都读它
+var chen_chuan_deng_ji := 0  # 批次 89：上一艘被击沉时的玩家等级（动态门槛=它+6；0=还没沉过船，首艘用固定表）
 var jie_duan := JieDuan.ZHENG_CHANG  # 当前阶段
 var jie_ju := JieJu.WEI_DING          # 本局结局：只写一次，结算页读它选文案
 
@@ -561,12 +562,17 @@ func zou_ju_shi_jian(delta: float) -> void:
 
 func chuan_zao_yu_ke_qi() -> bool:
 	# 体型门槛检测：等级达到下一艘船的门槛且当前不在战斗/结局 → Main 可据此开遭遇
+	# 批次 89（用户拍板「击败上一艘船后升 6 级才遇下一艘，不然刚打完又要打」）：
+	# 第 2~5 艘门槛 = 「上一艘被击沉时的玩家等级 +6」与固定表取大——练度超出固定表时
+	# 不再刚打完就立刻开下一场；正常贴着门槛打的路径数值与固定表完全一致（12/18/24/30）。
 	# 沉船奖励 +3 级不会误触发：Lv.6+3=9 < 12，Lv.12+3=15 < 18，Lv.18+3=21 < 24，
 	# Lv.24+3=27 < 30（批次 30），猎杀舰后无门槛
 	if yi_chen_chuan >= CHUAN_DENG_JI_MEN_JIAN.size():
 		return false
 	# 批次 46：每日挑战「机械提前」——门槛整体 −6（首艘 6→0：开局即在场）；非挑战局恒原值
 	var men_jian := CHUAN_DENG_JI_MEN_JIAN[yi_chen_chuan]
+	if yi_chen_chuan > 0:
+		men_jian = maxi(men_jian, chen_chuan_deng_ji + 6)
 	if MeiRiTiaoZhan.chuan_ti_qian():
 		men_jian = maxi(0, men_jian - 6)
 	if deng_ji < men_jian:
@@ -586,6 +592,7 @@ func chen_chuan(jiang_li := true) -> void:
 	# 沉船唯一入口：记沉船数 → 直升 3 级（正常升级通道，弹三选一；回血按升级半血口径逐级叠加）
 	# 最后一艘（航母，批次 16）：奖励延后到结局画面关闭时再给（jiang_li=false），
 	# 避免升级三选一弹窗和胜利结局画面叠在一起抢画面
+	chen_chuan_deng_ji = deng_ji  # 批次 89：记击败时等级（下一艘门槛 = 它 +6，动态口径）
 	yi_chen_chuan += 1
 	if jiang_li:
 		chen_chuan_jiang_li()
@@ -674,6 +681,7 @@ func chong_zhi() -> void:
 	jie_duan = JieDuan.ZHENG_CHANG  # 阶段回到正常生态
 	jie_ju = JieJu.WEI_DING  # 结局清空：上一局的胜负不能带进新局
 	yi_chen_chuan = 0
+	chen_chuan_deng_ji = 0  # 批次 89：动态门槛基准一并归零（首艘回固定 Lv.6）
 	wu_jin_zhong = false  # 批次 38：无尽状态不跨局（层号/击沉数/起始时刻一并归零）
 	wu_jin_ceng = 0
 	wu_jin_ji_sha_chuan = 0
